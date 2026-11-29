@@ -5,9 +5,9 @@
  * judge.ts の入力となる samples/*.json を生成。
  *
  * Usage:
- *   pnpm tsx lab/classify/sample.ts
- *   pnpm tsx lab/classify/sample.ts --per-label 100
- *   pnpm tsx lab/classify/sample.ts --seed 42
+ *   pnpm tsx lab/classify/sample.ts --org <org-id>
+ *   pnpm tsx lab/classify/sample.ts --org <org-id> --per-label 100
+ *   pnpm tsx lab/classify/sample.ts --org <org-id> --seed 42
  */
 import Database from 'better-sqlite3'
 import fs from 'node:fs'
@@ -15,7 +15,6 @@ import path from 'node:path'
 import type { PRRecord } from './judge-common'
 import { SAMPLES_DIR } from './judge-common'
 
-const DB_PATH = path.join('data', 'tenant_iris.db')
 const LEVELS = ['XS', 'S', 'M', 'L', 'XL'] as const
 
 interface PRRow {
@@ -86,6 +85,7 @@ function main() {
   const args = process.argv.slice(2)
   let perLabel = 50
   let seed = Date.now()
+  let orgId: string | undefined
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--per-label' && args[i + 1]) {
@@ -104,10 +104,20 @@ function main() {
       }
       seed = n
       i++
+    } else if (args[i] === '--org' && args[i + 1]) {
+      orgId = args[i + 1]
+      i++
     }
   }
 
-  const db = new Database(DB_PATH, { readonly: true })
+  if (!orgId) {
+    console.error('Usage: pnpm tsx lab/classify/sample.ts --org <org-id>')
+    process.exit(1)
+  }
+
+  const db = new Database(path.join('data', `tenant_${orgId}.db`), {
+    readonly: true,
+  })
   const rng = createRng(seed)
 
   console.log(`Seed: ${seed}`)

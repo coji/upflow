@@ -10,5 +10,18 @@
   },
   "enabledPlugins": {
     "pstack@cursor-plugins": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__github__.*|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/check-confidential.mjs --claude-hook"
+          }
+        ]
+      }
+    ]
   }
 }

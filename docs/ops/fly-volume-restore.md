@@ -61,7 +61,7 @@ fly volumes snapshots create vol_vlpd30e1ey731zg4 -a upflow
 ## Restore Rehearsal
 
 Snapshot restore was rehearsed on 2026-04-25 by creating a temporary volume
-from snapshot `vs_KxRlzkJ2epvcyNxb6ykb6gm`.
+from snapshot `<snapshot-id>`.
 
 The snapshot and temporary volume IDs in this section are historical values from
 the 2026-04-25 rehearsal. Do not reuse them without checking the current Fly
@@ -74,7 +74,7 @@ fly volumes create data_restore_rehearsal \
   -a upflow \
   -r nrt \
   -s 2 \
-  --snapshot-id vs_KxRlzkJ2epvcyNxb6ykb6gm \
+  --snapshot-id <snapshot-id> \
   --snapshot-retention 1 \
   --yes
 ```
@@ -103,7 +103,7 @@ Resources used:
 
 - Restore-test app: `upflow-restore-test`
 - Restore-test machine: `d891226a334338`
-- Production snapshot: `vs_N1poYn20AVyI0ZkeY1mZ209`
+- Production snapshot: `<snapshot-id>`
 - Restored volume: `vol_vp2zzkllzx6zn824`
 - Restored volume app: `upflow-restore-test`
 - Restored volume name: `data`
@@ -122,7 +122,7 @@ fly volumes create data \
   -a upflow-restore-test \
   -r nrt \
   -s 2 \
-  --snapshot-id vs_N1poYn20AVyI0ZkeY1mZ209 \
+  --snapshot-id <snapshot-id> \
   --snapshot-retention 1 \
   --yes
 
@@ -150,42 +150,18 @@ Validated:
 - Logs showed no crawl cycle, webhook, export, or Google Sheets write activity
   during the drill.
 
-DB checks:
+DB checks (ファイル名・件数は機密なので placeholder。実際の値は公開面に書かない。
+`docs/agent-rules/confidentiality.md` 参照):
 
 ```text
 data.db
 durably.db
-tenant_aScaf_RvvFiOJWD3m8X32.db
-tenant_iris.db
-tenant_o-7OumR2NCGWpqsDgT--k.db
+tenant_<org-id>.db   (組織の数だけ)
 ```
 
-Shared DB counts:
-
-```text
-organizations|3
-members|13
-integrations|3
-```
-
-Tenant DB counts:
-
-```text
-tenant_aScaf_RvvFiOJWD3m8X32.db
-organization_settings|1
-repositories|12
-pull_requests|751
-
-tenant_iris.db
-organization_settings|1
-repositories|36
-pull_requests|4204
-
-tenant_o-7OumR2NCGWpqsDgT--k.db
-organization_settings|1
-repositories|2
-pull_requests|8909
-```
+- Shared DB (`organizations` / `members` / `integrations`) の件数が本番と一致した
+- 各 tenant DB の `organization_settings` / `repositories` / `pull_requests` の
+  件数が本番と一致した
 
 Cleanup:
 

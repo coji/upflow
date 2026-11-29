@@ -6,8 +6,8 @@ upflow が計測している `cycle time` は、現在 **すべての merged PR 
 
 複数テナントの計測で確認:
 
-- **テナント A** (約 4,200 件 merged PR、直近 12 ヶ月): release / template-merge は 1 件未満、dependency が約 16%。比較的健全
-- **テナント B** (約 1,200 件): **release 約 18%、template-merge 約 2%、dependency 約 9%**。**約 29% が cycle time の対象外であるべき PR**
+- **テナント A**: release / template-merge はほぼなく、dependency が一定割合。比較的健全
+- **テナント B**: release・template-merge・dependency が合わせて **merged PR の無視できない割合** を占め、それらは cycle time の対象外であるべき PR
 
 混入の典型例:
 
@@ -82,7 +82,7 @@ PR を **4 種別** に分類し、**`pull_requests.pr_type`** カラムを追�
 | 3      | **dependency**     | author が bot (1, 2 に該当しないもの)                                               | 既存 `excludeBots` と同じ author 判定          |
 | 4      | **normal**         | 上記いずれにも該当しない (default)                                                  | -                                              |
 
-(注) **本番デプロイフロー**: `source_branch IN ('main', 'master') AND target_branch IN ('production', 'prod')`。複数テナント (実測 4 件 + 17 件) で release/Production/Upgrade/[release]/merge into prod など多様な title を持つが、本質はすべて「main で蓄積した変更を本番ブランチへ反映する PR」であり release と同等扱いとする。title regex を増やすより branch flow signal で一括捕捉する方が頑健。
+(注) **本番デプロイフロー**: `source_branch IN ('main', 'master') AND target_branch IN ('production', 'prod')`。複数テナントで release/Production/Upgrade/[release]/merge into prod など多様な title を持つが、本質はすべて「main で蓄積した変更を本番ブランチへ反映する PR」であり release と同等扱いとする。title regex を増やすより branch flow signal で一括捕捉する方が頑健。
 
 判定パターンの正規表現・branch prefix の具体形は本 RDD では確定しない。受け入れ条件「4 種別 + 不一致 + 規約外の代表シナリオがテストで検証される」を満たすことのみ求める。テナント計測で得られたパターン (`/^(Release |chore\(release\):|release: )/`、`/^Merged .+ into /` 等) は実装着手時の出発点として参考にする。
 
@@ -90,11 +90,11 @@ PR を **4 種別** に分類し、**`pull_requests.pr_type`** カラムを追�
 
 両方のシグナルが強く出ていて矛盾するケース (例: `branch=feature/2.5.3` だが `title=Release 2.6.0`) は、上記ロジックの **OR 判定で release 等に正しく分類** される。同時に **warning として記録** し、画面で「規約外の命名」を可視化する。
 
-実テナント計測では不一致発生率は **0.08% (1,182 件中 1 件)** で、運用に支障は出ない。
+実テナント計測では不一致はごくまれ (1% を大きく下回る) で、運用に支障は出ない。
 
 ### 理由
 
-- **データ起点**: 実テナント検証で、判定ロジックが両テナントで機能する (テナント A は不一致 0、テナント B は 1 件のみ) ことを確認
+- **データ起点**: 実テナント検証で、判定ロジックが両テナントで機能する (どちらのテナントでも不一致はごくわずか) ことを確認
 - **規則ベースの選択理由**: 多数決 / スコアベースは説明性が低く、LLM 分類はコスト高で再判定困難。規則ベースは決定論的で説明しやすい
 - **release を bot より先に判定する理由**: release-please bot のような「release を自動生成する bot」を dependency に振ると意味が壊れる。release シグナル (title / branch) を最優先にすることで、bot か否かに関わらず正しく release に分類できる
 - **本番デプロイフロー (`main → production`) を release に含める理由**: 実測でこのフローの PR は title が多様 (Release / Production / Upgrade / [release] / merge into prod 等) だが、cycle time の意味としては release と同じ (即マージ前提、main 蓄積分の本番反映)。title regex を 5〜6 個増やすより branch flow を 1 シグナルで持つ方が誤検出が少なく、未知タイトルにも頑健
@@ -128,7 +128,7 @@ PR を **4 種別** に分類し、**`pull_requests.pr_type`** カラムを追�
 ### 非機能
 
 - 種別判定は recalculate (`pnpm tsx batch/cli.ts recalculate <org-id>`) で全 PR に一括付与できる
-- 既存 PR の種別付与は **数分以内** (テナント A 約 4,200 件で実測可能な範囲) に完了する
+- 既存 PR の種別付与は **数分以内** (数千件規模のテナントで実測可能な範囲) に完了する
 - 種別カラム追加によるクエリ性能の劣化を起こさない (インデックスは要件分析後に判断)
 - tenant DB の org scoping は既存どおり (`getTenantDb(organizationId)`)
 - 実テナント名・社名・実データ由来の固有数値を新規 docs / fixture / test に含めない (NDA 配慮、`docs/agent-rules/confidentiality.md`)

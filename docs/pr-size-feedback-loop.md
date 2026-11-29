@@ -183,8 +183,8 @@ PR を XS〜XL に分類する。Decision procedure（5 ステップ）とレベ
    - Decision procedure の Step 3 は「how many distinct concerns」だが、コンポーネント間の依存や波及範囲への言及がない
 4. **`risk_areas` が未定義で自由記述になっている**
    - スキーマ定義が `'Risk areas (e.g. "auth", "DB migration", "payment")'` のみ
-   - 実際の出力: `deployment`(249件), `release management`(107件), `CI/CD pipeline`(69件) など本来リスクでないものが大量に付与
-   - `DB migration`(45件) や `external API integration`(18件) など本当に重要なものがノイズに埋もれる
+   - 実際の出力: `deployment`、`release management`、`CI/CD pipeline` など本来リスクでないものが大量に付与
+   - `DB migration` や `external API integration` など本当に重要なものがノイズに埋もれる
    - 改善案: リスク領域を閉じたリストに限定（`auth`, `DB schema/migration`, `payment/billing`, `security`, `external API`）し、該当なしは空配列を許可
 
 ### フィードバック理由ドラフトプロンプト (`app/routes/$orgSlug/draft-feedback-reason.ts`)

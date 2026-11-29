@@ -2,6 +2,16 @@
 
 upflow は複数の顧客テナントの実データを扱う。NDA があるため、顧客名・テナント識別子・顧客データ由来の具体数値を **外部から見える面に書かない**。
 
+**このリポジトリ (`coji/upflow`) は公開リポジトリ**。PR・commit・issue・コメント・docs は世界中から読め、消しても fork や編集履歴、検索エンジンのキャッシュに残る。
+
+## いちばん大事なルール
+
+**本番 (Fly の DB、ログ、管理画面) から得た情報は、会話 (チャット・スレッド) の中だけで扱う**。PR / commit / issue / コメント / docs / コードのコメント / テストの fixture には、件数や比率などの集計値も含めて書かない。
+
+- 顧客を指すときは「テナント A」「テナント B」のような placeholder を使う。placeholder に件数や比率を添えない (「テナント A (約 N 件)」は NG)
+- 調査結果を残したいときは、結論だけを抽象化して書く (「release PR が無視できない割合で混ざる」)
+- 生の値をあとで見返したいときは、ローカルの `data/` など gitignore 済みの場所に置くか、会話に残す
+
 ## 公開面 vs 内部のみ
 
 | 面                                        | 誰が見るか                                      | 機密情報を書いて良いか                                     |
@@ -10,10 +20,10 @@ upflow は複数の顧客テナントの実データを扱う。NDA があるた
 | GitHub commit message                     | 同上 (git log に永続)                           | ❌ 書かない                                                |
 | `docs/` 配下                              | 同上                                            | ❌ 書かない                                                |
 | README / `.github/`                       | 同上                                            | ❌ 書かない                                                |
-| GitHub issue 本文・コメント               | 同上                                            | ⚠️ 内部 issue で運用しているなら可、迷ったら避ける         |
+| GitHub issue 本文・コメント               | 同上                                            | ❌ 書かない (公開リポジトリの issue は内部ではない)        |
 | CLAUDE.md / docs/agent-rules/             | 同上 (リポに含まれる)                           | ❌ 書かない (例として挙げる場合は「顧客 A」のように匿名化) |
 | ローカルファイル (`data/`, `.takt/logs/`) | 自分のマシンのみ                                | ✅ 制限なし                                                |
-| 内部 issue / 内部 RDD への参照            | 「issue #N の内部調査参照」と書ける             | ✅ ポインタとしてのみ可                                    |
+| Claude のスレッド / チャット              | 依頼者と Claude のみ                            | ✅ 可 (集計を基本に。生の行は依頼されたときだけ)           |
 
 `data/` `.takt/logs/` `.takt/state/` 等のローカル成果物は `.gitignore` に入っているので git に上がらない前提。新しいローカルディレクトリを作るときは `.gitignore` を確認する。
 
@@ -27,6 +37,7 @@ upflow は複数の顧客テナントの実データを扱う。NDA があるた
 2. **顧客 ID**
    - tenant DB のファイル名 (`tenant_<id>.db` の `<id>`)
    - `organizations.id`、`members.id` 等の内部 ID
+   - 組織数・メンバー数・リポジトリ数など、本番の規模が分かる値
 3. **顧客データ由来の具体数値**
    - PR 数、ユーザー数、特定の比率、所要時間の生値 (median、平均、p90、p99 等)
    - 「ある実テナントで観測された値」と読める数値はすべて機密
@@ -47,17 +58,18 @@ upflow は複数の顧客テナントの実データを扱う。NDA があるた
 | 「author <名前> が PR N 件」                  | 「特定 author に投稿が偏っている」                       |
 | 具体的なリポジトリ名                          | 「対象リポジトリの 1 つ」                                |
 
-詳細値が必要な議論は **内部 issue / 内部 RDD** に書き、公開面からは「`#332 の内部調査参照`」のように **参照だけ** 残す。
+詳細値が必要な議論は会話の中で行う。公開リポジトリの issue や RDD は「内部」ではないので、詳細値の置き場にしない。
 
 ## 防御の階層
 
-完全防御には 3 層が要る:
-
 1. **意識** (本ドキュメント + CLAUDE.md のポインタ): self-review 時に思い出す
-2. **習慣** (auto memory `feedback_nda_*.md`): 過去の失敗を context に持ち込んで再発を防ぐ
-3. **仕組み** (pre-commit hook `.confidential-terms.local`): 物理的にブロック (将来追加予定)
+2. **仕組み** (`scripts/check-confidential.mjs`): 物理的にブロックする
+   - lefthook の pre-commit (追加された行) と commit-msg で動く
+   - Claude Code の PreToolUse hook (`.claude/settings.json`) で、GitHub の MCP tool の入力 (PR 本文・issue・コメント・ファイル) と、`git commit` / `git push` / `gh pr|issue|api` の Bash を検査する
+   - 組み込みのパターンで、実テナントの DB ファイル名・Fly の snapshot ID・Fly のトークンを止める
+   - 顧客名・テナント slug は **リポジトリの外** のリストで止める。ローカルは `.confidential-terms.local` (gitignore 済み、1 行 1 語)、クラウド環境は環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (カンマか改行区切り)。リストの語をリポジトリに書いてはいけない
 
-CLAUDE.md は「Claude Code が約 80% 守る」という前提で設計されているので、3 の物理防御を必ず併設する。
+仕組みは綴りの揺れや言い換え、数値は止められない。数値は 1 の意識で防ぐ。
 
 ## 違反したときの対応
 
@@ -66,7 +78,8 @@ CLAUDE.md は「Claude Code が約 80% 守る」という前提で設計され�
 1. **即修正**: docs / PR description / commit message を抽象化版に書き換える
 2. **コミット履歴に残った場合の判断**: PR description / docs ファイルの修正が最優先。コミットメッセージの履歴 rewrite (force-push) は破壊的なのでユーザー確認の上で実施
 3. **再発防止**: auto memory に失敗事例として記録 (`feedback_nda_<context>.md`)。同じ文脈で次回トリガーされる
-4. **物理防御の更新**: `.confidential-terms.local` に該当語を追加 (将来導入後)
+4. **物理防御の更新**: `.confidential-terms.local` と環境変数 `UPFLOW_CONFIDENTIAL_TERMS` に該当語を追加する
+5. **issue / PR 本文を直したとき**: GitHub は編集前の版を編集履歴として誰でも見られる形で残す。リポジトリの owner が編集履歴から該当の版を削除する
 
 ## 参考
 
