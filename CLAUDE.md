@@ -294,6 +294,10 @@ Tenant DB tables (per-org SQLite, scoped by DB file): `companyGithubUsers`, `exp
 
 **Org scoping in queries**: Shared DB の org-scoped tables は `WHERE organizationId = ?` を手動で含めること。Tenant DB のテーブルは `getTenantDb(organizationId)` で取得した DB 自体が org スコープなので、クエリに `organizationId` 条件は不要。
 
+### 本番データへのアクセス
+
+本番 (Fly.io) を読み書きするときは、書き込み前に必ず `.backup` かボリュームスナップショットを取る。手順: [docs/agent-rules/production-access.md](./docs/agent-rules/production-access.md)
+
 ### Source Code Reference
 
 Source code for dependencies is available in `opensrc/` for deeper understanding of implementation details. See `opensrc/sources.json` for the list of available packages and their versions. Use this source code when you need to understand how a package works internally, not just its types/interface.
