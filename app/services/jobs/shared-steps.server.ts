@@ -109,9 +109,13 @@ export async function analyzeAndFinalizeSteps(
     const repo = organization.repositories[i]
     if (skipRepo?.(repo.id)) continue
 
-    const result = await step.run(`analyze:${repo.repo}`, async () => {
-      return await runTimedStep(step, `analyze:${repo.repo}`, async () => {
-        step.progress(i + 1, repoCount, `Analyzing ${repo.repo}...`)
+    // durably はステップ名で完了済みの結果を引くため、名前は org 内で一意にする。
+    // repo 名だけだと別 owner の同名 repo が先の repo の結果を返し、その repo の PR が
+    // upsert されないまま processed 扱いになる。
+    const repoLabel = `${repo.owner}/${repo.repo}`
+    const result = await step.run(`analyze:${repoLabel}`, async () => {
+      return await runTimedStep(step, `analyze:${repoLabel}`, async () => {
+        step.progress(i + 1, repoCount, `Analyzing ${repoLabel}...`)
 
         const orgSetting = organization.organizationSetting
         const prNumbers = filterPrNumbers?.get(repo.id)
