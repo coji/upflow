@@ -4,7 +4,8 @@ Claude のクラウドセッション (Claude Projects のスレッド等) か�
 
 ## 構成
 
-- 本番は Fly.io の `upflow` アプリ 1 台。データは Fly ボリュームの `/upflow/data` にある SQLite (`data.db` / `tenant_*.db` / `durably.db`)
+- 本番は Fly.io の `upflow` アプリ 1 台。データは Fly ボリューム (2GB) の `/upflow/data` にある SQLite (`data.db` / `tenant_*.db` / `durably.db`)。どれも WAL モードで、隣に `-wal` / `-shm` がある。`.<file>.db-litestream/` は Litestream のレプリケーション用ディレクトリなので触らない
+- マシンには `sqlite3` が入っている (`/usr/bin/sqlite3`)
 - クラウド環境 `upflow` (個人環境) は `api.fly.io` と `api.machines.dev` に届き、セットアップで flyctl を入れる
 - 認証は環境変数 `FLY_API_TOKEN` (`upflow` アプリ用の deploy トークン)。flyctl はこの変数を自動で読む
 
@@ -34,7 +35,9 @@ fly machine exec <machine-id> -a upflow \
   "sqlite3 -readonly /upflow/data/data.db 'select count(*) from organizations'"
 ```
 
-`fly machine exec` は Machines API (HTTPS) を使うので WireGuard は要らない。`fly ssh console` も使えるが、クラウド環境のネットワークで WireGuard が通らない場合は `machine exec` を使う。
+`fly machine exec` は Machines API (HTTPS) を使うので WireGuard は要らない。クラウド環境 `upflow` からは `fly ssh console -a upflow -C "<command>"` も通る (2026-11 に確認)。1 回で済むコマンドは `machine exec`、続けて何本も打つときは `ssh console` が楽。
+
+`machine exec` の引数はシェルを通らずに実行される。パイプやリダイレクト、`&&` を使うときは `sh -c '...'` で包む。
 
 ### 書き込みの前のバックアップ
 
@@ -48,7 +51,7 @@ fly volumes list -a upflow
 fly volumes snapshots create <volume-id> -a upflow
 ```
 
-`/upflow/data/backups/` はボリュームの容量 (2GB) を使うので、作業が終わって問題なければ消す。戻し方は [fly-volume-restore.md](../ops/fly-volume-restore.md) を参照。
+`/upflow/data/backups/` はボリュームの容量 (2GB) を使うので、取る前に `df -h /upflow/data` で空きが対象 DB より十分大きいか確かめ、作業が終わって問題なければ消す。戻し方は [fly-volume-restore.md](../ops/fly-volume-restore.md) を参照。
 
 ### 書き込み / 運用コマンド
 
