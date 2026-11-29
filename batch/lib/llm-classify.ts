@@ -7,7 +7,7 @@
  * 環境変数: GEMINI_API_KEY (Google AI Studio)
  */
 
-import { GoogleGenAI, Type } from '@google/genai'
+import { Type, type GoogleGenAI } from '@google/genai'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { escapeXml } from '~/app/libs/escape-xml'
 import {
@@ -17,6 +17,10 @@ import {
   SIZE_DEFINITIONS,
 } from '~/app/libs/pr-size-prompt'
 import { logger } from '~/batch/helper/logger'
+import {
+  classifyGeminiError,
+  createGeminiClient,
+} from '~/batch/lib/gemini-client'
 
 export type ReviewComplexity = 'XS' | 'S' | 'M' | 'L' | 'XL'
 
@@ -224,7 +228,7 @@ export async function batchClassifyPRs(
     )
   }
 
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
   const model = options?.model ?? DEFAULT_MODEL
   const concurrency = Math.max(1, options?.concurrency ?? 5)
   const delayMs = options?.delayMs ?? 200
@@ -262,6 +266,22 @@ export async function batchClassifyPRs(
           return
         } catch (err) {
           const msg = getErrorMessageForLog(err)
+          const action = classifyGeminiError(err)
+          if (action === 'abort') {
+            // 認証やモデル名の誤りはどの PR でも同じ結果になる。残りを全部
+            // 再試行すると classify が数十分ジョブキューを塞ぐので、ここで止める。
+            throw new Error(
+              `Gemini API rejected the request (PR ${pr.repositoryId}#${pr.number}), aborting classification: ${msg}`,
+              { cause: err },
+            )
+          }
+          if (action === 'skip') {
+            logger.warn(
+              `Failed to classify PR ${pr.repositoryId}#${pr.number} (not retryable): ${msg}`,
+            )
+            errorCount++
+            return
+          }
           if (attempt < maxRetries) {
             const delay = 1000 * 2 ** attempt // 1s, 2s, 4s
             logger.warn(

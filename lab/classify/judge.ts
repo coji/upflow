@@ -107,8 +107,8 @@ async function main() {
 
   console.log(`Model: ${model} (thinkingBudget: ${thinkingBudget})`)
 
-  const { GoogleGenAI } = await import('@google/genai')
-  const ai = new GoogleGenAI({ apiKey })
+  const { createGeminiClient } = await import('~/batch/lib/gemini-client')
+  const ai = createGeminiClient(apiKey)
 
   const prs = loadPRsFromSamples(files)
   if (prs.length === 0) {

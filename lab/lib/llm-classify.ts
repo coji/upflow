@@ -13,7 +13,8 @@
  * @see https://ai.google.dev/gemini-api/docs/gemini-3
  */
 
-import { GoogleGenAI, Type } from '@google/genai'
+import { Type } from '@google/genai'
+import { createGeminiClient } from '~/batch/lib/gemini-client'
 import type { PRSizeInfo } from './github'
 
 export type ReviewComplexity = 'XS' | 'S' | 'M' | 'L' | 'XL'
@@ -108,7 +109,7 @@ export async function classifyWithLLM(
     )
   }
 
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
   const model = options?.model ?? 'gemini-2.5-flash-lite'
 
   const fileList =

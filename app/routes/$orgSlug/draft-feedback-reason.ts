@@ -1,4 +1,3 @@
-import { GoogleGenAI } from '@google/genai'
 import { data } from 'react-router'
 import { z } from 'zod'
 import { getErrorMessage } from '~/app/libs/error-message'
@@ -11,6 +10,7 @@ import {
 } from '~/app/libs/pr-size-prompt'
 import { orgContext } from '~/app/middleware/context'
 import { getTenantDb } from '~/app/services/tenant-db.server'
+import { createGeminiClient } from '~/batch/lib/gemini-client'
 import type { Route } from './+types/draft-feedback-reason'
 
 const draftSchema = z.object({
@@ -176,7 +176,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 Why did the human correct the classification from ${pr.complexity ?? 'unknown'} to ${correctedComplexity}?`
 
   try {
-    const ai = new GoogleGenAI({ apiKey })
+    const ai = createGeminiClient(apiKey)
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
