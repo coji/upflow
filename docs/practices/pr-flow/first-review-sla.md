@@ -35,7 +35,7 @@ cycle time の Pickup Time は「最初のレビュー」までの時間とし�
 
 (出典: [Code Review Best Practices That Actually Scale | Augment Code](https://www.augmentcode.com/guides/code-review-best-practices-that-scale))
 
-実テナントの計測例では「中央値は SLA 内に収まっているが、上位 10% は数日単位で外れている」というパターンが観測されており、中央値だけ見ると問題が見えない典型 (具体数値は issue #332 の内部調査参照)。
+実テナントの計測例では「中央値は SLA 内に収まっているが、上位 10% は数日単位で外れている」というパターンが観測されており、中央値だけ見ると問題が見えない典型。
 
 ## 具体的な実践
 

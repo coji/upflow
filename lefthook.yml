@@ -1,5 +1,8 @@
 pre-commit:
   commands:
+    # 機密情報 (実テナントの ID、機密語リストの語) を止める。docs/agent-rules/confidentiality.md
+    confidential:
+      run: node scripts/check-confidential.mjs --staged
     format:
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,jsonc,css,md,mdx,yml,yaml,html,toml}'
       # --no-error-on-unmatched-pattern: staged files が全て ignore 対象
@@ -9,3 +12,8 @@ pre-commit:
     lint:
       glob: '*.{js,jsx,ts,tsx,mjs,cjs}'
       run: pnpm exec vp lint -c .oxlintrc.json --fix --no-error-on-unmatched-pattern {staged_files} && git add {staged_files}
+
+commit-msg:
+  commands:
+    confidential:
+      run: node scripts/check-confidential.mjs --commit-msg {1}
