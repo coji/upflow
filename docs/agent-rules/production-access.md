@@ -63,8 +63,8 @@ fly ssh console -a upflow -C "<command>"
 ## トークンの発行と取り消し (人の手作業)
 
 ```bash
-# 発行 (upflow アプリだけに効く deploy トークン。期限は 90 日)
-fly tokens create deploy -a upflow -x 2160h
+# 発行 (upflow アプリだけに効く deploy トークン。-x を付けないので期限は flyctl 既定の 20 年)
+fly tokens create deploy -a upflow -n claude-cloud-upflow-long
 
 # 一覧と取り消し
 fly tokens list -a upflow
@@ -72,3 +72,5 @@ fly tokens revoke <token-id>
 ```
 
 発行したトークンは claude.ai のクラウド環境 `upflow` の環境変数 `FLY_API_TOKEN` に入れる。チャットには貼らない。取り消したら環境変数も消す。
+
+期限を長くしているのは、短い期限だと入れ直しの手作業が定期的に発生するため。その代わり、漏れたと疑われるときは期限を待たずにすぐ `fly tokens revoke` で取り消す。
