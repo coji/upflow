@@ -3,9 +3,11 @@
  * 公開面 (commit / PR / issue / コメント) に機密情報が混ざるのを止めるチェック。
  * ルール: docs/agent-rules/confidentiality.md
  *
- * 機密語のリスト (顧客名・テナント slug など) はリポジトリに置かない。次の 2 つから読む:
- *   - リポジトリ直下の `.confidential-terms.local` (gitignore 済み。1 行 1 語、`#` はコメント)
- *   - 環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (改行かカンマ区切り。クラウド環境用)
+ * 機密語のリスト (顧客名・テナント slug など) はリポジトリに置かない。次の 3 つを合わせて読む:
+ *   - `.confidential-terms.cache.local`: SessionStart hook (fetch-confidential-terms.mjs) が本番から取ったもの
+ *   - `.confidential-terms.local`: 手で足す語 (1 行 1 語、`#` はコメント)
+ *   - 環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (改行かカンマ区切り)
+ * どちらのファイルも `*.local` として gitignore 済み。
  * リストがなくても、本番の ID や token の形をした文字列は組み込みのパターンで止める。
  *
  * Usage:
@@ -112,11 +114,17 @@ function repoRoot() {
   }
 }
 
+/** 手で書くリストと、fetch-confidential-terms.mjs が本番から取ったリスト */
+const TERM_FILES = [
+  '.confidential-terms.local',
+  '.confidential-terms.cache.local',
+]
+
 function loadTerms(root) {
-  const file = path.join(root, '.confidential-terms.local')
-  const fileText = fs.existsSync(file)
-    ? fs.readFileSync(file, 'utf8')
-    : undefined
+  const fileText = TERM_FILES.map((name) => path.join(root, name))
+    .filter((file) => fs.existsSync(file))
+    .map((file) => fs.readFileSync(file, 'utf8'))
+    .join('\n')
   return parseTerms(fileText, process.env.UPFLOW_CONFIDENTIAL_TERMS)
 }
 
