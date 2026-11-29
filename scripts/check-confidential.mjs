@@ -53,7 +53,7 @@ function escapeRegExp(s) {
 }
 
 /**
- * 英数字の語は前後が英数字でないときだけ一致させる (`iris` が `irises` に当たらない)。
+ * 英数字の語は前後が英数字でないときだけ一致させる (`acme` が `acmecorp` に当たらない)。
  * 日本語を含む語は部分一致。大文字小文字は区別しない。
  * @param {string} term
  */
