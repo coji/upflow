@@ -11,8 +11,9 @@
  *
  * golden.json が必要。先に judge.ts を実行すること。
  */
-import { GoogleGenAI } from '@google/genai'
+import type { GoogleGenAI } from '@google/genai'
 import 'dotenv/config'
+import { createGeminiClient } from '~/batch/lib/gemini-client'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -271,7 +272,7 @@ async function main() {
     }
   }
 
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
 
   const predictions: { golden: string; predicted: string; key: string }[] = []
   const disagreements: EvalResult['disagreements'] = []

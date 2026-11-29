@@ -25,6 +25,7 @@
  */
 import { type GoogleGenAI, JobState } from '@google/genai'
 import 'dotenv/config'
+import { createGeminiClient } from '~/batch/lib/gemini-client'
 import fs from 'node:fs'
 import {
   BATCH_JOB_PATH,
@@ -296,8 +297,7 @@ async function main() {
     }
   }
 
-  const { GoogleGenAI } = await import('@google/genai')
-  const ai = new GoogleGenAI({ apiKey })
+  const ai = createGeminiClient(apiKey)
 
   // --status: show job state and exit
   if (statusMode) {
