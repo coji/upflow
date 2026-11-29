@@ -15,6 +15,7 @@ CLAUDE.md は **「全タスクに普遍的に適用される指示」** だけ�
 ## 一覧
 
 - [confidentiality.md](./confidentiality.md) — 顧客情報・機密データの扱い (NDA 配慮)
+- [production-access.md](./production-access.md) — クラウドセッションから本番データを読み書きする手順とルール
 
 ## CLAUDE.md からの参照方法
 
