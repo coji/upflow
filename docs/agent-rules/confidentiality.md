@@ -67,7 +67,9 @@ upflow は複数の顧客テナントの実データを扱う。NDA があるた
    - lefthook の pre-commit (追加された行) と commit-msg で動く
    - Claude Code の PreToolUse hook (`.claude/settings.json`) で、GitHub の MCP tool の入力 (PR 本文・issue・コメント・ファイル) と、`git commit` / `git push` / `gh pr|issue|api` の Bash を検査する
    - 組み込みのパターンで、実テナントの DB ファイル名・Fly の snapshot ID・Fly のトークンを止める
-   - 顧客名・テナント slug は **リポジトリの外** のリストで止める。ローカルは `.confidential-terms.local` (gitignore 済み、1 行 1 語)、クラウド環境は環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (カンマか改行区切り)。リストの語をリポジトリに書いてはいけない
+   - 顧客名・テナント slug・組織 ID・GitHub の org 名は **リポジトリの外** のリストで止める。リストの語をリポジトリに書いてはいけない
+     - **自動**: Claude Code の SessionStart hook が `scripts/fetch-confidential-terms.mjs` を呼び、`FLY_API_TOKEN` があれば本番 DB から読み取り専用で取って `.confidential-terms.cache.local` (gitignore 済み) に書く。seed にある組織 (開発用と自社) は除く。トークンがない環境や取得に失敗したときは何もしない。取った語は出力しない
+     - **手動 (任意)**: 本番にない語を足すときは `.confidential-terms.local` (1 行 1 語) か環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (カンマか改行区切り)。自動のリストと合わせて使う
 
 仕組みは綴りの揺れや言い換え、数値は止められない。数値は 1 の意識で防ぐ。
 
@@ -78,7 +80,7 @@ upflow は複数の顧客テナントの実データを扱う。NDA があるた
 1. **即修正**: docs / PR description / commit message を抽象化版に書き換える
 2. **コミット履歴に残った場合の判断**: PR description / docs ファイルの修正が最優先。コミットメッセージの履歴 rewrite (force-push) は破壊的なのでユーザー確認の上で実施
 3. **再発防止**: auto memory に失敗事例として記録 (`feedback_nda_<context>.md`)。同じ文脈で次回トリガーされる
-4. **物理防御の更新**: `.confidential-terms.local` と環境変数 `UPFLOW_CONFIDENTIAL_TERMS` に該当語を追加する
+4. **物理防御の更新**: 本番の組織に由来する語は自動で入る。それ以外の語なら `.confidential-terms.local` に足す
 5. **issue / PR 本文を直したとき**: GitHub は編集前の版を編集履歴として誰でも見られる形で残す。リポジトリの owner が編集履歴から該当の版を削除する
 
 ## 参考
