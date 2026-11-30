@@ -213,10 +213,7 @@ export default function OrganizationIndex({
               format={(d) => `${d >= 0 ? '+' : ''}${d}`}
             />
           </StatCard>
-          <StatCard
-            value={median !== null ? formatDuration(median) : '–'}
-            label="Median Time to Merge"
-          >
+          <StatCard value={formatDuration(median)} label="Median Time to Merge">
             {median !== null && (
               <DiffBadge
                 value={median}

@@ -1,3 +1,7 @@
+import {
+  formatDuration,
+  formatSignedDuration,
+} from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import { AuthorBadge } from '~/app/components/author-badge'
 import { Badge } from '~/app/components/ui/badge'
@@ -23,13 +27,7 @@ import type {
   MetricMode,
 } from '../+functions/aggregate'
 import { CompositionBar } from './composition-bar'
-import {
-  STAGE_COLOR_VAR,
-  STAGE_LABEL,
-  formatDays,
-  formatSignedDays,
-  formatSignedPct,
-} from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL, formatSignedPct } from './stage-config'
 
 interface ByAuthorTableProps {
   rows: AuthorRow[]
@@ -82,13 +80,13 @@ export function ByAuthorTable({ rows, mode }: ByAuthorTableProps) {
                       <CompositionBar composition={row.composition} />
                     </TableCell>
                     <TableCell className="text-right font-semibold tabular-nums">
-                      {formatDays(row.total)}
+                      {formatDuration(row.total)}
                     </TableCell>
                     <TableCell>
                       <MainDriverPill driver={row.mainDriver} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {formatDays(row.reviewP75)}
+                      {formatDuration(row.reviewP75)}
                     </TableCell>
                     <TableCell className="text-right">
                       <DeltaText delta={row.changeVsPrev} />
@@ -139,7 +137,7 @@ function DeltaText({ delta }: { delta: CycleTimeDelta }) {
       )}
     >
       <Icon className="size-3" />
-      <span>{formatSignedDays(delta.diff)}</span>
+      <span>{formatSignedDuration(delta.diff)}</span>
       {delta.pct !== null && (
         <span className="text-muted-foreground">
           ({formatSignedPct(delta.pct)})

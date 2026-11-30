@@ -145,11 +145,7 @@ export function createColumns(
       ),
       cell: ({ row }) => (
         <HStack>
-          <div>
-            {row.original.createAndMergeDiff != null
-              ? formatDuration(row.original.createAndMergeDiff)
-              : null}
-          </div>
+          <div>{formatDuration(row.original.createAndMergeDiff)}</div>
           {!row.original.achievement && (
             <Badge variant="destructive">Over</Badge>
           )}

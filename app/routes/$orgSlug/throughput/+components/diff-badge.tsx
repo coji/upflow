@@ -11,7 +11,6 @@ export function DiffBadge({
   prevValue: number | null
   format?: (diff: number) => string
   invertColor?: boolean
-  /** Smallest step the formatted value can show; smaller changes are hidden. */
   precision?: number
 }) {
   if (prevValue === null) return null

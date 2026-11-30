@@ -30,7 +30,9 @@ describe('formatDuration', () => {
     expect(formatDuration(days)).toBe(expected)
   })
 
-  test('non-finite values render as a dash', () => {
+  test('missing or non-finite values render as a dash', () => {
+    expect(formatDuration(null)).toBe('—')
+    expect(formatDuration(undefined)).toBe('—')
     expect(formatDuration(Number.NaN)).toBe('—')
     expect(formatDuration(Number.POSITIVE_INFINITY)).toBe('—')
   })
@@ -52,6 +54,7 @@ describe('formatSignedDuration', () => {
     expect(formatSignedDuration(-2 * HOUR)).toBe('-2.0h')
     expect(formatSignedDuration(0)).toBe('0m')
     expect(formatSignedDuration(0.2 * MIN)).toBe('0m')
+    expect(formatSignedDuration(null)).toBe('—')
   })
 })
 

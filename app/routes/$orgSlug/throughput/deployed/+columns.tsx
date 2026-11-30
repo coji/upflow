@@ -155,11 +155,7 @@ export function createColumns(
       ),
       cell: ({ row }) => (
         <HStack>
-          <div>
-            {row.original.createAndDeployDiff != null
-              ? formatDuration(row.original.createAndDeployDiff)
-              : null}
-          </div>
+          <div>{formatDuration(row.original.createAndDeployDiff)}</div>
           {!row.original.achievement && (
             <Badge variant="destructive">Over</Badge>
           )}

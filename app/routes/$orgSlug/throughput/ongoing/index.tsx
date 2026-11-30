@@ -138,10 +138,7 @@ export default function OngoingPage({
       >
         <div className="grid grid-cols-2 gap-4">
           <StatCard value={pullRequests.length} label="Ongoing" />
-          <StatCard
-            value={median !== null ? formatDuration(median) : '–'}
-            label="Median Age"
-          />
+          <StatCard value={formatDuration(median)} label="Median Age" />
         </div>
       </AppDataTable>
     </Stack>

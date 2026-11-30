@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import { ChevronRightIcon } from 'lucide-react'
 import { AuthorBadge } from '~/app/components/author-badge'
 import { ExternalLink } from '~/app/components/external-link'
@@ -22,7 +23,7 @@ import dayjs from '~/app/libs/dayjs'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
 import type { LongestPrRow } from '../+functions/aggregate'
 import { CompositionBar, compositionFromStageTimes } from './composition-bar'
-import { STAGE_COLOR_VAR, STAGE_LABEL, formatDays } from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 
 interface LongestPrsTableProps {
   rows: LongestPrRow[]
@@ -112,7 +113,7 @@ export function LongestPrsTable({ rows }: LongestPrsTableProps) {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right font-semibold tabular-nums">
-                      {formatDays(row.totalTime)}
+                      {formatDuration(row.totalTime)}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm tabular-nums">
                       {dayjs.utc(row.mergedAt).tz(timezone).format('MMM D')}

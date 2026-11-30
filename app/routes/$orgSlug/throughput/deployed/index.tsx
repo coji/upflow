@@ -214,7 +214,7 @@ export default function DeployedPage({
             />
           </StatCard>
           <StatCard
-            value={median !== null ? formatDuration(median) : '–'}
+            value={formatDuration(median)}
             label="Median Time to Deploy"
           >
             {median !== null && (
