@@ -1,3 +1,4 @@
+import { formatDuration, formatDurationTick } from '~/app/libs/format-duration'
 import {
   Bar,
   CartesianGrid,
@@ -24,7 +25,7 @@ import {
   ChartTooltipContent,
 } from '~/app/components/ui/chart'
 import type { MetricMode, WeeklyTrendPoint } from '../+functions/aggregate'
-import { STAGE_COLOR_VAR, STAGE_LABEL, formatDays } from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 
 const chartConfig = {
   coding: { label: STAGE_LABEL.coding, color: STAGE_COLOR_VAR.coding },
@@ -99,7 +100,7 @@ export function WeeklyTrendChart({
             />
             <YAxis
               yAxisId="left"
-              tickFormatter={(v: number) => `${v.toFixed(0)}d`}
+              tickFormatter={formatDurationTick}
               width={40}
             />
             <YAxis
@@ -132,7 +133,7 @@ export function WeeklyTrendChart({
                       ? '—'
                       : name === 'prCount'
                         ? `${numeric}`
-                        : formatDays(numeric)
+                        : formatDuration(numeric)
                     return (
                       <div className="flex flex-1 justify-between gap-4">
                         <span className="text-muted-foreground">{label}</span>

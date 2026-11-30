@@ -1,3 +1,4 @@
+import { formatDurationFromHours } from '~/app/libs/format-duration'
 import { useState } from 'react'
 import {
   Bar,
@@ -33,12 +34,6 @@ const chartConfig = {
     color: 'var(--color-chart-1)',
   },
 } satisfies ChartConfig
-
-function formatHours(h: number): string {
-  if (h < 1) return `${(h * 60).toFixed(0)}m`
-  if (h < 24) return `${h.toFixed(1)}h`
-  return `${(h / 24).toFixed(1)}d`
-}
 
 function getBarColor(label: string): string {
   if (label === 'WIP 0-1') return 'var(--color-chart-2)'
@@ -104,11 +99,13 @@ export function WipCycleChart({
           <BarChart data={groups}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" />
-            <YAxis tickFormatter={(v: number) => formatHours(v)} />
+            <YAxis tickFormatter={(v: number) => formatDurationFromHours(v)} />
             <ChartTooltip
               content={
                 <ChartTooltipContent
-                  formatter={(value) => formatHours(value as number)}
+                  formatter={(value) =>
+                    formatDurationFromHours(value as number)
+                  }
                 />
               }
             />
@@ -124,7 +121,7 @@ export function WipCycleChart({
               <LabelList
                 dataKey="medianHours"
                 position="top"
-                formatter={(v) => formatHours(Number(v))}
+                formatter={(v) => formatDurationFromHours(Number(v))}
               />
             </Bar>
           </BarChart>

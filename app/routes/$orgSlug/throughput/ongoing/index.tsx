@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { AppDataTable } from '~/app/components'
@@ -137,10 +138,7 @@ export default function OngoingPage({
       >
         <div className="grid grid-cols-2 gap-4">
           <StatCard value={pullRequests.length} label="Ongoing" />
-          <StatCard
-            value={median !== null ? `${median.toFixed(1)}d` : '–'}
-            label="Median Age"
-          />
+          <StatCard value={formatDuration(median)} label="Median Age" />
         </div>
       </AppDataTable>
     </Stack>

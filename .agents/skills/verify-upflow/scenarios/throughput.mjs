@@ -18,7 +18,7 @@ export default async ({ page, expect, capture }) => {
     page.getByRole('heading', { name: 'Merged', level: 1 }),
   ).toBeVisible()
   const week = page.getByRole('button', {
-    name: /^\d{2}\/\d{2} – \d{2}\/\d{2}$/,
+    name: /^\d{1,2}\/\d{1,2} – \d{1,2}\/\d{1,2}$/,
   })
   const thisWeek = await week.textContent()
   await capture('merged-this-week')

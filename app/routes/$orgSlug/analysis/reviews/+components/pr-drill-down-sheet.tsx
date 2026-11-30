@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import { ExternalLinkIcon } from 'lucide-react'
 import { ExternalLink } from '~/app/components/external-link'
 import { SizeBadge } from '~/app/components/size-badge'
@@ -25,12 +26,6 @@ export interface DrillDownPR {
   size?: string | null
   complexityReason?: string | null
   riskAreas?: string | null
-}
-
-function formatHours(h: number): string {
-  if (h < 1) return `${(h * 60).toFixed(0)}m`
-  if (h < 24) return `${h.toFixed(1)}h`
-  return `${(h / 24).toFixed(1)}d`
 }
 
 interface PRDrillDownSheetProps {
@@ -88,7 +83,7 @@ export function PRDrillDownSheet({
                   <div className="ml-auto flex items-center gap-2">
                     {pr.reviewTime != null && pr.reviewTime > 0 && (
                       <span className="text-muted-foreground text-xs">
-                        {formatHours(pr.reviewTime * 24)}
+                        {formatDuration(pr.reviewTime)}
                       </span>
                     )}
                     <HidePRsByTitleMenu title={pr.title} />

@@ -2,14 +2,9 @@
  * チャート用の集計ロジック（client/server 共用）
  * clientLoader で呼び出し、集計済みデータをチャートコンポーネントに渡す。
  */
+import { formatDurationFromHours } from '~/app/libs/format-duration'
 import { getPRComplexity, type PRSizeLabel } from '~/app/libs/pr-classify'
 import { median } from '~/app/libs/stats'
-
-function formatHours(h: number): string {
-  if (h < 1) return `${(h * 60).toFixed(0)}m`
-  if (h < 24) return `${h.toFixed(1)}h`
-  return `${(h / 24).toFixed(1)}d`
-}
 
 // --- B. WIP vs Review Time ---
 
@@ -139,7 +134,7 @@ export function aggregateWipCycle(
   let insight: string | null = null
   if (lowMedian && highMedian && lowMedian > 0) {
     const ratio = (highMedian / lowMedian).toFixed(1)
-    insight = `Median review time: ${formatHours(lowMedian)} at WIP 0-1 → ${formatHours(highMedian)} at WIP 3+ (${ratio}x)`
+    insight = `Median review time: ${formatDurationFromHours(lowMedian)} at WIP 0-1 → ${formatDurationFromHours(highMedian)} at WIP 3+ (${ratio}x)`
   }
 
   return { groups, insight }
@@ -330,7 +325,7 @@ export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
 
   let insight: string | null = null
   if (total > 0 && xsSMedian !== null) {
-    insight = `${xsSPct}% of PRs are XS/S (${xsS} PRs), with a median review time of ${formatHours(xsSMedian)}. Auto-merging these would cut review load substantially.`
+    insight = `${xsSPct}% of PRs are XS/S (${xsS} PRs), with a median review time of ${formatDurationFromHours(xsSMedian)}. Auto-merging these would cut review load substantially.`
   }
 
   return { countData, timeData, insight }

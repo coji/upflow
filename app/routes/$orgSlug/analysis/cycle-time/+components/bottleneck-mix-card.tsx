@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import {
   Card,
   CardContent,
@@ -6,7 +7,7 @@ import {
   CardTitle,
 } from '~/app/components/ui/card'
 import type { BottleneckMix, MetricMode } from '../+functions/aggregate'
-import { STAGE_COLOR_VAR, STAGE_LABEL, formatDays } from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 
 interface BottleneckMixCardProps {
   mix: BottleneckMix
@@ -56,7 +57,7 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
                       {(s.ratio * 100).toFixed(0)}%
                     </span>
                     <span className="text-muted-foreground text-xs">
-                      {STAGE_LABEL[s.stage]} · {formatDays(s.value)}
+                      {STAGE_LABEL[s.stage]} · {formatDuration(s.value)}
                     </span>
                   </div>
                 </li>

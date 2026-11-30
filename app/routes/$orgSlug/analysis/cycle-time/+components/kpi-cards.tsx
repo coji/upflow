@@ -1,3 +1,7 @@
+import {
+  formatDuration,
+  formatSignedDuration,
+} from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import {
   Card,
@@ -12,7 +16,7 @@ import type {
   CycleTimeKpi,
   MetricMode,
 } from '../+functions/aggregate'
-import { formatDays, formatSignedDays, formatSignedPct } from './stage-config'
+import { formatSignedPct } from './stage-config'
 
 interface KpiCardsProps {
   kpi: CycleTimeKpi
@@ -26,7 +30,7 @@ export function KpiCards({ kpi, mode, periodLabel }: KpiCardsProps) {
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <KpiCard
         label={totalLabel}
-        value={formatDays(kpi.total)}
+        value={formatDuration(kpi.total)}
         delta={kpi.totalDelta}
         deltaInversed
         periodLabel={periodLabel}
@@ -40,7 +44,7 @@ export function KpiCards({ kpi, mode, periodLabel }: KpiCardsProps) {
       />
       <KpiCard
         label={mode === 'median' ? 'Review (median)' : 'Review (avg)'}
-        value={formatDays(kpi.review)}
+        value={formatDuration(kpi.review)}
         delta={kpi.reviewDelta}
         deltaInversed
         periodLabel={periodLabel}
@@ -116,7 +120,7 @@ function DeltaBadge({
 
   const diffText = countMode
     ? `${delta.diff > 0 ? '+' : ''}${delta.diff.toFixed(0)}`
-    : formatSignedDays(delta.diff)
+    : formatSignedDuration(delta.diff)
   const pctText = formatSignedPct(delta.pct)
 
   return (
