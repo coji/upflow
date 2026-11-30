@@ -1,3 +1,4 @@
+import { formatDurationTick } from '~/app/libs/format-duration'
 import {
   Bar,
   CartesianGrid,
@@ -99,7 +100,7 @@ export function WeeklyTrendChart({
             />
             <YAxis
               yAxisId="left"
-              tickFormatter={(v: number) => `${v.toFixed(0)}d`}
+              tickFormatter={formatDurationTick}
               width={40}
             />
             <YAxis

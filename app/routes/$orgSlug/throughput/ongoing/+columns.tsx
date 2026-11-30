@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { AppSortableHeader } from '~/app/components'
@@ -130,8 +131,7 @@ export function createColumns(
       accessorFn: ({ createAndNowDiff }) => createAndNowDiff,
       cell: ({ row }) => (
         <span className="whitespace-nowrap">
-          {row.original.createAndNowDiff.toFixed(1)}
-          <small>d</small>
+          {formatDuration(row.original.createAndNowDiff)}
         </span>
       ),
       enableHiding: false,

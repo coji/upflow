@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { AppSortableHeader } from '~/app/components'
@@ -144,7 +145,11 @@ export function createColumns(
       ),
       cell: ({ row }) => (
         <HStack>
-          <div>{row.original.createAndMergeDiff?.toFixed(1)}d</div>
+          <div>
+            {row.original.createAndMergeDiff != null
+              ? formatDuration(row.original.createAndMergeDiff)
+              : null}
+          </div>
           {!row.original.achievement && (
             <Badge variant="destructive">Over</Badge>
           )}

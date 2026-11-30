@@ -1,3 +1,8 @@
+import {
+  DURATION_DISPLAY_PRECISION_DAYS,
+  formatDuration,
+  formatSignedDuration,
+} from '~/app/libs/format-duration'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { AppDataTable } from '~/app/components'
@@ -209,14 +214,15 @@ export default function OrganizationIndex({
             />
           </StatCard>
           <StatCard
-            value={median !== null ? `${median.toFixed(1)}d` : '–'}
+            value={median !== null ? formatDuration(median) : '–'}
             label="Median Time to Merge"
           >
             {median !== null && (
               <DiffBadge
                 value={median}
                 prevValue={prev.median}
-                format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}d`}
+                format={formatSignedDuration}
+                precision={DURATION_DISPLAY_PRECISION_DAYS}
                 invertColor
               />
             )}
@@ -232,7 +238,7 @@ export default function OrganizationIndex({
             />
             <div className="text-muted-foreground/70 text-xs">
               Goal {'< '}
-              {objective.toFixed(1)}d
+              {formatDuration(objective)}
             </div>
           </StatCard>
         </div>

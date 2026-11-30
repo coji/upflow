@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import holiday_jp from '@holiday-jp/holiday_jp'
 import { useMemo } from 'react'
 import { href, Link, useSearchParams } from 'react-router'
@@ -623,7 +624,9 @@ export default function MemberWeeklyPage({
               url={pr.url}
               complexity={pr.complexity}
               date={dayjs.utc(pr.mergedAt).tz(timezone).format('M/D HH:mm')}
-              extra={pr.totalTime ? `${pr.totalTime.toFixed(1)}d` : undefined}
+              extra={
+                pr.totalTime != null ? formatDuration(pr.totalTime) : undefined
+              }
             />
           ))}
         </DetailSection>

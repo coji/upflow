@@ -1,3 +1,4 @@
+import { formatDuration } from '~/app/libs/format-duration'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { average, median, percentile } from '~/app/libs/stats'
@@ -287,20 +288,6 @@ const STAGE_LABEL_NICE: Record<CycleStage, string> = {
   review: 'Review',
 }
 
-/**
- * Insight-friendly duration formatter. Sub-day values fall back to hours or
- * minutes so a 0.05-day delta reads as "1.2h" instead of the misleading
- * "0.0d", and stage values stay comparable across coding / pickup / review.
- */
-function formatDays(d: number): string {
-  if (d === 0) return '0d'
-  const abs = Math.abs(d)
-  if (abs >= 1) return `${d.toFixed(1)}d`
-  const hours = d * 24
-  if (Math.abs(hours) >= 1) return `${hours.toFixed(1)}h`
-  return `${Math.round(d * 24 * 60)}m`
-}
-
 function formatPct(p: number): string {
   const sign = p >= 0 ? '+' : ''
   return `${sign}${(p * 100).toFixed(0)}%`
@@ -345,11 +332,11 @@ export function computeInsights(args: {
       const pctDelta = cur / prv - 1
       if (diff > 0) {
         insights.push(
-          `${stageLabel} time is the main driver (${pctText}). It increased ${formatDays(diff)} (${formatPct(pctDelta)}) vs previous period.`,
+          `${stageLabel} time is the main driver (${pctText}). It increased ${formatDuration(diff)} (${formatPct(pctDelta)}) vs previous period.`,
         )
       } else if (diff < 0) {
         insights.push(
-          `${stageLabel} time is the main driver (${pctText}). It decreased ${formatDays(Math.abs(diff))} (${formatPct(pctDelta)}) but still leads cycle time.`,
+          `${stageLabel} time is the main driver (${pctText}). It decreased ${formatDuration(Math.abs(diff))} (${formatPct(pctDelta)}) but still leads cycle time.`,
         )
       } else {
         insights.push(
@@ -373,7 +360,7 @@ export function computeInsights(args: {
       const pctDelta = cur / prv - 1
       const stageLabel = STAGE_LABEL_NICE[stage]
       insights.push(
-        `${stageLabel} time improved to ${formatDays(cur)} (${formatPct(pctDelta)}) vs previous period.`,
+        `${stageLabel} time improved to ${formatDuration(cur)} (${formatPct(pctDelta)}) vs previous period.`,
       )
       break
     }

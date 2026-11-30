@@ -1,3 +1,4 @@
+import { formatDurationFromHours } from '~/app/libs/format-duration'
 import { useState } from 'react'
 import {
   Bar,
@@ -40,12 +41,6 @@ const timeConfig = {
     color: 'var(--color-chart-3)',
   },
 } satisfies ChartConfig
-
-function formatHours(h: number): string {
-  if (h < 1) return `${(h * 60).toFixed(0)}m`
-  if (h < 24) return `${h.toFixed(1)}h`
-  return `${(h / 24).toFixed(1)}d`
-}
 
 export function PRSizeChart({
   data,
@@ -142,11 +137,15 @@ export function PRSizeChart({
               <BarChart data={timeData}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="size" />
-                <YAxis tickFormatter={(v: number) => formatHours(v)} />
+                <YAxis
+                  tickFormatter={(v: number) => formatDurationFromHours(v)}
+                />
                 <ChartTooltip
                   content={
                     <ChartTooltipContent
-                      formatter={(value) => formatHours(value as number)}
+                      formatter={(value) =>
+                        formatDurationFromHours(value as number)
+                      }
                     />
                   }
                 />
@@ -162,7 +161,7 @@ export function PRSizeChart({
                   <LabelList
                     dataKey="medianHours"
                     position="top"
-                    formatter={(v) => formatHours(Number(v))}
+                    formatter={(v) => formatDurationFromHours(Number(v))}
                   />
                 </Bar>
               </BarChart>
