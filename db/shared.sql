@@ -1,4 +1,3 @@
--- Create "users" table
 CREATE TABLE `users` (
   `id` text NOT NULL,
   `name` text NOT NULL,
@@ -13,9 +12,7 @@ CREATE TABLE `users` (
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
 );
--- Create index "users_email_key" to table: "users"
 CREATE UNIQUE INDEX `users_email_key` ON `users` (`email`);
--- Create "organizations" table
 CREATE TABLE `organizations` (
   `id` text NOT NULL,
   `name` text NOT NULL,
@@ -25,9 +22,7 @@ CREATE TABLE `organizations` (
   `metadata` text NULL,
   PRIMARY KEY (`id`)
 );
--- Create index "organizations_slug_key" to table: "organizations"
 CREATE UNIQUE INDEX `organizations_slug_key` ON `organizations` (`slug`);
--- Create "sessions" table
 CREATE TABLE `sessions` (
   `id` text NOT NULL,
   `expires_at` datetime NOT NULL,
@@ -43,9 +38,7 @@ CREATE TABLE `sessions` (
   PRIMARY KEY (`id`),
   CONSTRAINT `sessions_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "sessions_token_key" to table: "sessions"
 CREATE UNIQUE INDEX `sessions_token_key` ON `sessions` (`token`);
--- Create "accounts" table
 CREATE TABLE `accounts` (
   `id` text NOT NULL,
   `account_id` text NOT NULL,
@@ -63,7 +56,6 @@ CREATE TABLE `accounts` (
   PRIMARY KEY (`id`),
   CONSTRAINT `accounts_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create "verifications" table
 CREATE TABLE `verifications` (
   `id` text NOT NULL,
   `identifier` text NOT NULL,
@@ -73,7 +65,6 @@ CREATE TABLE `verifications` (
   `updated_at` datetime NULL,
   PRIMARY KEY (`id`)
 );
--- Create "members" table
 CREATE TABLE `members` (
   `id` text NOT NULL,
   `organization_id` text NOT NULL,
@@ -84,7 +75,6 @@ CREATE TABLE `members` (
   CONSTRAINT `members_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT `members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create "invitations" table
 CREATE TABLE `invitations` (
   `id` text NOT NULL,
   `organization_id` text NOT NULL,
@@ -100,7 +90,6 @@ CREATE TABLE `invitations` (
   CONSTRAINT `invitations_inviter_id_fkey` FOREIGN KEY (`inviter_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT `invitations_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON UPDATE CASCADE ON DELETE SET NULL
 );
--- Create "teams" table
 CREATE TABLE `teams` (
   `id` text NOT NULL,
   `member_count` integer NOT NULL DEFAULT 0,
@@ -111,9 +100,7 @@ CREATE TABLE `teams` (
   PRIMARY KEY (`id`),
   CONSTRAINT `teams_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "teams_organization_id_idx" to table: "teams"
 CREATE INDEX `teams_organization_id_idx` ON `teams` (`organization_id`);
--- Create "team_members" table
 CREATE TABLE `team_members` (
   `id` text NOT NULL,
   `membership_key` text NULL,
@@ -125,11 +112,8 @@ CREATE TABLE `team_members` (
   CONSTRAINT `team_members_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
 CREATE UNIQUE INDEX `team_members_membership_key_key` ON `team_members` (`membership_key`);
--- Create index "team_members_team_id_idx" to table: "team_members"
 CREATE INDEX `team_members_team_id_idx` ON `team_members` (`team_id`);
--- Create index "team_members_user_id_idx" to table: "team_members"
 CREATE INDEX `team_members_user_id_idx` ON `team_members` (`user_id`);
--- Create "integrations" table
 CREATE TABLE `integrations` (
   `id` text NOT NULL,
   `organization_id` text NOT NULL,
@@ -141,9 +125,7 @@ CREATE TABLE `integrations` (
   PRIMARY KEY (`id`),
   CONSTRAINT `integrations_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "integrations_organization_id_key" to table: "integrations"
 CREATE UNIQUE INDEX `integrations_organization_id_key` ON `integrations` (`organization_id`);
--- Create "github_app_links" table
 CREATE TABLE `github_app_links` (
   `organization_id` text NOT NULL,
   `installation_id` integer NOT NULL,
@@ -159,11 +141,8 @@ CREATE TABLE `github_app_links` (
   PRIMARY KEY (`organization_id`, `installation_id`),
   CONSTRAINT `github_app_links_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "github_app_links_installation_id_key" to table: "github_app_links"
 CREATE UNIQUE INDEX `github_app_links_installation_id_key` ON `github_app_links` (`installation_id`);
--- Create index "github_app_links_github_account_id_idx" to table: "github_app_links"
 CREATE INDEX `github_app_links_github_account_id_idx` ON `github_app_links` (`github_account_id`);
--- Create "github_app_link_events" table (audit log for installation lifecycle events)
 CREATE TABLE `github_app_link_events` (
   `id` integer NOT NULL,
   `organization_id` text NOT NULL,
@@ -175,13 +154,9 @@ CREATE TABLE `github_app_link_events` (
   `created_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   PRIMARY KEY (`id`)
 );
--- Create index "github_app_link_events_org_created_idx" to table: "github_app_link_events"
 CREATE INDEX `github_app_link_events_org_created_idx` ON `github_app_link_events` (`organization_id`, `created_at`);
--- Create index "github_app_link_events_installation_idx" to table: "github_app_link_events"
 CREATE INDEX `github_app_link_events_installation_idx` ON `github_app_link_events` (`installation_id`);
--- Create index "github_app_link_events_event_type_idx" to table: "github_app_link_events"
 CREATE INDEX `github_app_link_events_event_type_idx` ON `github_app_link_events` (`event_type`);
--- Create "github_app_install_states" table (GitHub App install flow nonce)
 CREATE TABLE `github_app_install_states` (
   `id` text NOT NULL,
   `organization_id` text NOT NULL,
@@ -196,9 +171,7 @@ CREATE TABLE `github_app_install_states` (
   PRIMARY KEY (`id`),
   CONSTRAINT `github_app_install_states_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "github_app_install_states_nonce_key" to table: "github_app_install_states"
 CREATE UNIQUE INDEX `github_app_install_states_nonce_key` ON `github_app_install_states` (`nonce`);
--- Create "bootstrap_markers" table (one-time application bootstrap actions)
 CREATE TABLE `bootstrap_markers` (
   `key` text NOT NULL,
   `created_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),

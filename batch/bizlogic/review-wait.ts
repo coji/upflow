@@ -6,8 +6,6 @@ import type {
   ShapedTimelineItem,
 } from '~/batch/github/model'
 
-// --- Types ---
-
 interface NormalizedTimelineEvent {
   type: string
   createdAt: string
@@ -19,8 +17,6 @@ export interface ReviewWaitResult {
   pickupTimeDays: number | null
 }
 
-// --- Eligibility ---
-
 export function isEligibleReviewer(props: {
   login: string | null
   actorType: ReviewerType | null
@@ -29,15 +25,12 @@ export function isEligibleReviewer(props: {
 }): boolean {
   const login = props.login?.toLowerCase()
   if (!login) return false
-  // null は旧 raw データ（reviewerType 未保存）との後方互換。botLogins で補完する
   if (props.actorType && props.actorType !== 'User') return false
   if (props.authorLogin && login === props.authorLogin.toLowerCase())
     return false
   if (props.botLogins.has(login)) return false
   return true
 }
-
-// --- Timeline normalization ---
 
 const TIMELINE_ORDER: Record<string, number> = {
   ConvertToDraftEvent: 0,
@@ -93,8 +86,6 @@ export function normalizeTimelineEvents(
   )
 }
 
-// --- Initial state ---
-
 export function inferInitialState(
   pr: ShapedGitHubPullRequest,
   normalizedTimeline: NormalizedTimelineEvent[],
@@ -109,8 +100,6 @@ export function inferInitialState(
   if (firstDraftEvent?.type === 'ConvertToDraftEvent') return 'ready'
   return pr.draft ? 'draft' : 'ready'
 }
-
-// --- State machine ---
 
 export function deriveReviewWait(
   pr: ShapedGitHubPullRequest,
@@ -154,12 +143,6 @@ export function deriveReviewWait(
   return { pickupStartedAt, pickupTimeDays: pickupMs / 86_400_000 }
 }
 
-// --- firstReviewedAt ---
-
-/**
- * filterActors 済みの discussions/reviews から最小時刻を取る。
- * PENDING レビューは除外する。
- */
 export function computeFirstReviewedAt(
   discussions: ShapedGitHubReviewComment[],
   reviews: ShapedGitHubReview[],

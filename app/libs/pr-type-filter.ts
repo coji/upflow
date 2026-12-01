@@ -1,10 +1,5 @@
 import { OPTIONAL_PR_TYPES, type OptionalPrType, type PrType } from './pr-type'
 
-/**
- * 集計に含める PR 種別の URL パラメータ (#429)。
- * normal は常に含め、release / template-merge / dependency は
- * `?prTypes=release,dependency` のように明示したときだけ含める。
- */
 export const PR_TYPES_SEARCH_PARAM = 'prTypes'
 
 export function parseIncludedPrTypes(

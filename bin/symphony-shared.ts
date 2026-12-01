@@ -38,31 +38,24 @@ export interface RunOptions {
   streamPrefix?: string
   /**
    * When false, do not buffer stdout/stderr in memory. Returned strings
-   * are empty. Useful for long-running children whose output is large
-   * and only needed live (already streaming via streamPrefix).
-   * Default true for backward compatibility.
+   * are empty.
+   * Default true.
    */
   captureOutput?: boolean
   /**
-   * Invoked once with the live child handle right after spawn. Lets the
-   * caller forward signals (e.g. propagate SIGTERM during shutdown) or
-   * inspect the PID. Errors thrown here are swallowed so they cannot
-   * abort the run.
+   * Invoked once with the live child handle right after spawn. Errors
+   * thrown here are swallowed so they cannot abort the run.
    */
   onChild?: (child: ChildProcess) => void
   /**
    * Invoked once per complete stdout line (newline-terminated; the line
    * passed in does not include the trailing `\n`). A trailing partial
-   * line gets flushed on child close. Used by `bin/symphony-serve.ts`
-   * to surface the takt subprocess's most recent output line on
-   * `/status` for live progress visibility.
+   * line gets flushed on child close.
    */
   onStdoutLine?: (line: string) => void
   /**
    * Environment for the spawned process. When omitted the child
-   * inherits the parent's process.env. Set this to inject values like
-   * issue titles via env vars (`"$ISSUE_TITLE"`) instead of building
-   * shell-quoted arg strings, which is brittle for unicode / quotes.
+   * inherits the parent's process.env.
    */
   env?: NodeJS.ProcessEnv
 }
@@ -81,17 +74,11 @@ export async function run(
     if (opts.onChild) {
       try {
         opts.onChild(child)
-      } catch {
-        // Caller-side bookkeeping shouldn't block the run.
-      }
+      } catch {}
     }
     let stdout = ''
     let stderr = ''
     let lineBuf = ''
-    // Cap the partial-line buffer so a stuck child that never emits a
-    // newline (broken pipe, single mega-line, hung pty) can't grow this
-    // unboundedly inside a long-lived server. 1 MB is generous for any
-    // realistic log line; if we hit it we drop the prefix and start over.
     const LINE_BUF_CAP = 1024 * 1024
     const emitLines = (chunk: string) => {
       if (!opts.onStdoutLine) return
@@ -102,9 +89,7 @@ export async function run(
         lineBuf = lineBuf.slice(nl + 1)
         try {
           opts.onStdoutLine(line)
-        } catch {
-          // Caller-side bookkeeping shouldn't block the run.
-        }
+        } catch {}
         nl = lineBuf.indexOf('\n')
       }
       if (lineBuf.length > LINE_BUF_CAP) {
@@ -124,8 +109,6 @@ export async function run(
     })
     child.on('error', (err) => reject(err))
     child.on('close', (code) => {
-      // Flush any trailing stdout that ended without a final newline so
-      // the very last log line still reaches /status before the job ends.
       if (opts.onStdoutLine && lineBuf.length > 0) {
         try {
           opts.onStdoutLine(lineBuf)
@@ -166,7 +149,6 @@ export async function ghIssueList(label: string): Promise<IssueRef[]> {
     '20',
   ])
   const list = JSON.parse(json) as IssueRef[]
-  // Oldest first — gh issue list doesn't expose --sort; sort client-side.
   return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 }
 
@@ -218,10 +200,6 @@ async function ghComments(issue: number): Promise<{ body: string }[]> {
   return parsed.comments
 }
 
-/**
- * Sum elapsed_ms reported by previous symphony attempt comments. Lets us
- * enforce per-issue budget across attempts without a separate state store.
- */
 export async function usedBudgetMs(issue: number): Promise<number> {
   const comments = await ghComments(issue)
   let total = 0
@@ -247,16 +225,6 @@ export type TaktMetaStatus =
   | 'budget_exceeded'
   | 'preflight_failed'
 
-/**
- * Outcome classification driven by takt's structured judgment markers.
- * The supervise step emits `## Judgment: COMPLETE | FIX | SPEC_REVIEW`
- * (`.takt/facets/output-contracts/supervise-report.md`); the implement
- * and fix steps emit `## Implement: COMPLETED | BLOCKED`
- * (`.takt/facets/output-contracts/implement-report.md`). The implement
- * marker is what disambiguates an "ABORT because the agent declared
- * BLOCKED" (deterministic, surface the Why) from a generic abort
- * (transient, retry).
- */
 export function classifyTakt(args: {
   metaStatus: TaktMetaStatus
   superviseReport: string
@@ -301,11 +269,6 @@ export function classifyTakt(args: {
     metaStatus === 'running' ||
     metaStatus === 'aborted'
   ) {
-    // If the implement/fix step explicitly emitted BLOCKED, that's a
-    // deterministic "human needed" signal — not the same as a generic
-    // aborted-by-judge. Surface the Why so the post-mortem comment
-    // tells the operator what to clarify, instead of just naming the
-    // status code.
     const implementMarker = implementReport
       ? extractImplementJudgment(implementReport)
       : undefined
@@ -323,11 +286,6 @@ export function classifyTakt(args: {
       elapsedMs,
     }
   }
-  // Use takt's own structured judgment marker. The supervise-report
-  // contract (`.takt/facets/output-contracts/supervise-report.md`)
-  // requires `## Judgment: COMPLETE | FIX | SPEC_REVIEW`. Anything else
-  // means we can't trust the report; treat as transient and let a retry
-  // produce a clean one.
   const judgment = superviseReport.match(
     /^##\s*Judgment:\s*(COMPLETE|FIX|SPEC_REVIEW)\b/im,
   )?.[1]
@@ -345,7 +303,6 @@ export function classifyTakt(args: {
       elapsedMs,
     }
   }
-  // FIX / SPEC_REVIEW — capture the Remaining Issues section for context
   const remaining = superviseReport.match(
     /Remaining Issues[^\n]*\n+([\s\S]*?)(\n## |$)/i,
   )
@@ -365,8 +322,6 @@ function extractImplementJudgment(
 }
 
 function extractImplementWhy(report: string): string {
-  // The contract puts the blocker in `## Why (if BLOCKED)`; the parenthetical
-  // is matched by extractMarkdownSection's `[^\n]*` heading-line wildcard.
   return extractMarkdownSection(report, 'Why')
 }
 
@@ -374,30 +329,10 @@ export function elapsedMarker(elapsedMs: number): string {
   return `<!-- symphony:elapsed_ms=${elapsedMs} -->`
 }
 
-/**
- * takt creates one branch per workflow run with this naming pattern.
- * The numeric suffix is takt's own internal id, not stable across
- * runs. We only push branches that match this shape — anything else
- * means we ended up on the wrong branch and should bail rather than
- * accidentally pushing main.
- *
- * The suffix character class is intentionally restrictive: callers
- * interpolate this branch name into bash commands (`git push origin
- * ${branch}`, `gh pr create --head ${branch}`) without quoting, so a
- * git-legal but shell-hostile name like `takt/issue-1-$(touch /evil)`
- * could otherwise execute injection at the spawn site. Limit to the
- * characters takt actually uses (alphanum, dot, dash, underscore).
- */
 export function isValidTaktBranch(branch: string): boolean {
   return /^takt\/issue-\d+-[A-Za-z0-9_.-]+$/.test(branch)
 }
 
-/**
- * Extract the body of a `## <heading>` section from a markdown report.
- * Locate-heading + slice (rather than a single regex with `$`) because
- * `$` under /m matches every line boundary, so a lazy quantifier
- * silently truncates multi-line section bodies at the first newline.
- */
 function extractMarkdownSection(markdown: string, heading: string): string {
   const escaped = heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const headingRe = new RegExp(`^##\\s*${escaped}\\b[^\\n]*\\n+`, 'im')
@@ -408,13 +343,6 @@ function extractMarkdownSection(markdown: string, heading: string): string {
   return (next?.index === undefined ? after : after.slice(0, next.index)).trim()
 }
 
-/**
- * Pull the most informative human-readable string out of a finished
- * subprocess for inclusion in operator-facing error reports. Subprocess
- * exit channels vary: many CLIs write the failure to stderr, some
- * write JSON to stdout, and a few exit non-zero with both empty (e.g.,
- * killed by signal). Try them in priority order.
- */
 export function runError(r: RunResult): string {
   return r.stderr.trim() || r.stdout.trim() || `exit ${r.code}`
 }
@@ -472,9 +400,7 @@ export function sleep(ms: number): Promise<void> {
 }
 
 /**
- * Parse a numeric env var with bounds validation. Returns the fallback
- * (and warns to stderr) when the value is unset, non-numeric, or out of
- * the allowed range. Critical for env vars that drive `setInterval` /
+ * Critical for env vars that drive `setInterval` /
  * `setTimeout` — bare `Number(process.env.X)` returns NaN for malformed
  * input, which Node clamps to 1 ms and turns into a busy loop.
  */
@@ -499,12 +425,6 @@ export function parseFiniteNumberEnv(
   return parsed
 }
 
-/**
- * From a directory, pick the file with the most recent mtime whose name
- * matches `nameMatches`. Returns the absolute path or null when nothing
- * matches / the directory is missing / a transient FS race throws. Used
- * by `readLatestJsonlEvent` to find the active takt session log.
- */
 function pickLatestFile(
   dir: string,
   nameMatches: (name: string) => boolean,
@@ -540,14 +460,6 @@ export interface LatestJsonlEvent {
   timestamp: string | null
 }
 
-/**
- * Tail the most recently modified `<runDir>/logs/*.jsonl` and return the
- * last complete JSON line's `type` + timestamp. Reads at most the trailing
- * 64 KB so it stays cheap even for long sessions; takt embeds the full
- * issue body in some events (notably `workflow_start` and `phase_start`),
- * which can each weigh several KB, so the smaller 4 KB tail used in the
- * first cut would have missed them whenever they happened to be last.
- */
 export function readLatestJsonlEvent(runDir: string): LatestJsonlEvent | null {
   const logsDir = join(runDir, 'logs')
   const latestPath = pickLatestFile(logsDir, (n) => n.endsWith('.jsonl'))

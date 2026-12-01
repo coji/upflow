@@ -49,9 +49,6 @@ export const addRepository = async (
       cb.columns(['integrationId', 'owner', 'repo']).doUpdateSet((eb) => ({
         owner: eb.ref('excluded.owner'),
         repo: eb.ref('excluded.repo'),
-        // Preserve the existing githubInstallationId when the incoming value
-        // is null (e.g. stale POST from token mode). A null overwrite would
-        // break the link between the repository row and its membership.
         githubInstallationId: sql`COALESCE(${eb.ref('excluded.githubInstallationId')}, ${sql.ref('repositories.githubInstallationId')})`,
         releaseDetectionKey: eb.ref('excluded.releaseDetectionKey'),
         releaseDetectionMethod: eb.ref('excluded.releaseDetectionMethod'),
@@ -70,9 +67,6 @@ export const addRepository = async (
         repositoryId: inserted.id,
       })
     } catch (e) {
-      // Repository row is already committed; surface this so callers don't
-      // hide the inconsistency. Crawl-time auto-repair will fix the
-      // membership table on the next pass.
       console.error(
         '[addRepository] failed to upsert repository_installation_membership',
         e,

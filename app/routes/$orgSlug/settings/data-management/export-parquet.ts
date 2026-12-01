@@ -19,7 +19,6 @@ export const loader = async ({ request, context, url }: Route.LoaderArgs) => {
 
   const tmpPath = join(tmpdir(), `upflow-export-${randomUUID()}.parquet`)
 
-  // Stream rows from SQLite → Parquet temp file
   try {
     const rows = iterateExportRows(organization.id, { includeRaw })
     await writeParquetFile(rows, tmpPath, { includeRaw })
@@ -28,7 +27,6 @@ export const loader = async ({ request, context, url }: Route.LoaderArgs) => {
     throw e
   }
 
-  // Stream Parquet file into ZIP (no full-file read into memory)
   const zip = new JSZip()
   zip.file('data.parquet', createReadStream(tmpPath))
   zip.file('DATA_DICTIONARY.md', dataDictionary)
@@ -40,7 +38,6 @@ export const loader = async ({ request, context, url }: Route.LoaderArgs) => {
     zip.generateNodeStream({ type: 'nodebuffer', streamFiles: true }),
   )
 
-  // Clean up temp file when stream terminates (end, error, or destroy)
   let cleaned = false
   const cleanup = () => {
     if (cleaned) return
@@ -51,7 +48,6 @@ export const loader = async ({ request, context, url }: Route.LoaderArgs) => {
   }
   readable.on('close', cleanup)
 
-  // Abort the stream if the client disconnects
   request.signal.addEventListener('abort', () => readable.destroy(), {
     once: true,
   })

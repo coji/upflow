@@ -12,11 +12,6 @@ import {
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * オープンPRの基本情報（Team Stacks の Author 側用）。
- * レビュー状態は getOpenPullRequestReviews / getPendingReviewAssignments を
- * 集約層で合流させて分類する。
- */
 export const getOpenPullRequests = async (
   organizationId: OrganizationId,
   teamId?: string | null,
@@ -59,11 +54,6 @@ export const getOpenPullRequests = async (
     .execute()
 }
 
-/**
- * Review Stacks バナー用に、open PR の unfiltered / filtered 件数 (author ビュー基準)
- * を 1 クエリで返す。SUM(CASE WHEN ...) で filtered 側を同一 scan で集計することで
- * 2 回 count を避ける。
- */
 export const countOpenPullRequests = async (
   organizationId: OrganizationId,
   teamId: string | null | undefined,
@@ -90,9 +80,6 @@ export const countOpenPullRequests = async (
     .executeTakeFirstOrThrow()
 }
 
-/**
- * オープンPRに対する現在のレビュー割り当て（Team Stacks の Reviewer 側用）
- */
 export const getPendingReviewAssignments = async (
   organizationId: OrganizationId,
   teamId?: string | null,

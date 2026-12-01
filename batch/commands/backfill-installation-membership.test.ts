@@ -342,7 +342,6 @@ describe('backfillInstallationMembershipCommand', () => {
   test('re-seeds memberships for repos that already have githubInstallationId but missing memberships', async () => {
     await insertOrg(SINGLE_ORG, 'github_app')
     await insertLink(SINGLE_ORG, 100)
-    // Insert a repo with githubInstallationId already set — so orphans is empty.
     await getTenantDb(SINGLE_ORG)
       .insertInto('repositories')
       .values({
@@ -355,7 +354,6 @@ describe('backfillInstallationMembershipCommand', () => {
         updatedAt: '2026-04-07T00:00:00Z',
       })
       .execute()
-    // memberships table is intentionally empty — previous seed failed.
     fetchInstallationRepositoriesMock.mockResolvedValueOnce([
       { owner: 'octo', name: 'repo-preset' },
     ])
@@ -366,7 +364,6 @@ describe('backfillInstallationMembershipCommand', () => {
       organizationId: SINGLE_ORG,
     })
 
-    // Seed should have been called even though orphans was empty.
     expect(fetchInstallationRepositoriesMock).toHaveBeenCalled()
 
     const memberships = await getTenantDb(SINGLE_ORG)

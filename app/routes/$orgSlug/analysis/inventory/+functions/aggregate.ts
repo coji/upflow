@@ -110,7 +110,6 @@ export function aggregateWeeklyOpenPRInventory(
       const snapshotDayjs = dayjs.utc(snapshotAt)
       for (const row of rows) {
         if (!isOpenAtSnapshot(row, snapshotAt)) continue
-        // unreviewedOnly: skip if PR was already reviewed before this snapshot
         if (
           unreviewedOnly &&
           row.firstReviewedAt !== null &&

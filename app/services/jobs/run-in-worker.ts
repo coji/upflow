@@ -25,10 +25,6 @@ interface RunWorkerOptions {
   onSqliteBusy?: (event: SqliteBusyEvent) => void
 }
 
-/**
- * Run PR analysis in a worker thread to keep the main event loop responsive.
- * The worker opens its own SQLite connection and runs buildPullRequests independently.
- */
 export function runAnalyzeInWorker<T>(
   input: AnalyzeWorkerInput,
   options?: RunWorkerOptions,

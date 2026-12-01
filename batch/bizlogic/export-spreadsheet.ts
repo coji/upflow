@@ -66,7 +66,6 @@ export async function exportPulls(
   const data = [
     header,
     ...pullrequests.map((pr) => {
-      // １行タブ区切り x 改行区切りで全行まとめてペースト
       return Object.values({
         repo: pr.repo,
         number: pr.number,
@@ -81,7 +80,7 @@ export async function exportPulls(
         reviewTime: pr.reviewTime,
         deployTime: pr.deployTime,
         totalTime: pr.totalTime,
-        firstCommitedAt: timeFormatTz(pr.firstCommittedAt, tz), // ISO形式から YYYY-MM-DD HH:mm:ss に変換。TODO: タイムゾーン対応?
+        firstCommitedAt: timeFormatTz(pr.firstCommittedAt, tz),
         pullRequestCreatedAt: timeFormatTz(pr.pullRequestCreatedAt, tz),
         firstReviewedAt: timeFormatTz(pr.firstReviewedAt, tz),
         mergedAt: timeFormatTz(pr.mergedAt, tz),

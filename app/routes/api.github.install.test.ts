@@ -23,7 +23,6 @@ const mockClaim = vi.mocked(claimInstallStateForUser)
 const mockTarget = vi.mocked(getInstallStateTarget)
 const mockSlug = vi.mocked(getGithubAppSlug)
 
-// React Router v8 passes a normalized `url` alongside `request`.
 function loaderArgs(url: string) {
   const request = new Request(url)
   return { request, url: new URL(request.url) } as never

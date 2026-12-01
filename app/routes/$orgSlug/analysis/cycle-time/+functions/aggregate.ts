@@ -5,11 +5,6 @@ import { average, median, percentile } from '~/app/libs/stats'
 
 export type MetricMode = 'median' | 'average'
 
-/**
- * Cycle stages tracked by this dashboard. Deploy is intentionally excluded:
- * the dashboard now bucket-by and total over `mergedAt`, so cycle time is
- * "first commit → merge". Deploy lag is a separate concern (#328 pending).
- */
 export type CycleStage = 'coding' | 'pickup' | 'review'
 
 export const STAGES: readonly CycleStage[] = [
@@ -34,13 +29,6 @@ export interface CycleTimeRawRow {
   reviewTime: number | null
 }
 
-// --- helpers ---
-
-/**
- * Filter raw rows to those merged within the week starting at `weekStart`
- * (Monday) in the given timezone. `weekStart` is the `YYYY-MM-DD` key produced
- * by `computeWeeklyTrend`.
- */
 export function filterRowsByWeek(
   rows: CycleTimeRawRow[],
   weekStart: string,
@@ -68,10 +56,6 @@ const STAGE_KEY: Record<
   review: 'reviewTime',
 }
 
-/**
- * Single O(n) pass that splits rows into the three stage value arrays. Used
- * by every aggregator so we don't scan rows once per stage.
- */
 function partitionStageValues(rows: CycleTimeRawRow[]): StageValues {
   const out: StageValues = { coding: [], pickup: [], review: [] }
   for (const r of rows) {
@@ -93,11 +77,6 @@ function aggregateStages(
   }
 }
 
-/**
- * Per-PR merge-cycle total: `coding + pickup + review` (= first commit → merge).
- * Returns null when every stage is null; otherwise treats null stages as 0
- * so a PR with no review (auto-merged) still contributes a meaningful total.
- */
 function rowMergeTotal(row: CycleTimeRawRow): number | null {
   if (
     row.codingTime === null &&
@@ -131,8 +110,6 @@ function bottleneckStage(row: CycleTimeRawRow): CycleStage | null {
   }
   return best
 }
-
-// --- KPI ---
 
 export interface CycleTimeDelta {
   /** Current value - previous value. null if either side is null. */
@@ -186,8 +163,6 @@ export function computeKpi(
   }
 }
 
-// --- Weekly trend ---
-
 export interface WeeklyTrendPoint {
   weekStart: string
   weekLabel: string
@@ -209,7 +184,6 @@ export function computeWeeklyTrend(
   if (!since.isBefore(until)) return []
 
   const firstMonday = startOfWeekMonday(since)
-  // until is exclusive — the last full day in range is until - 1ms
   const lastMonday = startOfWeekMonday(until.subtract(1, 'millisecond'))
 
   const weekKeys: string[] = []
@@ -242,8 +216,6 @@ export function computeWeeklyTrend(
   })
 }
 
-// --- Bottleneck mix ---
-
 export interface BottleneckMixSlice {
   stage: CycleStage
   value: number
@@ -251,9 +223,7 @@ export interface BottleneckMixSlice {
 }
 
 export interface BottleneckMix {
-  /** Stage value (median/avg days) and share of the sum across stages. */
   slices: BottleneckMixSlice[]
-  /** Sum of stage values. 0 when no data. */
   sum: number
 }
 
@@ -276,8 +246,6 @@ export function computeBottleneckMix(
     sum,
   }
 }
-
-// --- Insights ---
 
 const DOMINANT_THRESHOLD = 0.3
 const STAGE_IMPROVEMENT_THRESHOLD = 0.85
@@ -321,7 +289,6 @@ export function computeInsights(args: {
   const ranked = [...mix.slices].sort((a, b) => b.ratio - a.ratio)
   const dominant = ranked[0]
 
-  // 1. Main driver — whichever stage actually has the largest share.
   if (dominant && dominant.ratio >= DOMINANT_THRESHOLD) {
     const stageLabel = STAGE_LABEL_NICE[dominant.stage]
     const pctText = `${(dominant.ratio * 100).toFixed(0)}%`
@@ -350,7 +317,6 @@ export function computeInsights(args: {
     }
   }
 
-  // 2. Notable improvement on a non-dominant stage (>=15% drop vs prev).
   for (const stage of STAGES) {
     if (dominant && stage === dominant.stage) continue
     const cur = curStages[stage]
@@ -366,9 +332,6 @@ export function computeInsights(args: {
     }
   }
 
-  // 3. Fallback: dominant stage exists but didn't reach the threshold (no
-  // previous data, or below 30%). Report direction vs prev so the panel
-  // isn't empty.
   if (insights.length === 0 && dominant && dominant.ratio > 0) {
     const prevSlice = prevMix.slices.find((s) => s.stage === dominant.stage)
     const direction = directionVsPrev(dominant.value, prevSlice?.value ?? null)
@@ -379,8 +342,6 @@ export function computeInsights(args: {
 
   return insights.slice(0, 3)
 }
-
-// --- By Author ---
 
 export interface StageRatio {
   stage: CycleStage
@@ -407,10 +368,6 @@ export function computeAuthorRows(
   prevRows: CycleTimeRawRow[],
   mode: MetricMode,
 ): AuthorRow[] {
-  // Group by lower-cased login: GitHub treats logins case-insensitively and
-  // the tenant DB joins on `lower(author) = lower(login)`. Without this,
-  // PRs whose author column happens to differ in casing across rows split
-  // the same person into multiple table rows.
   const groupCurrent = new Map<string, CycleTimeRawRow[]>()
   for (const r of rows) {
     const key = r.author.toLowerCase()
@@ -476,8 +433,6 @@ export function computeAuthorRows(
   return out
 }
 
-// --- Longest PRs ---
-
 export interface LongestPrRow {
   repositoryId: string
   repo: string
@@ -493,7 +448,6 @@ export interface LongestPrRow {
   pickupTime: number | null
   reviewTime: number | null
   bottleneck: CycleStage | null
-  /** mergedAt — when the PR closed as merged. */
   mergedAt: string
 }
 

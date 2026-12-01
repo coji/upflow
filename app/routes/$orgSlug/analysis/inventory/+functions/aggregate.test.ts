@@ -178,11 +178,9 @@ describe('aggregateWeeklyOpenPRInventory', () => {
       true,
     )
 
-    // Week of Jun 3 (snapshot Jun 9): PR#1 not yet reviewed → counted, PR#2 counted → total 2
     const week1 = result.weeks.find((w) => w.weekLabel === '06/03')
     expect(week1?.total).toBe(2)
 
-    // Week of Jun 10 (snapshot Jun 16): PR#1 reviewed on Jun 10 ≤ snapshot → excluded, PR#2 counted → total 1
     const week2 = result.weeks.find((w) => w.weekLabel === '06/10')
     expect(week2?.total).toBe(1)
   })

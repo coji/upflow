@@ -89,7 +89,6 @@ describe('batchClassifyPRs error handling', () => {
         delayMs: 0,
       }),
     ).rejects.toThrow(/aborting classification/)
-    // 最初の PR で 1 回だけ呼んで止まる (再試行も、残りの PR もしない)
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 

@@ -1,9 +1,5 @@
 import type { OptionalPrType } from './pr-type'
 
-/**
- * ダッシュボードで PR を非表示にする理由。1 件の PR は、この並びで最初に該当した
- * 「有効な」理由にだけ数える (Draft の release PR を二重に数えないため)。
- */
 export const HIDDEN_PR_REASONS = [
   'release',
   'template-merge',
@@ -24,7 +20,6 @@ export const HIDDEN_PR_REASON_LABELS: Record<HiddenPrReason, string> = {
 
 export interface HiddenPrReasonCount {
   reason: HiddenPrReason
-  /** 非表示にしているか (チェック状態) */
   active: boolean
   /**
    * この理由に該当し、並びで手前にある有効な理由には該当しない PR の数。
@@ -36,6 +31,5 @@ export interface HiddenPrReasonCount {
 
 export interface HiddenPrSummary {
   reasons: HiddenPrReasonCount[]
-  /** active な理由の件数の合計 = 画面から隠れている PR の数 */
   hiddenCount: number
 }

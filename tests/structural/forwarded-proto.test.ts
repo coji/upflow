@@ -2,14 +2,6 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: server.mjs must rebuild the request URL from the Fly
-// proxy's X-Forwarded-Proto. React Router v8 rejects document POSTs whose
-// Origin header doesn't match the server-side request URL ("Bad Request").
-// Fly terminates TLS and forwards plain HTTP, so without this every browser
-// form submission (login included) fails behind the proxy while header-less
-// clients like curl keep working. The URL logic itself is unit-tested in
-// server/forwarded-url.test.ts.
-
 const ROOT = path.resolve(__dirname, '../..')
 
 describe('forwarded proto', () => {

@@ -38,7 +38,6 @@ export const createDefaultOrganizationSetting = async (
   return row
 }
 
-/** Export settings safe to send to the browser (the private key is write-only). */
 export const getExportSettingForDisplay = async (
   organizationId: OrganizationId,
 ) => {

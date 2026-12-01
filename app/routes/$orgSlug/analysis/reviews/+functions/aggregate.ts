@@ -1,12 +1,6 @@
-/**
- * チャート用の集計ロジック（client/server 共用）
- * clientLoader で呼び出し、集計済みデータをチャートコンポーネントに渡す。
- */
 import { formatDurationFromHours } from '~/app/libs/format-duration'
 import { getPRComplexity, type PRSizeLabel } from '~/app/libs/pr-classify'
 import { median } from '~/app/libs/stats'
-
-// --- B. WIP vs Review Time ---
 
 export interface WipRawRow {
   author: string
@@ -45,7 +39,7 @@ function getWipLabel(wipCount: number): string {
   return 'WIP 4+'
 }
 
-export type PRKey = `${string}:${number}` // repositoryId:number
+export type PRKey = `${string}:${number}`
 
 /**
  * author ごとに sweep line で WIP 数を計算する。O(n log n)。
@@ -54,7 +48,6 @@ export type PRKey = `${string}:${number}` // repositoryId:number
 export function computeWipCounts(data: WipRawRow[]): Map<PRKey, number> {
   const result = new Map<PRKey, number>()
 
-  // author ごとにグループ化
   const byAuthor = new Map<string, WipRawRow[]>()
   for (const pr of data) {
     const group = byAuthor.get(pr.author)
@@ -63,8 +56,6 @@ export function computeWipCounts(data: WipRawRow[]): Map<PRKey, number> {
   }
 
   for (const prs of byAuthor.values()) {
-    // イベント列を作る: [timestamp, +1 or -1, PRKey]
-    // +1 = PR 作成（WIP 開始）、-1 = PR マージ（WIP 終了）
     const events: { time: string; delta: number; key: PRKey }[] = []
     for (const pr of prs) {
       const key: PRKey = `${pr.repositoryId}:${pr.number}`
@@ -74,18 +65,15 @@ export function computeWipCounts(data: WipRawRow[]): Map<PRKey, number> {
       }
     }
 
-    // 時刻順にソート。同時刻なら +1（開始）を先に処理
     events.sort((a, b) => {
       const cmp = a.time < b.time ? -1 : a.time > b.time ? 1 : 0
       if (cmp !== 0) return cmp
       return a.delta === b.delta ? 0 : a.delta > b.delta ? -1 : 1
     })
 
-    // sweep: 現在の WIP 数を追跡
     let currentWip = 0
     for (const ev of events) {
       if (ev.delta === +1) {
-        // この PR の作成時点での WIP = 今のカウント（自分を除く）
         result.set(ev.key, currentWip)
         currentWip++
       } else {
@@ -140,9 +128,6 @@ export function aggregateWipCycle(
   return { groups, insight }
 }
 
-/**
- * 各PRにWIPラベルを付与して返す（ドリルダウンフィルタ用）
- */
 export function computeWipLabels(
   data: WipRawRow[],
   wipCounts?: Map<PRKey, number>,
@@ -158,8 +143,6 @@ export function computeWipLabels(
     })
 }
 
-// --- A. Queue Trend (週次キュー長トレンド) ---
-
 export interface QueueHistoryRawRow {
   requestedAt: string
   resolvedAt: string | null
@@ -168,7 +151,7 @@ export interface QueueHistoryRawRow {
 }
 
 export interface WeeklyQueuePoint {
-  weekLabel: string // 'MM/DD'
+  weekLabel: string
   maxQueue: number
   medianQueue: number
 }
@@ -178,10 +161,6 @@ export interface QueueTrendAggregation {
   insight: string | null
 }
 
-/**
- * ある日 D のキュー長を計算:
- * requestedAt <= D かつ (resolvedAt == null || resolvedAt > D) かつ (mergedAt == null || mergedAt > D)
- */
 function computeQueueLengthForDay(
   rows: QueueHistoryRawRow[],
   day: string,
@@ -206,10 +185,8 @@ export function aggregateWeeklyQueueTrend(
   const since = new Date(sinceDate)
   const today = new Date()
 
-  // 各週の月曜日を列挙（sinceDateから今日まで）
   const weekStarts: Date[] = []
   const cursor = new Date(since)
-  // 月曜始まりに揃える
   const dayOfWeek = cursor.getDay()
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek
   cursor.setDate(cursor.getDate() + diffToMonday)
@@ -237,7 +214,6 @@ export function aggregateWeeklyQueueTrend(
     return { weekLabel: label, maxQueue, medianQueue }
   })
 
-  // Insight: 直近4週 vs その前の4週
   let insight: string | null = null
   if (weeks.length >= 8) {
     const recent4 = weeks.slice(-4)
@@ -252,8 +228,6 @@ export function aggregateWeeklyQueueTrend(
 
   return { weeks, insight }
 }
-
-// --- C. PR Size Distribution ---
 
 const SIZE_ORDER: PRSizeLabel[] = ['XS', 'S', 'M', 'L', 'XL', 'Unclassified']
 

@@ -64,8 +64,6 @@ export const UNKNOWN_COLOR: BlockColor = {
   text: 'text-gray-700 dark:text-gray-300',
 }
 
-// Single source for the PR age scale (DESIGN.md: age-fresh … age-abandoned).
-// `chart` mirrors the Tailwind hues for charts that take raw colors.
 export const AGE_THRESHOLDS = [
   {
     maxDays: 1,
@@ -183,7 +181,6 @@ export interface PRReviewerStateEntry {
   submittedAt?: string
 }
 
-/** Popover enrichment from `resources/pr-popover` (and `getPullRequestForPopover`). */
 export interface PRPopoverData {
   number: number
   repo: string
@@ -222,7 +219,6 @@ interface ReviewStatusShape {
   text: string
   shape: string
   legendSwatch: string
-  /** Small icon rendered inside the block (e.g. ✓ for approved) */
   icon?: string
 }
 
@@ -506,8 +502,6 @@ export function PRPopover({
         </div>
       )
     }
-    // Default to skeleton on first paint to keep popover height stable
-    // before fetcher.state flips to 'loading' on the next tick.
     return <PRPopoverSkeleton />
   }
 
@@ -575,7 +569,6 @@ export function PRBlock({
     pr.reviewStatus === 'approved-awaiting-merge' ||
     pr.reviewStatus === 'changes-pending'
   const fillClass = isHollow ? `ring-[2px] ring-inset ${ring} ${bgFaint}` : bg
-  // Draft は色・形状と直交する状態のため、右上の D ドットで識別する
   const draftClass = pr.isDraft ? 'opacity-75' : ''
 
   return (

@@ -150,8 +150,6 @@ export const getClosedPRs = async (
     .execute()
 }
 
-// Returns all review submissions (including multiple rounds on the same PR).
-// Each round is a distinct action for the "what did they do this week" view.
 export const getReviewsSubmitted = async (
   organizationId: OrganizationId,
   login: string,

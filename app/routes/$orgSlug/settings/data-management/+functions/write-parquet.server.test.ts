@@ -49,7 +49,6 @@ function makeRow(overrides: Partial<ExportRow> = {}): ExportRow {
   }
 }
 
-/** Parquet files start with magic bytes "PAR1" */
 const PARQUET_MAGIC = Buffer.from('PAR1')
 
 const tmpFiles: string[] = []
@@ -79,10 +78,8 @@ describe('writeParquetFile', () => {
     await writeParquetFile(rows.values(), outputPath)
 
     const buf = readFileSync(outputPath)
-    // Parquet magic at start and end of file
     expect(buf.subarray(0, 4).equals(PARQUET_MAGIC)).toBe(true)
     expect(buf.subarray(buf.length - 4).equals(PARQUET_MAGIC)).toBe(true)
-    // File should have meaningful content (> 100 bytes)
     expect(buf.length).toBeGreaterThan(100)
   })
 
@@ -105,7 +102,6 @@ describe('writeParquetFile', () => {
     const baseSize = readFileSync(baseOutputPath).length
     const rawSize = readFileSync(outputPath).length
 
-    // Raw version should be larger (has more columns)
     expect(rawSize).toBeGreaterThan(baseSize)
   })
 

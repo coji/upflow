@@ -23,7 +23,6 @@ server.listen(port, () => {
   consola.info(`Hono server listening on port ${port}`)
 })
 
-// Graceful shutdown
 function shutdown() {
   consola.info('Shutting down...')
   server.close()

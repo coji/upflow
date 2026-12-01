@@ -11,13 +11,6 @@ interface ReassignBrokenRepositoriesCommandProps {
   repositoryId?: string
 }
 
-/**
- * Operator command to recover repositories whose canonical
- * `github_installation_id` was lost. Walks every broken repository in the org
- * (or a single one if `repositoryId` is given) and asks
- * {@link reassignBrokenRepository} to assign a new canonical from the
- * membership table.
- */
 export async function reassignBrokenRepositoriesCommand(
   props: ReassignBrokenRepositoriesCommandProps,
 ) {

@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * 本番 DB から機密語 (組織 ID・slug・組織名・GitHub の org 名) を読み取り専用で取り、
- * gitignore 済みの `.confidential-terms.cache.local` に書く。check-confidential.mjs がこれを読む。
- * ルール: docs/agent-rules/confidentiality.md
- *
- * Claude Code の SessionStart hook から呼ぶ。`FLY_API_TOKEN` がない環境
- * (本番に触れない環境) や取得に失敗したときは、何もせずに exit 0 で終わる。
- * 取った語は標準出力にもログにも出さない。
- */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,17 +7,14 @@ import { termRegex } from './check-confidential.mjs'
 
 export const CACHE_FILE = '.confidential-terms.cache.local'
 
-/** 1 行 1 組織: id | slug | name | GitHub の org 名 (カンマ区切り) */
 const QUERY =
   "select o.id, o.slug, o.name, coalesce(group_concat(l.github_org, ','), '') " +
   'from organizations o left join github_app_links l on l.organization_id = o.id ' +
   'group by o.id'
 
 /**
- * sqlite3 の出力 (`|` 区切り) から語を取り出す。slug か名前が seed にある組織
- * (開発用の組織と自社) は、その組織の語をまとめて除く。
- * @param {string} output sqlite3 の出力
- * @param {string} seedText db/seed.ts の中身
+ * @param {string} output
+ * @param {string} seedText
  * @returns {string[]}
  */
 export function extractTerms(output, seedText) {
@@ -45,7 +33,7 @@ export function extractTerms(output, seedText) {
   ].sort()
 }
 
-/** @param {unknown} machines `fly machines list --json` の結果 */
+/** @param {unknown} machines */
 export function pickMachineId(machines) {
   if (!Array.isArray(machines) || machines.length === 0) return undefined
   const started = machines.find((m) => m?.state === 'started')
@@ -96,8 +84,6 @@ if (
 ) {
   try {
     main()
-  } catch {
-    // 本番に届かない・トークンが切れたなどは黙って飛ばす (セッションの開始を止めない)
-  }
+  } catch {}
   process.exit(0)
 }

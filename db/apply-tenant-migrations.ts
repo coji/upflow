@@ -1,8 +1,3 @@
-/**
- * Apply tenant migrations to all tenant DBs.
- * Scans data/ directory for tenant_*.db files and applies Atlas migrations.
- * Skips tenants that already have the latest migration applied.
- */
 import Database from 'better-sqlite3'
 import { consola } from 'consola'
 import { execFileSync } from 'node:child_process'
@@ -27,11 +22,8 @@ function getLatestMigrationVersion(): string | null {
   try {
     const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql'))
     if (files.length === 0) return null
-    // Migration files are named like 20260226112249_initial_tenant.sql or 20260227163239.sql
-    // Sort lexicographically to get the latest version
     files.sort()
     const latest = files[files.length - 1]
-    // Extract version (timestamp prefix before _ or .sql)
     const match = latest.match(/^(\d+)/)
     return match ? match[1] : null
   } catch {
@@ -53,7 +45,6 @@ function isMigrationApplied(dbPath: string, version: string): boolean {
       db.close()
     }
   } catch {
-    // Table doesn't exist or DB is new → needs migration
     return false
   }
 }

@@ -102,7 +102,6 @@ export function buildPRReviewerStatesMap(
 
   for (const r of reviews) {
     const state = r.state as PRReviewerState
-    // GitHub の DISMISSED / PENDING は Popover 表示対象外
     if (!SUBMITTED_REVIEW_STATES.has(state)) continue
     const prKey = `${r.repositoryId}:${r.number}`
     const reviewerKey = r.reviewer.toLowerCase()
@@ -148,7 +147,6 @@ export function classifyPRReviewStatus(
   author: string,
 ): PRReviewStatus {
   if (hasPendingReviewer) return 'in-review'
-  // author 自身のレビュー（COMMENTED 等）はレビューとしてカウントしない
   const authorKey = author.toLowerCase()
   const submitted =
     statesForPR?.filter(
@@ -156,8 +154,6 @@ export function classifyPRReviewStatus(
     ) ?? []
   if (submitted.some((s) => s.state === 'APPROVED'))
     return 'approved-awaiting-merge'
-  // CHANGES_REQUESTED が明示的にある場合のみ changes-pending。
-  // COMMENTED のみは実質未レビュー扱いで unassigned に統合。
   if (submitted.some((s) => s.state === 'CHANGES_REQUESTED'))
     return 'changes-pending'
   return 'unassigned'

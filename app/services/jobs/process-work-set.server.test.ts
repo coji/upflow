@@ -123,7 +123,6 @@ describe('markProcessed', () => {
     await saveRaw(orgId, 'repo-1', 1, '2026-10-01T00:00:00Z')
     const snapshot = await collectProcessWorkSet(orgId, { fullOrg: false })
 
-    // A crawl refetches the PR while process is running.
     await saveRaw(orgId, 'repo-1', 1, '2026-10-02T00:00:00Z')
     await markProcessed(orgId, snapshot)
 

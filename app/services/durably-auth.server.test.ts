@@ -3,7 +3,6 @@ import { describe, expect, test, vi } from 'vitest'
 import type { MemberRole } from '~/app/libs/member-role'
 import { createDurablyAuth } from './durably-auth.server'
 
-// Deps are injected below; avoid loading the real auth/db modules
 vi.mock('~/app/libs/auth.server', () => ({
   getSession: vi.fn(),
   getUserOrganizations: vi.fn(),

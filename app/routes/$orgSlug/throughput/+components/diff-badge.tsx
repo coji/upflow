@@ -14,8 +14,6 @@ export function DiffBadge({
   precision?: number
 }) {
   if (prevValue === null) return null
-  // Round to the displayed precision so a change that shows as "+0.0" is
-  // treated as no change instead of being colored as better or worse.
   const steps = 1 / precision
   const diff = Math.round((value - prevValue) * steps) / steps
   if (diff === 0) return null

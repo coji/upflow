@@ -31,12 +31,6 @@ export default defineConfig(async (configEnv) =>
               name: 'structural',
               setupFiles: ['./tests/setup.ts'],
               include: ['tests/structural/**/*.test.ts'],
-              // ts-morph Project は test ファイル単位で生成されるため、
-              // 複数 fork が同時に initialize すると CPU/メモリ競合で
-              // 30s timeout を超える。issue #399 の supervise が
-              // pnpm validate 中にここで詰まり、takt の stream idle
-              // timeout で abort した。structural のみ fileParallelism を
-              // 切って直列化し、それ以外のテストは並列のままにする。
               fileParallelism: false,
             },
           },

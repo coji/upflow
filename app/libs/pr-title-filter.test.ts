@@ -13,7 +13,6 @@ describe('normalizePattern', () => {
   })
 
   it('NFC-normalizes so combining vs precomposed forms collapse to one key', () => {
-    // 'é' precomposed (U+00E9) vs 'e' + combining acute (U+0065 U+0301)
     const precomposed = 'Caf\u00e9'
     const decomposed = 'Cafe\u0301'
     expect(precomposed).not.toBe(decomposed)

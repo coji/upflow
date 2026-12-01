@@ -11,10 +11,6 @@ import {
 import { cn } from '~/app/libs/utils'
 import type { AppTableFeatures } from '~/app/components/table-features'
 
-/**
- * `HidePRsByTitleMenu` 内で trigger を出すための context。
- * null (provide されない) / null 値の場合はボタン非表示。admin のみ表示する親ページが value を設定する。
- */
 export const PRHideByTitleFilterContext = createContext<
   ((title: string) => void) | null
 >(null)
@@ -50,10 +46,6 @@ export function HidePRsByTitleMenu({
   )
 }
 
-/**
- * TanStack Table の末尾に差し込む「admin 専用 actions 列」を返す。
- * 非 admin には空配列を返すので spread で呼び出し側に負担を残さない。
- */
 export function hidePrActionsColumn<T extends RowData>(
   isAdmin: boolean,
   getTitle: (row: T) => string | null | undefined,

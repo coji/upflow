@@ -135,10 +135,6 @@ describe('computeWipLabels', () => {
   })
 
   test('counts concurrent PRs correctly per author', () => {
-    // alice: PR1 open 01/01-01/10, PR2 open 01/03-01/05, PR3 open 01/04-01/08
-    // PR1 created first → WIP 0 (no other open PRs)
-    // PR2 created 01/03 → WIP 1 (PR1 still open)
-    // PR3 created 01/04 → WIP 2 (PR1 + PR2 still open)
     const data = [
       wipRow({
         number: 1,
@@ -191,7 +187,6 @@ describe('computeWipLabels', () => {
     ]
 
     const result = computeWipLabels(data)
-    // Both should be WIP 0-1 since they are different authors
     expect(result.every((r) => r.wipLabel === 'WIP 0-1')).toBe(true)
   })
 
@@ -217,7 +212,7 @@ describe('computeWipLabels', () => {
     const labels = result.map((r) => [r.number, r.wipLabel])
     expect(labels).toEqual([
       [1, 'WIP 0-1'],
-      [2, 'WIP 0-1'], // PR1 is unmerged but was created before PR2
+      [2, 'WIP 0-1'],
     ])
   })
 
@@ -246,7 +241,6 @@ describe('aggregateWeeklyQueueTrend', () => {
   })
 
   test('computes weekly max and median queue lengths', () => {
-    // Create assignments that overlap: 3 pending on Jan 15-17, 1 resolves on Jan 16
     const data: QueueHistoryRawRow[] = [
       queueRow({
         requestedAt: '2024-01-15T00:00:00Z',
@@ -267,9 +261,7 @@ describe('aggregateWeeklyQueueTrend', () => {
 
     const result = aggregateWeeklyQueueTrend(data, '2024-01-14T00:00:00.000Z')
     expect(result.weeks.length).toBeGreaterThan(0)
-    // At least one week should have max > 0
     expect(result.weeks.some((w) => w.maxQueue > 0)).toBe(true)
-    // Median should be <= max for every week
     for (const w of result.weeks) {
       expect(w.medianQueue).toBeLessThanOrEqual(w.maxQueue)
     }
@@ -286,7 +278,6 @@ describe('aggregateWeeklyQueueTrend', () => {
 
     const result = aggregateWeeklyQueueTrend(data, '2024-01-14T00:00:00.000Z')
     expect(result.weeks.length).toBeGreaterThan(0)
-    // The unresolved item should contribute to queue on every day after requestedAt
     const weeksWithQueue = result.weeks.filter((w) => w.maxQueue > 0)
     expect(weeksWithQueue.length).toBeGreaterThan(0)
   })

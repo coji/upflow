@@ -10,8 +10,6 @@ import type {
 import { buildPullRequests } from '../pullrequest'
 import type { PullRequestLoaders } from '../types'
 
-// --- テストデータ ---
-
 const basePr: ShapedGitHubPullRequest = {
   id: 0,
   organization: 'test-org',
@@ -39,8 +37,6 @@ const basePr: ShapedGitHubPullRequest = {
   files: [],
 }
 
-// テストデータ: PR#1,#2 は develop にマージ → PR#4 で develop → main にリリース
-// これにより推移的リリース検出（PR#2 → develop → main）がテストされる
 const prs: ShapedGitHubPullRequest[] = [
   {
     ...basePr,
@@ -235,8 +231,6 @@ const config = {
   botLogins: new Set<string>(),
 }
 
-// --- テスト ---
-
 describe('buildPullRequests filter', () => {
   test('フィルタなし vs 全PR番号指定 → 結果が一致する', async () => {
     const allNumbers = new Set(prs.map((p) => p.number))
@@ -265,17 +259,14 @@ describe('buildPullRequests filter', () => {
       subset,
     )
 
-    // pulls: サブセット結果と、全件結果から同じPR番号を抽出したものが一致
     const expectedPulls = resultAll.pulls.filter((p) => subset.has(p.number))
     expect(resultSubset.pulls).toEqual(expectedPulls)
 
-    // reviews
     const expectedReviews = resultAll.reviews.filter((r) =>
       subset.has(r.pullRequestNumber),
     )
     expect(resultSubset.reviews).toEqual(expectedReviews)
 
-    // reviewers
     const expectedReviewers = resultAll.reviewers.filter((r) =>
       subset.has(r.pullRequestNumber),
     )
@@ -293,8 +284,6 @@ describe('buildPullRequests filter', () => {
   })
 
   test('リリース検出はフィルタに関係なく全PRから行われる', async () => {
-    // PR 2 (feature/b → develop) は PR 4 (develop → main) 経由で推移的にリリース検出される
-    // フィルタで PR 2 だけ指定しても、PR 4 がルックアップ構築に含まれリリース日が正しく設定される
     const filterJustPr2 = new Set([2])
 
     const resultAll = await buildPullRequests(config, prs, mockLoaders)
@@ -308,14 +297,11 @@ describe('buildPullRequests filter', () => {
     const pr2All = resultAll.pulls.find((p) => p.number === 2)
     const pr2Filtered = resultFiltered.pulls.find((p) => p.number === 2)
 
-    // 推移的リリース検出が実際に動作していることを確認
     expect(pr2All?.releasedAt).toBe('2024-01-08T00:00:00Z')
     expect(pr2Filtered).toEqual(pr2All)
   })
 
   test('リリースPRがフィルタ対象なら同じリリースに乗るfeature PRも解析対象に含める', async () => {
-    // Incremental crawl では release PR だけが更新対象になることがある。
-    // その場合も、同じ releasedAt に解決される feature PR を upsert して releasedAt を補完する。
     const filterJustReleasePr = new Set([4])
 
     const resultAll = await buildPullRequests(config, prs, mockLoaders)
@@ -339,11 +325,8 @@ describe('buildPullRequests filter', () => {
   })
 
   test('reviewer が 0 人の PR でも reviewers エントリが生成される', async () => {
-    // PR#3 は reviewers: [] (basePr デフォルト)
     const result = await buildPullRequests(config, prs, mockLoaders)
 
-    // reviewer が 0 人でも reviewers 配列に PR のエントリがある
-    // → batchReplacePullRequestReviewers で古い reviewer レコードが DELETE される
     const pr3Reviewers = result.reviewers.find((r) => r.pullRequestNumber === 3)
     expect(pr3Reviewers).toBeDefined()
     expect(pr3Reviewers?.reviewers).toEqual([])

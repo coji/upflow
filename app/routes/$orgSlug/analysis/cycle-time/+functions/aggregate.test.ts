@@ -29,32 +29,31 @@ const baseRow = (overrides: Partial<CycleTimeRawRow>): CycleTimeRawRow => ({
 
 describe('computeKpi', () => {
   test('median mode picks median per stage and counts PRs', () => {
-    // Per-PR merge total = coding + pickup + review.
     const rows = [
       baseRow({
         number: 1,
         codingTime: 1,
         pickupTime: 0,
-        reviewTime: 1, // total = 2
+        reviewTime: 1,
       }),
       baseRow({
         number: 2,
         codingTime: 1,
         pickupTime: 2,
-        reviewTime: 3, // total = 6
+        reviewTime: 3,
       }),
       baseRow({
         number: 3,
         codingTime: 1,
         pickupTime: 1,
-        reviewTime: 2, // total = 4
+        reviewTime: 2,
       }),
     ]
     const prevRows = [
-      baseRow({ number: 99, codingTime: 1, pickupTime: 1, reviewTime: 3 }), // total = 5
+      baseRow({ number: 99, codingTime: 1, pickupTime: 1, reviewTime: 3 }),
     ]
     const kpi = computeKpi(rows, prevRows, 'median')
-    expect(kpi.total).toBe(4) // median([2, 6, 4])
+    expect(kpi.total).toBe(4)
     expect(kpi.review).toBe(2)
     expect(kpi.prCount).toBe(3)
     expect(kpi.totalDelta.diff).toBe(-1)
@@ -98,22 +97,19 @@ describe('computeKpi', () => {
       baseRow({ number: 2, codingTime: 1, pickupTime: 1, reviewTime: 1 }),
     ]
     const kpi = computeKpi(rows, [], 'median')
-    expect(kpi.total).toBe(3) // only PR 2 contributes
+    expect(kpi.total).toBe(3)
     expect(kpi.prCount).toBe(2)
   })
 })
 
 describe('computeWeeklyTrend', () => {
   test('buckets PRs by mergedAt week (Monday-start) in given timezone', () => {
-    const since = '2026-03-02T00:00:00.000Z' // Mon
-    const until = '2026-03-23T00:00:00.000Z' // Mon (exclusive end)
+    const since = '2026-03-02T00:00:00.000Z'
+    const until = '2026-03-23T00:00:00.000Z'
     const rows = [
-      // Week 1: 2026-03-02 - 2026-03-08
       baseRow({ number: 1, mergedAt: '2026-03-04T05:00:00.000Z' }),
       baseRow({ number: 2, mergedAt: '2026-03-08T22:00:00.000Z' }),
-      // Week 2: 2026-03-09 - 2026-03-15
       baseRow({ number: 3, mergedAt: '2026-03-12T01:00:00.000Z' }),
-      // Week 3: 2026-03-16 - 2026-03-22 (no PRs)
     ]
     const trend = computeWeeklyTrend(rows, since, until, 'UTC', 'median')
     expect(trend).toHaveLength(3)
@@ -124,7 +120,6 @@ describe('computeWeeklyTrend', () => {
   })
 
   test('week start follows Asia/Tokyo when timezone shifts the day', () => {
-    // 2026-03-01 23:00 UTC = 2026-03-02 08:00 Asia/Tokyo (Mon)
     const since = '2026-03-02T00:00:00.000Z'
     const until = '2026-03-09T00:00:00.000Z'
     const rows = [baseRow({ number: 1, mergedAt: '2026-03-01T23:00:00.000Z' })]
@@ -147,10 +142,6 @@ describe('computeWeeklyTrend', () => {
   })
 
   test('regression: release-branch merge bursts no longer concentrate on one week', () => {
-    // Simulate a monorepo "release branch → main" event: 5 PRs whose
-    // releasedAt would have collided on a single second under the old basis,
-    // but whose mergedAt is spread across two weeks. The chart must show
-    // the spread, not a synthetic spike.
     const rows = [
       baseRow({ number: 1, mergedAt: '2026-03-03T00:00:00.000Z' }),
       baseRow({ number: 2, mergedAt: '2026-03-05T00:00:00.000Z' }),
@@ -174,9 +165,9 @@ describe('computeWeeklyTrend', () => {
 describe('filterRowsByWeek', () => {
   test('keeps only rows whose merge week (Monday-start) matches', () => {
     const rows = [
-      baseRow({ number: 1, mergedAt: '2026-03-04T05:00:00.000Z' }), // wk 03-02
-      baseRow({ number: 2, mergedAt: '2026-03-08T22:00:00.000Z' }), // wk 03-02
-      baseRow({ number: 3, mergedAt: '2026-03-12T01:00:00.000Z' }), // wk 03-09
+      baseRow({ number: 1, mergedAt: '2026-03-04T05:00:00.000Z' }),
+      baseRow({ number: 2, mergedAt: '2026-03-08T22:00:00.000Z' }),
+      baseRow({ number: 3, mergedAt: '2026-03-12T01:00:00.000Z' }),
       baseRow({ number: 4, mergedAt: null }),
     ]
     const out = filterRowsByWeek(rows, '2026-03-02', 'UTC')
@@ -184,7 +175,6 @@ describe('filterRowsByWeek', () => {
   })
 
   test('uses the given timezone to determine the week boundary', () => {
-    // 2026-03-01 23:00 UTC = 2026-03-02 08:00 Asia/Tokyo (Mon)
     const rows = [baseRow({ number: 1, mergedAt: '2026-03-01T23:00:00.000Z' })]
     expect(
       filterRowsByWeek(rows, '2026-03-02', 'Asia/Tokyo').map((r) => r.number),
@@ -232,7 +222,6 @@ describe('computeBottleneckMix', () => {
 
 describe('computeAuthorRows', () => {
   test('groups by author and computes Review p75 and change vs prev', () => {
-    // Per-PR merge total = coding + pickup + review.
     const rows = [
       baseRow({
         author: 'alpha',
@@ -240,7 +229,7 @@ describe('computeAuthorRows', () => {
         number: 1,
         codingTime: 1,
         pickupTime: 0,
-        reviewTime: 1, // total = 2
+        reviewTime: 1,
       }),
       baseRow({
         author: 'alpha',
@@ -248,7 +237,7 @@ describe('computeAuthorRows', () => {
         number: 2,
         codingTime: 1,
         pickupTime: 2,
-        reviewTime: 3, // total = 6
+        reviewTime: 3,
       }),
       baseRow({
         author: 'alpha',
@@ -256,7 +245,7 @@ describe('computeAuthorRows', () => {
         number: 3,
         codingTime: 1,
         pickupTime: 3,
-        reviewTime: 5, // total = 9
+        reviewTime: 5,
       }),
       baseRow({
         author: 'beta',
@@ -264,7 +253,7 @@ describe('computeAuthorRows', () => {
         number: 4,
         codingTime: 1,
         pickupTime: 1,
-        reviewTime: 2, // total = 4
+        reviewTime: 2,
       }),
     ]
     const prev = [
@@ -274,7 +263,7 @@ describe('computeAuthorRows', () => {
         number: 11,
         codingTime: 2,
         pickupTime: 4,
-        reviewTime: 4, // total = 10
+        reviewTime: 4,
       }),
     ]
     const out = computeAuthorRows(rows, prev, 'median')
@@ -282,7 +271,7 @@ describe('computeAuthorRows', () => {
 
     const alpha = out.find((a) => a.author === 'alpha')
     expect(alpha?.prCount).toBe(3)
-    expect(alpha?.total).toBe(6) // median([2, 6, 9])
+    expect(alpha?.total).toBe(6)
     expect(alpha?.reviewP75).toBeCloseTo(4)
     expect(alpha?.changeVsPrev.diff).toBe(-4)
     expect(alpha?.composition.reduce((s, c) => s + c.ratio, 0)).toBeCloseTo(1)
@@ -361,11 +350,8 @@ describe('computeAuthorRows', () => {
     const out = computeAuthorRows(rows, prev, 'median')
     expect(out).toHaveLength(1)
     expect(out[0].prCount).toBe(3)
-    // First-row casing is preserved for the canonical login.
     expect(out[0].author.toLowerCase()).toBe('alpha')
     expect(out[0].author).toBe('Alpha')
-    // Previous-period rows with the same login (different casing) must be
-    // matched and produce a non-null delta.
     expect(out[0].changeVsPrev.diff).not.toBeNull()
   })
 })
@@ -373,9 +359,9 @@ describe('computeAuthorRows', () => {
 describe('computeLongestPrs', () => {
   test('sorts by merge total desc and keeps limit', () => {
     const rows = [
-      baseRow({ number: 1, codingTime: 1, pickupTime: 1, reviewTime: 3 }), // total = 5
-      baseRow({ number: 2, codingTime: 4, pickupTime: 4, reviewTime: 4 }), // total = 12
-      baseRow({ number: 3, codingTime: 2, pickupTime: 3, reviewTime: 3 }), // total = 8
+      baseRow({ number: 1, codingTime: 1, pickupTime: 1, reviewTime: 3 }),
+      baseRow({ number: 2, codingTime: 4, pickupTime: 4, reviewTime: 4 }),
+      baseRow({ number: 3, codingTime: 2, pickupTime: 3, reviewTime: 3 }),
     ]
     const out = computeLongestPrs(rows, 2)
     expect(out.map((r) => r.number)).toEqual([2, 3])
@@ -500,7 +486,6 @@ describe('computeInsights', () => {
   })
 
   test('main driver follows the actual largest stage (not hardcoded review)', () => {
-    // Pickup is dominant. The first insight must be about Pickup, not Review.
     const rows = [
       baseRow({
         number: 1,
@@ -533,8 +518,6 @@ describe('computeInsights', () => {
   })
 
   test('improvement insight only fires for non-dominant stages', () => {
-    // Pickup is dominant AND improved. Improvement message must not appear
-    // separately — the dominant insight already speaks to the change.
     const rows = [
       baseRow({
         number: 1,

@@ -145,8 +145,6 @@ export async function verifyUserCanManageGithubInstallation(
           : 'GitHub could not verify organization ownership. An organization owner must approve the GitHub App’s pending organization Members (read) permission under GitHub Settings → Installed GitHub Apps, then retry.',
       )
     }
-    // Network failures and GitHub 5xx responses are operational failures, not
-    // proof that the user lacks permission. Preserve them for retry/monitoring.
     throw error
   }
 }
@@ -274,9 +272,6 @@ export async function completeGithubAppSetup(input: {
       )
     })
   } catch (error) {
-    // The installation id is globally unique. A second organization can race
-    // past the pre-insert lookup; translate the losing unique-index failure to
-    // the same domain conflict returned by the non-racing path.
     const isUniqueConstraint =
       typeof error === 'object' &&
       error !== null &&
@@ -301,8 +296,6 @@ export async function completeGithubAppSetup(input: {
     throw error
   }
 
-  // Membership initialization is deliberately best-effort. The shared link is
-  // already durable; a later crawl repairs rows left uninitialized here.
   try {
     const activeLink = await db
       .selectFrom('githubAppLinks')
@@ -323,8 +316,6 @@ export async function completeGithubAppSetup(input: {
       repositories: repos,
       snapshotStartedAt,
     })
-    // Every successful setup fetch is a complete GitHub-side snapshot. This
-    // also repairs missed repository-removal webhooks during manual reconnects.
     await reconcileMembershipSnapshot({
       organizationId,
       installationId: installation.id,
@@ -340,9 +331,6 @@ export async function completeGithubAppSetup(input: {
       .where('deletedAt', 'is', null)
       .executeTakeFirst()
     if (initialized.numUpdatedRows !== 1n) {
-      // A disconnect can race after the active-link check and after the tenant
-      // membership writes. Undo any canonical assignments restored by this
-      // refresh so a deleted installation cannot remain selected.
       await reassignCanonicalAfterLinkLoss({
         organizationId,
         lostInstallationId: installation.id,

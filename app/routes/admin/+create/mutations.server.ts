@@ -22,7 +22,6 @@ export const createOrganization = async ({
     throw new AppError(`"${organizationSlug}" is a reserved slug`)
   }
 
-  // 1. Create organization + member in shared DB
   const { organization } = await db.transaction().execute(async (tsx) => {
     const createdOrg = await tsx
       .insertInto('organizations')
@@ -48,7 +47,6 @@ export const createOrganization = async ({
     return { organization: createdOrg }
   })
 
-  // 2. Create tenant DB file + apply migrations + default settings
   const orgId = organization.id as OrganizationId
   try {
     createTenantDb(orgId)
@@ -61,7 +59,6 @@ export const createOrganization = async ({
       })
       .execute()
   } catch (e) {
-    // Rollback: delete the organization if tenant DB creation fails
     await db
       .deleteFrom('organizations')
       .where('id', '=', organization.id)

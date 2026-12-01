@@ -31,7 +31,6 @@ export const OrganizationSwitcher = ({
   const fetcher = useFetcher<typeof loader>()
   const [open, setOpen] = useState(false)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fetcher.loadは安定している
   useEffect(() => {
     fetcher.load(href('/resources/organization'))
   }, [])

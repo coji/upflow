@@ -16,16 +16,6 @@ export interface CompanyGithubUserMatch {
   githubUserId: number | null
 }
 
-/**
- * Find the active companyGithubUsers row that belongs to this GitHub account.
- *
- * GitHub logins can be renamed and later claimed by someone else, so a login
- * alone does not identify a person:
- * - A row bound to a GitHub user ID matches only that ID.
- * - An unbound row matches by login, unless it is already linked to an Upflow
- *   user whose GitHub account has a different ID. Callers bind the ID on the
- *   first successful match (trust on first use).
- */
 export async function findActiveCompanyGithubUser(
   tenantDb: TenantKysely,
   identity: GithubIdentity,
@@ -65,7 +55,6 @@ export async function findActiveCompanyGithubUser(
   return byLogin
 }
 
-/** Bind an unbound row to the GitHub account that matched it. */
 export async function bindCompanyGithubUserId(
   tenantDb: TenantKysely,
   login: string,

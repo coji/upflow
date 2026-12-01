@@ -113,9 +113,6 @@ describe('classifyTakt', () => {
     })
 
     it('falls back to transient when implement marker says COMPLETED but workflow aborted elsewhere', () => {
-      // e.g. fix step succeeded but supervise ABORTed for spec-level
-      // reasons; the COMPLETED marker is stale and shouldn't fake a
-      // human-needed signal.
       const r = classifyTakt({
         ...baseArgs,
         metaStatus: 'aborted',
@@ -148,15 +145,10 @@ describe('classifyTakt', () => {
         implementReport: `## Implement: BLOCKED\n\n## Why\n\n${why}`,
       })
       expect(r.outcome).toBe('failure_deterministic')
-      // 200-char cap matches the supervise FIX path
       expect(r.reason.length).toBeLessThan(300)
     })
 
     it('captures the entire multi-line Why body, not just the first line', () => {
-      // Regression: the previous single-regex `/^##\s*Why...$/im`
-      // implementation matched `$` at the first line boundary and
-      // silently dropped subsequent lines. The post-mortem comment
-      // would only show the first sentence of the blocker.
       const report = [
         '## Implement: BLOCKED',
         '',
@@ -377,10 +369,6 @@ describe('readLatestJsonlEvent', () => {
   })
 
   it('handles a giant first line followed by a small last line (>4 KB tail safety)', () => {
-    // workflow_start often embeds the full issue body; this used to break a
-    // 4 KB tail when the LAST event was small enough to fit but the file
-    // overall didn't. With the 64 KB tail it works as long as the LAST
-    // event itself is < 64 KB.
     const huge = JSON.stringify({
       type: 'workflow_start',
       task: 'x'.repeat(20_000),
@@ -410,7 +398,6 @@ describe('readLatestJsonlEvent', () => {
     writeJsonl('older.jsonl', [
       JSON.stringify({ type: 'older', timestamp: '2026-05-05T00:00:00Z' }),
     ])
-    // Force older mtime well into the past so the sort is unambiguous.
     const olderPath = join(runDir, 'logs', 'older.jsonl')
     const past = (Date.now() - 60_000) / 1000
     utimesSync(olderPath, past, past)
@@ -485,20 +472,16 @@ describe('parseFiniteNumberEnv', () => {
 
 describe('isValidTaktBranch', () => {
   it.each([
-    // takt's actual naming pattern + a few near-variants
     ['takt/issue-413-1778258246', true],
     ['takt/issue-1-0', true],
     ['takt/issue-413-anything-after', true],
     ['takt/issue-1-foo.bar_baz-42', true],
-    // wrong shape
     ['main', false],
     ['takt/foo', false],
     ['takt/issue-/something', false],
     ['takt/issue-abc-123', false],
     ['feat/takt/issue-413-x', false],
     ['', false],
-    // shell-hostile suffixes that are git-legal but must be rejected
-    // before being interpolated into `git push origin ${branch}` etc.
     ['takt/issue-1-$(touch /tmp/evil)', false],
     ['takt/issue-1-`whoami`', false],
     ['takt/issue-1-foo;rm', false],
@@ -601,7 +584,6 @@ describe('formatDeliveryPrBody', () => {
     expect(body).toContain('First line of summary.')
     expect(body).toContain('Second line continues.')
     expect(body).toContain('Third line still in summary.')
-    // Stops at the next ## heading (Files Changed should not bleed in)
     expect(body).not.toContain('foo.ts')
   })
 })

@@ -77,7 +77,6 @@ export const listFilteredGithubUsers = async ({
   }
   const safeSortBy = sortFieldMap[sortBy ?? ''] ?? sortFieldMap.lastActivityAt
 
-  // NULL を末尾に配置（lastActivityAt など nullable カラムのソート用）
   let sortedQuery = query
   if (safeSortBy === sortFieldMap.lastActivityAt) {
     sortedQuery = sortedQuery.orderBy(

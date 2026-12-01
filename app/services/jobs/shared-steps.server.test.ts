@@ -23,7 +23,6 @@ vi.mock('~/app/services/cache.server', () => ({
 
 const { analyzeAndFinalizeSteps } = await import('./shared-steps.server')
 
-/** durably と同じく、完了済みのステップ名なら fn を呼ばずに前の出力を返す */
 function createStep() {
   const completed = new Map<string, unknown>()
   const names: string[] = []

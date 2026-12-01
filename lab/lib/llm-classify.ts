@@ -1,18 +1,3 @@
-/**
- * LLM-based PR classification using Gemini
- *
- * PRのファイル一覧・差分サイズ・タイトルから「レビュー複雑度」を判定する。
- * ルールベース(classify.ts)の代替として、コンテキストを理解した分類を行う。
- *
- * 環境変数: GEMINI_API_KEY (Google AI Studio)
- *
- * Gemini 3 prompting guide に準拠:
- * - 簡潔で直接的な指示
- * - temperature はデフォルト(1.0)を維持
- * - 構造: コンテキスト → タスク → 制約
- * @see https://ai.google.dev/gemini-api/docs/gemini-3
- */
-
 import { Type } from '@google/genai'
 import { createGeminiClient } from '~/batch/lib/gemini-client'
 import type { PRSizeInfo } from './github'
@@ -37,7 +22,6 @@ export interface ClassifyResult {
   usage: TokenUsage
 }
 
-// Gemini 3 guide: concise, direct, context → task → constraints
 const SYSTEM_INSTRUCTION = `Classify PR review complexity based on metadata. Judge by reviewer cognitive load, not code volume.
 
 Classification:
@@ -78,8 +62,6 @@ const RESPONSE_SCHEMA = {
   required: ['complexity', 'reason', 'risk_areas', 'suggested_reviewers'],
 } as const
 
-// Gemini 2.5 Flash Lite pricing (per 1M tokens)
-// @see https://ai.google.dev/gemini-api/docs/pricing
 const PRICING = {
   'gemini-2.5-flash-lite': { input: 0.075, output: 0.3 },
   'gemini-2.5-flash': { input: 0.15, output: 0.6 },
@@ -117,7 +99,6 @@ export async function classifyWithLLM(
       ?.map((f) => `  ${f.path} (+${f.additions}/-${f.deletions})`)
       .join('\n') || '  (no file list available)'
 
-  // Gemini 3 guide: context first, question last
   const prompt = `PR #${pr.number}: ${pr.title}
 Author: ${pr.author?.login ?? 'unknown'}
 Total: +${pr.additions}/-${pr.deletions}, ${pr.changedFiles} files
@@ -135,8 +116,6 @@ Classify this PR's review complexity.`
       systemInstruction: SYSTEM_INSTRUCTION,
       responseMimeType: 'application/json',
       responseSchema: RESPONSE_SCHEMA,
-      // Gemini 3 guide: temperature はデフォルト(1.0)を維持。下げるとループや性能劣化の原因になる
-      // 分類タスクなので thinking は LOW でレイテンシ削減
       thinkingConfig: { thinkingBudget: 0 },
     },
   })
@@ -162,9 +141,6 @@ export interface BatchResult {
   estimatedCost: number
 }
 
-/**
- * Batch classify with rate limiting and cost tracking
- */
 export async function batchClassifyWithLLM(
   prs: PRSizeInfo[],
   options?: {

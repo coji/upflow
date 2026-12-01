@@ -137,7 +137,6 @@ describe('excludePrTitleFilters', () => {
       .execute()
     expect(matchedPct.map((r) => r.number)).toEqual([2])
 
-    // sanity: without literal semantics this would match everything
     const allWithoutLiteral = await getTenantDb(orgId)
       .selectFrom('pullRequests')
       .select('number')

@@ -1,12 +1,3 @@
-/**
- * 002 - キューサイズ vs スループット相関分析
- *
- * レビューキューの大きさとマージスループットの相関を分析する。
- *
- * Usage:
- *   pnpm tsx lab/experiments/002-queue-throughput-correlation.ts
- */
-
 import consola from 'consola'
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -39,7 +30,6 @@ function pearsonCorrelation(xs: number[], ys: number[]): number {
 }
 
 function main() {
-  // 1. Load review queue events (001 の出力)
   const eventsFile = path.join(OUTPUT_DIR, 'review-queue-events.json')
   if (!fs.existsSync(eventsFile)) {
     consola.error(`Events not found: ${eventsFile}`)
@@ -49,7 +39,6 @@ function main() {
 
   const events: QueueEvent[] = JSON.parse(fs.readFileSync(eventsFile, 'utf-8'))
 
-  // 2. Get daily throughput from DB
   const throughputRaw = execSync(
     `sqlite3 data/data.db "SELECT date(merged_at), COUNT(*) FROM pull_requests WHERE merged_at IS NOT NULL AND merged_at >= '2025-01-01' AND author NOT LIKE '%[bot]%' AND author NOT LIKE '%bot' GROUP BY date(merged_at) ORDER BY date(merged_at)"`,
     { cwd: PROJECT_ROOT },
@@ -63,7 +52,6 @@ function main() {
     throughputMap[day] = Number.parseInt(count)
   }
 
-  // 3. Replay events and compute daily queue size
   const reviewerQueues: Record<string, Set<string>> = {}
 
   function prKey(pr: { repo: string; number: number }) {
@@ -105,7 +93,6 @@ function main() {
     dailyQueue[dayStr] = totalQueue
   }
 
-  // 4. Build combined dataset (weekdays only)
   const combined: { day: string; queue: number; throughput: number }[] = []
 
   for (const day in throughputMap) {
@@ -129,7 +116,6 @@ function main() {
 
   combined.sort((a, b) => a.day.localeCompare(b.day))
 
-  // 5. Daily correlation
   const r = pearsonCorrelation(
     combined.map((d) => d.queue),
     combined.map((d) => d.throughput),
@@ -144,7 +130,6 @@ function main() {
   )
   consola.info(`Daily correlation (r): ${r.toFixed(3)}`)
 
-  // 6. Weekly aggregation
   const weeklyMap: Record<
     string,
     { queueSum: number; throughputSum: number; count: number }
@@ -176,7 +161,6 @@ function main() {
 
   consola.info(`Weekly correlation (r): ${wr.toFixed(3)}`)
 
-  // 7. Save
   fs.mkdirSync(OUTPUT_DIR, { recursive: true })
   const outputFile = path.join(OUTPUT_DIR, 'queue-throughput-data.json')
   fs.writeFileSync(

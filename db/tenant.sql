@@ -1,4 +1,3 @@
--- Create "organization_settings" table
 CREATE TABLE `organization_settings` (
   `id` text NOT NULL,
   `release_detection_method` text NOT NULL DEFAULT 'branch',
@@ -10,7 +9,6 @@ CREATE TABLE `organization_settings` (
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`id`)
 );
--- Create "export_settings" table
 CREATE TABLE `export_settings` (
   `id` text NOT NULL,
   `sheet_id` text NOT NULL,
@@ -20,7 +18,6 @@ CREATE TABLE `export_settings` (
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`id`)
 );
--- Create "repositories" table
 CREATE TABLE `repositories` (
   `id` text NOT NULL,
   `integration_id` text NOT NULL,
@@ -37,11 +34,8 @@ CREATE TABLE `repositories` (
   PRIMARY KEY (`id`),
   CONSTRAINT `repositories_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON UPDATE CASCADE ON DELETE SET NULL
 );
--- Create index "repositories_integration_id_owner_repo_key" to table: "repositories"
 CREATE UNIQUE INDEX `repositories_integration_id_owner_repo_key` ON `repositories` (`integration_id`, `owner`, `repo`);
--- Create index "repositories_github_installation_id_idx" to table: "repositories"
 CREATE INDEX `repositories_github_installation_id_idx` ON `repositories` (`github_installation_id`);
--- Create "repository_installation_memberships" table (installation ↔ repository visibility)
 CREATE TABLE `repository_installation_memberships` (
   `repository_id` text NOT NULL,
   `installation_id` integer NOT NULL,
@@ -51,9 +45,7 @@ CREATE TABLE `repository_installation_memberships` (
   PRIMARY KEY (`repository_id`, `installation_id`),
   CONSTRAINT `repository_installation_memberships_repository_id_fkey` FOREIGN KEY (`repository_id`) REFERENCES `repositories` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "repository_installation_memberships_installation_id_idx"
 CREATE INDEX `repository_installation_memberships_installation_id_idx` ON `repository_installation_memberships` (`installation_id`);
--- Create "pull_requests" table
 CREATE TABLE `pull_requests` (
   `repo` text NOT NULL,
   `number` integer NOT NULL,
@@ -90,9 +82,7 @@ CREATE TABLE `pull_requests` (
   PRIMARY KEY (`number`, `repository_id`),
   CONSTRAINT `pull_requests_repository_id_fkey` FOREIGN KEY (`repository_id`) REFERENCES `repositories` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "pull_requests_merged_at_idx" to table: "pull_requests"
 CREATE INDEX `pull_requests_merged_at_idx` ON `pull_requests` (`merged_at`);
--- Create "pull_request_reviews" table
 CREATE TABLE `pull_request_reviews` (
   `id` text NOT NULL,
   `pull_request_number` integer NOT NULL,
@@ -104,9 +94,7 @@ CREATE TABLE `pull_request_reviews` (
   CONSTRAINT `pull_request_reviews_pk` PRIMARY KEY (`id`),
   CONSTRAINT `pull_request_reviews_pr_fkey` FOREIGN KEY (`pull_request_number`, `repository_id`) REFERENCES `pull_requests` (`number`, `repository_id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create index "pull_request_reviews_pr_idx" to table: "pull_request_reviews"
 CREATE INDEX `pull_request_reviews_pr_idx` ON `pull_request_reviews` (`pull_request_number`, `repository_id`);
--- Create "pull_request_reviewers" table
 CREATE TABLE `pull_request_reviewers` (
   `pull_request_number` integer NOT NULL,
   `repository_id` text NOT NULL,
@@ -115,7 +103,6 @@ CREATE TABLE `pull_request_reviewers` (
   CONSTRAINT `pull_request_reviewers_pk` PRIMARY KEY (`pull_request_number`, `repository_id`, `reviewer`),
   CONSTRAINT `pull_request_reviewers_pr_fkey` FOREIGN KEY (`pull_request_number`, `repository_id`) REFERENCES `pull_requests` (`number`, `repository_id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create "teams" table
 CREATE TABLE `teams` (
   `id` text NOT NULL,
   `name` text NOT NULL,
@@ -124,9 +111,7 @@ CREATE TABLE `teams` (
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`id`)
 );
--- Create index "teams_name_key" to table: "teams"
 CREATE UNIQUE INDEX `teams_name_key` ON `teams` (`name`);
--- Create "github_raw_data" table
 CREATE TABLE `github_raw_data` (
   `repository_id` text NOT NULL,
   `pull_request_number` integer NOT NULL,
@@ -143,7 +128,6 @@ CREATE TABLE `github_raw_data` (
     FOREIGN KEY (`repository_id`) REFERENCES `repositories` (`id`)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create "github_raw_tags" table
 CREATE TABLE `github_raw_tags` (
   `repository_id` text NOT NULL,
   `tags` text NOT NULL,
@@ -153,7 +137,6 @@ CREATE TABLE `github_raw_tags` (
     FOREIGN KEY (`repository_id`) REFERENCES `repositories` (`id`)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
--- Create "pull_request_feedbacks" table
 CREATE TABLE `pull_request_feedbacks` (
   `pull_request_number` integer NOT NULL,
   `repository_id` text NOT NULL,
@@ -167,7 +150,6 @@ CREATE TABLE `pull_request_feedbacks` (
   PRIMARY KEY (`pull_request_number`, `repository_id`),
   FOREIGN KEY (`pull_request_number`, `repository_id`) REFERENCES `pull_requests` (`number`, `repository_id`) ON DELETE CASCADE
 );
--- Create "company_github_users" table
 CREATE TABLE `company_github_users` (
   `user_id` text NULL,
   `login` text NOT NULL,
@@ -180,7 +162,6 @@ CREATE TABLE `company_github_users` (
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`login`)
 );
--- Create "pr_title_filters" table (display-only exclusion filter by PR title / source branch substring)
 CREATE TABLE `pr_title_filters` (
   `id` text NOT NULL,
   `target` text NOT NULL DEFAULT 'title',
@@ -194,7 +175,5 @@ CREATE TABLE `pr_title_filters` (
   PRIMARY KEY (`id`),
   CHECK (`target` IN ('title', 'branch'))
 );
--- Create unique index "pr_title_filters_target_normalized_pattern_key" to table: "pr_title_filters"
 CREATE UNIQUE INDEX `pr_title_filters_target_normalized_pattern_key` ON `pr_title_filters` (`target`, `normalized_pattern`);
--- Create index "pr_title_filters_is_enabled_idx" to table: "pr_title_filters"
 CREATE INDEX `pr_title_filters_is_enabled_idx` ON `pr_title_filters` (`is_enabled`);

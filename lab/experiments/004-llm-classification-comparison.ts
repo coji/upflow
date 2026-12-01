@@ -1,21 +1,3 @@
-/**
- * 004 - LLM分類 vs ルールベース分類の比較
- *
- * ルールベース(classify.ts)とLLM(Gemini Flash)で
- * PRのレビュー複雑度を分類し、差異を分析する。
- *
- * 特に「ルールベースでL判定だがLLMではM以下」のケース（偽陽性）と
- * 「ルールベースでM以下だがLLMではL以上」のケース（偽陰性）に注目。
- *
- * Usage:
- *   pnpm tsx lab/experiments/004-llm-classification-comparison.ts
- *   pnpm tsx lab/experiments/004-llm-classification-comparison.ts --sample 50
- *   pnpm tsx lab/experiments/004-llm-classification-comparison.ts --only-l
- *
- * 環境変数:
- *   GEMINI_API_KEY — Google AI Studio APIキー (必須、.env に設定可)
- */
-
 import consola from 'consola'
 import 'dotenv/config'
 import fs from 'node:fs'
@@ -32,7 +14,6 @@ import {
 const DATA_DIR = path.join(import.meta.dirname, '..', 'data')
 const OUTPUT_DIR = path.join(import.meta.dirname, '..', 'output')
 
-// Parse args
 const args = process.argv.slice(2)
 const sampleIdx = args.indexOf('--sample')
 const sampleSize = sampleIdx >= 0 ? Number(args[sampleIdx + 1]) : 30
@@ -67,7 +48,6 @@ function compareSizes(
 }
 
 async function main() {
-  // Load data
   const sizesFile = path.join(DATA_DIR, 'pr-sizes.json')
   if (!fs.existsSync(sizesFile)) {
     consola.error(`Data not found: ${sizesFile}`)
@@ -82,7 +62,6 @@ async function main() {
 
   consola.info(`Total merged PRs (2025+): ${mergedPRs.length}`)
 
-  // Select sample
   let sample: PRSizeInfo[]
   if (onlyL) {
     const lPRs = mergedPRs.filter((pr) => classifyPR(pr) === 'L')
@@ -112,7 +91,6 @@ async function main() {
   consola.info(`Sample size: ${sample.length}`)
   consola.start('Classifying with LLM...')
 
-  // LLM classification
   const batchResult = await batchClassifyWithLLM(sample, {
     concurrency: 5,
     delayMs: 300,
@@ -124,7 +102,6 @@ async function main() {
     },
   })
 
-  // Cost summary
   const { totalUsage, estimatedCost } = batchResult
   consola.info('\n=== Cost Summary ===')
   consola.info(`Prompt tokens:  ${totalUsage.promptTokens.toLocaleString()}`)
@@ -145,7 +122,6 @@ async function main() {
     )
   }
 
-  // Compare
   const results: ComparisonResult[] = sample.map((pr) => {
     const key = `${pr.repo}#${pr.number}`
     const ruleSize = classifyPR(pr)
@@ -174,7 +150,6 @@ async function main() {
     }
   })
 
-  // Summary
   const agreementCount = results.filter((r) => r.agreement).length
   const ruleHigher = results.filter((r) => r.direction === 'rule-higher')
   const llmHigher = results.filter((r) => r.direction === 'llm-higher')
@@ -187,7 +162,6 @@ async function main() {
   consola.info(`Rule higher (potential false positives): ${ruleHigher.length}`)
   consola.info(`LLM higher (potential false negatives): ${llmHigher.length}`)
 
-  // Confusion matrix
   consola.info('\n=== Confusion Matrix (Rule → LLM) ===')
   const matrix: Record<string, Record<string, number>> = {}
   for (const r of results) {
@@ -205,7 +179,6 @@ async function main() {
     consola.info(`${rule.padEnd(10)} ${row.join('')}`)
   }
 
-  // Interesting disagreements
   if (ruleHigher.length > 0) {
     consola.info('\n=== Rule Higher (False Positives?) ===')
     for (const r of ruleHigher.slice(0, 10)) {
@@ -226,7 +199,6 @@ async function main() {
     }
   }
 
-  // Save
   fs.mkdirSync(OUTPUT_DIR, { recursive: true })
   const outputFile = path.join(OUTPUT_DIR, 'llm-classification-comparison.json')
   fs.writeFileSync(

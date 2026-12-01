@@ -4,14 +4,8 @@ import { PR_TYPES, type PrType } from '~/app/libs/pr-type'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import type * as TenantDB from '~/app/services/tenant-type'
 
-/** 集計クエリの既定の PR 種別 (#429)。release / template-merge / dependency は除く */
 export const DEFAULT_ALLOWED_PR_TYPES: readonly PrType[] = ['normal']
 
-/**
- * companyGithubUsers.type が Bot でない行のみ残すフィルタ。
- * LEFT JOIN で companyGithubUsers に結合している前提で使う。
- * NULL（未登録ユーザー）も通す。
- */
 export function excludeBots(
   eb: ExpressionBuilder<
     TenantDB.DB & { companyGithubUsers: TenantDB.CompanyGithubUsers },
@@ -24,15 +18,6 @@ export function excludeBots(
   ])
 }
 
-/**
- * PR filter のパターンのいずれにもマッチしない行だけを残すフィルタ。target が
- * title なら pullRequests.title、branch なら pullRequests.sourceBranch と照合する。
- * `instr(lower(column), pattern) = 0` で literal substring 判定するため、`%` や `_` が
- * ワイルドカードとして解釈される LIKE の問題を避ける。
- *
- * pattern は trim + lowercase 済みであること (`normalizePattern()` 経由)。
- * 空配列の場合は常に true (no-op) を返す。
- */
 export function excludePrTitleFilters(patterns: readonly PrFilterPattern[]) {
   return (eb: ExpressionBuilder<TenantDB.DB, 'pullRequests'>) => {
     if (patterns.length === 0) {
@@ -57,10 +42,6 @@ export function excludePrTitleFilters(patterns: readonly PrFilterPattern[]) {
   }
 }
 
-/**
- * pullRequests.prType が allowed に含まれる行だけを残すフィルタ (#429)。
- * prType が NULL の行 (種別付与前) は normal として扱い、常に通す。
- */
 export function filterPrTypes(allowed: readonly PrType[]) {
   return (eb: ExpressionBuilder<TenantDB.DB, 'pullRequests'>) => {
     if (PR_TYPES.every((t) => allowed.includes(t))) {
@@ -74,15 +55,10 @@ export function filterPrTypes(allowed: readonly PrType[]) {
 }
 
 export interface HiddenPrBreakdownInput {
-  /** 表示に含める PR 種別。含まれない種別が非表示の理由になる */
   prTypes: readonly PrType[]
-  /** その画面で種別フィルタを使うか。false なら種別の行は常に 0 */
   typesApplicable: boolean
-  /** 登録済みの有効パターン。`showFiltered=1` でも件数表示のために渡す */
   enabledPatterns: readonly PrFilterPattern[]
-  /** パターンで実際に隠しているか (`showFiltered=1` なら false) */
   filterActive: boolean
-  /** Draft を隠しているか。undefined はその画面に Draft の切り替えがない */
   hideDrafts?: boolean
 }
 
@@ -100,8 +76,6 @@ export function hiddenPrBreakdown(input: HiddenPrBreakdownInput) {
     }[] = [
       ...(['release', 'template-merge', 'dependency'] as const).map((t) => ({
         reason: t,
-        // prType は NULL (種別付与前) がありうる。`=` だと NOT (NULL = t) が NULL になり
-        // 後続の理由から漏れるので、NULL を返さない `is` で比べる
         matches: input.typesApplicable
           ? eb('pullRequests.prType', 'is', t)
           : eb.lit(false),

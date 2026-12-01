@@ -82,7 +82,6 @@ export const processJob = defineJob({
       },
     )
 
-    // Without upsert the analyzed results are discarded, so the rows stay dirty.
     if (input.steps?.upsert ?? true) {
       await step.run('mark-processed', () => markProcessed(orgId, workSet))
     }

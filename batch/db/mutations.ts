@@ -148,7 +148,6 @@ export async function upsertPullRequestReviewers(
 ) {
   const tenantDb = getTenantDb(organizationId)
   await tenantDb.transaction().execute(async (trx) => {
-    // 既存のレビュー依頼を削除してから再挿入（スナップショット方式）
     await trx
       .deleteFrom('pullRequestReviewers')
       .where('repositoryId', '=', repositoryId)
@@ -224,10 +223,6 @@ export async function batchReplacePullRequestReviewers(
   }
 }
 
-/**
- * batch で発見した GitHub ユーザーを companyGithubUsers に自動登録する。
- * isActive: 0（無効）で挿入し、既存レコードは一切上書きしない。
- */
 export async function upsertCompanyGithubUsers(
   organizationId: OrganizationId,
   logins: string[],
@@ -254,7 +249,6 @@ export async function upsertCompanyGithubUsers(
     )
     .onConflict((oc) =>
       oc.column('login').doUpdateSet((eb) => ({
-        // API で bot と判定されたユーザーの type を自動設定（未設定の場合のみ）
         type: eb.fn.coalesce(
           eb.ref('companyGithubUsers.type'),
           eb.ref('excluded.type'),
@@ -276,10 +270,6 @@ function trackLatest(map: Map<string, string>, login: string, ts: string) {
   }
 }
 
-/**
- * ユーザーごとの最終活動日時を更新する。
- * 既存値より新しい場合のみ上書き。
- */
 async function updateLastActivityAt(
   organizationId: OrganizationId,
   lastActivity: Map<string, string>,
@@ -302,10 +292,6 @@ async function updateLastActivityAt(
   }
 }
 
-/**
- * analyze 結果を一括で DB に書き込む共通関数。
- * durably ジョブ（process）の共通 upsert 処理。
- */
 export async function upsertAnalyzedData(
   organizationId: OrganizationId,
   data: {
@@ -315,7 +301,6 @@ export async function upsertAnalyzedData(
     botUsers?: Set<string>
   },
 ) {
-  // Auto-register discovered GitHub users
   const discoveredLogins = new Set<string>()
   for (const pr of data.pulls) {
     if (pr.author) discoveredLogins.add(pr.author)
@@ -334,7 +319,6 @@ export async function upsertAnalyzedData(
     data.botUsers,
   )
 
-  // Update last activity timestamps
   const lastActivity = new Map<string, string>()
   for (const pr of data.pulls) {
     if (pr.author) trackLatest(lastActivity, pr.author, pr.pullRequestCreatedAt)
@@ -345,12 +329,10 @@ export async function upsertAnalyzedData(
   }
   await updateLastActivityAt(organizationId, lastActivity)
 
-  // Upsert pull requests
   logger.info('upsert started...', organizationId)
   await batchUpsertPullRequests(organizationId, data.pulls)
   logger.info('upsert pull requests completed.', organizationId)
 
-  // Upsert reviews
   logger.info('upsert reviews started...', organizationId)
   await batchUpsertPullRequestReviews(
     organizationId,
@@ -366,7 +348,6 @@ export async function upsertAnalyzedData(
   )
   logger.info('upsert reviews completed.', organizationId)
 
-  // Upsert reviewers
   logger.info('upsert reviewers started...', organizationId)
   await batchReplacePullRequestReviewers(organizationId, data.reviewers)
   logger.info('upsert reviewers completed.', organizationId)

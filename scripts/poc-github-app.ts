@@ -1,20 +1,3 @@
-/**
- * PoC: GitHub App Installation Token の動作検証
- *
- * 事前準備:
- * 1. テスト用 GitHub App を作成（contents, pull_requests, deployments: read）
- * 2. Private key を生成してダウンロード
- * 3. テスト org にインストール
- *
- * 実行:
- *   GITHUB_APP_ID=xxx \
- *   GITHUB_APP_PRIVATE_KEY_PATH=./path/to/key.pem \
- *   GITHUB_APP_INSTALLATION_ID=xxx \
- *   TEST_OWNER=xxx \
- *   TEST_REPO=xxx \
- *   pnpm tsx scripts/poc-github-app.ts
- */
-
 import { createAppAuth } from '@octokit/auth-app'
 import fs from 'node:fs'
 import { Octokit } from 'octokit'
@@ -56,7 +39,6 @@ async function test(name: string, fn: () => Promise<void>) {
 async function main() {
   console.log('=== GitHub App PoC ===\n')
 
-  // 1. Installation Token 取得確認
   await test('Installation Token の取得', async () => {
     const auth = createAppAuth({
       appId: Number(appId),
@@ -68,7 +50,6 @@ async function main() {
     console.log(`   expires: ${result.expiresAt}`)
   })
 
-  // 2. リポジトリ一覧 (GET /installation/repositories)
   let repos: { owner: string; name: string }[] = []
   await test('GET /installation/repositories — リポ一覧', async () => {
     const res = await octokit.rest.apps.listReposAccessibleToInstallation({
@@ -84,7 +65,6 @@ async function main() {
     )
   })
 
-  // 3. Search API (GET /search/repositories)
   const owner = testOwner || repos[0]?.owner
   if (owner) {
     await test(`Search API — user:${owner} のリポ検索`, async () => {
@@ -99,7 +79,6 @@ async function main() {
     })
   }
 
-  // 以降のテストにはリポが必要
   const repoOwner = testOwner || repos[0]?.owner
   const repoName = testRepo || repos[0]?.name
   if (!repoOwner || !repoName) {
@@ -110,7 +89,6 @@ async function main() {
   }
   console.log(`\nテストリポ: ${repoOwner}/${repoName}\n`)
 
-  // 4. GraphQL: PR 一覧 (GetPullRequestsQuery 相当)
   await test('GraphQL — PR 一覧取得', async () => {
     const query = `
       query($owner: String!, $repo: String!) {
@@ -146,7 +124,6 @@ async function main() {
     }
   })
 
-  // 5. GraphQL: タイムラインアイテム (DeployedEvent 含む)
   await test('GraphQL — タイムライン（DeployedEvent 含む）', async () => {
     const query = `
         query($owner: String!, $repo: String!) {
@@ -199,7 +176,6 @@ async function main() {
     }
   })
 
-  // 6. GraphQL: コミット一覧
   await test('GraphQL — PR コミット一覧', async () => {
     const query = `
       query($owner: String!, $repo: String!) {
@@ -235,7 +211,6 @@ async function main() {
     }
   })
 
-  // 7. GraphQL: レビュー一覧
   await test('GraphQL — PR レビュー一覧', async () => {
     const query = `
       query($owner: String!, $repo: String!) {
@@ -269,9 +244,7 @@ async function main() {
     }
   })
 
-  // 8. REST: PR ファイル一覧
   await test('REST — PR ファイル一覧 (pulls.listFiles)', async () => {
-    // 最新 PR の番号を取得
     const prs = await octokit.rest.pulls.list({
       owner: repoOwner,
       repo: repoName,
@@ -295,7 +268,6 @@ async function main() {
     }
   })
 
-  // 9. GraphQL: タグ一覧
   await test('GraphQL — タグ一覧', async () => {
     const query = `
       query($owner: String!, $repo: String!) {

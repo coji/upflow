@@ -68,11 +68,9 @@ describe('findActiveCompanyGithubUser', () => {
     await seedUser(orgId, { login: 'alice', githubUserId: 1001 })
     const tenantDb = getTenantDb(orgId)
 
-    // Someone else now holds the "alice" login
     expect(
       await findActiveCompanyGithubUser(tenantDb, { id: 2002, login: 'alice' }),
     ).toBeUndefined()
-    // The original owner still matches after renaming their login
     expect(
       await findActiveCompanyGithubUser(tenantDb, {
         id: 1001,
@@ -111,7 +109,6 @@ describe('findActiveCompanyGithubUser', () => {
 
   test('unbound row linked to another GitHub account does not match', async () => {
     const orgId = createOrg()
-    // Linked before IDs were recorded: user-original's GitHub account is 1001
     await seedUser(orgId, { login: 'dave', userId: 'user-original' })
     const tenantDb = getTenantDb(orgId)
 

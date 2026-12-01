@@ -1,12 +1,3 @@
-/**
- * LLM-based PR classification using Gemini
- *
- * PRのファイル一覧・差分サイズ・タイトルから「レビュー複雑度」を判定する。
- * lab/lib/llm-classify.ts をバッチパイプライン用に移植。
- *
- * 環境変数: GEMINI_API_KEY (Google AI Studio)
- */
-
 import { Type, type GoogleGenAI } from '@google/genai'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { escapeXml } from '~/app/libs/escape-xml'
@@ -61,11 +52,6 @@ interface ClassifyResult {
 
 const DEFAULT_MODEL = 'gemini-3-flash-preview'
 
-// Gemini 3 prompting guide 準拠:
-// 1. ゴールを最初に
-// 2. 入力と制約を分離（XML タグで構造化）
-// 3. 広範囲な否定を避け、具体的な挙動を書く
-// 4. 提供情報を唯一の真実のソースとして明示
 const SYSTEM_INSTRUCTION = `<goal>
 Classify each pull request into exactly one review complexity level (XS/S/M/L/XL). Your labels will be used as ground-truth for evaluating and improving an automated classifier, so accuracy and consistency are critical.
 </goal>
@@ -183,8 +169,6 @@ Classify this PR's review complexity.`
   }
 }
 
-// Gemini 2.5 Flash Lite pricing (per 1M tokens)
-// Paid tier pricing per 1M tokens (USD)
 const PRICING: Record<string, { input: number; output: number }> = {
   'gemini-3-flash-preview': { input: 0.5, output: 3.0 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
@@ -208,9 +192,6 @@ export interface BatchClassifyResult {
   errorCount: number
 }
 
-/**
- * Batch classify PRs with concurrency control and cost tracking
- */
 export async function batchClassifyPRs(
   prs: PRInput[],
   options?: {
@@ -268,8 +249,6 @@ export async function batchClassifyPRs(
           const msg = getErrorMessageForLog(err)
           const action = classifyGeminiError(err)
           if (action === 'abort') {
-            // 認証やモデル名の誤りはどの PR でも同じ結果になる。残りを全部
-            // 再試行すると classify が数十分ジョブキューを塞ぐので、ここで止める。
             throw new Error(
               `Gemini API rejected the request (PR ${pr.repositoryId}#${pr.number}), aborting classification: ${msg}`,
               { cause: err },
@@ -283,7 +262,7 @@ export async function batchClassifyPRs(
             return
           }
           if (attempt < maxRetries) {
-            const delay = 1000 * 2 ** attempt // 1s, 2s, 4s
+            const delay = 1000 * 2 ** attempt
             logger.warn(
               `Retrying PR ${pr.repositoryId}#${pr.number} (attempt ${attempt + 1}/${maxRetries}): ${msg}`,
             )

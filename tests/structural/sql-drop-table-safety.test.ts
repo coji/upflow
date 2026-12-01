@@ -2,15 +2,6 @@ import { type Dirent, readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: hand-written `DROP TABLE` statements in migrations must
-// include `IF EXISTS`. Atlas-generated table-rebuild blocks emit `DROP TABLE`
-// without `IF EXISTS` but only after a successful
-// `INSERT INTO `new_X` ... SELECT ... FROM `X`` for the same table — those
-// are safe to leave alone per CLAUDE.md:127.
-//
-// Source rule: CLAUDE.md:127 + .takt/facets/policies/step-implementation.md
-// (DG-MIGRATION-ATLAS), catalogued in docs/rdd/issue-336-rule-inventory.md.
-
 const ROOT = path.resolve(__dirname, '../..')
 const MIGRATIONS_ROOT = path.resolve(ROOT, 'db/migrations')
 
@@ -47,10 +38,6 @@ interface Violation {
   table: string
 }
 
-// Match `DROP TABLE \`X\``; capture the table name. Skips the `IF EXISTS`
-// variant. Backticked or unquoted identifiers, case-insensitive on the
-// keywords. The leading line-or-start anchor avoids matching `DROP TABLE`
-// inside string literals starting mid-line.
 const DROP_TABLE_REGEX =
   /(^|\n)\s*DROP\s+TABLE\s+(?!IF\s+EXISTS\s+)`?([A-Za-z_][A-Za-z0-9_]*)`?\s*;/gi
 
@@ -61,9 +48,6 @@ function detectUnsafeDropsInText(text: string, filePath: string): Violation[] {
     const table = match[2]
     const matchIndex = match.index ?? 0
     const before = text.slice(0, matchIndex)
-    // The regex captures a leading `\n` as part of the match (group 1), but
-    // `before` stops just before that `\n`. Include it when present so the
-    // reported line number points to the line where DROP TABLE actually sits.
     const beforeWithCapturedNewline =
       text[matchIndex] === '\n' ? `${before}\n` : before
     const line = beforeWithCapturedNewline.split('\n').length

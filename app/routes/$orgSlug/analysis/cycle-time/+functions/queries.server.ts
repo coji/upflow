@@ -71,9 +71,6 @@ export const getCycleTimeRawData = async (
     .execute()
 }
 
-/**
- * バナー用 excludedCount 算出のため、cycle time 母集団の distinct PR 件数を 1 クエリで返す。
- */
 export const countCycleTimePullRequests = async (
   organizationId: OrganizationId,
   sinceDate: string,
@@ -111,9 +108,6 @@ export interface CycleTimeRepositoryOption {
   repo: string
 }
 
-/**
- * Repository filter dropdown 用の repository 一覧。team filter があればそれで絞り込む。
- */
 export const listCycleTimeRepositories = async (
   organizationId: OrganizationId,
   teamId?: string | null,

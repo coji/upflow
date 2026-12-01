@@ -20,9 +20,6 @@ function getAppCredentials(): { appId: number; privateKey: string } {
   return { appId: Number(appId), privateKey }
 }
 
-/**
- * App-level JWT (no installation). Use for e.g. `GET /app/installations/:id`.
- */
 export function createAppOctokit(): Octokit {
   return new Octokit({
     ...octokitOptions(),
@@ -33,10 +30,6 @@ export function createAppOctokit(): Octokit {
 
 let cachedAppSlug: string | null = null
 
-/**
- * Get the GitHub App slug (e.g. "upflow-team") via GET /app.
- * Cached in memory after first successful call.
- */
 export async function getGithubAppSlug(): Promise<string | null> {
   if (cachedAppSlug) return cachedAppSlug
   try {
@@ -82,23 +75,10 @@ export function createOctokit(auth: IntegrationAuth): Octokit {
   })
 }
 
-/**
- * Build an Octokit for a specific installation id.
- */
 export function resolveOctokitForInstallation(installationId: number): Octokit {
   return createOctokit({ method: 'github_app', installationId })
 }
 
-/**
- * Resolve Octokit for a single repository.
- *
- * For `github_app` mode the repository must have a canonical
- * `githubInstallationId` matching an active (non-suspended) installation.
- * Repositories with `githubInstallationId === null` are treated as broken and
- * the caller must invoke the `reassign-broken-repositories` recovery path.
- *
- * For `token` mode the stored PAT is required.
- */
 export function resolveOctokitForRepository(input: {
   integration: IntegrationForOctokit | null | undefined
   githubAppLinks: GithubAppLinkForOctokit[]

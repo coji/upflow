@@ -7,7 +7,6 @@ import {
   termRegex,
 } from './check-confidential.mjs'
 
-// 検査対象の形をそのまま書くと、このファイル自体が pre-commit で止まるので組み立てる
 const fakeTenantDb = `tenant_${'aB3_x-'.repeat(3)}.db`
 const fakeSnapshot = `vs_${'Ab1'.repeat(6)}`
 const fakeFlyToken = `FlyV1 fm2_${'x'.repeat(30)}`

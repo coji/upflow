@@ -40,7 +40,6 @@ export const getRepositoriesByOwnerAndKeyword = async ({
     }
   }
 
-  // REST Search API: GET /search/repositories
   const q = `user:${owner}${keyword ? ` ${keyword} in:name` : ''}`
   const page = cursor ? Number.parseInt(cursor, 10) : 1
   const perPage = 10

@@ -77,8 +77,6 @@ export async function consumeAuthorizedInstallStateDetailed(input: {
           : 'No pending GitHub App connection was found. Start the connection again from Upflow Integration settings.',
       )
     }
-    // Without state there is no reliable way to know which browser tab caused
-    // the callback. Never guess across tenants, even when one intent is newer.
     if (new Set(states.map((row) => row.organizationId)).size !== 1) {
       throw new InstallStateError(
         'More than one organization has a pending GitHub App connection. Start the connection again from the intended organization.',
@@ -171,7 +169,6 @@ export async function releaseConsumedInstallState(
   })
 }
 
-/** Return the target only when this user still owns the live state. */
 export async function getAuthorizedInstallStateOrganization(
   nonce: string,
   userId: string,
@@ -226,10 +223,6 @@ export async function getInstallStateTarget(
   return row
 }
 
-/**
- * Transfer a bearer install intent to the signed-in recipient of a copied URL.
- * The nonce was created only after an Upflow owner authorized the target org.
- */
 export async function claimInstallStateForUser(
   nonce: string,
   userId: string,
@@ -275,8 +268,6 @@ export async function generateInstallState(
   ).toISOString()
   await db.transaction().execute(async (trx) => {
     if (intentKind === 'direct') {
-      // A new direct attempt is the user's recovery choice. Retire older
-      // direct attempts so a state-less GitHub callback is unambiguous.
       await trx
         .deleteFrom('githubAppInstallStates')
         .where('organizationId', '=', organizationId)

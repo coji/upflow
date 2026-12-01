@@ -12,8 +12,6 @@ import {
   normalizeTimelineEvents,
 } from './review-wait'
 
-// computeFirstReviewedAt は filterActors 済みデータを受け取る前提
-
 const makePr = (
   overrides: Partial<ShapedGitHubPullRequest> = {},
 ): ShapedGitHubPullRequest =>
@@ -59,8 +57,6 @@ const makeTimeline = (
 
 const botLogins = new Set<string>(['ci-bot'])
 
-// --- inferInitialState ---
-
 describe('inferInitialState', () => {
   test('ReadyForReviewEvent first → DraftIdle', () => {
     const timeline = normalizeTimelineEvents(
@@ -94,8 +90,6 @@ describe('inferInitialState', () => {
     expect(inferInitialState(makePr(), timeline)).toBe('ready')
   })
 })
-
-// --- normalizeTimelineEvents ---
 
 describe('normalizeTimelineEvents', () => {
   test('filters out ineligible reviewer events (bot)', () => {
@@ -147,8 +141,6 @@ describe('normalizeTimelineEvents', () => {
   })
 })
 
-// --- deriveReviewWait ---
-
 describe('deriveReviewWait', () => {
   test('simple request → review', () => {
     const pr = makePr()
@@ -179,7 +171,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, '2022-08-01T15:00:00Z')
-    // active from 11:00 (ready + pending>0) to 15:00 = 4h
     expect(result.pickupStartedAt).toBe('2022-08-01T11:00:00Z')
     expect(result.pickupTimeDays).toBeCloseTo(4 / 24, 10)
   })
@@ -199,7 +190,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, '2022-08-01T15:00:00Z')
-    // interval 1: 11:00-12:00 = 1h, interval 2: 13:00-15:00 = 2h, total = 3h
     expect(result.pickupStartedAt).toBe('2022-08-01T11:00:00Z')
     expect(result.pickupTimeDays).toBeCloseTo(3 / 24, 10)
   })
@@ -228,7 +218,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, '2022-08-01T18:00:00Z')
-    // interval 1: 10:00-12:00 = 2h, interval 2: 16:00-18:00 = 2h, total = 4h
     expect(result.pickupTimeDays).toBeCloseTo(4 / 24, 10)
   })
 
@@ -256,7 +245,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, '2022-08-01T14:00:00Z')
-    // continuous interval 10:00-14:00 = 4h (bob still pending)
     expect(result.pickupTimeDays).toBeCloseTo(4 / 24, 10)
   })
 
@@ -278,7 +266,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, '2022-08-01T15:00:00Z')
-    // only alice's request counts, 12:00-15:00 = 3h
     expect(result.pickupStartedAt).toBe('2022-08-01T12:00:00Z')
     expect(result.pickupTimeDays).toBeCloseTo(3 / 24, 10)
   })
@@ -295,7 +282,6 @@ describe('deriveReviewWait', () => {
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
     const result = deriveReviewWait(pr, timeline, null)
-    // cutoff = mergedAt, 10:00-18:00 = 8h
     expect(result.pickupTimeDays).toBeCloseTo(8 / 24, 10)
   })
 
@@ -334,14 +320,11 @@ describe('deriveReviewWait', () => {
       ),
     ]
     const timeline = normalizeTimelineEvents(items, pr, botLogins)
-    // review happened at 12:00, request at 14:00 → cutoff breaks immediately
     const result = deriveReviewWait(pr, timeline, '2022-08-01T12:00:00Z')
     expect(result.pickupStartedAt).toBeNull()
     expect(result.pickupTimeDays).toBeNull()
   })
 })
-
-// --- computeFirstReviewedAt ---
 
 describe('computeFirstReviewedAt', () => {
   test('picks earliest across discussions and reviews', () => {

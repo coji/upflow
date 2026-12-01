@@ -1,14 +1,3 @@
-/**
- * サンプル抽出スクリプト
- *
- * DB の分類済み PR から層化ランダムサンプリングでサンプルを抽出する。
- * judge.ts の入力となる samples/*.json を生成。
- *
- * Usage:
- *   pnpm tsx lab/classify/sample.ts --org <org-id>
- *   pnpm tsx lab/classify/sample.ts --org <org-id> --per-label 100
- *   pnpm tsx lab/classify/sample.ts --org <org-id> --seed 42
- */
 import Database from 'better-sqlite3'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -30,7 +19,6 @@ interface PRRow {
   raw_pull_request: string | null
 }
 
-/** Seeded pseudo-random (mulberry32) */
 function createRng(seed: number) {
   let s = seed | 0
   return () => {
@@ -137,7 +125,6 @@ function main() {
 
   console.log(`Total classified PRs: ${allRows.length}`)
 
-  // Group by label
   const byLabel = new Map<string, PRRow[]>()
   for (const row of allRows) {
     const group = byLabel.get(row.complexity) ?? []
@@ -158,7 +145,6 @@ function main() {
     console.log(`  ${level}: ${n}/${group.length} sampled`)
   }
 
-  // Write single combined file
   const records: PRRecord[] = allSampled.map((row) => {
     const rawData = extractRawData(row.raw_pull_request)
     return {

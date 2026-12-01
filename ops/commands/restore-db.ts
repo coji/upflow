@@ -73,10 +73,8 @@ export async function restoreDbCommand(options: RestoreDbOptions) {
     return
   }
 
-  // Remove current db files
   removeAllDbFiles()
 
-  // Copy backup files to data/
   for (const f of filesToRestore) {
     fs.copyFileSync(path.join(backupDir, f), path.join(DATA_DIR, f))
   }

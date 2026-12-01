@@ -4,12 +4,6 @@ import type { OrganizationId } from '~/app/types/organization'
 import type { ShapedGitHubPullRequest } from '~/batch/github/model'
 import { logger } from '~/batch/helper/logger'
 
-/**
- * 未分類の PR を LLM で分類し、結果を DB に保存する。
- * durably ジョブの classify ステップから呼び出す。
- *
- * GEMINI_API_KEY が未設定の場合はスキップする。
- */
 export async function classifyPullRequests(
   organizationId: OrganizationId,
   options?: { force?: boolean; limit?: number },
@@ -25,7 +19,6 @@ export async function classifyPullRequests(
 
   const tenantDb = getTenantDb(organizationId)
 
-  // 1. 未分類の PR を取得（force=true なら全件）
   let query = tenantDb
     .selectFrom('pullRequests')
     .innerJoin('githubRawData', (join) =>
@@ -66,7 +59,6 @@ export async function classifyPullRequests(
 
   logger.info(`Classifying ${unclassifiedPRs.length} PRs...`, organizationId)
 
-  // 2. rawPullRequest から files を抽出して分類用の入力を作成
   const prInputs = unclassifiedPRs.flatMap((pr) => {
     try {
       const raw = (
@@ -98,14 +90,12 @@ export async function classifyPullRequests(
     }
   })
 
-  // 3. LLM で分類（lazy import to avoid loading Gemini SDK until needed）
   const { batchClassifyPRs } = await import('~/batch/lib/llm-classify')
   const result = await batchClassifyPRs(prInputs, {
     apiKey,
     language: orgSettings?.language,
   })
 
-  // 4. 結果を DB に保存
   const now = new Date().toISOString()
   for (const pr of prInputs) {
     const classification = result.results.get(`${pr.repositoryId}#${pr.number}`)

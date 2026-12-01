@@ -1,6 +1,3 @@
-/**
- * process ジョブで使う analyze → upsert → export → finalize ステップ群
- */
 import type { StepContext } from '@coji/durably'
 import type { Selectable } from 'kysely'
 import { clearOrgCache } from '~/app/services/cache.server'
@@ -35,11 +32,8 @@ export interface JobSteps {
 }
 
 interface AnalyzeAndFinalizeOptions {
-  /** PR 番号フィルタ（undefined なら全件解析） */
   filterPrNumbers?: Map<string, Set<number>>
-  /** リポジトリ単位のスキップ判定 */
   skipRepo?: (repoId: string) => boolean
-  /** 各フェーズを実行するか（デフォルト全て true） */
   steps?: JobSteps
 }
 
@@ -80,10 +74,6 @@ async function runTimedStep<T>(
   }
 }
 
-/**
- * analyze → upsert → export → finalize の共通パイプライン。
- * durably の step context を受け取り、ステップ名付きで実行する。
- */
 export async function analyzeAndFinalizeSteps(
   step: StepContext,
   orgId: OrganizationId,
@@ -97,7 +87,6 @@ export async function analyzeAndFinalizeSteps(
   const runUpsert = stepFlags?.upsert ?? true
   const runExport = stepFlags?.export ?? true
 
-  // Analyze repos (per-repository steps)
   const repoCount = organization.repositories.length
   const allPulls: Selectable<TenantDB.PullRequests>[] = []
   const allReviews: AnalyzedReview[] = []
@@ -142,7 +131,6 @@ export async function analyzeAndFinalizeSteps(
     for (const login of result.botUsers) allBotUsers.add(login)
   }
 
-  // Upsert
   if (runUpsert) {
     await step.run('upsert', async () => {
       await runTimedStep(step, 'upsert', async () => {
@@ -157,14 +145,11 @@ export async function analyzeAndFinalizeSteps(
     })
   }
 
-  // Export
   if (runExport && exportSetting) {
     await step.run('export', async () => {
       await runTimedStep(step, 'export', async () => {
         step.progress(0, 0, 'Exporting to spreadsheet...')
         try {
-          // Export ALL pull requests from DB, not just the ones analyzed in this run.
-          // sheet.paste() overwrites the entire sheet, so we must always export full data.
           const allPullsFromDb = await getPullRequestReport(orgId)
           await exportPulls(exportSetting, allPullsFromDb)
         } catch (e) {
@@ -174,7 +159,6 @@ export async function analyzeAndFinalizeSteps(
     })
   }
 
-  // Finalize
   await step.run('finalize', async () => {
     await runTimedStep(step, 'finalize', async () => {
       step.progress(0, 0, 'Finalizing...')
@@ -191,10 +175,6 @@ export async function analyzeAndFinalizeSteps(
   return { pullCount: allPulls.length }
 }
 
-/**
- * classify job を fire-and-forget で trigger する。
- * concurrencyKey により同一 org で並行実行されない。
- */
 export async function triggerClassifyStep(
   step: StepContext,
   orgId: OrganizationId,

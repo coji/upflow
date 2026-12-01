@@ -1,11 +1,5 @@
-/**
- * PRサイズ分類ユーティリティ（client/server 共用）
- */
-
-/** 実際の5段階サイズ */
 export type PRSize = 'XS' | 'S' | 'M' | 'L' | 'XL'
 
-/** 表示用（未分類を含む） */
 export type PRSizeLabel = PRSize | 'Unclassified'
 
 export const PR_SIZE_LABELS = ['XS', 'S', 'M', 'L', 'XL'] as const
@@ -27,7 +21,6 @@ export const PR_SIZE_STYLE: Record<PRSizeLabel, string> = {
   Unclassified: '',
 }
 
-/** チャート用カラー（CSS値） */
 export const PR_SIZE_COLORS: Record<PRSizeLabel, string> = {
   XS: 'oklch(0.65 0.01 264)',
   S: 'oklch(0.65 0.2 160)',
@@ -37,7 +30,6 @@ export const PR_SIZE_COLORS: Record<PRSizeLabel, string> = {
   Unclassified: 'var(--color-muted-foreground)',
 }
 
-/** サイズ定義の短い説明 */
 export const PR_SIZE_DESCRIPTION: Record<PRSize, string> = {
   XS: '認知負荷ほぼゼロ。機械的・局所的な変更',
   S: '低い認知負荷。単一の関心事で確認が容易',
@@ -46,7 +38,6 @@ export const PR_SIZE_DESCRIPTION: Record<PRSize, string> = {
   XL: '非常に高い認知負荷。システム全体の理解が必要',
 }
 
-/** 補正済みサイズ → LLM分類 → Unclassified の優先順で返す */
 export function getPRComplexity(pr: {
   complexity: string | null
   correctedComplexity?: string | null
@@ -58,23 +49,19 @@ export function getPRComplexity(pr: {
   return 'Unclassified'
 }
 
-/** riskAreas フィールド（JSON配列 or カンマ区切り文字列）をパースする */
 export function parseRiskAreas(raw: unknown): string[] {
   if (Array.isArray(raw)) return raw.map(String)
   if (typeof raw !== 'string') return []
   try {
     const parsed = JSON.parse(raw)
     if (Array.isArray(parsed)) return parsed.map(String)
-  } catch {
-    // not JSON — split by comma
-  }
+  } catch {}
   return raw
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
 }
 
-/** correctedComplexity ?? complexity でソートする関数 */
 export function complexitySortingFn<
   T extends { correctedComplexity: string | null; complexity: string | null },
 >(a: { original: T }, b: { original: T }): number {

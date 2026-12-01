@@ -114,13 +114,10 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     teamParam,
   )
 
-  // Validate repository param against the team-scoped list
   const repositoryId = repositories.some((r) => r.id === repositoryParam)
     ? repositoryParam
     : null
 
-  // metricMode is intentionally NOT in the cache key — raw rows are mode-
-  // agnostic, the median/average choice is applied in clientLoader.
   const cacheKey = `cycle-time:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
   const FIVE_MINUTES = 5 * 60 * 1000
 
@@ -262,8 +259,6 @@ export default function CycleTimePage({
 
   const periodLabel = PERIOD_LABEL[periodMonths] ?? `${periodMonths} months`
 
-  // Reset selection if the underlying period no longer contains it (e.g. user
-  // changed period / filters and the selected week disappeared).
   const selectedWeekValid =
     selectedWeek !== null && weekly.some((w) => w.weekStart === selectedWeek)
   const effectiveSelectedWeek = selectedWeekValid ? selectedWeek : null
@@ -275,9 +270,6 @@ export default function CycleTimePage({
       effectiveSelectedWeek,
       timezone,
     )
-    // No previous-period rows: the "same week" of the prior period isn't a
-    // meaningful comparison axis when drilling into a single week, so the
-    // vs-prev column is intentionally blank during drill-down.
     return {
       mix: computeBottleneckMix(weekRows, metricMode),
       authors: computeAuthorRows(weekRows, [], metricMode),

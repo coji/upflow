@@ -13,7 +13,6 @@ import {
 import type { OrganizationId } from '~/app/types/organization'
 
 async function seed() {
-  // Clear existing shared data (child tables first for FK constraints)
   await db.deleteFrom('members').execute()
   await db.deleteFrom('organizations').execute()
   await db.deleteFrom('sessions').execute()
@@ -22,7 +21,6 @@ async function seed() {
 
   const email = process.env.SEED_ADMIN_EMAIL ?? 'admin@example.com'
 
-  // user
   const user = await db
     .insertInto('users')
     .values({
@@ -37,16 +35,12 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
-  // `db:setup` applies migrations before seeding, so the database is empty
-  // when the bootstrap-marker migration runs. Mark this pre-provisioned admin
-  // as the completed one-time bootstrap before any OAuth login can occur.
   await db
     .insertInto('bootstrapMarkers')
     .values({ key: 'initial_super_admin' })
     .onConflict((oc) => oc.column('key').doNothing())
     .execute()
 
-  // organization
   const organization = await db
     .insertInto('organizations')
     .values({
@@ -57,7 +51,6 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
-  // member user (non-admin, for testing role-based UI)
   const memberUser = await db
     .insertInto('users')
     .values({
@@ -72,7 +65,6 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
-  // member (owner)
   await db
     .insertInto('members')
     .values({
@@ -84,7 +76,6 @@ async function seed() {
     })
     .execute()
 
-  // member (member role)
   await db
     .insertInto('members')
     .values({
@@ -96,8 +87,6 @@ async function seed() {
     })
     .execute()
 
-  // --- Tenant DB ---
-  // Create tenant DB file and apply migrations
   const orgId = organization.id as OrganizationId
   const tenantDbPath = getTenantDbPath(orgId)
   consola.info(`Creating tenant DB at ${tenantDbPath}...`)
@@ -105,7 +94,6 @@ async function seed() {
 
   const tenantDb = getTenantDb(orgId)
 
-  // organization settings
   await tenantDb
     .insertInto('organizationSettings')
     .values({
@@ -114,7 +102,6 @@ async function seed() {
     })
     .execute()
 
-  // export settings
   await tenantDb
     .insertInto('exportSettings')
     .values({
@@ -126,7 +113,6 @@ async function seed() {
     })
     .execute()
 
-  // integration (shared DB)
   const integration = await db
     .insertInto('integrations')
     .values({
@@ -139,7 +125,6 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
-  // repositories
   const frontendRepo = await tenantDb
     .insertInto('repositories')
     .values({
@@ -166,7 +151,6 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
-  // company github users (seed admin + fictional team members)
   const adminGithubLogin = process.env.SEED_ADMIN_GITHUB_LOGIN ?? 'test_user'
   const githubUsers = [
     { login: adminGithubLogin, displayName: user.name ?? adminGithubLogin },
@@ -188,17 +172,13 @@ async function seed() {
       .execute()
   }
 
-  // Helper: date relative to now
   const daysAgo = (d: number) => {
     const date = new Date()
     date.setDate(date.getDate() - d)
     return date.toISOString()
   }
 
-  // --- Merged PRs (for WIP cycle & PR size charts) ---
-  // c = complexity, cr = complexityReason, ra = riskAreas
   const mergedPRs = [
-    // XS PRs (additions+deletions < 10) — fast reviews
     {
       n: 1,
       repo: frontendRepo,
@@ -269,7 +249,6 @@ async function seed() {
       cr: 'Comment-only change',
       ra: null,
     },
-    // S PRs (10-50 lines) — quick reviews
     {
       n: 6,
       repo: frontendRepo,
@@ -354,7 +333,6 @@ async function seed() {
       cr: 'Configuration file addition with sensible defaults',
       ra: 'configuration, security',
     },
-    // M PRs (50-200 lines) — moderate reviews
     {
       n: 12,
       repo: frontendRepo,
@@ -467,7 +445,6 @@ async function seed() {
       cr: 'New service with template rendering and queue integration',
       ra: 'external-service',
     },
-    // L PRs (200-500 lines) — slow reviews
     {
       n: 20,
       repo: frontendRepo,
@@ -538,7 +515,6 @@ async function seed() {
       cr: 'Generic data table with column sorting, filtering, and pagination',
       ra: null,
     },
-    // XL PRs (>500 lines) — very slow reviews
     {
       n: 25,
       repo: backendRepo,
@@ -595,8 +571,6 @@ async function seed() {
       cr: 'WebSocket integration with reconnection and state sync',
       ra: 'external-service, error-handling',
     },
-    // Recent merged PRs (various sizes, overlapping dates for WIP calculation)
-    // alice has 3 PRs open simultaneously (high WIP)
     {
       n: 29,
       repo: frontendRepo,
@@ -639,7 +613,6 @@ async function seed() {
       cr: 'Route-aware breadcrumb component',
       ra: null,
     },
-    // bob has 1 PR open (low WIP)
     {
       n: 32,
       repo: backendRepo,
@@ -744,7 +717,6 @@ async function seed() {
       .execute()
   }
 
-  // --- Open PRs (for reviewer queue chart) ---
   const openPRs = [
     {
       n: 101,
@@ -880,9 +852,7 @@ async function seed() {
       .execute()
   }
 
-  // --- Reviewer assignments for merged PRs (historical data for queue trend) ---
   const mergedReviewerAssignments = [
-    // 90-80 days ago: early period
     {
       prNumber: 1,
       repoId: frontendRepo.id,
@@ -939,7 +909,6 @@ async function seed() {
       requestedDaysAgo: 84,
       resolvedDaysAgo: 81,
     },
-    // 80-60 days ago: growing queue
     {
       prNumber: 3,
       repoId: backendRepo.id,
@@ -1003,7 +972,6 @@ async function seed() {
       requestedDaysAgo: 62,
       resolvedDaysAgo: 58,
     },
-    // 60-40 days ago: moderate queue
     {
       prNumber: 8,
       repoId: frontendRepo.id,
@@ -1081,7 +1049,6 @@ async function seed() {
       requestedDaysAgo: 42,
       resolvedDaysAgo: 40,
     },
-    // 40-20 days ago: increasing queue (bottleneck forming)
     {
       prNumber: 11,
       repoId: backendRepo.id,
@@ -1124,7 +1091,6 @@ async function seed() {
       requestedDaysAgo: 30,
       resolvedDaysAgo: 23,
     },
-    // 20-0 days ago: recent activity
     {
       prNumber: 29,
       repoId: frontendRepo.id,
@@ -1194,7 +1160,6 @@ async function seed() {
       })
       .execute()
 
-    // Add corresponding review for resolved assignments
     await tenantDb
       .insertInto('pullRequestReviews')
       .values({
@@ -1214,9 +1179,7 @@ async function seed() {
       .execute()
   }
 
-  // --- Reviewer assignments for open PRs ---
   const reviewerAssignments = [
-    // alice is assigned to review 4 PRs (bottleneck!)
     {
       prNumber: 102,
       repoId: backendRepo.id,
@@ -1241,7 +1204,6 @@ async function seed() {
       reviewer: 'alice',
       requestedDaysAgo: 6,
     },
-    // bob reviews 3 PRs
     {
       prNumber: 101,
       repoId: frontendRepo.id,
@@ -1260,7 +1222,6 @@ async function seed() {
       reviewer: 'bob',
       requestedDaysAgo: 3,
     },
-    // charlie reviews 2 PRs
     {
       prNumber: 101,
       repoId: frontendRepo.id,
@@ -1273,7 +1234,6 @@ async function seed() {
       reviewer: 'charlie',
       requestedDaysAgo: 2,
     },
-    // diana reviews 2 PRs
     {
       prNumber: 105,
       repoId: frontendRepo.id,
@@ -1286,7 +1246,6 @@ async function seed() {
       reviewer: 'diana',
       requestedDaysAgo: 1,
     },
-    // evan reviews 1 PR
     {
       prNumber: 102,
       repoId: backendRepo.id,
@@ -1307,8 +1266,6 @@ async function seed() {
       .execute()
   }
 
-  // --- Reviews (some reviewers already reviewed — should be excluded from queue) ---
-  // charlie already approved PR 101 → should NOT appear in queue for PR 101
   await tenantDb
     .insertInto('pullRequestReviews')
     .values({
@@ -1322,7 +1279,6 @@ async function seed() {
     })
     .execute()
 
-  // bob requested changes on PR 104 → should NOT appear in queue for PR 104
   await tenantDb
     .insertInto('pullRequestReviews')
     .values({
@@ -1336,7 +1292,6 @@ async function seed() {
     })
     .execute()
 
-  // evan left a comment (not approval) on PR 102 → should STILL appear in queue
   await tenantDb
     .insertInto('pullRequestReviews')
     .values({
@@ -1353,9 +1308,6 @@ async function seed() {
   // Close tenant DB connection to flush WAL before copying
   await closeTenantDb(orgId)
 
-  // Copy tenant DB for type generation (used by db:generate:tenant, which reads
-  // ./data/tenant_seed.db — the same file when UPFLOW_DATA_DIR=./data). Writing
-  // under the data dir keeps a seed into another UPFLOW_DATA_DIR from touching ./data.
   copyFileSync(tenantDbPath, path.join(resolveDataDir(), 'tenant_seed.db'))
 
   consola.info('Database has been seeded. 🌱')

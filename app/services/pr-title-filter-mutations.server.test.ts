@@ -70,7 +70,6 @@ describe('pr-title-filter mutations', () => {
   })
 
   test('createPrTitleFilter rejects Unicode-equivalent duplicate (NFC)', async () => {
-    // precomposed "Café" vs decomposed "Cafe\u0301"
     await createPrTitleFilter(orgId, { pattern: 'Caf\u00e9', userId: 'u1' })
     await expect(
       createPrTitleFilter(orgId, { pattern: 'Cafe\u0301', userId: 'u2' }),
@@ -149,7 +148,6 @@ describe('pr-title-filter mutations', () => {
       loaderCalls++
       return Promise.resolve(value)
     }
-    // populate cache
     await getOrgCachedData(orgId, cacheKey, load('cached-value'))
     expect(loaderCalls).toBe(1)
 

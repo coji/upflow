@@ -11,7 +11,6 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
   const title = (pr.title ?? '').toLowerCase()
   const labels = (pr.labels?.nodes ?? []).map((l) => l.name.toLowerCase())
 
-  // Check file paths for risk indicators
   let hasDBChange = false
   let hasAPIChange = false
   let hasAuthChange = false
@@ -24,11 +23,9 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
   for (const f of files) {
     const p = f.path.toLowerCase()
 
-    // Track unique component directories (2 levels deep)
     const parts = p.split('/')
     if (parts.length >= 2) componentDirs.add(parts.slice(0, 2).join('/'))
 
-    // Risk indicators
     if (p.includes('migration') || p.includes('schema') || p.includes('.sql'))
       hasDBChange = true
     if (
@@ -61,7 +58,6 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
     )
       hasDepsChange = true
 
-    // Test/docs only check
     if (!p.includes('test') && !p.includes('spec') && !p.includes('__test'))
       hasTestOnly = false
     if (
@@ -73,7 +69,6 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
       hasDocsOnly = false
   }
 
-  // Title-based indicators
   const isTitleTypo = /typo|fix typo|spelling|誤字/.test(title)
   const isTitleFormat = /format|lint|prettier|rubocop|eslint|フォーマット/.test(
     title,
@@ -84,14 +79,10 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
   const isTitleDocs = /docs|readme|comment|コメント/.test(title)
   const isTitleRefactor = /refactor|rename|リファクタ/.test(title)
 
-  // Label-based
   const hasDepsLabel = labels.some(
     (l) => l.includes('dependencies') || l.includes('dep'),
   )
 
-  // === Classification logic ===
-
-  // XS: Trivial, no risk
   if (
     totalLines <= 10 &&
     changedFiles <= 3 &&
@@ -112,7 +103,6 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
   )
     return 'XS'
 
-  // S: Low risk, narrow scope
   if (hasTestOnly) return 'S'
   if (
     totalLines <= 30 &&
@@ -126,16 +116,13 @@ export function classifyPR(pr: PRSizeInfo): PRSize {
   if (isTitleDocs && totalLines <= 100) return 'S'
   if (isTitleRefactor && totalLines <= 50 && changedFiles <= 5) return 'S'
 
-  // XL: System-wide (check before L to avoid shadowing)
   if (totalLines > 1000 && changedFiles > 30) return 'XL'
   if (hasDBChange && hasAPIChange && hasAuthChange) return 'XL'
   if (componentDirs.size > 10) return 'XL'
 
-  // L: Wide impact or critical domain
   if (hasPaymentChange || hasAuthChange) return 'L'
   if (hasDBChange && hasAPIChange) return 'L'
   if (totalLines > 500 && changedFiles > 15) return 'L'
 
-  // M: Default moderate
   return 'M'
 }

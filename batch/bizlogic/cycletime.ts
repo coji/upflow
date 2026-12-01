@@ -32,10 +32,8 @@ export const pickupTime = ({
   firstReviewedAt,
   mergedAt,
 }: pickupTimeProps) => {
-  // 状態機械が結果を返した場合はそのまま使う
   if (pickupTimeDays != null) return pickupTimeDays
 
-  // timeline がない場合のフォールバック（旧定義互換）
   if (firstReviewedAt) {
     return Math.abs(
       dayjs

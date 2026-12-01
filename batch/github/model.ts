@@ -74,7 +74,6 @@ export type ShapedGitHubReview = {
   submittedAt: NonNullable<GitHubReview['submitted_at']> | null
 }
 
-// タグ
 export type ShapedGitHubTag = {
   name: string
   sha: string
@@ -83,7 +82,6 @@ export type ShapedGitHubTag = {
 
 export type ReviewerType = 'User' | 'Bot' | 'Mannequin'
 
-// Timeline item (ローデータ保存用)
 export type ShapedTimelineItem = {
   type: string
   createdAt: string
@@ -93,14 +91,12 @@ export type ShapedTimelineItem = {
   environment?: string | null
 }
 
-// PR + 関連データを一括取得した結果
 export type ShapedGitHubPullRequestWithDetails = {
   pr: ShapedGitHubPullRequest
   commits: ShapedGitHubCommit[]
   reviews: ShapedGitHubReview[]
   comments: (ShapedGitHubIssueComment | ShapedGitHubReviewComment)[]
   timelineItems: ShapedTimelineItem[]
-  /** 制限を超えて追加取得が必要かどうか */
   needsMoreCommits: boolean
   needsMoreReviews: boolean
   needsMoreComments: boolean

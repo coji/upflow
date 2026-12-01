@@ -1,20 +1,5 @@
 #!/usr/bin/env node
 /**
- * 公開面 (commit / PR / issue / コメント) に機密情報が混ざるのを止めるチェック。
- * ルール: docs/agent-rules/confidentiality.md
- *
- * 機密語のリスト (顧客名・テナント slug など) はリポジトリに置かない。次の 3 つを合わせて読む:
- *   - `.confidential-terms.cache.local`: SessionStart hook (fetch-confidential-terms.mjs) が本番から取ったもの
- *   - `.confidential-terms.local`: 手で足す語 (1 行 1 語、`#` はコメント)
- *   - 環境変数 `UPFLOW_CONFIDENTIAL_TERMS` (改行かカンマ区切り)
- * どちらのファイルも `*.local` として gitignore 済み。
- * リストがなくても、本番の ID や token の形をした文字列は組み込みのパターンで止める。
- *
- * Usage:
- *   node scripts/check-confidential.mjs --staged            # lefthook pre-commit
- *   node scripts/check-confidential.mjs --commit-msg <file> # lefthook commit-msg
- *   node scripts/check-confidential.mjs --claude-hook       # Claude Code PreToolUse (stdin JSON)
- *
  * 見つかったら exit 1 (--claude-hook は exit 2 = tool 呼び出しをブロック)。
  */
 import { execFileSync } from 'node:child_process'
@@ -22,7 +7,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** 機密語のリストなしで止められる形。値そのものはリポジトリに書かない */
 export const BUILTIN_PATTERNS = [
   {
     name: '実テナントの DB ファイル名 (tenant_<org-id>.db)',
@@ -33,8 +17,8 @@ export const BUILTIN_PATTERNS = [
 ]
 
 /**
- * @param {string | undefined} fileText `.confidential-terms.local` の中身
- * @param {string | undefined} envText `UPFLOW_CONFIDENTIAL_TERMS` の値
+ * @param {string | undefined} fileText
+ * @param {string | undefined} envText
  * @returns {string[]}
  */
 export function parseTerms(fileText, envText) {
@@ -54,11 +38,7 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/**
- * 英数字の語は前後が英数字でないときだけ一致させる (`acme` が `acmecorp` に当たらない)。
- * 日本語を含む語は部分一致。大文字小文字は区別しない。
- * @param {string} term
- */
+/** @param {string} term */
 export function termRegex(term) {
   const body = escapeRegExp(term)
   return /^[\x20-\x7e]+$/.test(term)
@@ -85,7 +65,6 @@ export function findConfidential(text, terms) {
   return hits
 }
 
-/** `git diff --cached` のうち追加された行だけ (削除行で止めない) */
 export function addedLines(diff) {
   return diff
     .split('\n')
@@ -94,7 +73,6 @@ export function addedLines(diff) {
     .join('\n')
 }
 
-/** Claude Code の tool 呼び出しのうち、検査するもの */
 export function shouldInspectTool(toolName, toolInput) {
   if (toolName.startsWith('mcp__github__')) return true
   if (toolName === 'Bash') {
@@ -114,7 +92,6 @@ function repoRoot() {
   }
 }
 
-/** 手で書くリストと、fetch-confidential-terms.mjs が本番から取ったリスト */
 const TERM_FILES = [
   '.confidential-terms.local',
   '.confidential-terms.cache.local',
@@ -188,9 +165,7 @@ function main(argv) {
     ) {
       try {
         text += `\n${addedLines(stagedDiff(root))}`
-      } catch {
-        // git の外で呼ばれたときは tool の入力だけを見る
-      }
+      } catch {}
     }
     const hits = findConfidential(text, terms)
     if (hits.length > 0) {

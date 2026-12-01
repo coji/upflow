@@ -15,12 +15,10 @@ interface Team {
 }
 
 function setTeamCookie(teamId: string) {
-  // biome-ignore lint/suspicious/noDocumentCookie: matches sidebar_state cookie pattern in sidebar.tsx
   document.cookie = `${TEAM_COOKIE_NAME}=${encodeURIComponent(teamId)}; path=/; max-age=${TEAM_COOKIE_MAX_AGE}; samesite=lax`
 }
 
 function clearTeamCookie() {
-  // biome-ignore lint/suspicious/noDocumentCookie: matches sidebar_state cookie pattern in sidebar.tsx
   document.cookie = `${TEAM_COOKIE_NAME}=; path=/; max-age=0; samesite=lax`
 }
 

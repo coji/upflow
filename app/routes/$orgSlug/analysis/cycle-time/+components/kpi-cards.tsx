@@ -57,9 +57,7 @@ interface KpiCardProps {
   label: string
   value: string
   delta: CycleTimeDelta
-  /** When true, a decrease is "good" (i.e. cycle time went down). */
   deltaInversed?: boolean
-  /** Show count delta in raw integer instead of days. */
   countMode?: boolean
   periodLabel: string
 }

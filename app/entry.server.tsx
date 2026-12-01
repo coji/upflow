@@ -13,7 +13,6 @@ const sentryHandleError = Sentry.createSentryHandleError({
 })
 
 export const handleError: typeof sentryHandleError = (error, ctx) => {
-  // Skip react-router internal errors (bot/scanner 404s, missing-loader 400s)
   if (error instanceof Response && error.status === 404) return
   if (
     error instanceof Error &&
@@ -26,7 +25,6 @@ export const handleError: typeof sentryHandleError = (error, ctx) => {
   sentryHandleError(error, ctx)
 }
 
-// Keep error reporting in handleError so its 404/400 filters still apply.
 export const instrumentations = [
   Sentry.createSentryServerInstrumentation({ captureErrors: false }),
 ]

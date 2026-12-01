@@ -1,24 +1,3 @@
-/**
- * Symphony HTTP server — designed for a Fly machine with auto-start /
- * app-controlled shutdown.
- *
- * - Listens on `PORT` (default 8080) and exposes a single `POST /tick`
- *   endpoint, gated by a bearer token.
- * - Each tick synchronously processes one `symphony:ready` issue
- *   (full takt run inside the same machine, no remote exec). The Fly
- *   proxy sees the long HTTP request as continuous activity and won't
- *   try to stop the machine mid-run.
- * - Concurrency is enforced server-side: a second tick request while one
- *   is in flight returns 200 with `state=busy` rather than queueing.
- * - When idle (no active job and no recent ticks), the process exits
- *   after IDLE_SHUTDOWN_MS so Fly bills nothing while no work is queued.
- *   The next inbound /tick auto-starts the machine.
- *
- * Auth, repo state, and CLI binaries live on the persistent Fly Volume
- * mounted at /data; this server treats them as preconditions and assumes
- * `infra/symphony/entrypoint.sh` has already prepared them.
- */
-
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import type { ChildProcess } from 'node:child_process'
@@ -75,15 +54,10 @@ if (!TICK_TOKEN) {
 }
 
 interface JobProgress {
-  /** Filled in once the takt subprocess has created its `.takt/runs/...` dir. */
   taktRunDir: string | null
-  /** Most recent stdout line from the active subprocess (preflight or takt). */
   lastStdoutLine: string | null
-  /** When this server received `lastStdoutLine` (our clock, ISO 8601 UTC). */
   lastStdoutAt: string | null
-  /** Most recent event type from the takt session jsonl, polled periodically. */
   lastEventType: string | null
-  /** Timestamp recorded INSIDE the jsonl event by takt (not poll time). */
   lastEventAt: string | null
 }
 
@@ -166,13 +140,6 @@ function readSuperviseReport(runDir: string): string {
 }
 
 function readImplementReport(runDir: string): string {
-  // Both the implement and fix steps declare `name: implement-report.md`
-  // in their output_contracts. takt's report-phase-runner backs up any
-  // existing file at this name to `<name>.<timestamp>` before writing
-  // (see `backupExistingReport` in report-phase-runner.ts), so the base
-  // name always holds the most recent attempt. classifyTakt only
-  // consults this report on aborted runs, where the latest implement /
-  // fix attempt is exactly what we want.
   const path = join(runDir, 'reports', 'implement-report.md')
   if (!existsSync(path)) return ''
   return readFileSync(path, 'utf-8')
@@ -192,8 +159,6 @@ function pollProgress(): void {
     activeJob.progress.lastEventType = ev.type
     activeJob.progress.lastEventAt = ev.timestamp
   } catch (e) {
-    // Don't let a transient FS race (takt rotated logs, Volume hiccup,
-    // malformed JSON line) take down the interval loop. Next tick retries.
     console.warn('[progress] poll failed:', getErrorMessageForLog(e))
   }
 }
@@ -216,61 +181,14 @@ interface TaktChildResult {
   implementReport: string
   elapsedMs: number
   iterations?: number
-  /** Names the failing preflight stage when metaStatus === 'preflight_failed'. */
   preflightFailedAt?: string
 }
 
 async function runTakt(issueNumber: number): Promise<TaktChildResult> {
   const startMs = Date.now()
-  // Preflight: pristine main + deterministic env setup. We used to delegate
-  // this to a takt `bootstrapper` persona that ran the same three commands
-  // through claude-opus, but the LLM's per-turn thinking gaps reliably
-  // tripped Claude CLI's stream-idle timeout (issue #394). Running it as
-  // straight bash here is faster, cheaper, and removes a class of failures.
-  // Splitting preflight from the takt invocation also lets us return a
-  // distinct `preflight_failed` metaStatus instead of the generic
-  // `startup_failed` so the post-mortem comment names the real cause.
-  //
-  // Each preflight stage is its own bash invocation so we can name the
-  // failing stage in the post-mortem comment instead of forcing operators
-  // to grep Fly logs to find which command broke. The 4 spawn overhead
-  // (~50-100ms each) is negligible vs the actual command runtime.
-  //
-  // Stages MUST stay in lockstep with `infra/symphony/preflight-local.sh`,
-  // which runs the same chain locally for pre-deploy verification. There's
-  // no shared definition yet — keep the two arrays manually in sync.
-  // Exception: `cursor state reset` only matters on the persistent fly
-  // volume, not in the throwaway local preflight container, so it lives
-  // here only.
   const preflightStages: Array<[string, string]> = [
-    // cursor-agent's composer model retrieves prompts from its
-    // persistent project memory under `$HOME/.cursor/` when composing
-    // subagent tasks. Stale sessions left over from prior symphony
-    // runs or manual SSH testing leak in as subagent prompts and
-    // trigger out-of-scope edits (observed on issue #399). Cursor
-    // exposes no CLI flag or config option to disable subagent project
-    // memory (verified against cursor.com/docs/cli and
-    // cursor.com/docs/subagents), so we have to manage the state file
-    // tree ourselves before each takt run.
-    //
-    // Archive (not delete) the active dirs into a timestamped sibling
-    // so cursor sees an empty starting state but we keep forensic
-    // transcripts for post-mortem inspection. Bound disk usage by
-    // pruning archives beyond the most recent 10. Side effect: any
-    // ongoing manual SSH cursor session loses its scratch state when
-    // a tick fires.
-    //
-    // The `data-upflow` literal in the projects path is cursor's own
-    // slug for the workspace (slashes in `/data/upflow` collapsed to
-    // dashes). If SYMPHONY_REPO_DIR ever moves, this slug changes and
-    // the mv silently misses — re-derive then.
     [
       'cursor state reset',
-      // Joined with `;` (not `&&` like sibling stages) because each
-      // step is independently optional: source dirs may not exist on
-      // first boot, prune may have nothing to remove. Trailing `true`
-      // pins the stage exit to 0 so a stray `rm` failure on an
-      // unreadable archive doesn't fail preflight.
       [
         'ARCHIVE_ROOT=$HOME/.cursor/_archive',
         'ARCHIVE=$ARCHIVE_ROOT/$(date -u +%Y%m%dT%H%M%SZ)',
@@ -282,29 +200,8 @@ async function runTakt(issueNumber: number): Promise<TaktChildResult> {
         'true',
       ].join('; '),
     ],
-    // cursor-agent's auto-update flow downloads newer versions to
-    // `$HOME/.local/share/cursor-agent/versions/<ver>/cursor-agent` and
-    // immediately spawns `<that binary> cleanup-install-versions <ver>`
-    // as a detached child. The child is supposed to remove stale
-    // version dirs deterministically but in practice falls through to
-    // LLM agent mode with the args as a user prompt. The composer
-    // model then edits Dockerfile / docs trying to "complete" what it
-    // reads as a versioning task — see issue #399.
-    //
-    // The Dockerfile-pinned binary (/opt/...) is shimmed at build
-    // time. Auto-installed copies in HOME need the same shim re-applied
-    // each tick: a `for` loop hits any version dir cursor has dropped,
-    // saves the real binary as `cursor-agent.real` if not already, and
-    // overwrites the entry point with our shim. Idempotent via the
-    // SHIM_VERSION marker in cursor-agent-shim.sh.
     [
       'cursor-agent shim',
-      // Fail fast if SHIM is missing — letting the loop proceed would
-      // leave each binary moved to `.real` with no replacement, so the
-      // next cursor-agent invocation would ENOENT. Within the loop,
-      // chain mv/cp/mv with `&&` and write to `$bin.tmp` first so a
-      // mid-swap cp failure can't strand us in a "real moved away,
-      // shim not yet written" state — the in-place mv is atomic.
       'SHIM=/opt/cursor-agent-shim.sh; ' +
         '[ -f "$SHIM" ] || { echo "[shim] $SHIM missing, aborting"; exit 1; }; ' +
         'for bin in $HOME/.local/share/cursor-agent/versions/*/cursor-agent; do ' +
@@ -377,8 +274,6 @@ async function runTakt(issueNumber: number): Promise<TaktChildResult> {
   return {
     metaStatus: status,
     superviseReport: status === 'completed' ? readSuperviseReport(runDir) : '',
-    // Always read the implement report — classifyTakt uses it to
-    // distinguish a BLOCKED abort from a generic one.
     implementReport: readImplementReport(runDir),
     elapsedMs,
     iterations: meta?.iterations,
@@ -397,31 +292,11 @@ type DeliveryResult =
   | { kind: 'no_changes' }
   | { kind: 'failed'; stage: DeliveryStage; error: string }
 
-/**
- * After a successful takt run, persist cursor's edits as a draft PR.
- * takt creates a `takt/issue-N-...` branch and lets the coder step
- * leave uncommitted edits in the working tree on the assumption that
- * "the system" will commit/push/PR after the workflow ends — this is
- * that system. Without it, every successful run leaves the work in a
- * dirty working tree that the next preflight `git reset --hard`
- * silently wipes (observed on issue #413).
- *
- * Each phase is a separate failure boundary so the post-mortem
- * comment names exactly what broke. We do not try to roll back: a
- * commit succeeded but push failed leaves the commit on the takt
- * branch, which is harmless because the next preflight resets to
- * main and the operator can either retry or push by hand.
- */
 async function deliverTaktResult(
   issue: IssueRef,
   taktResult: TaktChildResult,
 ): Promise<DeliveryResult> {
-  // `safe.directory` because git refuses to operate on a repo whose
-  // owner does not match the current uid; entrypoint.sh chowns /data
-  // to symphony but the global git config does not include this dir.
   const safeDir = `-c safe.directory=${REPO_DIR}`
-  // Identify symphony as the committer so the audit trail names a
-  // bot rather than impersonating a human GitHub account.
   const userCfg =
     '-c user.name=symphony-bot -c user.email=symphony@upflow.local'
 
@@ -482,8 +357,6 @@ async function deliverTaktResult(
     implementReport: taktResult.implementReport,
     superviseReport: taktResult.superviseReport,
   })
-  // Pass the title via env to dodge shell-quoting issues with
-  // characters like ` " $ ' that show up in real issue titles.
   const pr = await run(
     'bash',
     [
@@ -524,9 +397,6 @@ async function processOneIssue(): Promise<{
   startProgressPoller()
   console.log(`[pick] #${issue.number} ${issue.title}`)
 
-  // try/finally so activeJob always clears even when a gh / takt call
-  // throws mid-processing. Without this, a partial failure would leave
-  // the runner permanently "busy" and ignore every subsequent /tick.
   try {
     const used = await usedBudgetMs(issue.number)
     const remainingMs = BUDGET_MS - used
@@ -585,18 +455,9 @@ async function processOneIssue(): Promise<{
           nextLabel = LABEL.inReview
           extraComment.push(`- pr: ${prUrl}`)
         })
-        // Workflow judged COMPLETE but cursor produced no edits —
-        // either the issue was a no-op or the working tree got reset
-        // mid-run. Treat as failure so it surfaces; otherwise the
-        // operator would see "in-review" with no PR.
         .with({ kind: 'no_changes' }, () => {
           extraComment.push('- delivery skipped: no changes to commit')
         })
-        // Wrap stderr in a fenced block so backticks / hash signs in
-        // git or gh output don't break the surrounding markdown
-        // comment. Also log the full untruncated error to stderr so
-        // the operator can see the same failure in `fly logs` without
-        // having to round-trip through the GitHub comment.
         .with({ kind: 'failed' }, ({ stage, error }) => {
           console.error(
             `[delivery] #${issue.number} failed at ${stage}: ${error}`,
@@ -634,10 +495,6 @@ async function processOneIssue(): Promise<{
   }
 }
 
-/**
- * On boot, transition any orphaned `symphony:running` issue to `failed`.
- * Without this the running guard would block forever after a crash.
- */
 async function reconcileOrphans(): Promise<void> {
   const orphans = await ghIssueList(LABEL.running)
   for (const issue of orphans) {
@@ -697,8 +554,6 @@ async function handleTick(res: ServerResponse): Promise<void> {
 }
 
 function handleStatus(res: ServerResponse): void {
-  // Build a serialisable view of activeJob explicitly. Returning the raw
-  // JobState would dump the underlying ChildProcess into the response.
   const job = activeJob
   const safeJob =
     job === null

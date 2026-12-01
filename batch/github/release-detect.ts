@@ -2,15 +2,9 @@ import { logger } from '~/batch/helper/logger'
 import type { ShapedGitHubPullRequest } from './model'
 import type { PullRequestLoaders } from './types'
 
-// --- ブランチ方式リリース検出（グラフ + タイムスタンプ） ---
-
 type BranchEdge = { targetBranch: string; mergedAt: string }
 type AdjacencyList = Map<string, BranchEdge[]>
 
-/**
- * merged PR 群から sourceBranch ごとの adjacency list を構築する。
- * 各 adjacency は mergedAt 昇順でソート（二分探索のため）。
- */
 function buildAdjacencyList(
   mergedPrs: Array<{
     sourceBranch: string
@@ -33,15 +27,6 @@ function buildAdjacencyList(
   return adj
 }
 
-/**
- * BFS で startBranch → releaseBranch への到達パスを探索し、
- * valid path のうち final-hop mergedAt が最小のものを返す。
- *
- * 前提: mergedAt は ISO-8601 形式で文字列の辞書順比較が時刻順と一致する。
- *
- * 枝刈り: bestSeen[branch] に、そのブランチに到達した最小 minTime を記録。
- * 新しい到達の minTime >= bestSeen なら支配されているので枝刈り。
- */
 function findEarliestRelease(
   startBranch: string,
   afterTime: string,
@@ -63,7 +48,6 @@ function findEarliestRelease(
     const edges = adj.get(branch)
     if (!edges) continue
 
-    // 二分探索で minTime 以降の最初のエッジを見つける
     let lo = 0
     let hi = edges.length
     while (lo < hi) {
@@ -79,11 +63,9 @@ function findEarliestRelease(
         if (!earliestRelease || edge.mergedAt < earliestRelease) {
           earliestRelease = edge.mergedAt
         }
-        // 昇順ソート済みなので、この sourceBranch からの最小 final-hop は確定
         break
       }
 
-      // 支配判定: より早い minTime で到達済みなら枝刈り
       const prevBest = bestSeen.get(edge.targetBranch)
       if (prevBest && prevBest <= edge.mergedAt) continue
 
@@ -95,14 +77,6 @@ function findEarliestRelease(
   return earliestRelease
 }
 
-/**
- * ブランチ到達グラフ + タイムスタンプ方式でリリース日を判定する。
- * prNumber → releasedAt のマップを返す。
- *
- * - 直接ターゲット: feature → releaseBranch → releasedAt = mergedAt
- * - 間接リリース: BFS で推移的到達を探索し、最も早い final-hop の mergedAt を返す
- * - commits ロード不要（SHA に依存しない）。全マージ方式（merge commit / squash / rebase）で動作。
- */
 export function buildBranchReleaseLookup(
   allPullRequests: ShapedGitHubPullRequest[],
   releaseBranch: string,
@@ -123,13 +97,11 @@ export function buildBranchReleaseLookup(
   )
 
   for (const pr of mergedPrs) {
-    // 直接ターゲット: feature → releaseBranch
     if (pr.targetBranch === releaseBranch) {
       result.set(pr.number, pr.mergedAt)
       continue
     }
 
-    // 推移的到達: targetBranch → ... → releaseBranch
     const releasedAt = findEarliestRelease(
       pr.targetBranch,
       pr.mergedAt,
@@ -144,11 +116,6 @@ export function buildBranchReleaseLookup(
   return result
 }
 
-// --- タグ方式リリース検出（既存、変更なし） ---
-
-/**
- * タグ基準のリリース日ルックアップ用にソート済みタグリストを構築する。
- */
 export async function buildTagReleaseList(
   loaders: Pick<PullRequestLoaders, 'tags'>,
   tagCondition: string,
@@ -172,15 +139,10 @@ export async function buildTagReleaseList(
     .sort((a, b) => a.committedAt.localeCompare(b.committedAt))
 }
 
-/**
- * タグリストから PR のリリース日を O(log n) で検索する。
- * sortedTags は committedAt 昇順。
- */
 export function findReleaseDateFromTags(
   mergedAt: string,
   sortedTags: { committedAt: string }[],
 ): string | null {
-  // mergedAt 以降の最初のタグを探す（二分探索）
   let lo = 0
   let hi = sortedTags.length
   while (lo < hi) {

@@ -1,19 +1,3 @@
-/**
- * 005 - LLM分類ベースのオートマージシミュレーション
- *
- * 003(ルールベース)と同じシミュレーションを、LLM分類で再実行。
- * 全PRをGemini Flash Liteで分類し、XS/Sの自動マージ効果を比較する。
- *
- * LLM分類結果はキャッシュされ、2回目以降はAPI呼び出しなしで実行可能。
- *
- * Usage:
- *   pnpm tsx lab/experiments/005-llm-automerge-simulation.ts
- *   pnpm tsx lab/experiments/005-llm-automerge-simulation.ts --refresh  # キャッシュ無視
- *
- * 環境変数:
- *   GEMINI_API_KEY — Google AI Studio APIキー (初回のみ必須)
- */
-
 import consola from 'consola'
 import 'dotenv/config'
 import fs from 'node:fs'
@@ -97,7 +81,6 @@ function percentile(arr: number[], p: number): number | null {
 }
 
 async function main() {
-  // Load data
   const sizesFile = path.join(DATA_DIR, 'pr-sizes.json')
   const eventsFile = path.join(OUTPUT_DIR, 'review-queue-events.json')
 
@@ -122,7 +105,6 @@ async function main() {
 
   consola.info(`Merged PRs (2025+): ${mergedPRs.length}`)
 
-  // LLM classification (with cache)
   let llmMap: Record<string, LLMClassification>
 
   if (!refresh && fs.existsSync(CACHE_FILE)) {
@@ -171,7 +153,6 @@ async function main() {
     )
   }
 
-  // Build size maps
   const ruleSizeMap: Record<string, PRSize> = {}
   const llmSizeMap: Record<string, SizeLabel> = {}
   for (const pr of mergedPRs) {
@@ -180,7 +161,6 @@ async function main() {
     llmSizeMap[key] = llmMap[key]?.complexity ?? 'M'
   }
 
-  // Size distribution comparison
   const ruleCounts: Record<string, number> = { XS: 0, S: 0, M: 0, L: 0, XL: 0 }
   const llmCounts: Record<string, number> = { XS: 0, S: 0, M: 0, L: 0, XL: 0 }
   for (const pr of mergedPRs) {
@@ -201,7 +181,6 @@ async function main() {
     )
   }
 
-  // Simulate with both
   const scenarios = [
     { label: 'Baseline', sizes: new Set<SizeLabel>() },
     { label: 'Auto XS', sizes: new Set<SizeLabel>(['XS']) },
@@ -255,7 +234,6 @@ async function main() {
     )
   }
 
-  // Pickup time by LLM size
   const pickupBySize: Record<SizeLabel, number[]> = {
     XS: [],
     S: [],
@@ -292,7 +270,6 @@ async function main() {
     )
   }
 
-  // Save
   fs.mkdirSync(OUTPUT_DIR, { recursive: true })
   const outputFile = path.join(OUTPUT_DIR, 'llm-automerge-simulation-data.json')
   fs.writeFileSync(
@@ -337,7 +314,6 @@ async function main() {
   )
   consola.success(`Output: ${outputFile}`)
 
-  // ── Generate HTML Report ──────────────────────────────────────────
   const total = mergedPRs.length
   const llmXSSPct = (((llmCounts.XS + llmCounts.S) / total) * 100).toFixed(0)
   const llmReduction = simResults['Auto XS+S'].llmReduction
@@ -349,7 +325,6 @@ async function main() {
       'AIがPRの複雑さを判定し、シンプルなPRはレビュー不要で自動マージ。レビュー待ちがどれだけ減るかをシミュレーション。',
   })
 
-  // ── Hero Stats ──
   report.stats([
     { label: '分析PR数', value: total, note: '2025年以降のmerged PR' },
     {
@@ -371,7 +346,6 @@ async function main() {
     },
   ])
 
-  // ── How it works ──
   report.section(
     'しくみ: AIがPRの複雑さを5段階で判定',
     (s) => {
@@ -387,7 +361,6 @@ async function main() {
     },
   )
 
-  // ── Impact: before/after ──
   const baselineAvg = simResults.Baseline.llm
   const afterAvg = simResults['Auto XS+S'].llm
 
@@ -420,7 +393,6 @@ async function main() {
     },
   )
 
-  // ── Timeline Chart ──
   const baseSnaps = simResults.Baseline.llmSnapshots
   const llmXSSSnaps = simResults['Auto XS+S'].llmSnapshots
 
@@ -449,7 +421,6 @@ async function main() {
     )
   })
 
-  // ── Review Wait Time by Size ──
   const fmtTime = (h: number | null): string => {
     if (h === null || h === undefined) return '—'
     if (h < 1) return `${(h * 60).toFixed(0)}分`
@@ -496,7 +467,6 @@ async function main() {
     },
   )
 
-  // ── Example PRs ──
   const prUrl = (p: { owner: string; repo: string; number: number }): string =>
     `https://github.com/${p.owner}/${p.repo}/pull/${p.number}`
 
@@ -555,7 +525,6 @@ async function main() {
     },
   )
 
-  // ── Insights ──
   const xsMedian = median(pickupBySize.XS) ?? 0
   const xlMedian = median(pickupBySize.XL) ?? 0
   const ratio = xsMedian > 0 ? (xlMedian / xsMedian).toFixed(0) : '—'

@@ -38,7 +38,6 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, user } = context.get(orgContext)
   const searchParams = url.searchParams
 
-  // GitHub user search for combobox candidates
   const q = searchParams.get('q')
   if (q !== null) {
     const candidates = q.trim()

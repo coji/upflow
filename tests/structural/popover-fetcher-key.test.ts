@@ -2,17 +2,9 @@ import path from 'node:path'
 import { Project, SyntaxKind } from 'ts-morph'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: PRPopover and other tenant-scoped useFetcher calls must
-// include `orgSlug` in their `key` so that switching org doesn't show stale
-// `fetcher.data` from the previous tenant (cross-tenant leak risk).
-//
-// Source rule: docs/rdd/issue-314-pr-popover-resource-route.md (line 103),
-// catalogued in docs/rdd/issue-336-rule-inventory.md row DG-314-POPOVER.
-
 const ROOT = path.resolve(__dirname, '../..')
 
 const TENANT_FETCHER_FILES = [
-  // PRPopover hosts the canonical pattern.
   'app/routes/$orgSlug/+components/pr-block.tsx',
 ] as const
 
@@ -64,8 +56,6 @@ describe('Tenant-scoped useFetcher key must include orgSlug', () => {
   }
 
   it('catches a synthetic violation (sanity check on the matcher)', () => {
-    // Construct a temporary source that mimics the rule violation to confirm
-    // the matcher actually fires when the key is missing orgSlug.
     const project = new Project({
       skipAddingFilesFromTsConfig: true,
       skipFileDependencyResolution: true,

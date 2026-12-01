@@ -2,10 +2,6 @@ import { resolveOctokitForInstallation } from '~/app/services/github-octokit.ser
 
 export type InstallationRepoCoord = { owner: string; name: string }
 
-/**
- * Fetch every repository visible to a GitHub App installation, paginating
- * through `GET /installation/repositories`. Returns owner/name coordinates only.
- */
 export async function fetchInstallationRepositories(
   installationId: number,
 ): Promise<InstallationRepoCoord[]> {

@@ -123,8 +123,6 @@ export function createGitHubClient(token: string) {
   return { fetchReviewEvents, fetchPRSizes }
 }
 
-// Types
-
 export interface ReviewEventPR {
   number: number
   title: string

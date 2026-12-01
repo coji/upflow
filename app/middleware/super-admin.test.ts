@@ -30,8 +30,6 @@ describe('superAdminMiddleware', () => {
     expect(next).toHaveBeenCalledOnce()
   })
 
-  // Structural check: importing the layout module pulls in the whole UI tree,
-  // which is slow enough to time out on CI.
   test('is attached to the /admin layout so it guards every child route', () => {
     const layoutSource = readFileSync(
       path.resolve(import.meta.dirname, '../routes/admin/_layout.tsx'),

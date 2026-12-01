@@ -30,12 +30,6 @@ type OrgSummary = {
   notes?: string
 }
 
-/**
- * One-shot operator migration that backfills `github_installation_id` and seeds
- * `repository_installation_memberships` for organizations whose GitHub App
- * mode has exactly one active installation. Idempotent (filters by
- * `github_installation_id IS NULL`).
- */
 export async function backfillInstallationMembershipCommand(
   props: BackfillInstallationMembershipCommandProps,
 ) {
@@ -103,9 +97,6 @@ export async function backfillInstallationMembershipCommand(
         continue
       }
 
-      // Multi-link decision happens BEFORE we look at orphan rows: even if
-      // there are no broken repos right now, the org still needs operator
-      // attention (reassign-broken-repositories CLI) before strict lookup.
       if (activeLinks.length > 1) {
         const tenantDb = getTenantDb(orgId)
         const orphanCount = await tenantDb
@@ -151,13 +142,6 @@ export async function backfillInstallationMembershipCommand(
             .execute()
         }
 
-        // Always (re-)seed the membership table for the single active
-        // installation — the API is the source of truth, the upsert helpers
-        // are idempotent, and we need to fix orgs where
-        // `repository_installation_memberships` is empty even though
-        // `github_installation_id` is already set (e.g. previous seed
-        // failed). If the API call fails, fall back to upserting memberships
-        // for every repository tied to this installation.
         try {
           const apiRepos = await fetchInstallationRepositories(installationId)
           await initializeMembershipsForInstallation({
