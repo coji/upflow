@@ -30,8 +30,8 @@ H1 のあとに 1 段落でユーザーに見える振る舞いを書き、H2 �
 
 - [Review Stacks](./review-stacks.md): 書いた PR とレビュー待ちの 2 列、PR の popover、メンバーの drill-down
 - [Throughput](./throughput.md): Ongoing / Merged / Deployed の表と週送り
-- [Analysis](./analysis.md): Cycle Time、Review Bottleneck、Inventory、Feedbacks のグラフ
+- [Analysis](./analysis.md): Cycle Time、Review Bottleneck、Inventory、Feedbacks のグラフと期間・repository の切り替え
 - [PR Filters](./pr-filters.md): タイトル・ブランチのパターンで PR を全画面から隠す (追加、無効化、削除)
-- [Teams](./teams.md): チームの追加と削除
+- [Teams](./teams.md): チームの追加、その場編集、削除
 
 まだ地図に無い画面: Settings の General / Integration / Members / Repositories (追加は GitHub が要る) / GitHub Users / PR Types / Export / Data Management / Danger Zone、`/admin` (org の一覧と作成)、PR ごとの画面 (`/techtalk/settings/repositories/<id>/<number>`)。

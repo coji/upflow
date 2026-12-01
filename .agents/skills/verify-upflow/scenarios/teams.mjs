@@ -1,10 +1,10 @@
-// features/teams.md の journey。Settings → Teams でチームを足し、DB に入り、
+// features/teams.md の journey。Settings → Teams でチームを足し、その場編集で直し、
 // 削除で行も DB からも消えることを確かめる。
 export default async ({ page, expect, capture, sql, record }) => {
   const teamRows = () =>
     sql(
       'tenant',
-      "select name, personal_limit from teams where name = 'Verify Platform'",
+      "select name, display_order, personal_limit from teams where name like 'Verify Platform%'",
     )
   expect(teamRows()).toEqual([])
 
@@ -20,17 +20,49 @@ export default async ({ page, expect, capture, sql, record }) => {
   await capture('team-added')
   await expect.poll(() => teamRows().length).toBe(1)
   record('db-after-add', teamRows())
-  expect(teamRows()[0].personal_limit).toBe(2)
+  expect(teamRows()).toEqual([
+    { name: 'Verify Platform', display_order: 0, personal_limit: 2 },
+  ])
+
+  // その場編集: セルは値を名前にした button。押すと名前の無い input に変わり、Enter か blur で保存
+  await row.getByRole('button', { name: '2', exact: true }).click()
+  await row.getByRole('spinbutton').fill('3')
+  await row.getByRole('spinbutton').press('Enter')
+  await expect(
+    row.getByRole('button', { name: '3', exact: true }),
+  ).toBeVisible()
+  await expect.poll(() => teamRows()[0]?.personal_limit).toBe(3)
+  // Escape は取り消し
+  await row.getByRole('button', { name: '3', exact: true }).click()
+  await row.getByRole('spinbutton').fill('9')
+  await row.getByRole('spinbutton').press('Escape')
+  await expect(
+    row.getByRole('button', { name: '3', exact: true }),
+  ).toBeVisible()
+  await row
+    .getByRole('button', { name: 'Verify Platform', exact: true })
+    .click()
+  await row.getByRole('textbox').fill('Verify Platform 2')
+  await row.getByRole('textbox').press('Enter')
+  const renamed = page.getByRole('row', { name: /Verify Platform 2/ })
+  await expect(renamed).toBeVisible()
+  await expect.poll(() => teamRows()[0]?.name).toBe('Verify Platform 2')
+  await capture('team-edited')
+  record('db-after-edit', teamRows())
+  expect(teamRows()).toEqual([
+    { name: 'Verify Platform 2', display_order: 0, personal_limit: 3 },
+  ])
+
+  // チームがあると sidebar にチームの切り替えが出る
+  await expect(
+    page.getByRole('combobox').filter({ hasText: 'All Teams' }),
+  ).toBeVisible()
 
   // リロードしても残る
   await page.reload()
-  await expect(page.getByRole('row', { name: /Verify Platform/ })).toBeVisible()
+  await expect(renamed).toBeVisible()
 
-  await page
-    .getByRole('row', { name: /Verify Platform/ })
-    .getByRole('button')
-    .last()
-    .click()
+  await renamed.getByRole('button').last().click()
   const dialog = page.getByRole('alertdialog', { name: 'Delete Team' })
   await expect(dialog).toBeVisible()
   await capture('delete-confirm')
