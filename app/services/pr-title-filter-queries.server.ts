@@ -1,6 +1,7 @@
-import type {
-  PrFilterPattern,
-  PrFilterTarget,
+import {
+  PR_FILTER_TARGETS,
+  type PrFilterPattern,
+  type PrFilterTarget,
 } from '~/app/libs/pr-title-filter'
 import {
   getTenantDb,
@@ -61,8 +62,11 @@ export const listEnabledPrTitleFilterPatterns = async (
   }))
 }
 
-const toPrFilterTarget = (value: string): PrFilterTarget =>
-  value === 'branch' ? 'branch' : 'title'
+const toPrFilterTarget = (value: string): PrFilterTarget => {
+  const target = PR_FILTER_TARGETS.find((t) => t === value)
+  if (!target) throw new Error(`Unknown PR filter target: ${value}`)
+  return target
+}
 
 export const RECENT_PR_TITLES_LIMIT = 1000
 export const listRecentPullRequestTitles = async (

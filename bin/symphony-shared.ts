@@ -145,11 +145,12 @@ export async function ghIssueList(label: string): Promise<IssueRef[]> {
     label,
     '--json',
     'number,title,url,createdAt',
+    '--search',
+    'sort:created-asc',
     '--limit',
     '20',
   ])
-  const list = JSON.parse(json) as IssueRef[]
-  return list.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  return JSON.parse(json) as IssueRef[]
 }
 
 export async function ghAddLabel(issue: number, label: string): Promise<void> {

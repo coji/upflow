@@ -43,8 +43,6 @@ export enum INTENTS {
   deleteOrganization = 'delete-organization',
   installGithubApp = 'install-github-app',
   copyInstallUrl = 'copy-install-url',
-  disconnectGithubApp = 'disconnect-github-app',
-  confirmDisconnectGithubApp = 'confirm-disconnect-github-app',
   disconnectGithubAppLink = 'disconnect-github-app-link',
   confirmDisconnectGithubAppLink = 'confirm-disconnect-github-app-link',
   revertToToken = 'revert-to-token',
@@ -54,8 +52,6 @@ export enum INTENTS {
 export const intentsSchema = z.enum(INTENTS)
 
 export const integrationActionSchema = z.discriminatedUnion('intent', [
-  z.object({ intent: z.literal(INTENTS.confirmDisconnectGithubApp) }),
-  z.object({ intent: z.literal(INTENTS.disconnectGithubApp) }),
   z.object({ intent: z.literal(INTENTS.confirmDisconnectGithubAppLink) }),
   z.object({
     intent: z.literal(INTENTS.disconnectGithubAppLink),

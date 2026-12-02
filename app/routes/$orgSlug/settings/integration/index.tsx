@@ -8,7 +8,7 @@ import { generateInstallState } from '~/app/libs/github-app-state.server'
 import { orgContext } from '~/app/middleware/context'
 import { reassignCanonicalAfterLinkLoss } from '~/app/services/github-app-membership.server'
 import {
-  disconnectGithubApp,
+  revertGithubAppToToken,
   disconnectGithubAppLink,
 } from '~/app/services/github-app-mutations.server'
 import {
@@ -127,9 +127,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     )
 
   return match(submission.value)
-    .with({ intent: INTENTS.confirmDisconnectGithubApp }, () =>
-      confirmGuard(INTENTS.confirmDisconnectGithubApp),
-    )
     .with({ intent: INTENTS.confirmDisconnectGithubAppLink }, () =>
       confirmGuard(INTENTS.confirmDisconnectGithubAppLink),
     )
@@ -157,21 +154,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         { message: 'GitHub App installation disconnected' },
       )
     })
-    .with({ intent: INTENTS.disconnectGithubApp }, async () => {
-      try {
-        await disconnectGithubApp(organization.id)
-      } catch (e) {
-        console.error('Failed to disconnect GitHub App:', e)
-        return errorWithDialog(INTENTS.disconnectGithubApp, getErrorMessage(e))
-      }
-      return dataWithSuccess(
-        { intent: INTENTS.disconnectGithubApp, lastResult: undefined },
-        { message: 'GitHub App disconnected' },
-      )
-    })
     .with({ intent: INTENTS.revertToToken }, async () => {
       try {
-        await disconnectGithubApp(organization.id)
+        await revertGithubAppToToken(organization.id)
       } catch (e) {
         console.error('Failed to revert to token:', e)
         return errorWithDialog(INTENTS.revertToToken, getErrorMessage(e))

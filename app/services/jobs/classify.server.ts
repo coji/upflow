@@ -1,5 +1,6 @@
 import { defineJob } from '@coji/durably'
 import { z } from 'zod'
+import { clearOrgCache } from '~/app/services/cache.server'
 import type { OrganizationId } from '~/app/types/organization'
 import { classifyPullRequests } from '~/batch/usecases/classify-pull-requests'
 
@@ -18,10 +19,12 @@ export const classifyJob = defineJob({
 
     const result = await step.run('classify', async () => {
       step.progress(0, 0, 'Classifying PRs...')
-      return await classifyPullRequests(orgId, {
+      const classified = await classifyPullRequests(orgId, {
         force: input.force,
         limit: input.limit,
       })
+      if (classified.classifiedCount > 0) clearOrgCache(orgId)
+      return classified
     })
 
     return { classifiedCount: result.classifiedCount }

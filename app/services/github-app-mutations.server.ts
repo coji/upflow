@@ -8,7 +8,7 @@ function tryDeleteGithubInstallations(installationIds: number[]) {
   if (installationIds.length === 0) return
   try {
     const appOctokit = createAppOctokit()
-    Promise.allSettled(
+    void Promise.allSettled(
       installationIds.map((id) =>
         appOctokit.rest.apps
           .deleteInstallation({ installation_id: id })
@@ -78,7 +78,7 @@ export async function disconnectGithubAppLink(
   tryDeleteGithubInstallations([installationId])
 }
 
-export async function disconnectGithubApp(organizationId: OrganizationId) {
+export async function revertGithubAppToToken(organizationId: OrganizationId) {
   const now = new Date().toISOString()
 
   const links = await db.transaction().execute(async (trx) => {

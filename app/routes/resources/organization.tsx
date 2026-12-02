@@ -29,11 +29,12 @@ export const OrganizationSwitcher = ({
   className,
 }: OrganizationSwitcherProps) => {
   const fetcher = useFetcher<typeof loader>()
+  const { load } = fetcher
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    fetcher.load(href('/resources/organization'))
-  }, [])
+    load(href('/resources/organization'))
+  }, [load])
 
   const currentOrgSlug = useCurrentOrganization()
 

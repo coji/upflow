@@ -344,10 +344,11 @@ async function deliverTaktResult(
     return { kind: 'failed', stage: 'commit', error: runError(commit) }
   }
 
-  const push = await run('bash', [
-    '-lc',
-    `cd ${REPO_DIR} && git ${safeDir} push -u origin ${branch}`,
-  ])
+  const push = await run(
+    'bash',
+    ['-lc', `cd ${REPO_DIR} && git ${safeDir} push -u origin "$BRANCH"`],
+    { env: { ...process.env, BRANCH: branch } },
+  )
   if (push.code !== 0) {
     return { kind: 'failed', stage: 'push', error: runError(push) }
   }
@@ -361,9 +362,12 @@ async function deliverTaktResult(
     'bash',
     [
       '-lc',
-      `cd ${REPO_DIR} && gh pr create --draft --base main --head ${branch} --title "$ISSUE_TITLE" --body-file -`,
+      `cd ${REPO_DIR} && gh pr create --draft --base main --head "$BRANCH" --title "$ISSUE_TITLE" --body-file -`,
     ],
-    { input: prBody, env: { ...process.env, ISSUE_TITLE: issue.title } },
+    {
+      input: prBody,
+      env: { ...process.env, BRANCH: branch, ISSUE_TITLE: issue.title },
+    },
   )
   if (pr.code !== 0) {
     return { kind: 'failed', stage: 'pr-create', error: runError(pr) }
