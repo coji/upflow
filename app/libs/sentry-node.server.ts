@@ -1,4 +1,4 @@
-import type { Durably } from '@coji/durably'
+import type { AnyDurably } from '@coji/durably'
 import {
   captureException,
   captureMessage,
@@ -6,8 +6,6 @@ import {
   getClient,
   init,
 } from '@sentry/node'
-
-type DurablyInstance = Durably<any, Record<string, string>>
 
 function parseSampleRate(raw: string | undefined): number {
   if (raw === undefined || raw === '') return 0
@@ -51,7 +49,7 @@ export function captureExceptionToSentry(
   captureException(error, captureContext)
 }
 
-export function registerDurablySentryListeners(durably: DurablyInstance) {
+export function registerDurablySentryListeners(durably: AnyDurably) {
   ensureSentryNodeInitialized()
   if (!getClient()) return
 

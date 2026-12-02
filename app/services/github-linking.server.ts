@@ -68,21 +68,19 @@ export async function linkGithubUserToCompanyUsers(
         .executeTakeFirst()
 
       if (!existingMember) {
-        try {
-          await db
-            .insertInto('members')
-            .values({
-              id: nanoid(),
-              organizationId: orgId,
-              userId,
-              role: 'member',
-              createdAt: new Date().toISOString(),
-            })
-            .execute()
-          console.info(
-            `[GitHub linking] Auto-added user ${userId} to org ${orgId}`,
-          )
-        } catch {}
+        await db
+          .insertInto('members')
+          .values({
+            id: nanoid(),
+            organizationId: orgId,
+            userId,
+            role: 'member',
+            createdAt: new Date().toISOString(),
+          })
+          .execute()
+        console.info(
+          `[GitHub linking] Auto-added user ${userId} to org ${orgId}`,
+        )
       }
     } catch (error) {
       console.warn(`[GitHub linking] Failed to process org ${orgId}:`, error)

@@ -5,7 +5,7 @@ import { isbot } from 'isbot'
 import { PassThrough } from 'node:stream'
 import { renderToPipeableStream } from 'react-dom/server'
 import type { EntryContext, RouterContextProvider } from 'react-router'
-import { ServerRouter } from 'react-router'
+import { isRouteErrorResponse, ServerRouter } from 'react-router'
 import '~/app/libs/dotenv.server'
 
 const sentryHandleError = Sentry.createSentryHandleError({
@@ -15,11 +15,8 @@ const sentryHandleError = Sentry.createSentryHandleError({
 export const handleError: typeof sentryHandleError = (error, ctx) => {
   if (error instanceof Response && error.status === 404) return
   if (
-    error instanceof Error &&
-    'status' in error &&
-    'internal' in error &&
-    ((error as { status: number }).status === 404 ||
-      (error as { status: number }).status === 400)
+    isRouteErrorResponse(error) &&
+    (error.status === 404 || error.status === 400)
   )
     return
   sentryHandleError(error, ctx)

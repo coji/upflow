@@ -45,7 +45,6 @@ const SetHoveredContext = createContext<(info: HoveredInfo | null) => void>(
 interface SelectedInfo {
   prKey: string
   author: string
-  tick: number
 }
 const SelectedContext = createContext<SelectedInfo | null>(null)
 const SetSelectedContext = createContext<
@@ -76,7 +75,7 @@ const SelectedSourceColumnContext = createContext<HTMLElement | null>(null)
 function useScrollIntoColumn(
   ref: React.RefObject<HTMLDivElement | null>,
   active: boolean,
-  tick: number,
+  selection: SelectedInfo | null,
 ) {
   const sourceColumn = useContext(SelectedSourceColumnContext)
 
@@ -102,7 +101,7 @@ function useScrollIntoColumn(
       }
     })
     return () => cancelAnimationFrame(rafId)
-  }, [ref, active, sourceColumn, tick])
+  }, [ref, active, sourceColumn, selection])
 }
 
 function MemberLink({
@@ -162,7 +161,7 @@ function StackRow({
     (stack.login === selected.author ||
       stack.prs.some((p) => `${p.repo}:${p.number}` === selected.prKey))
 
-  useScrollIntoColumn(rowRef, isSelectedRelated, selected?.tick ?? 0)
+  useScrollIntoColumn(rowRef, isSelectedRelated, selected)
 
   return (
     <div
@@ -319,7 +318,7 @@ function BucketRow({
     selected !== null &&
     prs.some((p) => `${p.repo}:${p.number}` === selected.prKey)
 
-  useScrollIntoColumn(rowRef, isSelectedRelated, selected?.tick ?? 0)
+  useScrollIntoColumn(rowRef, isSelectedRelated, selected)
 
   return (
     <div
@@ -495,7 +494,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
         '.overflow-y-auto',
       ) as HTMLElement | null
       setSelectedSourceColumn(sourceCol)
-      setSelected((prev) => ({ prKey, author, tick: (prev?.tick ?? 0) + 1 }))
+      setSelected({ prKey, author })
     },
     [],
   )
