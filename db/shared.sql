@@ -12,7 +12,7 @@ CREATE TABLE `users` (
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`id`)
 );
-CREATE UNIQUE INDEX `users_email_key` ON `users` (`email`);
+CREATE UNIQUE INDEX `users_email_key` ON `users` (`email` COLLATE NOCASE);
 CREATE TABLE `organizations` (
   `id` text NOT NULL,
   `name` text NOT NULL,
@@ -75,6 +75,7 @@ CREATE TABLE `members` (
   CONSTRAINT `members_organization_id_fkey` FOREIGN KEY (`organization_id`) REFERENCES `organizations` (`id`) ON UPDATE CASCADE ON DELETE CASCADE,
   CONSTRAINT `members_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
 );
+CREATE UNIQUE INDEX `members_organization_id_user_id_key` ON `members` (`organization_id`, `user_id`);
 CREATE TABLE `invitations` (
   `id` text NOT NULL,
   `organization_id` text NOT NULL,

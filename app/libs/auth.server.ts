@@ -107,7 +107,7 @@ export const auth = betterAuth({
             .where('accounts.accountId', '=', String(profile.id))
             .executeTakeFirst()
           if (!existingUser && profile.email && emailVerified) {
-            const emailMatches = await db
+            existingUser = await db
               .selectFrom('users')
               .select(['users.id', 'users.role'])
               .where((eb) =>
@@ -117,15 +117,7 @@ export const auth = betterAuth({
                   profile.email!.toLowerCase(),
                 ),
               )
-              .limit(2)
-              .execute()
-            if (emailMatches.length > 1) {
-              console.warn(
-                `[GitHub OAuth] Login denied: multiple users match verified email ${profile.email}`,
-              )
-              return null
-            }
-            existingUser = emailMatches[0]
+              .executeTakeFirst()
           }
           const existingMembership = existingUser
             ? await db

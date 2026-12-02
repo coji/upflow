@@ -60,24 +60,21 @@ export async function linkGithubUserToCompanyUsers(
         .where('userId', 'is', null)
         .execute()
 
-      const existingMember = await db
-        .selectFrom('members')
-        .select(['id'])
-        .where('organizationId', '=', orgId)
-        .where('userId', '=', userId)
+      const inserted = await db
+        .insertInto('members')
+        .values({
+          id: nanoid(),
+          organizationId: orgId,
+          userId,
+          role: 'member',
+          createdAt: new Date().toISOString(),
+        })
+        .onConflict((oc) =>
+          oc.columns(['organizationId', 'userId']).doNothing(),
+        )
         .executeTakeFirst()
 
-      if (!existingMember) {
-        await db
-          .insertInto('members')
-          .values({
-            id: nanoid(),
-            organizationId: orgId,
-            userId,
-            role: 'member',
-            createdAt: new Date().toISOString(),
-          })
-          .execute()
+      if (inserted.numInsertedOrUpdatedRows === 1n) {
         console.info(
           `[GitHub linking] Auto-added user ${userId} to org ${orgId}`,
         )
