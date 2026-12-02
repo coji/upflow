@@ -53,8 +53,6 @@ async function handleInstallationCreated(
   trx: Kysely<DB.DB>,
   installation: InstallationLike,
 ): Promise<string | null> {
-  // Setup callback (api.github.setup) is the canonical entry for new links;
-  // this webhook only mirrors metadata onto an already-known row.
   const link = await findActiveLinkByInstallation(trx, installation.id)
   if (!link) {
     debug(
@@ -97,7 +95,6 @@ async function handleInstallationDeleted(
     .where('installationId', '=', installation.id)
     .execute()
 
-  // Determine if this was the last active link for the org → revert method.
   const remaining = await trx
     .selectFrom('githubAppLinks')
     .select('installationId')

@@ -7,10 +7,6 @@ const tenantSchema = readFileSync(
   'utf-8',
 )
 
-/**
- * Create a tenant DB file from the canonical tenant.sql schema.
- * Keeps test schemas in sync with the real schema automatically.
- */
 export function setupTenantSchema(dbPath: string): void {
   const db = new SQLite(dbPath)
   try {

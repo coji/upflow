@@ -30,7 +30,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     parsed.data
   const tenantDb = getTenantDb(organization.id)
 
-  // Get current complexity (also verifies PR exists in this tenant DB)
   const pr = await tenantDb
     .selectFrom('pullRequests')
     .select('complexity')
@@ -42,7 +41,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     return data({ error: 'Pull request not found' }, { status: 404 })
   }
 
-  // Resolve display name: prefer GitHub displayName/login over auth user.name
   const githubUser = await tenantDb
     .selectFrom('companyGithubUsers')
     .select(['displayName', 'login'])
@@ -51,7 +49,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   const feedbackBy = githubUser?.displayName || githubUser?.login || user.name
   const feedbackByLogin = githubUser?.login ?? null
 
-  // Upsert feedback
   const now = new Date().toISOString()
   await tenantDb
     .insertInto('pullRequestFeedbacks')

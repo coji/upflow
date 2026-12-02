@@ -157,7 +157,6 @@ const seedRepository = async (
 
 describe('reassignCanonicalAfterLinkLoss', () => {
   beforeAll(async () => {
-    // Force initial connection so subsequent stubEnv changes don't matter.
     await db.selectFrom('githubAppLinks').select('installationId').execute()
   })
 
@@ -447,15 +446,12 @@ describe('reassignCanonicalAfterLinkLoss', () => {
       .select('githubInstallationId')
       .where('id', '=', REPO_ID)
       .executeTakeFirstOrThrow()
-    // After first run repo points at ALT, second run finds nothing pointing
-    // at LOST so does nothing → still ALT.
     expect(repo.githubInstallationId).toBe(ALT_INSTALLATION)
 
     const events = await db
       .selectFrom('githubAppLinkEvents')
       .selectAll()
       .execute()
-    // Only the first run produces an event; the second run is a no-op.
     expect(events).toHaveLength(1)
   })
 
@@ -499,8 +495,6 @@ describe('reassignCanonicalAfterLinkLoss', () => {
       .select(['id', 'githubInstallationId'])
       .execute()
     const byId = new Map(rows.map((r) => [r.id, r.githubInstallationId]))
-    // REPO_KEEP must stay on LOST: it still legitimately belongs to that
-    // installation (not in the scoped removal set).
     expect(byId.get(REPO_SCOPED)).toBe(ALT_INSTALLATION)
     expect(byId.get(REPO_KEEP)).toBe(LOST_INSTALLATION)
 

@@ -1,11 +1,3 @@
-/**
- * Symphony tick (local) — single-shot orchestrator that runs *outside* the
- * sprite. Picks one `symphony:ready` issue, runs takt over `sprite exec
- * --http-post`, then transitions labels. Useful for local debugging or
- * one-off manual ticks; the always-on production path is the in-sprite
- * Service in `bin/symphony-runner.ts`. See issue #370 for design.
- */
-
 import dayjs from 'dayjs'
 import utc from 'dayjs/plugin/utc'
 import {
@@ -77,9 +69,6 @@ async function readSuperviseReport(runSlug: string): Promise<string> {
 }
 
 async function stopTaktInSprite(issueNumber: number): Promise<void> {
-  // Best-effort: takt --pipeline launches with the issue number in argv,
-  // so pkill -f matches the active process. Ignore exit codes — pkill
-  // returns 1 if no match, which is fine when the process already died.
   try {
     await spriteExec(
       `pkill -TERM -f 'takt --pipeline -i ${issueNumber}' 2>/dev/null; sleep 5; pkill -KILL -f 'takt --pipeline -i ${issueNumber}' 2>/dev/null; true`,

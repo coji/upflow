@@ -20,14 +20,6 @@ interface WeekInterval {
   end: Date
 }
 
-/**
- * Calculate the week interval (start – end) containing the given date,
- * based on the specified week-start day (0=Sun … 6=Sat, default 1=Mon).
- *
- * `timeZone` must match org/report timezone (see loaders using `timezoneContext`).
- * Without it, SSR (often UTC) and the browser (e.g. JST) disagree on calendar day
- * around week boundaries — e.g. Monday 00:00 JST is still Sunday in UTC.
- */
 export const getWeekInterval = (
   date: Date,
   startOfWeekDay: number,
@@ -45,13 +37,6 @@ export const getWeekInterval = (
   return { start: start.toDate(), end: end.toDate() }
 }
 
-/**
- * Custom day button that highlights the entire selected week.
- * Extracted to module scope to maintain a stable component identity.
- *
- * `weekStart`/`weekEnd` are pre-computed dayjs objects (hoisted from the
- * parent) so we avoid re-parsing the same weekInterval 28-42× per render.
- */
 function WeekDayButton({
   className,
   day,
@@ -103,21 +88,11 @@ function WeekDayButton({
 }
 
 interface WeeklyCalendarProps {
-  /** Any date within the week to display (Date or ISO string). The component derives the full week from this. */
   value: Date | string
-  /** Called with the new week-start date when the user navigates to a different week. */
   onWeekChange: (start: Date) => void
-  /** Week start day: 0=Sunday … 6=Saturday. Defaults to 1 (Monday). */
   startDay?: 0 | 1 | 2 | 3 | 4 | 5 | 6
 }
 
-/**
- * Controlled week picker with prev/next navigation and calendar popover.
- *
- * The parent owns the week state (typically via URL search params).
- * This component is stateless regarding the selected week — it derives
- * the display from `value` and notifies changes via `onWeekChange`.
- */
 const WeeklyCalendar = ({
   value,
   onWeekChange,
@@ -126,8 +101,6 @@ const WeeklyCalendar = ({
   const [open, setOpen] = React.useState(false)
   const timeZone = useTimezone()
 
-  // Convert to Date once, then derive a stable primitive key so useMemo
-  // doesn't re-run when the parent passes a new Date with the same timestamp.
   const valueDate = value instanceof Date ? value : new Date(value)
   const valueMs = valueDate.getTime()
   const weekInterval = useMemo(
@@ -155,8 +128,6 @@ const WeeklyCalendar = ({
     setOpen(false)
   }
 
-  // weekInterval dates are already at start-of-day in timeZone (from
-  // getWeekInterval), so .tz() is enough — no extra .startOf('day').
   const weekStart = useMemo(
     () => dayjs(weekInterval.start).tz(timeZone),
     [weekInterval.start, timeZone],
@@ -175,12 +146,8 @@ const WeeklyCalendar = ({
     return `${weekStart.format('M/D')} – ${weekEnd.format('M/D')}`
   }
 
-  // Bind weekInterval to the module-scope WeekDayButton via a stable wrapper.
-  // Re-creates only when weekInterval changes (user navigates weeks).
   const BoundWeekDayButton = useMemo(() => {
-    // Shared name: keeps devtools / stack traces consistent.
-    // oxlint-disable-next-line no-shadow
-    return function BoundWeekDayButton(
+    return function WeekDayButtonInWeek(
       props: React.ComponentProps<typeof DayButton>,
     ) {
       return (

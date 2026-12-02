@@ -13,9 +13,6 @@ import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { DB as TenantDB } from '~/app/services/tenant-type'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * Build the shared base query for feedbacks with standard JOINs and filters.
- */
 function feedbackBaseQuery(
   tenantDb: Kysely<TenantDB>,
   sinceDate: string,
@@ -135,11 +132,6 @@ export type FeedbackRow = Awaited<
   ReturnType<typeof listFilteredFeedbacks>
 >['data'][number]
 
-/**
- * Filter 適用前後の count 比較用に feedback 件数だけを返す軽量 query。
- * バナー excludedCount 算出で summary を 2 回計算するのを避ける。
- * 単一クエリで unfiltered / filtered を SUM(CASE WHEN ...) で同時集計する。
- */
 export const countFeedbacks = async ({
   organizationId,
   teamId,
@@ -152,8 +144,6 @@ export const countFeedbacks = async ({
   breakdown: HiddenPrBreakdownInput
 }): Promise<HiddenPrBreakdownRow> => {
   const tenantDb = getTenantDb(organizationId)
-  // base query は excludePrTitleFilters を含むので、unfiltered 側は素の base
-  // (patterns 空) で組み立てて 1 クエリで unfiltered/filtered を集計する。
   return await feedbackBaseQuery(tenantDb, sinceDate, teamId, [])
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()

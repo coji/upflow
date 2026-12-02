@@ -20,7 +20,6 @@ const testDir = path.join(tmpdir(), `github-users-mutations-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
 const sharedDbPath = path.join(testDir, 'data.db')
 
-// Create shared DB with users + sessions tables
 const sharedDb = new SQLite(sharedDbPath)
 sharedDb.exec(`
   CREATE TABLE users (

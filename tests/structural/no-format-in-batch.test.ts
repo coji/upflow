@@ -3,23 +3,11 @@ import path from 'node:path'
 import { Project, SyntaxKind } from 'ts-morph'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: in batch/, do not call `.format(...)` to convert datetime
-// values. GitHub API returns ISO 8601 strings; save them to the DB as-is.
-// The only place a custom format is allowed is the dedicated helper at
-// `batch/helper/timeformat.ts`, which is for report / spreadsheet output.
-//
-// Source rule: CLAUDE.md:137, catalogued in
-// docs/rdd/issue-336-rule-inventory.md (inventory row "batch では GitHub API
-// の ISO 8601 をそのまま DB に保存し、独自フォーマット変換をかけない").
-
 const ROOT = path.resolve(__dirname, '../..')
 
 const SCAN_ROOT = 'batch'
 const SOURCE_EXTS = ['.ts', '.tsx']
 
-// Files where `.format(...)` is the documented intended behavior. Keep this
-// list as small as possible; every entry is an exception that must be
-// justified in CLAUDE.md or a relevant RDD.
 const EXEMPT_FILES = new Set<string>(['batch/helper/timeformat.ts'])
 
 function isTestFile(filename: string): boolean {
@@ -62,10 +50,6 @@ interface Violation {
   text: string
 }
 
-// Shared Project across the scan: ts-morph caches each parsed source
-// file inside the Project, so reusing the same instance avoids paying
-// the ~5MB+ initialization cost per file. Without this the scan blows
-// past the 5s default vitest timeout once batch/ grows enough source.
 const sharedProject = new Project({
   skipAddingFilesFromTsConfig: true,
   skipFileDependencyResolution: true,
@@ -103,9 +87,6 @@ describe('No `.format(...)` outside batch/helper/timeformat.ts', () => {
     expect(matchedFiles.length).toBeGreaterThan(0)
   })
 
-  // 30s timeout: standalone this test runs in <1s thanks to the shared
-  // Project (introduced in PR #377), but under the full vitest worker load
-  // ts-morph's initial source-file ingestion can blow past the 5s default.
   it(
     'has no `.format(...)` calls outside the timeformat helper',
     { timeout: 30_000 },

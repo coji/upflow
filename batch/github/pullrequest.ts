@@ -35,7 +35,6 @@ import type {
   PullRequestLoaders,
 } from './types'
 
-/** PR に関連するアーティファクトの型 */
 interface PrArtifacts {
   commits: ShapedGitHubCommit[]
   reviews: ShapedGitHubReview[]
@@ -43,7 +42,6 @@ interface PrArtifacts {
   timelineItems: ShapedTimelineItem[]
 }
 
-/** PR の各種日時 */
 interface PrDates {
   firstCommittedAt: string | null
   pullRequestCreatedAt: string
@@ -53,7 +51,6 @@ interface PrDates {
   mergedAt: string | null
 }
 
-/** buildPullRequests の設定 */
 interface BuildConfig {
   organizationId: OrganizationId
   repositoryId: string
@@ -66,9 +63,6 @@ const nullOrDate = (dateStr?: Date | string | null) => {
   return dateStr ? dayjs(dateStr).utc().toISOString() : null
 }
 
-/**
- * PR に関連するアーティファクトを読み込む（I/O を含む）
- */
 async function loadPrArtifacts(
   pr: ShapedGitHubPullRequest,
   loaders: PullRequestLoaders,
@@ -81,9 +75,6 @@ async function loadPrArtifacts(
   }
 }
 
-/**
- * bot と PR 作成者、除外ユーザーをフィルタリング（純粋関数）
- */
 function filterActors(
   artifacts: PrArtifacts,
   pr: ShapedGitHubPullRequest,
@@ -107,10 +98,6 @@ function filterActors(
   }
 }
 
-/**
- * PR の各種日時を計算（純粋関数）
- * timeline items から状態機械で review-wait interval を導出する
- */
 function computeDates(
   pr: ShapedGitHubPullRequest,
   artifacts: PrArtifacts,
@@ -144,9 +131,6 @@ function computeDates(
   }
 }
 
-/**
- * PR 行データを生成（純粋関数）
- */
 function buildPullRequestRow(
   pr: ShapedGitHubPullRequest,
   dates: PrDates,
@@ -227,8 +211,6 @@ function expandFilterForBranchRelease(
     return filterPrNumbers
   }
 
-  // フィルタに含まれる release PR (release branch を直接ターゲットにする merge) の
-  // releasedAt を集める。同じ releasedAt に解決される feature PR をフィルタに足す。
   const releaseTimes = new Set<string>()
   for (const pr of pullrequests) {
     if (
@@ -254,8 +236,6 @@ export const buildPullRequests = async (
   loaders: PullRequestLoaders,
   filterPrNumbers?: Set<number>,
 ) => {
-  // リリース日ルックアップを事前構築
-  // 注: filterPrNumbers に関係なく全 PR から構築する（リリースPR自体がフィルタ外でも必要）
   let branchReleaseLookup: Map<number, string> | null = null
   let tagReleaseList: { committedAt: string }[] | null = null
 
@@ -285,21 +265,17 @@ export const buildPullRequests = async (
 
   let processed = 0
   for (const pr of pullrequests) {
-    // フィルタが指定されていれば、対象外PRをスキップ
     if (analysisFilterPrNumbers && !analysisFilterPrNumbers.has(pr.number)) {
       continue
     }
 
-    // Yield to event loop periodically to prevent blocking healthchecks
     if (++processed % 50 === 0) {
       await new Promise<void>((r) => setTimeout(r, 0))
     }
 
     try {
-      // 1. アーティファクト読み込み（I/O）
       const rawArtifacts = await loadPrArtifacts(pr, loaders)
 
-      // 2. bot ユーザーを収集（GitHub API の __typename === 'Bot'）
       if (pr.authorIsBot && pr.author) botUsers.add(pr.author.toLowerCase())
       for (const r of rawArtifacts.reviews) {
         if (r.isBot && r.user) botUsers.add(r.user.toLowerCase())
@@ -308,13 +284,10 @@ export const buildPullRequests = async (
         if (d.isBot && d.user) botUsers.add(d.user.toLowerCase())
       }
 
-      // 3. アクター除外フィルタ（純粋関数）
       const artifacts = filterActors(rawArtifacts, pr, config.botLogins)
 
-      // 5. 日時計算（純粋関数）
       const dates = computeDates(pr, artifacts, config.botLogins)
 
-      // 6. リリース日時計算（事前計算済みルックアップから O(1) or O(log n) で取得）
       let releasedAt: string | null = null
       if (pr.mergedAt) {
         if (branchReleaseLookup) {
@@ -324,7 +297,6 @@ export const buildPullRequests = async (
         }
       }
 
-      // 7. PR 行データ生成（純粋関数）
       pulls.push(
         buildPullRequestRow(
           pr,
@@ -336,7 +308,6 @@ export const buildPullRequests = async (
         ),
       )
 
-      // 8. レビュー情報を収集（PENDING レビューは submittedAt がないため除外）
       for (const review of rawArtifacts.reviews) {
         if (!review.user || !review.submittedAt || review.state === 'PENDING')
           continue
@@ -351,9 +322,6 @@ export const buildPullRequests = async (
         })
       }
 
-      // 9. レビュアー（レビュー依頼先）情報を収集
-      //    timeline_items から requestedAt を補完する
-      //    reviewer が 0 人でも push して、removed された reviewer の DB レコードを削除させる
       const prReviewers = pr.reviewers ?? []
       const requestedAtMap =
         prReviewers.length > 0

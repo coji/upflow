@@ -20,7 +20,6 @@ export function SearchInput({
   const inputRef = useRef<HTMLInputElement>(null)
   const isComposingRef = useRef(false)
 
-  // Sync from external value (e.g. Reset button, back navigation)
   useEffect(() => {
     setInternalValue(controlledValue ?? '')
   }, [controlledValue])

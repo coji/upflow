@@ -24,7 +24,6 @@ import type {
 } from './model'
 import { createStore, nextFetchedAt } from './store'
 
-// Set up a temp directory for tenant DB
 const testDir = path.join(tmpdir(), `store-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
 const testDbPath = path.join(testDir, 'data.db')
@@ -63,19 +62,14 @@ function setupTenantDb() {
 function cleanupTenantDb() {
   try {
     unlinkSync(tenantDbPath)
-  } catch {
-    // ignore
-  }
+  } catch {}
   for (const suffix of ['-wal', '-shm']) {
     try {
       unlinkSync(tenantDbPath + suffix)
-    } catch {
-      // ignore
-    }
+    } catch {}
   }
 }
 
-// Test fixtures
 const makePr = (number: number): ShapedGitHubPullRequest => ({
   id: number,
   organization: 'test-owner',
@@ -334,9 +328,6 @@ describe('store', () => {
     await store.setScanWatermark('2024-01-05T00:00:00Z')
     expect(await store.getScanWatermark()).toBe('2024-01-05T00:00:00Z')
 
-    // Watermark lives on repositories.scanWatermark and is independent of
-    // githubRawData rows; targeted fetches that write raw data must not
-    // implicitly advance it (see #278).
     await store.savePrData(
       { ...makePr(1), updatedAt: '2024-02-10T00:00:00Z' },
       {
@@ -365,7 +356,6 @@ describe('store', () => {
 
     await store.preloadAll()
 
-    // Data should be accessible via loaders after lazy preload
     const prs = await store.loader.pullrequests()
     expect(prs).toHaveLength(1)
     expect(prs[0].number).toBe(1)
@@ -399,9 +389,7 @@ describe('store', () => {
   test('savePrData refuses to save when another fetch saved the row after expectedFetchedAt was read', async () => {
     const store = createStore({ organizationId: orgId, repositoryId })
     const pr = await saveInitial(store, new Date(1_700_000_000_000))
-    // Fetch A reads the row's fetchedAt, then starts its GitHub reads.
     const seenByA = await store.getFetchedAt(1)
-    // Fetch B (started earlier or later) saves first.
     const newerPr = { ...pr, title: 'Saved by B' }
     expect(
       await store.savePrData(
@@ -416,7 +404,6 @@ describe('store', () => {
       ),
     ).toBe(true)
 
-    // A's save comes later in time but must not land over B's.
     const stalePr = { ...pr, title: 'Saved by A' }
     expect(
       await store.savePrData(

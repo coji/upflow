@@ -8,16 +8,6 @@ import {
 } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * Search GitHub users via the search API.
- *
- * `search.users` is a global GitHub endpoint — the choice of authentication
- * doesn't change the result set, only rate limits. For `github_app` orgs we
- * iterate active installations in order and fall through to the next one
- * on transient failures (rate limit, revoked installation, etc.), so a
- * single troubled installation doesn't break the search UX for the whole
- * organization.
- */
 export const searchGithubUsers = async (
   organizationId: OrganizationId,
   query: string,

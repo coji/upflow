@@ -75,7 +75,6 @@ export const deleteGithubUser = async (
     throw new AppError('Cannot delete yourself')
   }
 
-  // Revoke all sessions for the user before deleting
   if (row?.userId) {
     await db.deleteFrom('sessions').where('userId', '=', row.userId).execute()
   }
@@ -94,7 +93,6 @@ export const toggleGithubUserActive = async (params: {
 }) => {
   const tenantDb = getTenantDb(params.organizationId)
 
-  // When deactivating, check if the target is the current user
   if (params.isActive === 0) {
     const row = await tenantDb
       .selectFrom('companyGithubUsers')

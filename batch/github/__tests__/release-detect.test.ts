@@ -91,8 +91,8 @@ describe('buildBranchReleaseLookup', () => {
     const prs = [
       pr(1, 'feature1', 'develop', '2024-01-05T00:00:00Z'),
       pr(2, 'feature2', 'develop', '2024-01-15T00:00:00Z'),
-      pr(3, 'develop', 'main', '2024-01-10T00:00:00Z'), // リリース1
-      pr(4, 'develop', 'main', '2024-01-20T00:00:00Z'), // リリース2
+      pr(3, 'develop', 'main', '2024-01-10T00:00:00Z'),
+      pr(4, 'develop', 'main', '2024-01-20T00:00:00Z'),
     ]
     const result = buildBranchReleaseLookup(prs, 'main')
     expect(result.get(1)).toBe('2024-01-10T00:00:00Z')
@@ -137,7 +137,6 @@ describe('buildBranchReleaseLookup', () => {
       pr(2, 'A', 'B', '2024-01-10T00:00:00Z'),
       pr(3, 'B', 'A', '2024-01-15T00:00:00Z'),
       pr(4, 'A', 'B', '2024-01-20T00:00:00Z'),
-      // main には到達しない
     ]
     const result = buildBranchReleaseLookup(prs, 'main')
     expect(result.get(1)).toBeUndefined()
@@ -161,12 +160,10 @@ describe('buildBranchReleaseLookup', () => {
       pr(2, 'develop', 'main', '2024-01-20T00:00:00Z'),
     ]
     const result = buildBranchReleaseLookup(prs, 'main')
-    // release PR (develop → main) 自身も releasedAt を持つ
     expect(result.get(2)).toBe('2024-01-20T00:00:00Z')
   })
 
   test('マージ方式に依存しない（SHA を使わない）', () => {
-    // squash merge: mergeCommitSha が異なっても動作する
     const prs = [
       {
         ...pr(1, 'feature', 'develop', '2024-01-10T00:00:00Z'),
@@ -182,8 +179,6 @@ describe('buildBranchReleaseLookup', () => {
   })
 
   test('回帰: squash merge で直接ターゲット (Issue #161)', () => {
-    // Issue #161 の再現: feature → main を squash merge した場合
-    // 旧実装 (SHA方式) では mergeCommitSha が commits 一覧に含まれず releasedAt = null になっていた
     const prs = [
       {
         ...pr(1, 'feature/login', 'main', '2024-01-10T00:00:00Z'),
@@ -191,11 +186,10 @@ describe('buildBranchReleaseLookup', () => {
       },
       {
         ...pr(2, 'feature/auth', 'main', '2024-01-12T00:00:00Z'),
-        mergeCommitSha: null, // rebase merge ではnullの場合もある
+        mergeCommitSha: null,
       },
     ]
     const result = buildBranchReleaseLookup(prs, 'main')
-    // ブランチ方式なので SHA に関係なくリリース検出される
     expect(result.get(1)).toBe('2024-01-10T00:00:00Z')
     expect(result.get(2)).toBe('2024-01-12T00:00:00Z')
   })

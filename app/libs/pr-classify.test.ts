@@ -37,7 +37,6 @@ describe('complexitySortingFn', () => {
   })
 
   test('prefers correctedComplexity over complexity', () => {
-    // corrected=XS should sort before complexity=XL
     expect(complexitySortingFn(row('XL', 'XS'), row('S'))).toBeLessThan(0)
   })
 

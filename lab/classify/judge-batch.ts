@@ -1,28 +1,3 @@
-/**
- * Golden set ジャッジスクリプト（バッチ版）
- *
- * Gemini Batch Prediction API で PR を一括分類する。50% コスト削減＋レート制限回避。
- * 通常は judge.ts（逐次版）を使い、大量データ投入時にこちらを使う。
- *
- * 成功時は golden.json を丸ごと上書きする（追記マージしない）。
- * 失敗時は golden.json を更新しない（前回の結果がそのまま残る）。
- *
- * Usage:
- *   pnpm tsx lab/classify/judge-batch.ts [--model gemini-3.1-pro-preview] [--file xl_all.json]
- *
- * 全ファイルまとめて実行:
- *   pnpm tsx lab/classify/judge-batch.ts
- *
- * 中断したジョブを再開:
- *   pnpm tsx lab/classify/judge-batch.ts --resume
- *   pnpm tsx lab/classify/judge-batch.ts --resume batches/xxxx  # ジョブ名を直接指定
- *
- * ジョブの状態確認:
- *   pnpm tsx lab/classify/judge-batch.ts --status
- *
- * ジョブをキャンセル:
- *   pnpm tsx lab/classify/judge-batch.ts --cancel
- */
 import { type GoogleGenAI, JobState } from '@google/genai'
 import 'dotenv/config'
 import { createGeminiClient } from '~/batch/lib/gemini-client'
@@ -299,7 +274,6 @@ async function main() {
 
   const ai = createGeminiClient(apiKey)
 
-  // --status: show job state and exit
   if (statusMode) {
     const saved = loadBatchJob()
     if (!saved?.name) {
@@ -321,7 +295,6 @@ async function main() {
     return
   }
 
-  // --cancel: cancel the running job and clean up
   if (cancelMode) {
     const saved = loadBatchJob()
     if (!saved?.name) {
@@ -345,13 +318,11 @@ async function main() {
     return
   }
 
-  // --resume: poll and collect results for an existing job
   if (resumeJobName) {
     const saved = loadBatchJob()
     const resumeModel = saved?.model ?? model
     const results = await resumeJob(ai, resumeJobName)
 
-    // For resumed jobs, build golden from results with minimal info
     const now = new Date().toISOString()
     const golden: GoldenSet = {}
     for (const [key, result] of results) {
@@ -367,7 +338,7 @@ async function main() {
         reason: result.reason,
         judgedAt: now,
         judgedModel: resumeModel,
-        prompt: '', // unavailable for resumed jobs
+        prompt: '',
       }
     }
 
@@ -384,7 +355,6 @@ async function main() {
     return
   }
 
-  // Normal flow: create new batch job with all PRs
   console.log(`Model: ${model}`)
 
   const prs = loadPRsFromSamples(files)
@@ -395,7 +365,6 @@ async function main() {
 
   console.log(`\nTotal: ${prs.length} unique PRs to judge`)
 
-  // Build prompts once, reuse in batch request and golden output
   const prompts = new Map<string, string>()
   for (const pr of prs) {
     prompts.set(prKey(pr), buildPrompt(pr))

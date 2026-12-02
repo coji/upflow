@@ -6,10 +6,6 @@ import type {
   ShapedTimelineItem,
 } from './model'
 
-/** リポジトリID → 更新PR番号セット。undefined なら全件処理 */
-export type UpdatedPrNumbersMap = Map<string, Set<number>>
-
-/** PR 解析に必要な I/O を抽象化した型 */
 export interface PullRequestLoaders {
   commits: (number: number) => Promise<ShapedGitHubCommit[]>
   reviews: (number: number) => Promise<ShapedGitHubReview[]>
@@ -18,7 +14,6 @@ export interface PullRequestLoaders {
   timelineItems: (number: number) => Promise<ShapedTimelineItem[]>
 }
 
-/** buildPullRequests が返すレビュー情報 */
 export interface AnalyzedReview {
   id: string
   pullRequestNumber: number
@@ -29,7 +24,6 @@ export interface AnalyzedReview {
   url: string
 }
 
-/** buildPullRequests が返すレビュアー情報 */
 export interface AnalyzedReviewer {
   pullRequestNumber: number
   repositoryId: string

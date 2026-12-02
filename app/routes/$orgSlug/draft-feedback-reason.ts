@@ -60,11 +60,6 @@ function extractReviewComments(reviewsJson: unknown): string {
   }
 }
 
-// Gemini 3 prompting guide 準拠:
-// 1. ゴールを最初に
-// 2. 入力と制約を分離
-// 3. 複数入力 + 厳密な形式 → 構造化タグ
-// 4. 広範囲な否定を避け、具体的な挙動を書く
 const SYSTEM_INSTRUCTION = `<goal>
 Explain why a human reviewer corrected an AI's PR size classification. Generate a single short sentence (max 80 characters) grounded in the size definitions below.
 </goal>

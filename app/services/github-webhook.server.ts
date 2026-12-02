@@ -3,10 +3,6 @@ import { runInstallationWebhookInTransaction } from '~/app/services/github-webho
 import { handlePullWebhookEvent } from '~/app/services/github-webhook-pull.server'
 import { isRecord } from '~/app/services/github-webhook-shared.server'
 
-/**
- * Shared-DB updates (installation) and PR webhook enqueue.
- * Call after signature verification and JSON parse. Unknown events are no-ops.
- */
 export async function processGithubWebhookPayload(
   event: string | null,
   payload: unknown,

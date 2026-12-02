@@ -1,11 +1,5 @@
 import { githubApiUrl } from '~/app/libs/github-api.server'
 
-/**
- * REST API GET /user/repos でアクセス可能なリポジトリの
- * ユニークなオーナー一覧を取得する。
- * Fine-grained PAT では GraphQL viewer.repositories や
- * viewer.organizations が制限されるが、REST API なら取得できる。
- */
 export async function getUniqueOwners(token: string): Promise<string[]> {
   const owners = new Set<string>()
   let page = 1

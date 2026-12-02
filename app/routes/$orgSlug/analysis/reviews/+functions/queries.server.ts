@@ -13,11 +13,6 @@ import {
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * A. キュー履歴の生データ
- * 各 reviewer 割り当てについて「いつからいつまで pending だったか」を返す。
- * 期間中に open だったものすべてを取る。
- */
 export const getQueueHistoryRawData = async (
   organizationId: OrganizationId,
   sinceDate: string,
@@ -83,7 +78,6 @@ export const getQueueHistoryRawData = async (
           ),
     )
     .where('pullRequestReviewers.requestedAt', 'is not', null)
-    // 期間中に open だったものすべてを取る
     .where('pullRequestReviewers.requestedAt', '<=', new Date().toISOString())
     .where(({ or, eb }) =>
       or([
@@ -111,10 +105,6 @@ export const getQueueHistoryRawData = async (
     .execute()
 }
 
-/**
- * B. WIP数とサイクルタイムの相関データ
- * マージ済みPRの生データを返す。WIP数の計算はクライアント側で行う。
- */
 export const getWipCycleRawData = async (
   organizationId: OrganizationId,
   sinceDate: string,
@@ -176,9 +166,6 @@ export const getWipCycleRawData = async (
     .execute()
 }
 
-/**
- * C. PRサイズ分布データ（マージ済みPRのadditions/deletions + review_time）
- */
 export const getPRSizeDistribution = async (
   organizationId: OrganizationId,
   sinceDate: string,
@@ -240,10 +227,6 @@ export const getPRSizeDistribution = async (
     .execute()
 }
 
-/**
- * バナー用 excludedCount 算出のため、wipCycleRaw の distinct PR 件数だけを数える。
- * RDD で analysis/reviews の母集団は wipCycleRaw の distinct PR 数で統一している。
- */
 export const countWipCyclePullRequests = async (
   organizationId: OrganizationId,
   sinceDate: string,

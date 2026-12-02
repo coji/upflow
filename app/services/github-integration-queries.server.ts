@@ -21,10 +21,6 @@ export const getIntegration = async (organizationId: OrganizationId) => {
     .executeTakeFirst()
 }
 
-/**
- * All active (not deleted) GitHub App links for an organization, ordered by
- * `createdAt` for deterministic iteration.
- */
 export const getGithubAppLinks = async (organizationId: OrganizationId) => {
   return await db
     .selectFrom('githubAppLinks')
@@ -55,15 +51,6 @@ export type ActiveInstallationOption = {
   appRepositorySelection: 'all' | 'selected'
 }
 
-/**
- * Active (non-deleted, non-suspended) installations for an org in the shape
- * UI loaders need for installation selectors. Suspended links are excluded
- * because they can't be used for API calls.
- *
- * Order is deterministic: `createdAt ASC` (inherited from {@link getGithubAppLinks}).
- * Callers that deduplicate repos across installations rely on this to
- * keep the "oldest installation wins" attribution stable across reloads.
- */
 export const getActiveInstallationOptions = async (
   organizationId: OrganizationId,
 ): Promise<ActiveInstallationOption[]> => {
@@ -78,14 +65,6 @@ export const getActiveInstallationOptions = async (
     }))
 }
 
-/**
- * Boundary guard for client-provided `installationId`. Throws if the
- * installation does not belong to the given org or is deleted/suspended.
- *
- * The query is constrained by `organizationId` first so the database can never
- * leak the existence of installations from other organizations — even the
- * "not found" branch only fires when the row is missing *for this org*.
- */
 export const assertInstallationBelongsToOrg = async (
   organizationId: OrganizationId,
   installationId: number,

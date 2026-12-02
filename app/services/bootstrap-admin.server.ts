@@ -1,7 +1,6 @@
 import type { Kysely } from 'kysely'
 import type { DB } from '~/app/services/type'
 
-/** Atomically elect and promote the first user of a fresh deployment. */
 export async function claimInitialSuperAdmin(
   database: Kysely<DB>,
   userId: string,

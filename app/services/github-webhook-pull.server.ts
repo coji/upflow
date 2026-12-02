@@ -69,10 +69,6 @@ export async function handlePullWebhookEvent(
   }
 
   const tenantDb = getTenantDb(orgId)
-  // Strict lookup: the repository must belong to the installation that
-  // delivered the webhook. Repositories with `github_installation_id IS NULL`
-  // (broken state) require the operator to run reassign-broken-repositories
-  // first; until then their webhooks fall through this guard.
   const repo = await tenantDb
     .selectFrom('repositories')
     .select('id')

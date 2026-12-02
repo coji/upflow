@@ -1,14 +1,3 @@
-/**
- * lab/fetch.ts — データ取得CLI
- *
- * Usage:
- *   pnpm tsx lab/fetch.ts                    # 全データ取得
- *   pnpm tsx lab/fetch.ts --only events      # レビューイベントのみ
- *   pnpm tsx lab/fetch.ts --only sizes       # PRサイズのみ
- *   pnpm tsx lab/fetch.ts --refresh          # キャッシュを無視して再取得
- *   pnpm tsx lab/fetch.ts --max-pages 4      # ページネーション上限
- */
-
 import consola from 'consola'
 import 'dotenv/config'
 import fs from 'node:fs'
@@ -19,7 +8,6 @@ import { createGitHubClient } from './lib/github'
 
 const DATA_DIR = path.join(import.meta.dirname, 'data')
 
-// Parse args
 const args = process.argv.slice(2)
 const only = args.includes('--only')
   ? args[args.indexOf('--only') + 1]
@@ -29,10 +17,8 @@ const maxPagesIdx = args.indexOf('--max-pages')
 const maxPages = maxPagesIdx >= 0 ? Number(args[maxPagesIdx + 1]) : 8
 
 async function main() {
-  // Ensure data directory
   fs.mkdirSync(DATA_DIR, { recursive: true })
 
-  // Get first organization from DB
   const orgs = await listAllOrganizations()
   if (orgs.length === 0) {
     consola.error('No organizations found in database')
@@ -65,7 +51,6 @@ async function main() {
     consola.info(`\n--- ${owner}/${repoName} ---`)
 
     try {
-      // Fetch review events
       if (!only || only === 'events') {
         const eventsFile = path.join(DATA_DIR, `review-events-${repoName}.json`)
         if (!refresh && fs.existsSync(eventsFile)) {
@@ -80,7 +65,6 @@ async function main() {
         }
       }
 
-      // Fetch PR sizes
       if (!only || only === 'sizes') {
         const sizesFile = path.join(DATA_DIR, `pr-sizes-${repoName}.json`)
         if (!refresh && fs.existsSync(sizesFile)) {
@@ -99,7 +83,6 @@ async function main() {
     }
   }
 
-  // Merge all repos into combined files
   if (!only || only === 'events') {
     const allEvents = org.repositories.flatMap((repo) => {
       const file = path.join(DATA_DIR, `review-events-${repo.repo}.json`)
@@ -119,7 +102,6 @@ async function main() {
       const file = path.join(DATA_DIR, `pr-sizes-${repo.repo}.json`)
       if (!fs.existsSync(file)) return []
       const prs = JSON.parse(fs.readFileSync(file, 'utf-8'))
-      // Ensure owner is present (backfill for old cache files)
       return prs.map((pr: Record<string, unknown>) => ({
         ...pr,
         owner: pr.owner ?? repo.owner,

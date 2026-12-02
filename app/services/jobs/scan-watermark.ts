@@ -7,7 +7,6 @@
  */
 export const SCAN_WATERMARK_CLOCK_MARGIN_MS = 5 * 60 * 1000
 
-/** ISO 8601 UTC in whole seconds, the form GitHub uses for `updatedAt`. */
 const toGitHubTimestamp = (ms: number) =>
   new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z')
 
@@ -50,7 +49,6 @@ export const computeAdvancedScanWatermark = (params: {
   prsToFetch: ReadonlyArray<{ number: number; updatedAt?: string }>
   savedPrNumbers: ReadonlySet<number>
   listStartedAt: string | null
-  /** false when GitHub did not return the whole PR list (pullrequestList). */
   listComplete: boolean
 }): string | null => {
   const {
@@ -68,8 +66,6 @@ export const computeAdvancedScanWatermark = (params: {
 
   let max: string | null = null
   for (const pr of prsToFetch) {
-    // Membership (not size): guarantees every listed PR was saved, even if
-    // savedPrNumbers ever contains unrelated numbers.
     if (!savedPrNumbers.has(pr.number)) return null
     if (!pr.updatedAt) continue
     if (max === null || pr.updatedAt > max) max = pr.updatedAt

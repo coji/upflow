@@ -10,7 +10,6 @@ export const createJobScheduler = () => {
   let durably: typeof import('~/app/services/durably.server').durably
 
   const startScheduler = async () => {
-    // Lazy import to avoid circular dependency and ensure durably is initialized
     const mod = await import('~/app/services/durably.server')
     durably = mod.durably
 

@@ -47,7 +47,6 @@ export function MemberRowActions({
   const member = row.original
   const isSelf = member.id === currentMembershipId
   const isOwner = currentMemberRole ? isOrgOwner(currentMemberRole) : false
-  // Only owners may change or remove another owner (enforced server-side too)
   const canManage = !isSelf && (member.role !== 'owner' || isOwner)
   const [roleOpen, setRoleOpen] = useState(false)
   const deleteFetcher = useFetcher()
@@ -135,7 +134,6 @@ function ChangeRoleDialog({
       parseWithZod(formData, { schema: changeRoleSchema }),
   })
 
-  // Close on successful submission
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok === true) {
       onOpenChange(false)

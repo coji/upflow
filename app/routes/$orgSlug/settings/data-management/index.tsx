@@ -96,8 +96,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     .otherwise(() => data({ error: 'Invalid intent' }, { status: 400 }))
 }
 
-// --- Refresh Section ---
-
 function RefreshSection({ isRunning }: { isRunning: boolean }) {
   const fetcher = useFetcher()
   const isSubmitting = fetcher.state !== 'idle'
@@ -129,8 +127,6 @@ function RefreshSection({ isRunning }: { isRunning: boolean }) {
     </Stack>
   )
 }
-
-// --- Process Section ---
 
 function ProcessSection({ isRunning }: { isRunning: boolean }) {
   const fetcher = useFetcher()
@@ -201,8 +197,6 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
   )
 }
 
-// --- Export Data Section ---
-
 function ExportDataSection({ orgSlug }: { orgSlug: string }) {
   const [includeRaw, setIncludeRaw] = useState(false)
 
@@ -242,8 +236,6 @@ function ExportDataSection({ orgSlug }: { orgSlug: string }) {
     </Stack>
   )
 }
-
-// --- Page ---
 
 export default function DataManagementPage({
   params: { orgSlug },

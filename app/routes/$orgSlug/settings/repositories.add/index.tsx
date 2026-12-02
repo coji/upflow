@@ -73,11 +73,8 @@ type AddRepositoriesLoaderData = {
   owners: string[]
   repos: Repository[]
   isGithubAppRepos: boolean
-  /** Number of active installations whose appRepositorySelection is `'selected'`. */
   selectedInstallationCount: number
-  /** Total number of active installations queried. */
   totalInstallationCount: number
-  /** Installations whose repository fetch failed (so the UI can warn). */
   failedInstallationIds: number[]
 }
 
@@ -146,9 +143,6 @@ async function loadReposForApp(
     throw new Error('GitHub App is not connected')
   }
 
-  // Fetch every installation's visible repositories in parallel.
-  // Use allSettled so a transient failure on one installation (e.g. revoked
-  // token mid-request) doesn't blank out the entire Add UI.
   const settled = await Promise.allSettled(
     installationOptions.map(async (link) => {
       const octokit = resolveOctokitForInstallation(link.installationId)
@@ -165,11 +159,6 @@ async function loadReposForApp(
     }),
   )
   const failedInstallationIds: number[] = []
-  // Dedupe by `owner/repo`. The createdAt-asc order from
-  // getActiveInstallationOptions makes the *oldest* active installation win,
-  // which keeps the canonical attribution stable across page reloads. The
-  // membership table is the source of truth for "which installations can
-  // see this repo" so this UI choice does not affect crawl correctness.
   const seen = new Set<string>()
   const allTagged: TaggedInstallationRepo[] = []
   settled.forEach((result, index) => {
@@ -192,10 +181,6 @@ async function loadReposForApp(
   const owners = [...new Set([...apiOwners, ...registeredOwners])].sort(
     (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }),
   )
-  // Only reject an unknown owner when every installation's repo list
-  // resolved successfully. If any installation failed, the owner may
-  // legitimately belong to the missing set — degrade gracefully instead
-  // of crashing the page.
   if (
     selectedOwner &&
     !owners.includes(selectedOwner) &&
@@ -306,10 +291,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         },
       )
     }
-    // Defend against tampered hidden inputs: confirm the installation can
-    // actually see (owner, name) before inserting. `installationId` alone
-    // isn't enough — a malicious form submit could pair a valid org-owned
-    // installation with a repo from a different installation.
     let visibleRepos: Awaited<ReturnType<typeof fetchAllInstallationRepos>>
     try {
       const octokit = resolveOctokitForInstallation(
@@ -383,8 +364,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     )
   }
 
-  // Fire-and-forget: kick off an initial crawl so existing PRs appear without
-  // waiting for the hourly scheduled job. Failures must not fail the add.
   durably.jobs.crawl
     .trigger(
       {
@@ -507,7 +486,6 @@ export default function AddRepositoryPage({
             </Select>
           </fieldset>
           <Form method="get">
-            {/* 既存のURLパラメタをすべてつける */}
             {[...searchParams.entries()].map(([key, value]) => (
               <input key={key} type="hidden" name={key} value={value} />
             ))}

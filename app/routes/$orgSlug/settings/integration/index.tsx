@@ -147,9 +147,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           getErrorMessage(e),
         )
       }
-      // Mirror the webhook path: soft-deleting the link leaves repositories
-      // whose `githubInstallationId` points at it dangling. Reassign them to
-      // another eligible installation (or clear to null) before returning.
       await reassignCanonicalAfterLinkLoss({
         organizationId: organization.id,
         lostInstallationId: v.installationId,

@@ -3,14 +3,6 @@ import path from 'node:path'
 import { Project, SyntaxKind } from 'ts-morph'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: prefer the `~/app/...` alias over deep relative imports
-// that walk up two or more directories. Two-or-more `../` chains usually
-// cross a sibling subtree, where the alias keeps refactors safer and the
-// import readable.
-//
-// Source rule: CLAUDE.md:146-151, catalogued in
-// docs/rdd/issue-336-rule-inventory.md (inventory row "`~/` プレフィックス").
-
 const ROOT = path.resolve(__dirname, '../..')
 
 const SCAN_DIRS = ['app', 'batch', 'tests']
@@ -24,7 +16,6 @@ function readEntries(dir: string): Dirent<string>[] {
   try {
     return readdirSync(dir, { withFileTypes: true })
   } catch {
-    // Directory may not exist (e.g., tests/ before any tests are added).
     return []
   }
 }
@@ -57,10 +48,6 @@ interface Violation {
   specifier: string
 }
 
-// Shared Project across the scan: ts-morph caches each parsed source
-// file inside the Project, so reusing the same instance avoids paying
-// the ~5MB+ initialization cost per file. Without this the scan blows
-// past the 5s default vitest timeout once the scanned tree grows.
 const sharedProject = new Project({
   skipAddingFilesFromTsConfig: true,
   skipFileDependencyResolution: true,
@@ -81,8 +68,6 @@ function findDeepRelativeImports(absFilePath: string): Violation[] {
       })
     }
   }
-  // Also check `import type { ... } from '...'` (covered above) and
-  // dynamic `import('...')` if any exist in the codebase.
   for (const call of sf.getDescendantsOfKind(SyntaxKind.CallExpression)) {
     if (call.getExpression().getText() !== 'import') continue
     const [arg] = call.getArguments()
@@ -109,9 +94,6 @@ describe("Use '~/app/...' alias instead of deep relative imports", () => {
     expect(matchedFiles.length).toBeGreaterThan(0)
   })
 
-  // 30s timeout: standalone this test runs in <1s thanks to the shared
-  // Project (introduced in PR #377), but under the full vitest worker load
-  // ts-morph's initial source-file ingestion can blow past the 5s default.
   it('has no `../../` (or deeper) imports', { timeout: 30_000 }, () => {
     const allViolations: Violation[] = []
     for (const abs of matchedFiles) {

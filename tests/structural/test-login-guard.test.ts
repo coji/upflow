@@ -5,10 +5,6 @@ import { describe, expect, it } from 'vitest'
 const REPO_ROOT = path.resolve(__dirname, '../..')
 const NEEDLE = 'ENABLE_E2E_LOGIN'
 
-/**
- * Paths that may reference ENABLE_E2E_LOGIN (task spec + allowlisted docs).
- * Every other scanned file must not mention it.
- */
 const ALLOWED_PATHS = new Set([
   'app/routes/_auth/test-login.ts',
   'package.json',
@@ -39,7 +35,6 @@ function normalizeRel(p: string): string {
   return p.split(path.sep).join('/')
 }
 
-// Computed once at module load — both `it` blocks below share the result.
 const SCANNED_FILES: string[] = globSync(SCAN_GLOBS, {
   cwd: REPO_ROOT,
   exclude: IGNORE_GLOBS,
@@ -76,15 +71,12 @@ describe('e2e test-login guard (structural)', () => {
   })
 
   it('synthetic: matcher flags non-allowlisted files containing the needle', () => {
-    // Sanity check that findOffenders actually catches violations — guards
-    // against the matcher silently turning into a no-op.
     const synthetic = findOffenders(
       [
-        'tests/structural/test-login-guard.test.ts', // allowlisted (this file)
-        'app/routes/_auth/test-login.ts', // allowlisted
-        'README.md', // allowlisted
+        'tests/structural/test-login-guard.test.ts',
+        'app/routes/_auth/test-login.ts',
+        'README.md',
       ],
-      // Empty allowlist → every needle-bearing file should be reported.
       new Set(),
     )
     expect(synthetic).toContain('tests/structural/test-login-guard.test.ts')
@@ -96,7 +88,6 @@ describe('e2e test-login guard (structural)', () => {
       path.join(REPO_ROOT, 'app/routes/_auth/test-login.ts'),
       'utf8',
     )
-    // Tolerate quote style and whitespace, but require strict !== (not !=).
     expect(src).toMatch(/NODE_ENV\s*!==\s*['"]production['"]/)
   })
 

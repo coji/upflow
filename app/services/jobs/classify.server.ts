@@ -24,7 +24,6 @@ export const classifyJob = defineJob({
       })
     })
 
-    // キャッシュは TTL(5分)で自然失効するため、明示的なクリアは不要
     return { classifiedCount: result.classifiedCount }
   },
 })

@@ -59,16 +59,12 @@ export function SizeBadgePopover({
   const [selectedSize, setSelectedSize] = useState<PRSize | null>(null)
   const [reasonText, setReasonText] = useState(reason ?? '')
 
-  // When AI draft returns, update reason text
   useEffect(() => {
     if (draftFetcher.data?.reason) {
       setReasonText(draftFetcher.data.reason)
     }
   }, [draftFetcher.data])
 
-  // Optimistic UI: bridge the gap between fetcher completion and revalidation.
-  // React Router may commit fetcher.idle before loaderData updates (startTransition),
-  // so we hold the last-submitted value in a ref until the prop catches up.
   const lastSubmittedRef = useRef<string | null>(null)
   if (fetcher.formData) {
     lastSubmittedRef.current =
@@ -97,7 +93,6 @@ export function SizeBadgePopover({
   const isDrafting = draftFetcher.state !== 'idle'
   const isBusy = isSaving || isDrafting
 
-  // Close popover after save completes successfully
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data) {
       setOpen(false)

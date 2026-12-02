@@ -1,26 +1,8 @@
 import type { PrType, PrTypeWarning } from '~/app/libs/pr-type'
 
-/**
- * PR 種別の規則ベース判定 (docs/rdd/issue-429-pr-type-classification.md)。
- *
- * 優先度: release > template-merge > dependency > normal。
- * 各種別の title / branch シグナルは OR で評価し、最初に該当した種別を採る。
- * release-please のように release を作る bot がいるので、author の bot 判定は
- * title / branch シグナルより後に見る。
- *
- * dependency は「bot author かつ依存更新のシグナルがある」PR。AI コーディング
- * エージェントや CI 自動化も bot として PR を作るが、依存更新ではないので
- * normal に残す (bot author の除外は従来どおり excludeBots が担う)。
- */
-
-// release の直後にバージョンが続くものだけを見る。"fix: release branch detection"
-// や "release.sh ..." のように release に触れるだけの PR を拾わないため。
 const RELEASE_TITLE = [
-  // "Release v1.2", "[web] Release 1.2.0", "release: 1.2.0"
   /^(\[[^\]]*\]\s*)*release[\s:]+v?\d/i,
-  // "chore(main): release 1.2.0" (release-please)
   /^chore(\([^)]*\))?!?:\s*release\s+v?\d/i,
-  // "Mobile release 2.3.1", "Release app-1.2.4"
   /\brelease\s+([a-z]+[- ]?)?v?\d+\.\d+/i,
 ]
 const RELEASE_BRANCH = /^(release\/|release-please--)/i
@@ -34,7 +16,6 @@ const DEPENDENCY_BRANCH = /(^|[/-])(renovate|dependabot)([/-]|$)/i
 const DEPENDENCY_TITLE =
   /(^\w+\(deps(-dev)?\)!?:|^bump\s|\bdependenc(y|ies)\b|^update\s+\S+\s+to\s)/i
 
-/** 通常の作業ブランチの命名。title シグナルと食い違えば規約外命名とみなす */
 const WORK_BRANCH = /^(feature|feat|fix|bugfix|hotfix|issue|topic)\//i
 
 export interface PrTypeInput {
@@ -66,9 +47,7 @@ export function classifyPrType(input: PrTypeInput): PrTypeResult {
   const isTemplate = templateByTitle || templateByBranch
 
   const conflict =
-    // 異なる種別のシグナルが同時に出ている
     (isRelease && isTemplate) ||
-    // title は release / template を示すのに、branch は通常の作業ブランチ
     ((releaseByTitle || templateByTitle) &&
       !releaseByBranch &&
       !templateByBranch &&

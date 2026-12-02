@@ -15,7 +15,6 @@ interface createStoreProps {
   repositoryId: string
 }
 
-/** Parsed row with typed data */
 interface ParsedRow {
   pullRequest: ShapedGitHubPullRequest
   commits: ShapedGitHubCommit[]
@@ -24,11 +23,6 @@ interface ParsedRow {
   timelineItems: ShapedTimelineItem[]
 }
 
-/**
- * The fetchedAt for a new write: now, but always later than the row's current
- * value, so that every landed write changes fetchedAt. process-work-set relies
- * on that, and so does the next save's check.
- */
 export const nextFetchedAt = (now: Date, current: string | null): string => {
   const stamp = now.toISOString()
   if (current === null || stamp > current) return stamp
@@ -41,13 +35,6 @@ export const createStore = ({
 }: createStoreProps) => {
   const db = getTenantDb(organizationId)
 
-  // --- save 系 ---
-
-  /**
-   * The row's fetchedAt, or null when the PR has no row. Read it before the
-   * GitHub reads and pass it to savePrData / updatePrMetadata: the save then
-   * lands only if no other fetch wrote the row in between.
-   */
   const getFetchedAt = async (prNumber: number): Promise<string | null> => {
     const row = await db
       .selectFrom('githubRawData')
@@ -58,7 +45,6 @@ export const createStore = ({
     return row?.fetchedAt ?? null
   }
 
-  /** fetchedAt of every row in the repository, by PR number. */
   const getFetchedAtByPr = async (): Promise<Map<number, string>> => {
     const rows = await db
       .selectFrom('githubRawData')
@@ -68,21 +54,6 @@ export const createStore = ({
     return new Map(rows.map((r) => [r.pullRequestNumber, r.fetchedAt]))
   }
 
-  /**
-   * Saves a PR's raw data, only if the row's fetchedAt is still
-   * `expectedFetchedAt` (null: only if the PR has no row yet). Returns whether
-   * it wrote.
-   *
-   * Two fetches of the same PR can overlap (a PR page refresh during a crawl,
-   * or two durably workers). Neither a timestamp taken before nor after the
-   * GitHub reads tells which copy is newer, because the reads of one fetch
-   * are six requests that can interleave with the other's. Saving only over
-   * the row the fetch saw before its reads does: a fetch that started its
-   * reads after another fetch saved cannot have read older data than it.
-   * The caller treats a refused save as a failed fetch, so a sweep keeps its
-   * watermark and lists the PR again. Checked by the TLA+ model in
-   * verification/crawl-watermark.
-   */
   const savePrData = async (
     pr: ShapedGitHubPullRequest,
     data: {
@@ -129,12 +100,6 @@ export const createStore = ({
     return (result.numInsertedOrUpdatedRows ?? 0n) > 0n
   }
 
-  /**
-   * PR メタデータ（pullRequest JSON）だけを更新する。
-   * commits/reviews 等はそのまま残る。
-   * 既に raw データがある PR のみ更新し、ない PR は無視する。
-   * savePrData と同じく、行の fetchedAt が expectedFetchedAt のままのときだけ書く。
-   */
   const updatePrMetadata = async (
     items: Array<{ pr: ShapedGitHubPullRequest; expectedFetchedAt: string }>,
     now: Date = new Date(),
@@ -174,17 +139,10 @@ export const createStore = ({
       .execute()
   }
 
-  // --- preload 系 ---
-
-  // PR metadata (pull_request JSON) is preloaded upfront.
-  // Heavy columns (commits/reviews/discussions/timeline_items) are loaded
-  // per-PR on demand via PK lookup to avoid parsing all JSON at once.
   let prMetadata: Map<number, ShapedGitHubPullRequest> | null = null
 
-  // Cache for full row data loaded on demand
   const rowCache = new Map<number, ParsedRow>()
 
-  // Cached prepared statement for per-PR heavy column lookup (lazily created)
   let loadRowStmt: SQLite.Statement | null = null
 
   const getLoadRowStmt = (): SQLite.Statement => {
@@ -200,7 +158,6 @@ export const createStore = ({
   }
 
   const preloadAll = (): void => {
-    // Use raw better-sqlite3 to bypass ParseJSONResultsPlugin
     const rawDb = getTenantRawDb(organizationId)
     const rows = rawDb
       .prepare(
@@ -221,18 +178,14 @@ export const createStore = ({
     )
   }
 
-  // --- loader 系 ---
-
   const loadRow = async (number: number): Promise<ParsedRow | null> => {
     const cached = rowCache.get(number)
     if (cached) return cached
 
-    // If preloaded, we have PR metadata but need heavy columns from DB
     if (prMetadata) {
       const pr = prMetadata.get(number)
       if (!pr) return null
 
-      // Load only heavy columns via raw DB (bypasses ParseJSONResultsPlugin)
       const row = getLoadRowStmt().get(repositoryId, number) as
         | {
             commits: string
@@ -256,7 +209,6 @@ export const createStore = ({
       return parsed
     }
 
-    // No preload: full query via Kysely
     const row = await db
       .selectFrom('githubRawData')
       .select([
@@ -312,7 +264,6 @@ export const createStore = ({
       .select('pullRequest')
       .where('repositoryId', '=', repositoryId)
       .execute()
-    // ParseJSONResultsPlugin が TEXT → object に自動パース済み
     return rows.map((row) => row.pullRequest as ShapedGitHubPullRequest)
   }
 
@@ -322,17 +273,9 @@ export const createStore = ({
       .select('tags')
       .where('repositoryId', '=', repositoryId)
       .executeTakeFirst()
-    // ParseJSONResultsPlugin が TEXT → object に自動パース済み
     return row ? (row.tags as ShapedGitHubTag[]) : []
   }
 
-  /**
-   * Scan watermark: the upper bound (PR updatedAt) up to which a full-sweep
-   * crawl has guaranteed to have fetched every PR. Only full-sweep crawls
-   * should advance this; targeted fetches (webhook-driven) must NOT touch it,
-   * otherwise older PRs that were updated during a gap get skipped by the
-   * next full crawl's `stopBefore` check. See issue #278.
-   */
   const getScanWatermark = async (): Promise<string | null> => {
     const row = await db
       .selectFrom('repositories')

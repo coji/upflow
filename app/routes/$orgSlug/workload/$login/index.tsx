@@ -64,7 +64,6 @@ export const loader = async ({ params, context, url }: Route.LoaderArgs) => {
 
   const filter = await loadPrFilterState(url, organization.id)
 
-  // 週のサマリーとして created PR 数を母集団とする
   const [user, createdPRs, mergedPRs, closedPRs, reviews, backlog, hiddenPrs] =
     await Promise.all([
       getUserProfile(organization.id, params.login),
@@ -111,13 +110,11 @@ export const loader = async ({ params, context, url }: Route.LoaderArgs) => {
       ),
     ])
 
-  // Build holiday map for the week
   const holidays: Record<string, string> = {}
   for (const h of holiday_jp.between(weekStart.toDate(), weekEnd.toDate())) {
     holidays[dayjs(h.date).tz(timezone).format('YYYY-MM-DD')] = h.name
   }
 
-  // Enrich backlog PRs with reviewStatus + reviewerStates
   const reviewerStatesByPR = buildPRReviewerStatesMap(
     backlog.reviewHistory,
     backlog.reviewerRows,
@@ -293,7 +290,6 @@ export default function MemberWeeklyPage({
     ).size
   }, [reviews])
 
-  // Group activities by day of week (Mon=0 .. Sun=6)
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = dayjs(weekStart).add(i, 'day')
     const dateStr = date.format('YYYY-MM-DD')
@@ -324,7 +320,6 @@ export default function MemberWeeklyPage({
 
   return (
     <Stack>
-      {/* Header */}
       <div className="flex items-center justify-between">
         <HStack>
           <Link
@@ -359,7 +354,6 @@ export default function MemberWeeklyPage({
         </div>
       </HStack>
 
-      {/* Current Load - like Review Stacks drill-down */}
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-muted-foreground text-sm font-medium">
@@ -430,7 +424,6 @@ export default function MemberWeeklyPage({
 
       <hr className="border-border" />
 
-      {/* Weekly activity header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <h2 className="text-muted-foreground text-sm font-medium">
@@ -461,7 +454,6 @@ export default function MemberWeeklyPage({
         </div>
       </div>
 
-      {/* Daily calendar */}
       <div className="-mx-1 overflow-x-auto px-1">
         <div className="grid min-w-[42rem] grid-cols-7 gap-1">
           {days.map((day) => {
@@ -585,7 +577,6 @@ export default function MemberWeeklyPage({
         </div>
       </div>
 
-      {/* Detail sections */}
       {createdPRs.length > 0 && (
         <DetailSection
           label="Created"

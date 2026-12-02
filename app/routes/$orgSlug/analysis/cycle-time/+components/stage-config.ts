@@ -6,10 +6,6 @@ export const STAGE_LABEL: Record<CycleStage, string> = {
   review: 'Review',
 }
 
-/**
- * Stage colors aligned with the existing chart palette. Values reference
- * `--color-chart-*` tokens defined in the Tailwind config.
- */
 export const STAGE_COLOR_VAR: Record<CycleStage, string> = {
   coding: 'var(--color-chart-2)',
   pickup: 'var(--color-chart-4)',

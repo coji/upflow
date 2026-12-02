@@ -38,12 +38,6 @@ export type LogGithubAppLinkEventInput = {
   details?: Record<string, unknown>
 }
 
-/**
- * Append an entry to the `github_app_link_events` audit log.
- *
- * Pass a transaction to commit the log together with the underlying mutation;
- * otherwise it writes against the default connection.
- */
 export const logGithubAppLinkEvent = async (
   input: LogGithubAppLinkEventInput,
   dbOrTrx: Kysely<DB> | Transaction<DB> = db,
@@ -61,11 +55,6 @@ export const logGithubAppLinkEvent = async (
     .execute()
 }
 
-/**
- * Best-effort variant: writes the audit log entry and swallows any error so the
- * caller's primary mutation is never affected by audit-log failures. Logs to
- * stderr if the write fails.
- */
 export const tryLogGithubAppLinkEvent = async (
   input: LogGithubAppLinkEventInput,
 ): Promise<void> => {

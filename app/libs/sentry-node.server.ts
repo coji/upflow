@@ -7,12 +7,7 @@ import {
   init,
 } from '@sentry/node'
 
-/** Any concrete Durably instance from createDurably (job/label types vary). */
-type DurablyInstance = Durably<
-  // biome-ignore lint/suspicious/noExplicitAny: durably jobs are a closed union per app
-  any,
-  Record<string, string>
->
+type DurablyInstance = Durably<any, Record<string, string>>
 
 function parseSampleRate(raw: string | undefined): number {
   if (raw === undefined || raw === '') return 0
@@ -20,10 +15,6 @@ function parseSampleRate(raw: string | undefined): number {
   return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0
 }
 
-/**
- * Ensures @sentry/node is initialized when SENTRY_DSN is set.
- * Skips if a client already exists (e.g. web process after instrument.server.mjs + @sentry/react-router).
- */
 export function ensureSentryNodeInitialized() {
   const dsn = process.env.SENTRY_DSN
   if (!dsn) return

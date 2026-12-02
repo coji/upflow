@@ -33,11 +33,6 @@ function getAgeDays(pr: StackPR): number {
   return dayjs().diff(dayjs.utc(pr.createdAt), 'day', true)
 }
 
-// --- Contexts ---
-// - HoveredContext: changes on hover (StackRow reads for row highlighting)
-// - SetHoveredContext: stable callback (PRBlock reads, never causes re-render)
-// - ColorModeContext: changes on toggle only
-
 interface HoveredInfo {
   prKey: string
   author: string
@@ -50,7 +45,6 @@ const SetHoveredContext = createContext<(info: HoveredInfo | null) => void>(
 interface SelectedInfo {
   prKey: string
   author: string
-  // Incremented on every click so re-clicking the same PR re-triggers scroll.
   tick: number
 }
 const SelectedContext = createContext<SelectedInfo | null>(null)
@@ -77,9 +71,6 @@ function sortPRs(prs: StackPR[], mode: ColorMode): StackPR[] {
   })
 }
 
-// --- Scroll helper ---
-// Scrolls only the column's overflow-y-auto container, never parent/page.
-// Skips scrolling if the click originated in the same column (already visible).
 const SelectedSourceColumnContext = createContext<HTMLElement | null>(null)
 
 function useScrollIntoColumn(
@@ -89,13 +80,11 @@ function useScrollIntoColumn(
 ) {
   const sourceColumn = useContext(SelectedSourceColumnContext)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tick is intentional — re-clicking the same PR must re-run the effect.
   useEffect(() => {
     const row = ref.current
     if (!active || !row) return
     const container = row.closest('.overflow-y-auto') as HTMLElement | null
     if (!container) return
-    // Don't scroll if the click originated from the same column
     if (sourceColumn === container) return
     const rafId = requestAnimationFrame(() => {
       const cRect = container.getBoundingClientRect()
@@ -115,8 +104,6 @@ function useScrollIntoColumn(
     return () => cancelAnimationFrame(rafId)
   }, [ref, active, sourceColumn, tick])
 }
-
-// --- Components ---
 
 function MemberLink({
   login,
@@ -203,8 +190,6 @@ function StackRow({
   )
 }
 
-/** memo'd — reads SetHoveredContext + ColorModeContext (both stable during hover).
- *  Dimming is handled by DOM class toggling, not React state. */
 const PRBlock = memo(function PRBlock({
   pr,
   showLimitLine,
@@ -250,9 +235,7 @@ interface BucketConfig {
   key: PRReviewStatus
   label: string
   prs: StackPR[]
-  /** Tailwind text color for label pill */
   labelColor: string
-  /** Tailwind bg for label pill */
   pillBg: string
 }
 
@@ -480,20 +463,15 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
   const [selectedSourceColumn, setSelectedSourceColumn] =
     useState<HTMLElement | null>(null)
 
-  // DOM-based dimming: toggle classes directly to avoid re-rendering ~170 PRBlocks.
-  // Matched PRs (same prKey across columns) stay visible + scale up slightly.
   const gridRef = useRef<HTMLDivElement>(null)
   const prevMatches = useRef<Element[]>([])
 
   const handleHover = useCallback((info: HoveredInfo | null) => {
-    // React state for row highlighting (StackRow reads HoveredContext)
     setHovered(info)
 
-    // Direct DOM manipulation for PR block dimming (zero re-renders)
     const grid = gridRef.current
     if (!grid) return
 
-    // Clean up previous matches
     for (const el of prevMatches.current) {
       el.classList.remove('pr-match')
     }
@@ -530,8 +508,6 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
             <ColorModeContext value={colorMode}>
               <SelectedSourceColumnContext value={selectedSourceColumn}>
                 <div className="space-y-4">
-                  {/* Dimming via DOM classes: .pr-hovering dims all buttons,
-                .pr-match + :hover exclude the matched/hovered ones */}
                   <div
                     ref={gridRef}
                     className="grid gap-8 md:grid-cols-2 [&.pr-hovering_.pr-match:not(:hover)]:scale-125 [&.pr-hovering_button:not(.pr-match):not(:hover)]:opacity-15"

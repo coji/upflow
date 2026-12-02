@@ -1,16 +1,3 @@
-/**
- * プロンプト評価スクリプト
- *
- * golden.json と本番分類器(Gemini)の分類結果を比較してプロンプトの精度を評価する。
- *
- * Usage:
- *   pnpm tsx lab/classify/evaluate.ts
- *   pnpm tsx lab/classify/evaluate.ts --model gemini-2.5-flash-lite
- *   pnpm tsx lab/classify/evaluate.ts --limit 10
- *   pnpm tsx lab/classify/evaluate.ts --continue   # 前回の eval を途中から再開
- *
- * golden.json が必要。先に judge.ts を実行すること。
- */
 import type { GoogleGenAI } from '@google/genai'
 import 'dotenv/config'
 import { createGeminiClient } from '~/batch/lib/gemini-client'
@@ -72,7 +59,7 @@ async function classifyOne(
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       const is4xx = /"code"\s*:\s*4\d{2}\b/.test(msg)
-      if (is4xx) throw err // Don't retry client errors
+      if (is4xx) throw err
       if (attempt < MAX_RETRIES) {
         const wait = INITIAL_BACKOFF_MS * 2 ** attempt
         console.warn(
@@ -199,7 +186,6 @@ async function main() {
     process.exit(1)
   }
 
-  // Parse args
   const args = process.argv.slice(2)
   let model = 'gemini-3-flash-preview'
   let limit = Number.POSITIVE_INFINITY
@@ -217,26 +203,22 @@ async function main() {
     }
   }
 
-  // Single parse of golden.json
   const goldenFile = loadGoldenFile()
   const golden =
     goldenFile?.entries ??
     (() => {
-      // Legacy flat format fallback
       const raw = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf-8'))
       return raw as Record<string, GoldenEntry>
     })()
   const goldenEntries = Object.entries(golden)
   console.log(`Golden set: ${goldenEntries.length} entries`)
 
-  // Extract current prompt from source
   const systemPrompt = extractSystemInstruction()
   const hash = promptHash(systemPrompt)
   console.log(`Prompt hash: ${hash}`)
   console.log(`Prompt extracted from ${PROMPT_PATH}`)
   console.log(`Model: ${model}`)
 
-  // --continue: find latest eval with same promptHash and skip already-evaluated keys
   let alreadyEvaluated = new Set<string>()
   let previousResult: EvalResult | null = null
   if (continueMode) {
@@ -254,7 +236,6 @@ async function main() {
         )
         if (data.promptHash === hash) {
           previousResult = data
-          // Use evaluatedKeys if available, fall back to disagreements only
           const keys =
             data.evaluatedKeys ?? data.disagreements.map((d) => d.key)
           for (const k of keys) alreadyEvaluated.add(k)
@@ -263,9 +244,7 @@ async function main() {
           )
           break
         }
-      } catch {
-        // skip invalid files
-      }
+      } catch {}
     }
     if (!previousResult) {
       console.log('--continue: no previous eval found for this prompt hash')
@@ -278,7 +257,6 @@ async function main() {
   const disagreements: EvalResult['disagreements'] = []
   const evaluatedKeys: string[] = []
 
-  // If continuing, carry forward previous results
   if (previousResult) {
     for (const d of previousResult.disagreements) {
       disagreements.push(d)
@@ -337,7 +315,6 @@ async function main() {
         console.log(`Evaluated ${processed}/${limited.length}...`)
       }
 
-      // Rate limit
       await new Promise((r) => setTimeout(r, 200))
     } catch (err) {
       skipped++
@@ -351,11 +328,9 @@ async function main() {
     }
   }
 
-  // Results
   const metrics = computeMetrics(predictions)
   printMetrics(metrics)
 
-  // Show disagreements
   if (disagreements.length > 0) {
     console.log(`\n=== Disagreements (${disagreements.length}) ===`)
     for (const d of disagreements.slice(0, 30)) {
@@ -370,7 +345,6 @@ async function main() {
     }
   }
 
-  // Save results
   fs.mkdirSync(EVALS_DIR, { recursive: true })
   const resultPath = path.join(
     EVALS_DIR,

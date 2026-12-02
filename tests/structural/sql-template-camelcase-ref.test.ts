@@ -3,20 +3,6 @@ import path from 'node:path'
 import { Project, type SourceFile, SyntaxKind } from 'ts-morph'
 import { describe, expect, it } from 'vitest'
 
-// Structural test: inside a kysely `sql` tagged template literal, identifiers
-// in the literal SQL text are NOT converted by CamelCasePlugin. So referring
-// to a column directly as `tableName.columnName` in the raw SQL keeps the
-// camelCase form, which doesn't match the snake_case column on disk.
-//
-// Rule: use `sql.ref('tableName.columnName')` in an interpolation
-// (`${sql.ref(...)}`) for any column reference. Bare `table.column` patterns
-// in the literal text portion of `sql\`...\`` are forbidden when either the
-// table or column has camelCase form (i.e. the case-conversion failure is
-// observable).
-//
-// Source rule: CLAUDE.md "CamelCasePlugin と `sql` テンプレート",
-// catalogued in docs/rdd/issue-336-rule-inventory.md (Medium #7).
-
 const ROOT = path.resolve(__dirname, '../..')
 
 const SCAN_ROOTS = ['app', 'batch']
@@ -62,15 +48,12 @@ interface Violation {
   ref: string
 }
 
-// True if `s` looks like camelCase (a lowercase letter immediately followed by
-// an uppercase letter). `users` → false, `createdAt` → true, `id` → false.
 function hasCamelCase(s: string): boolean {
   return /[a-z][A-Z]/.test(s)
 }
 
 function detectCamelCaseDottedRefs(text: string): string[] {
   const out: string[] = []
-  // `\b<word>.<word>\b` — word characters split by a single dot.
   const dotRefRegex = /\b[a-zA-Z_][a-zA-Z0-9_]*\.[a-zA-Z_][a-zA-Z0-9_]*\b/g
   for (const m of text.matchAll(dotRefRegex)) {
     const ref = m[0]
@@ -84,8 +67,6 @@ function detectCamelCaseDottedRefs(text: string): string[] {
   return out
 }
 
-// Treat the tag as kysely's `sql` if its leading identifier is `sql`. This
-// matches both `sql\`...\`` and `sql<SqlBool>\`...\``.
 function tagIsSql(tagText: string): boolean {
   const leading = tagText.split('<')[0].trim()
   return leading === 'sql'
@@ -104,7 +85,6 @@ function findViolationsInSourceFile(
 
     const template = tagged.getTemplate()
 
-    // Collect literal text portions only (skip ${...} interpolations).
     const portions: { text: string; line: number }[] = []
     if (template.getKind() === SyntaxKind.NoSubstitutionTemplateLiteral) {
       const lit = template.asKindOrThrow(
@@ -155,9 +135,6 @@ describe('No camelCase `table.column` in `sql` template literal text', () => {
       skipFileDependencyResolution: true,
     })
 
-    // ts-morph parsing is the dominant cost. Files that don't even mention
-    // a kysely-shape `sql` tag (`sql\`...\`` or `sql<T>\`...\``) can't
-    // contain a violation, so skip them before parsing.
     const sqlTagPrefilter = /\bsql[<`]/
     const candidateFiles = matchedFiles.filter((abs) => {
       try {

@@ -29,9 +29,7 @@ interface AppDataTableProps<TData extends RowData, TValue> {
   columns: ColumnDef<AppTableFeatures, TData, any>[]
   data: TData[]
   optionsChildren?: React.ReactNode
-  /** Content rendered between the toolbar and the table. */
   children?: React.ReactNode
-  /** Stable key for each row. When provided, row order is frozen until the user re-sorts via column header click. */
   getRowId?: (row: TData) => string
 }
 
@@ -90,16 +88,11 @@ export function AppDataTable<TData extends RowData, TValue>({
     state: { sorting, columnVisibility },
   })
 
-  // Stable sort: snapshot the sorted row order and only update it when
-  // the user explicitly changes the sort (column header click).
-  // Data changes (e.g. revalidation after inline edit) do NOT re-order rows.
   const sortedRows = table.getSortedRowModel().rows
   const [orderSnapshot, setOrderSnapshot] = React.useState<string[]>(() =>
     sortedRows.map((r) => r.id),
   )
 
-  // Update snapshot only when sorting state changes (user clicked a header).
-  // We use a ref to track the previous sorting to detect actual changes.
   const prevSortingRef = React.useRef(sorting)
   React.useEffect(() => {
     if (prevSortingRef.current !== sorting) {

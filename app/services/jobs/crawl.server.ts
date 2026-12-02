@@ -160,8 +160,6 @@ export const crawlJob = defineJob({
       ? organization.repositories.filter((r) => r.id === input.repositoryId)
       : organization.repositories
     if (input.repositoryId && targetRepos.length === 0) {
-      // Repository may have been deleted between trigger and run. Skip instead
-      // of throwing so transient races (e.g. add-then-remove) don't fail the job.
       step.log.warn(
         `repositoryId ${input.repositoryId} does not match any organization repository; skipping crawl`,
       )
@@ -189,9 +187,6 @@ export const crawlJob = defineJob({
           octokit,
         })
 
-        // GraphQLResourceMissingError は step.run の外で再 throw する。
-        // step.run 内で raw に throw すると durably がリトライしてしまうため、
-        // sentinel として返してから外で投げ直し、外側 try/catch で記録する。
         if (repo.releaseDetectionMethod === 'tags') {
           const result = await step.run(`fetch-tags:${repoLabel}`, async () => {
             step.progress(i + 1, repoCount, `Fetching tags: ${repoLabel}...`)
@@ -211,8 +206,6 @@ export const crawlJob = defineJob({
           }
         }
 
-        // Watermark bounds full-sweep progress; targeted fetches must not
-        // advance it (see computeAdvancedScanWatermark / #278).
         const scanWatermark = input.refresh
           ? FETCH_ALL_SENTINEL
           : (repo.scanWatermark ?? FETCH_ALL_SENTINEL)
@@ -230,8 +223,6 @@ export const crawlJob = defineJob({
               input.refresh || scanWatermark === FETCH_ALL_SENTINEL
                 ? undefined
                 : scanWatermark
-            // Taken before the request and kept in the step output, so a
-            // resumed run reuses it. Caps the watermark (scan-watermark.ts).
             const startedAt = new Date().toISOString()
             try {
               const list = await fetcher.pullrequestList(stopBefore)
@@ -257,10 +248,7 @@ export const crawlJob = defineJob({
             throw new GraphQLResourceMissingError(result.missingMessage)
           }
           prsToFetch = result.prs
-          // A run checkpointed before listStartedAt existed has none: then
-          // the watermark stays where it is for this sweep.
           listStartedAt = result.listStartedAt ?? null
-          // Same for listComplete: without it, the list may have had gaps.
           listComplete = result.listComplete ?? false
         }
 
@@ -300,8 +288,6 @@ export const crawlJob = defineJob({
           updatedPrNumbers.set(repo.id, repoUpdated)
         }
 
-        // Advance the scan watermark only after a fully successful full-sweep.
-        // See computeAdvancedScanWatermark for the invariants.
         const nextWatermark = computeAdvancedScanWatermark({
           isTargetedFetch: prNumberSet !== null,
           prsToFetch,
@@ -323,9 +309,6 @@ export const crawlJob = defineJob({
       }
     }
 
-    // Trigger process even when nothing was fetched: it picks up raw rows left
-    // unprocessed (a failed run, a migration that resets processed_at) and
-    // exits early when there are none.
     if (!input.refresh && !input.prNumbers && updatedPrNumbers.size === 0) {
       step.log.info('No updated PRs.')
       await step.run('finalize', () => {

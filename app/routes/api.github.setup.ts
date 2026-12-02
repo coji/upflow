@@ -35,9 +35,6 @@ export const loader = async ({ request, url }: Route.LoaderArgs) => {
     throw redirect(`/login?redirectTo=${encodeURIComponent(redirectTo)}`)
   }
 
-  // The installation id is the durable identity. GitHub can return an old
-  // state when an already-installed app is configured from a stale tab; an
-  // active link must use its existing-link authorization path in that case.
   const existingLink = await db
     .selectFrom('githubAppLinks as link')
     .innerJoin('organizations as org', 'org.id', 'link.organizationId')
@@ -94,9 +91,6 @@ export const loader = async ({ request, url }: Route.LoaderArgs) => {
   let organizationId: OrganizationId
   let consumedStateId: string | null = null
   if (existingLink) {
-    // Repository-selection updates for an already-linked installation carry
-    // no state. The durable link plus the owner/admin check above establishes the
-    // tenant; consuming a new-link intent here would invalidate another flow.
     organizationId = existingLink.organizationId as OrganizationId
     if (liveExistingState) {
       try {
@@ -108,10 +102,6 @@ export const loader = async ({ request, url }: Route.LoaderArgs) => {
         consumedStateId = consumed.stateId
       } catch (e) {
         if (e instanceof InstallStateError) {
-          // Another callback may have consumed the same state after the live
-          // check above. The durable existing link plus owner/admin authorization
-          // already establish this update's tenant, so do not drop the GitHub
-          // repository-selection change solely because of that race.
           console.warn(
             '[api.github.setup] existing-link install state was already retired',
             e,

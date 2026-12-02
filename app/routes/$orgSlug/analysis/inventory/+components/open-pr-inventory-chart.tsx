@@ -20,8 +20,6 @@ import { AGE_THRESHOLDS } from '~/app/routes/$orgSlug/+components/pr-block'
 
 import type { OpenPRInventoryAggregation } from '../+functions/aggregate'
 
-// Same age scale as the Review Stacks blocks, in the same order as the
-// aggregation's buckets.
 const AGE_BUCKET_KEYS = [
   'daysUnder1',
   'days1to3',

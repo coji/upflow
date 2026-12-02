@@ -20,7 +20,6 @@ const tenantDbPath = path.join(testDir, `tenant_${orgId}.db`)
 setupTenantSchema(tenantDbPath)
 
 afterEach(async () => {
-  // Clear rows between tests
   const tenantDb = getTenantDb(orgId)
   await tenantDb.deleteFrom('companyGithubUsers').execute()
 })

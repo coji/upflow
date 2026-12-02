@@ -2,27 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigation } from 'react-router'
 import { cn } from '~/app/libs/utils'
 
-/**
- * Compute next progress value with asymptotic easing:
- * fast start → gradual slowdown → stall near 90%.
- */
 function nextProgress(current: number): number {
   if (current < 30) return current + Math.random() * 4 + 2
   if (current < 60) return current + Math.random() * 2 + 0.5
   if (current < 85) return current + Math.random() * 0.5
-  return current // stall — wait for completion
+  return current
 }
 
-/** Skip showing the bar for navigations faster than this threshold */
 const SHOW_DELAY_MS = 150
 
 type Phase = 'idle' | 'waiting' | 'loading' | 'completing'
 
-/**
- * Manages the trickle progress lifecycle:
- * idle → waiting (delay) → loading (trickle toward ~85%) → completing (snap to 100%, fade out) → idle
- * If navigation finishes during waiting, the bar is never shown.
- */
 function useLoadingProgress() {
   const navigation = useNavigation()
   const isNavigating = navigation.state !== 'idle'
@@ -36,17 +26,14 @@ function useLoadingProgress() {
 
   useEffect(() => {
     if (isNavigating) {
-      // Cancel any in-flight fade-out from a previous navigation
       window.clearTimeout(fadeRef.current)
 
-      // Enter waiting phase — delay before showing the bar
       phaseRef.current = 'waiting'
       setPhase('waiting')
       setProgress(0)
 
       delayRef.current = window.setTimeout(() => {
         if (phaseRef.current !== 'waiting') return
-        // Promote to loading — start trickle
         phaseRef.current = 'loading'
         setPhase('loading')
         intervalRef.current = window.setInterval(() => {
@@ -57,16 +44,13 @@ function useLoadingProgress() {
       phaseRef.current === 'waiting' ||
       phaseRef.current === 'loading'
     ) {
-      // Navigation finished
       window.clearTimeout(delayRef.current)
       window.clearInterval(intervalRef.current)
 
       if (phaseRef.current === 'waiting') {
-        // Fast navigation — never show the bar
         phaseRef.current = 'idle'
         setPhase('idle')
       } else {
-        // Was visible — snap to 100% and fade out
         phaseRef.current = 'completing'
         setPhase('completing')
         setProgress(100)
@@ -104,7 +88,6 @@ export const AppLoadingProgress = () => {
         )}
         style={{ width: `${progress}%` }}
       >
-        {/* Bar with shimmer effect */}
         <div className="relative h-full w-full bg-blue-500">
           <div className="absolute inset-0 animate-pulse bg-white/30" />
         </div>

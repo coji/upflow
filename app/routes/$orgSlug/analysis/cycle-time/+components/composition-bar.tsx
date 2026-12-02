@@ -5,11 +5,6 @@ interface CompositionBarProps {
   composition: StageRatio[]
 }
 
-/**
- * Thin 4-segment bar showing relative time spent in each cycle-time stage.
- * Used in By Author and Longest PRs tables to give a quiet at-a-glance
- * profile without resorting to a full heatmap.
- */
 export function CompositionBar({ composition }: CompositionBarProps) {
   const hasAny = composition.some((c) => c.ratio > 0)
   if (!hasAny) {

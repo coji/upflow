@@ -1,15 +1,8 @@
-/**
- * judge.ts / judge-sequential.ts 共通モジュール
- *
- * 型定義・定数・ユーティリティを共有する。
- */
 import { Type } from '@google/genai'
 import fs from 'node:fs'
 import path from 'node:path'
 import { escapeXml } from '~/app/libs/escape-xml'
 import { DECISION_PROCEDURE, SIZE_DEFINITIONS } from '~/app/libs/pr-size-prompt'
-
-// ── paths & constants ──────────────────────────────────────────────
 
 export const DATA_DIR = path.join(import.meta.dirname, 'data')
 export const SAMPLES_DIR = path.join(DATA_DIR, 'samples')
@@ -20,8 +13,6 @@ export const BATCH_JOB_PATH = path.join(DATA_DIR, 'batch-job.json')
 
 export const DEFAULT_MODEL = 'gemini-3-flash-preview'
 export const DEFAULT_FILES = ['stratified.json']
-
-// ── types ──────────────────────────────────────────────────────────
 
 export interface PRRecord {
   number: number
@@ -69,13 +60,6 @@ export interface GoldenFile {
   entries: GoldenSet
 }
 
-// ── prompt / schema ────────────────────────────────────────────────
-
-// Gemini 3 prompting guide 準拠:
-// 1. ゴールを最初に
-// 2. 入力と制約を分離（XML タグで構造化）
-// 3. 広範囲な否定を避け、具体的な挙動を書く
-// 4. 提供情報を唯一の真実のソースとして明示
 export const SYSTEM_INSTRUCTION = `<goal>
 Classify each pull request into exactly one review complexity level (XS/S/M/L/XL). Your labels will be used as ground-truth for evaluating and improving an automated classifier, so accuracy and consistency are critical.
 </goal>
@@ -124,19 +108,13 @@ export const RESPONSE_SCHEMA = {
   required: ['complexity', 'reason'],
 } as const
 
-// ── golden I/O ─────────────────────────────────────────────────────
-
-/** Load golden set — handles both flat (legacy) and envelope format */
 export function loadGolden(): GoldenSet {
   if (!fs.existsSync(GOLDEN_PATH)) return {}
   const raw = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf-8'))
-  // Envelope format has { meta, entries }
   if (raw.meta && raw.entries) return raw.entries as GoldenSet
-  // Legacy flat format
   return raw as GoldenSet
 }
 
-/** Load full golden file including meta (returns null if no meta) */
 export function loadGoldenFile(): GoldenFile | null {
   if (!fs.existsSync(GOLDEN_PATH)) return null
   const raw = JSON.parse(fs.readFileSync(GOLDEN_PATH, 'utf-8'))
@@ -144,14 +122,13 @@ export function loadGoldenFile(): GoldenFile | null {
   return null
 }
 
-/** Save golden set, optionally with meta envelope + archive copy */
 export function saveGolden(golden: GoldenSet, meta?: GoldenMeta) {
   if (meta) {
     const file: GoldenFile = {
       meta: { ...meta, entryCount: Object.keys(golden).length },
       entries: golden,
     }
-    fs.mkdirSync(GOLDEN_ARCHIVE_DIR, { recursive: true }) // creates GOLDEN_DIR too
+    fs.mkdirSync(GOLDEN_ARCHIVE_DIR, { recursive: true })
     fs.writeFileSync(GOLDEN_PATH, JSON.stringify(file, null, 2))
     const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)
     fs.writeFileSync(
@@ -164,13 +141,9 @@ export function saveGolden(golden: GoldenSet, meta?: GoldenMeta) {
   }
 }
 
-// ── key helper ─────────────────────────────────────────────────────
-
 export function prKey(pr: PRRecord): string {
   return `${pr.repository_id}#${pr.number}`
 }
-
-// ── prompt builder ─────────────────────────────────────────────────
 
 function formatFileList(
   files: { path: string; additions: number; deletions: number }[] | undefined,
@@ -210,8 +183,6 @@ ${fileList}
 Classify this PR's review complexity.`
 }
 
-// ── sample file loading ────────────────────────────────────────────
-
 export function loadPRsFromSamples(files: string[]): PRRecord[] {
   const all: PRRecord[] = []
   for (const file of files) {
@@ -225,7 +196,6 @@ export function loadPRsFromSamples(files: string[]): PRRecord[] {
     all.push(...prs)
   }
 
-  // Deduplicate by key (same PR may appear in multiple sample files)
   const seen = new Set<string>()
   const deduped = all.filter((pr) => {
     const key = prKey(pr)
@@ -240,8 +210,6 @@ export function loadPRsFromSamples(files: string[]): PRRecord[] {
 
   return deduped
 }
-
-// ── summary printer ────────────────────────────────────────────────
 
 export function printGoldenSummary(golden: GoldenSet) {
   const total = Object.keys(golden).length

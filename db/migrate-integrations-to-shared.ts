@@ -1,7 +1,3 @@
-/**
- * One-time (idempotent) copy of `integrations` rows from each tenant DB into the shared DB.
- * Run after shared migrations add `integrations`, before tenant migrations drop tenant `integrations`.
- */
 import Database from 'better-sqlite3'
 import { consola } from 'consola'
 import 'dotenv/config'

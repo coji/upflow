@@ -47,10 +47,6 @@ export const auth = betterAuth({
         }
         const profile = (await res.json()) as GithubProfile
 
-        // Existing Upflow members must still have an active company GitHub-user
-        // entry. A new account is admitted only while an owner has a live
-        // delegated installation intent; organization routes remain
-        // membership-protected after authentication.
         const orgs = await db.selectFrom('organizations').select('id').execute()
         let isAllowedMember = false
         for (const { id } of orgs) {
@@ -68,8 +64,6 @@ export const auth = betterAuth({
               `[GitHub OAuth] Failed to inspect company GitHub users for organization ${id}`,
               error,
             )
-            // Fail closed below for an existing member when a tenant DB cannot
-            // be inspected. Unregistered delegates do not depend on tenant DBs.
           }
         }
 
@@ -125,9 +119,6 @@ export const auth = betterAuth({
               )
               .limit(2)
               .execute()
-            // SQLite's email uniqueness is case-sensitive, while GitHub email
-            // identity is matched case-insensitively here. Refuse an ambiguous
-            // legacy database instead of admitting whichever row scans first.
             if (emailMatches.length > 1) {
               console.warn(
                 `[GitHub OAuth] Login denied: multiple users match verified email ${profile.email}`,
@@ -264,9 +255,6 @@ export const auth = betterAuth({
     user: {
       create: {
         after: async (user) => {
-          // Claim a permanent singleton marker atomically. This elects exactly
-          // one first user under concurrent OAuth callbacks and never promotes
-          // another user after the original admin is deleted or demoted.
           const promoted = await claimInitialSuperAdmin(db, user.id)
           if (promoted) {
             console.info(
@@ -313,7 +301,6 @@ export const auth = betterAuth({
     organization({
       teams: { enabled: true },
       allowUserToCreateOrganization: async (user) => {
-        // Check if the user is a super admin
         const { role } = await db
           .selectFrom('users')
           .select(['role'])
@@ -419,8 +406,6 @@ export const requireSuperAdmin = async (request: Request) => {
   }
   return session
 }
-
-// ── Organization membership helpers ──────────────────────────────
 
 export const isReservedSlug = (slug: string): boolean => {
   return RESERVED_SLUGS.has(slug.toLowerCase())

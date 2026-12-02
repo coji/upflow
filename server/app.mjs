@@ -38,7 +38,6 @@ export function createApp({
 }) {
   const app = new Hono()
 
-  // Access log in morgan's "tiny" format
   app.use(async (c, next) => {
     const start = performance.now()
     await next()
@@ -59,7 +58,6 @@ export function createApp({
     c.header('x-fly-region', process.env.FLY_REGION ?? 'unknown')
     c.header('Strict-Transport-Security', `max-age=${ONE_YEAR * 100}`)
     if (c.get('staticFile')) {
-      // Build-hashed files under /assets never change; everything else may.
       c.header(
         'Cache-Control',
         c.req.path.startsWith('/assets/')
@@ -69,7 +67,6 @@ export function createApp({
     }
   })
 
-  // /clean-urls/ -> /clean-urls
   app.use(async (c, next) => {
     const { pathname, search } = new URL(c.req.url)
     if (pathname.endsWith('/') && pathname.length > 1) {
@@ -83,8 +80,6 @@ export function createApp({
 
   app.use(compress({ contentTypeFilter: isCompressible }))
 
-  // GET only (HEAD is routed here too): serveStatic does not check the method,
-  // so mounting it with app.use would answer a POST with the file.
   app.get('*', serveStatic({ root: publicDir, onFound: markStaticFile }))
   app.get('*', serveStatic({ root: clientDir, onFound: markStaticFile }))
 

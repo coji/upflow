@@ -1,7 +1,6 @@
 import type { Octokit } from 'octokit'
 import type { Repository } from './get-repositories-by-owner-and-keyword'
 
-/** Fetch all repos accessible to this installation (single paginated call). */
 export async function fetchAllInstallationRepos(octokit: Octokit) {
   return await octokit.paginate(
     octokit.rest.apps.listReposAccessibleToInstallation,
@@ -16,14 +15,12 @@ export type TaggedInstallationRepo = {
   repo: InstallationRepo
 }
 
-/** Extract unique owners from pre-fetched installation repos. */
 export function extractOwners(tagged: TaggedInstallationRepo[]): string[] {
   return [...new Set(tagged.map((t) => t.repo.owner.login))].sort((a, b) =>
     a.localeCompare(b, undefined, { sensitivity: 'base' }),
   )
 }
 
-/** Filter + map pre-fetched installation repos by owner and keyword. */
 export function filterInstallationRepos(
   tagged: TaggedInstallationRepo[],
   owner?: string,

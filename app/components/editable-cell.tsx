@@ -23,12 +23,10 @@ export function EditableCell({
   const [draft, setDraft] = useState(value)
   const pendingValue = useRef<string | null>(null)
 
-  // Server has caught up once value matches what we submitted
   if (pendingValue.current !== null && value === pendingValue.current) {
     pendingValue.current = null
   }
 
-  // Discard failed edit so the user sees last-known-good server value
   if (error && !pending && pendingValue.current !== null) {
     pendingValue.current = null
   }

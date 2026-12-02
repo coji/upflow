@@ -39,8 +39,6 @@ describe('orgAdminMiddleware', () => {
     },
   )
 
-  // Structural check: importing the layout module pulls in the whole UI tree,
-  // which is slow enough to time out on CI.
   test('is attached to the settings layout so it guards every settings route', () => {
     const layoutSource = readFileSync(
       path.resolve(

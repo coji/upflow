@@ -1,5 +1,3 @@
-// Words for the /statechart skill: how a CrawlWatermark state and step read
-// to a person. Pass this file as the view when you chart a model.
 type Vars = {
   now: number
   listSec: number
@@ -48,7 +46,6 @@ const whoWords: Record<string, string> = {
   repo: 'the repository-add crawl',
   page: 'the PR page refresh',
 }
-// Which lane took the step: the one whose run record changed.
 const who = (from: Vars, to: Vars) => {
   const lane = Object.keys(to.lease).find(
     (k) => JSON.stringify(from.lease[k]) !== JSON.stringify(to.lease[k]),

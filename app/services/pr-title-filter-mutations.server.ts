@@ -7,10 +7,6 @@ import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * Every mutation ends with `clearOrgCache(organizationId)` so cached analysis
- * loaders reflect the new filter state immediately.
- */
 export const createPrTitleFilter = async (
   organizationId: OrganizationId,
   input: {

@@ -381,17 +381,6 @@ const GetPullRequestCommentsQuery = graphql(`
   }
 `)
 
-/**
- * PR + commits + reviews + comments を一括取得するネストクエリ
- * N+1 問題を解消し、API コール数を大幅削減
- */
-/**
- * ノード数計算:
- * - PRs: 25
- * - 各 PR: assignees(10) + reviewRequests(10) + commits(100) + reviews(100) + comments(100) + reviewThreads(50)
- * - reviewThreads 内: comments(20)
- * 最大ノード数: 25 × (10 + 10 + 100 + 100 + 100 + 50 × 20) = 25 × 1,320 = 33,000 (十分に 500,000 以下)
- */
 const GetPullRequestsWithDetailsQuery = graphql(`
   query GetPullRequestsWithDetails(
     $owner: String!
@@ -666,24 +655,17 @@ const GetTagsQuery = graphql(`
   }
 `)
 
-/**
- * GitHub GraphQL の 502/504 タイムアウトに対してページサイズを縮小してリトライする。
- * @returns 'retry' ならページサイズ縮小済みで continue すべき、それ以外は結果 or throw
- */
-/** error から HTTP status を取り出す */
 function getErrorStatus(error: unknown): number | null {
   return error && typeof error === 'object' && 'status' in error
     ? (error as { status: number }).status
     : null
 }
 
-/** error が transient (502/504) かどうか */
 function isTransientError(error: unknown): boolean {
   const status = getErrorStatus(error)
   return status === 502 || status === 504
 }
 
-/** error から partial data を取り出す（GraphQL の data + errors レスポンス） */
 function getPartialData<T>(error: unknown): T | null {
   if (
     error &&
@@ -702,7 +684,6 @@ function handleGraphQLError<T>(
   minPageSize: number,
   label: string,
 ): { action: 'retry' } | { action: 'use'; data: T } {
-  // HTTP 502/504 → ページサイズ削減してリトライ
   if (isTransientError(error) && pageSize.value > minPageSize) {
     pageSize.value = Math.max(minPageSize, Math.floor(pageSize.value / 2))
     logger.warn(
@@ -711,10 +692,8 @@ function handleGraphQLError<T>(
     return { action: 'retry' }
   }
 
-  // GraphQL partial error (data + errors)
   const partialData = getPartialData<T>(error)
   if (partialData != null) {
-    // data はあるが中身が空の場合はタイムアウト起因の可能性が高い
     const repo =
       partialData &&
       typeof partialData === 'object' &&
@@ -745,11 +724,6 @@ interface PageInfo {
   endCursor?: string | null
 }
 
-/**
- * GraphQL のトップレベルリソース（例: `repository`）が null の場合に投げられるエラー。
- * ページサイズを下げてもリソース自体が存在しない問題は解決しないため、
- * paginateGraphQL は即座にこの例外を投げてリトライループを打ち切る。
- */
 export class GraphQLResourceMissingError extends Error {
   constructor(message: string) {
     super(message)
@@ -764,27 +738,13 @@ const repositoryMissing = (r: unknown): boolean =>
   (r as { repository: unknown }).repository == null
 
 interface PaginateOptions<TNode, TResult = unknown> {
-  /** ページネーション用の初期ページサイズ（デフォルト: 100） */
   initialPageSize?: number
-  /** handleGraphQLError の最小ページサイズ。指定するとエラー時にページサイズ削減+リトライする */
   minPageSize?: number
-  /** ラベル（ログ用） */
   label?: string
-  /** ノードに対する早期打ち切り判定。true を返すとそのノードでページング停止 */
   shouldStop?: (node: TNode) => boolean
-  /**
-   * リソース（例: repository）が存在しないことを判定する。
-   * true を返すと GraphQLResourceMissingError を throw してループを即座に打ち切る。
-   * nodes が null でもリソース自体が null なのか空ページなのかを区別できる。
-   */
   isResourceMissing?: (result: TResult) => boolean
 }
 
-/**
- * GraphQL カーソルベースページネーションの共通ヘルパー。
- * extractConnection でレスポンスからノード配列と pageInfo を取り出し、
- * processNode でノードをアイテムに変換する。
- */
 export async function paginateGraphQL<TResult, TNode, TItem>(
   graphqlFn: (variables: Record<string, unknown>) => Promise<TResult>,
   extractConnection: (
@@ -802,12 +762,6 @@ export async function paginateGraphQL<TResult, TNode, TItem>(
   return items
 }
 
-/**
- * paginateGraphQL と同じ。加えて、GitHub が全部を返したかを `complete` で返す。
- * `complete: false` は、GraphQL の部分エラーで部分データを使ったか、null の
- * node を飛ばしたということ。飛ばした node が何だったかは分からない。
- * 部分エラーのページは、部分データを使う前に 1 回だけ読み直す。
- */
 export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
   graphqlFn: (variables: Record<string, unknown>) => Promise<TResult>,
   extractConnection: (
@@ -828,7 +782,6 @@ export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
   let cursor: string | null = null
   let hasNextPage = true
   const pageSizeRef = { value: initialPageSize }
-  // Pages (by cursor) already read again after a partial error.
   const rereadCursors = new Set<string | null>()
 
   while (hasNextPage) {
@@ -836,7 +789,6 @@ export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
     const variables = { cursor, first: pageSizeRef.value }
 
     if (minPageSize != null) {
-      // パターン A: handleGraphQLError 付き
       try {
         result = await graphqlFn(variables)
       } catch (error: unknown) {
@@ -856,7 +808,6 @@ export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
         complete = false
       }
     } else {
-      // パターン B: シンプル（エラーは呼び出し元に伝播）
       result = await graphqlFn(variables)
     }
 
@@ -884,7 +835,6 @@ export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
           `${label}: empty response at min page size ${pageSizeRef.value} (cursor: ${cursor})`,
         )
       }
-      // No connection in the response: whatever is past this page is unknown.
       complete = false
       break
     }
@@ -911,9 +861,6 @@ export async function paginateGraphQLWithStatus<TResult, TNode, TItem>(
   return { items, complete }
 }
 
-/**
- * GraphQL の timelineItems ノードを ShapedTimelineItem[] に変換
- */
 function shapeTimelineNodes(
   nodes: readonly (Record<string, unknown> | null)[],
 ): ShapedTimelineItem[] {
@@ -923,7 +870,6 @@ function shapeTimelineNodes(
     const type = node.__typename as string
     const createdAt = node.createdAt as string
 
-    // ReviewRequestedEvent / ReviewRequestRemovedEvent: reviewer 情報
     if ('requestedReviewer' in node && node.requestedReviewer) {
       const rr = node.requestedReviewer as {
         __typename?: 'User' | 'Bot' | 'Mannequin'
@@ -939,7 +885,6 @@ function shapeTimelineNodes(
       continue
     }
 
-    // DeployedEvent: environment 情報
     if ('deployment' in node && node.deployment) {
       const dep = node.deployment as { environment?: string }
       items.push({
@@ -951,7 +896,6 @@ function shapeTimelineNodes(
       continue
     }
 
-    // その他: actor 情報
     items.push({
       type,
       createdAt,
@@ -961,9 +905,6 @@ function shapeTimelineNodes(
   return items
 }
 
-/**
- * ShapedTimelineItem[] から login → 最新の requestedAt マッピングを構築
- */
 export function buildRequestedAtMap(
   items: ShapedTimelineItem[],
 ): Map<string, string> {
@@ -1116,7 +1057,6 @@ interface createFetcherProps {
 }
 const REQUEST_TIMEOUT_MS = 30_000
 
-/** GraphQL のタグ node から ShapedGitHubTag を生成する純粋関数 */
 export function shapeTagNode(node: {
   name: string
   target: {
@@ -1141,7 +1081,6 @@ export function shapeTagNode(node: {
     const innerTarget = target.target
     if (innerTarget?.__typename === 'Commit' && innerTarget.oid) {
       sha = innerTarget.oid
-      // tagger.date を優先（annotated tag のタグ作成日時）、UTC に正規化
       const rawDate = target.tagger?.date ?? innerTarget.committedDate
       committedDate = rawDate ? dayjs(rawDate).utc().toISOString() : rawDate
     } else {
@@ -1159,7 +1098,6 @@ export function shapeTagNode(node: {
 }
 
 export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
-  /** タイムアウト付き GraphQL リクエスト */
   async function graphqlWithTimeout<T>(
     query: string,
     variables: Record<string, unknown>,
@@ -1212,12 +1150,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     )
   }
 
-  /**
-   * stopBefore が指定されると、updatedAt がそれより古い PR が出た時点でページング停止。
-   * `complete: false` は、GitHub が一覧の一部を返さなかったということ
-   * (paginateGraphQLWithStatus)。返らなかった PR は分からないので、crawl は
-   * watermark を進めない。
-   */
   const pullrequestList = async (stopBefore?: string) => {
     type Result = ResultOf<typeof GetPullRequestListQuery>
     type Node = { number: number; updatedAt: string }
@@ -1235,7 +1167,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
         minPageSize: 10,
         label: `pullrequestList(${owner}/${repo})`,
         isResourceMissing: repositoryMissing,
-        // ISO 8601 UTC 文字列同士なので lexicographic 比較 = 時系列比較
         shouldStop: stopBefore
           ? (node) => node.updatedAt <= stopBefore
           : undefined,
@@ -1295,7 +1226,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     type Result = ResultOf<typeof GetPullRequestCommentsQuery>
     const queryStr = print(GetPullRequestCommentsQuery)
 
-    // issue comments
     const issueComments = await paginateGraphQL(
       (vars) =>
         graphqlWithTimeout<Result>(queryStr, {
@@ -1310,7 +1240,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
       shapeCommentNode,
     )
 
-    // review comments — スレッド→コメントの展開が必要なので手動ループ
     const reviewComments: ShapedGitHubReviewComment[] = []
     let reviewThreadsCursor: string | null = null
     let hasMoreThreads = true
@@ -1380,10 +1309,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     )
   }
 
-  /**
-   * PR + commits + reviews + comments を一括取得（N+1 問題解消版）
-   * 各 PR の関連データが 100 件を超える場合は needsMore* フラグで通知
-   */
   const pullrequestsWithDetails = () => {
     type Result = ResultOf<typeof GetPullRequestsWithDetailsQuery>
     type PrDetailNode = NonNullable<
@@ -1404,7 +1329,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
         const basePr = shapePullRequestNode(node, owner, repo)
         if (!basePr) return null
 
-        // timeline から requestedAt を補完
         const prTimelineItems = node.timelineItems?.nodes
           ? shapeTimelineNodes(
               node.timelineItems.nodes as readonly (Record<
@@ -1422,14 +1346,12 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
           })),
         }
 
-        // commits
         const prCommits: ShapedGitHubCommit[] = []
         for (const commitNode of node.commits?.nodes ?? []) {
           if (!commitNode) continue
           prCommits.push(shapeCommitNode(commitNode))
         }
 
-        // reviews
         const prReviews: ShapedGitHubReview[] = []
         for (const reviewNode of node.reviews?.nodes ?? []) {
           if (!reviewNode) continue
@@ -1437,7 +1359,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
           if (shaped) prReviews.push(shaped)
         }
 
-        // comments (issue comments + review thread comments)
         const prComments: (
           | ShapedGitHubIssueComment
           | ShapedGitHubReviewComment
@@ -1488,9 +1409,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     )
   }
 
-  /**
-   * 単一 PR の timeline items をローデータとして取得
-   */
   const timelineItems = async (
     pullNumber: number,
   ): Promise<ShapedTimelineItem[]> => {
@@ -1509,9 +1427,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     return shapeTimelineNodes(nodes)
   }
 
-  /**
-   * PR のファイル一覧を REST API で取得
-   */
   const files = async (pullNumber: number) => {
     const allFiles: { path: string; additions: number; deletions: number }[] =
       []

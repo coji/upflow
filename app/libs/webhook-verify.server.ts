@@ -1,8 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-/**
- * Verifies GitHub webhook `X-Hub-Signature-256` (HMAC-SHA256, hex digest).
- */
 export function verifyWebhookSignature(
   rawBody: string,
   signatureHeader: string,

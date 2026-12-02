@@ -47,7 +47,6 @@ describe('setReasonHidden', () => {
 
 describe('visibleReasons', () => {
   test('keeps the filter and draft rows at zero, drops idle zero type rows', () => {
-    // release/ のブランチフィルタが release PR と重なり、フィルタ側が 0 件になる状態
     const rows = visibleReasons({
       hiddenCount: 3,
       reasons: [

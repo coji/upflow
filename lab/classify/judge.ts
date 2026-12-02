@@ -1,18 +1,3 @@
-/**
- * Golden set ジャッジスクリプト
- *
- * 1件ずつ generateContent で分類し、1件完了ごとに golden.json に追記保存する。
- * Ctrl+C で途中停止しても、完了分は golden.json に残る。
- *
- * Usage:
- *   pnpm tsx lab/classify/judge.ts [--model gemini-3.1-pro-preview] [--file s_sample.json]
- *
- * 全ファイルまとめて実行:
- *   pnpm tsx lab/classify/judge.ts
- *
- * 途中から再開（golden.json に既にあるエントリをスキップ）:
- *   pnpm tsx lab/classify/judge.ts --continue
- */
 import type { GoogleGenAI } from '@google/genai'
 import 'dotenv/config'
 import {
@@ -56,7 +41,6 @@ async function classifyOne(
       if (!text) throw new Error('Empty response')
       return JSON.parse(text)
     } catch (err) {
-      // Don't retry client errors (4xx) — they won't succeed on retry
       const msg = err instanceof Error ? err.message : String(err)
       const is4xx = /"code"\s*:\s*4\d{2}\b/.test(msg)
       if (!is4xx && attempt < MAX_RETRIES) {
@@ -165,7 +149,6 @@ async function main() {
         prompt,
       }
 
-      // Save after each entry — safe to Ctrl+C
       saveGolden(golden)
 
       console.log(
@@ -179,7 +162,6 @@ async function main() {
     }
   }
 
-  // Save with meta envelope + archive
   const meta: GoldenMeta = {
     createdAt: new Date().toISOString(),
     model,

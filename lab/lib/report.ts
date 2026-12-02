@@ -1,16 +1,6 @@
-/**
- * lab/lib/report.ts — 実験レポート生成ヘルパー
- *
- * 実験スクリプトから自己完結HTMLレポートを生成するビルダーAPI。
- * データはインライン埋め込み（サーバー不要でファイルを開くだけで閲覧可能）。
- * チャートはCanvas 2D APIで描画。
- */
-
 import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-
-// ── Types ──────────────────────────────────────────────────────────
 
 interface StatItem {
   label: string
@@ -77,8 +67,6 @@ interface ScatterChartOpts {
   }[]
   zones?: { points: ScatterPoint[]; color: string }[]
 }
-
-// ── Section Builder ────────────────────────────────────────────────
 
 export class SectionBuilder {
   private parts: string[] = []
@@ -228,23 +216,18 @@ export class SectionBuilder {
     this.parts.push(raw)
   }
 
-  /** @internal */
   _getParts(): string[] {
     return this.parts
   }
 
-  /** @internal */
   _getCanvasScripts(): { id: string; height: number; code: string }[] {
     return this.canvasScripts
   }
 
-  /** @internal */
   _getCanvasCounter(): number {
     return this.canvasCounter
   }
 }
-
-// ── Report Builder ─────────────────────────────────────────────────
 
 interface Section {
   title: string
@@ -308,9 +291,7 @@ class Report {
     if (opts?.open) {
       try {
         execSync(`open "${filePath}"`, { stdio: 'ignore' })
-      } catch {
-        // ignore open failure on non-macOS
-      }
+      } catch {}
     }
   }
 
@@ -381,13 +362,9 @@ ${this.statItems
   }
 }
 
-// ── Public API ─────────────────────────────────────────────────────
-
 export function createReport(title: string, opts?: ReportOpts): Report {
   return new Report(title, opts)
 }
-
-// ── Helpers ────────────────────────────────────────────────────────
 
 function escHtml(s: string): string {
   return s
@@ -407,8 +384,6 @@ function resolveColor(color: string): string {
   }
   return map[color] ?? color
 }
-
-// ── CSS Template ───────────────────────────────────────────────────
 
 const CSS = `<style>
   :root {
@@ -633,8 +608,6 @@ const CSS = `<style>
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
 </style>`
-
-// ── Chart JS (Canvas 2D) ──────────────────────────────────────────
 
 const CHART_JS = `
 function resolveColor(c) {

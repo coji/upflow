@@ -131,7 +131,6 @@ describe('Review Stacks PR type filter', () => {
   })
 
   test('counts each hidden PR under the first active reason only', async () => {
-    // release は既定で隠す。Draft の release PR (#4) は release 側にだけ数える
     const byDefault = await summarize()
     expect(countOf(byDefault, 'release')).toEqual({
       reason: 'release',
@@ -148,7 +147,6 @@ describe('Review Stacks PR type filter', () => {
     const withDrafts = await summarize({ hideDrafts: true })
     expect(withDrafts.hiddenCount).toBe(3)
 
-    // release を表示に戻すと、Draft 行が #4 も数える
     const releaseShown = await summarize({
       prTypes: ['normal', 'release'],
       hideDrafts: true,

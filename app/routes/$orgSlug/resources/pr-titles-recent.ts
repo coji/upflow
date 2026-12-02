@@ -5,15 +5,11 @@ import { orgAdminMiddleware } from '~/app/middleware/org-admin'
 import { listRecentPullRequestTitles } from '~/app/services/pr-title-filter-queries.server'
 import type { Route } from './+types/pr-titles-recent'
 
-// Sheet プレビュー用の直近 PR タイトル一覧を返す resource route。
-// admin のみアクセス可能 ($orgSlug/_layout.tsx は member ガードのみなので、ここで明示保護)。
-// lazy fetch 前提で、通常閲覧時の loader payload には含めない。
 export const middleware = [orgAdminMiddleware]
 
 export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
   if (!isOrgAdmin(membership.role)) {
-    // middleware と二重防御
     throw data({ error: 'forbidden' }, { status: 403 })
   }
 

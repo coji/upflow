@@ -29,16 +29,9 @@ interface RecentTitleRow {
 interface PrTitleFilterSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** trigger 起動時の PR タイトル (候補自動抽出の種) */
   pullRequestTitle: string | null
 }
 
-/**
- * 管理者が PR 行 `⋯` メニューから起動する Sheet。
- * 1) 開いた瞬間に recent titles を lazy fetch
- * 2) 候補チップ + 自由入力、それぞれ直近 90 日のマッチ件数とプレビューを即時表示
- * 3) `POST /{orgSlug}/settings/pr-filters` に submit し、成功したら close
- */
 export function PrTitleFilterSheet({
   open,
   onOpenChange,
@@ -53,7 +46,6 @@ export function PrTitleFilterSheet({
 
   const [pattern, setPattern] = useState('')
 
-  // open 時に lazy fetch (1 回だけ)。close 時は state をリセットして再 fetch 可能に。
   useEffect(() => {
     if (!open || !orgSlug) return
     if (titlesFetcher.state === 'idle' && titlesFetcher.data == null) {
@@ -63,14 +55,12 @@ export function PrTitleFilterSheet({
     }
   }, [open, orgSlug, titlesFetcher])
 
-  // submit 成功後は close
   useEffect(() => {
     if (submitFetcher.state === 'idle' && submitFetcher.data?.ok === true) {
       onOpenChange(false)
     }
   }, [submitFetcher.state, submitFetcher.data, onOpenChange])
 
-  // close するたびに pattern 入力をリセット (別 PR 行で開いたとき前の入力が残らないように)
   useEffect(() => {
     if (!open) {
       setPattern('')

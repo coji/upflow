@@ -75,7 +75,6 @@ function req(url: string) {
   return new Request(url)
 }
 
-// React Router v8 passes a normalized `url` alongside `request`.
 function loaderArgs(url: string) {
   const request = req(url)
   return { request, url: new URL(request.url) } as never

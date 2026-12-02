@@ -72,10 +72,6 @@ export function getTenantDbWithoutJsonParsing(
     .withPlugin(new CamelCasePlugin())
 }
 
-/**
- * Get the underlying better-sqlite3 instance for raw queries.
- * Use this to bypass ParseJSONResultsPlugin for performance-sensitive reads.
- */
 export function getTenantRawDb(
   organizationId: OrganizationId,
 ): SQLite.Database {
@@ -101,10 +97,6 @@ export async function closeAllTenantDbs(): Promise<void> {
   tenantDbCache.clear()
 }
 
-/**
- * Create a new tenant DB file and apply migrations.
- * Call this when creating a new organization.
- */
 export function createTenantDb(organizationId: OrganizationId): void {
   const tenantDbPath = getTenantDbPath(organizationId)
   execFileSync(
@@ -121,10 +113,6 @@ export function createTenantDb(organizationId: OrganizationId): void {
   )
 }
 
-/**
- * Delete the tenant DB file.
- * Call closeTenantDb first to release the connection.
- */
 export async function deleteTenantDb(
   organizationId: OrganizationId,
 ): Promise<void> {
@@ -133,7 +121,6 @@ export async function deleteTenantDb(
   if (existsSync(tenantDbPath)) {
     unlinkSync(tenantDbPath)
   }
-  // Also clean up WAL and SHM files
   for (const suffix of ['-wal', '-shm']) {
     const walPath = tenantDbPath + suffix
     if (existsSync(walPath)) {

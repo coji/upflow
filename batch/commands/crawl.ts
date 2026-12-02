@@ -10,7 +10,6 @@ interface CrawlCommandProps {
   organizationId?: string
   refresh: boolean
   prNumbers?: number[]
-  /** `owner/repo` or repository row id */
   repository?: string
 }
 

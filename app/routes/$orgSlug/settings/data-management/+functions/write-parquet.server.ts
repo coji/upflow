@@ -9,9 +9,6 @@ import type { ExportRow } from './build-export-data.server'
 const COMPRESSION: ParquetCompression = 'GZIP'
 const ROW_GROUP_SIZE = 1000
 
-/**
- * Helper to define a Parquet field with default compression.
- */
 function field(type: ParquetType, optional = false) {
   return { type, optional, compression: COMPRESSION }
 }
@@ -57,10 +54,6 @@ const RAW_FIELDS = {
   raw_timeline_items: field('UTF8', true),
 }
 
-/**
- * Convert a SQLite row to a Parquet-compatible row.
- * - SQLite stores booleans as 0/1 integers; Parquet expects true/false.
- */
 function toParquetRow(row: ExportRow): Record<string, unknown> {
   return {
     ...row,
@@ -70,12 +63,6 @@ function toParquetRow(row: ExportRow): Record<string, unknown> {
   }
 }
 
-/**
- * Stream rows from an iterator into a Parquet file on disk.
- *
- * Memory usage is bounded by ROW_GROUP_SIZE × row size.
- * The writer flushes each row group to disk before buffering the next.
- */
 export async function writeParquetFile(
   rows: IterableIterator<ExportRow>,
   outputPath: string,

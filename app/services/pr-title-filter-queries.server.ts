@@ -20,7 +20,6 @@ export type PrTitleFilterRow = {
   updatedAt: string
 }
 
-/** 設定画面用の一覧 (enabled / disabled 両方、created_at 昇順) */
 export const listPrTitleFilters = async (
   organizationId: OrganizationId,
 ): Promise<PrTitleFilterRow[]> => {
@@ -47,7 +46,6 @@ export const listPrTitleFilters = async (
   }))
 }
 
-/** loader が query 組み込みで使う enabled パターン (target + normalizedPattern) */
 export const listEnabledPrTitleFilterPatterns = async (
   organizationId: OrganizationId,
 ): Promise<PrFilterPattern[]> => {
@@ -63,15 +61,9 @@ export const listEnabledPrTitleFilterPatterns = async (
   }))
 }
 
-/** DB の CHECK 制約で title / branch に限られる */
 const toPrFilterTarget = (value: string): PrFilterTarget =>
   value === 'branch' ? 'branch' : 'title'
 
-/**
- * Sheet プレビュー用の直近 PR タイトル一覧。
- * LIMIT で payload を抑える (Sheet プレビューは上位 20 件しか表示しないが、
- * マッチ件数はこのリスト全体に対して計算するため少し余裕を持って 1000 件にする)。
- */
 export const RECENT_PR_TITLES_LIMIT = 1000
 export const listRecentPullRequestTitles = async (
   organizationId: OrganizationId,

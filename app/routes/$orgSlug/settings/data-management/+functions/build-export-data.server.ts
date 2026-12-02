@@ -95,10 +95,6 @@ LEFT JOIN github_raw_data grd
 const ORDER_BY = `
 ORDER BY pr.pull_request_created_at DESC`
 
-/**
- * Returns a lazy iterator over export rows from the tenant DB.
- * Uses better-sqlite3's `.iterate()` to avoid loading all rows into memory.
- */
 export function iterateExportRows(
   organizationId: OrganizationId,
   options: { includeRaw?: boolean } = {},

@@ -11,13 +11,11 @@ import {
 } from '~/app/services/tenant-db.server'
 import { toOrgId } from '~/app/types/organization'
 
-// Set up a temp directory to act as the data dir
 const testDir = path.join(tmpdir(), `tenant-db-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
 const testDbPath = path.join(testDir, 'data.db')
-writeFileSync(testDbPath, '') // create empty shared DB file
+writeFileSync(testDbPath, '')
 
-// getTenantDbPath uses: path.join(resolveDataDir(), `tenant_${orgId}.db`)
 vi.stubEnv('UPFLOW_DATA_DIR', path.dirname(testDbPath))
 
 function createTestTenantDb(orgId: string): string {
@@ -104,11 +102,9 @@ describe('deleteTenantDb', () => {
 
   test('deletes the DB file and WAL/SHM files', async () => {
     const dbPath = createTestTenantDb(orgId)
-    // Create WAL and SHM files
     writeFileSync(`${dbPath}-wal`, '')
     writeFileSync(`${dbPath}-shm`, '')
 
-    // Open a connection first so it gets cached
     getTenantDb(orgId)
 
     await deleteTenantDb(orgId)

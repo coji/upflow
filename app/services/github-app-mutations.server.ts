@@ -4,12 +4,6 @@ import { logGithubAppLinkEvent } from '~/app/services/github-app-link-events.ser
 import { createAppOctokit } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/**
- * Best-effort: delete the installation on GitHub so webhooks stop.
- * Fire-and-forget — the Upflow-side disconnect has already succeeded.
- * The subsequent `installation.deleted` webhook is a no-op because
- * the link is already soft-deleted.
- */
 function tryDeleteGithubInstallations(installationIds: number[]) {
   if (installationIds.length === 0) return
   try {
@@ -34,16 +28,6 @@ function tryDeleteGithubInstallations(installationIds: number[]) {
   }
 }
 
-/**
- * Soft-delete a single GitHub App installation link.
- *
- * Reverts `integrations.method` to `'token'` only when the deleted link was
- * the last active one for the org.
- *
- * Writes a `link_deleted` audit log event with `source='user_disconnect'`.
- *
- * Idempotent: a no-op if the link is already deleted or does not exist.
- */
 export async function disconnectGithubAppLink(
   organizationId: OrganizationId,
   installationId: number,
@@ -94,16 +78,6 @@ export async function disconnectGithubAppLink(
   tryDeleteGithubInstallations([installationId])
 }
 
-/**
- * Soft-delete every active GitHub App link for the org in a single transaction
- * and revert integration to token method. Convenience for legacy "disconnect all"
- * UI flows that treat GitHub App as a single org-wide connection.
- *
- * Writes one `link_deleted` audit log entry per affected installation.
- *
- * @deprecated Prefer {@link disconnectGithubAppLink} for installation-scoped
- *   disconnects.
- */
 export async function disconnectGithubApp(organizationId: OrganizationId) {
   const now = new Date().toISOString()
 

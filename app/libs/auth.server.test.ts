@@ -7,7 +7,6 @@ import { afterAll, describe, expect, test, vi } from 'vitest'
 
 const dataDir = mkdtempSync(path.join(tmpdir(), 'auth-test-'))
 vi.stubEnv('UPFLOW_DATA_DIR', dataDir)
-// Better Auth 1.7 validates the schema before serving even an anonymous request.
 const database = new SQLite(path.join(dataDir, 'data.db'))
 database.exec(
   readFileSync(new URL('../../db/shared.sql', import.meta.url), 'utf8'),
@@ -20,7 +19,6 @@ afterAll(async () => {
   rmSync(dataDir, { recursive: true, force: true })
 })
 
-// Import after env stub to avoid resolveDataDir() throwing
 const { auth, getSession, safeRedirectTo } = await import('./auth.server')
 
 describe('safeRedirectTo', () => {

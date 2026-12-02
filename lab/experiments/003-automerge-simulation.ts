@@ -1,13 +1,3 @@
-/**
- * 003 - オートマージシミュレーション
- *
- * PRを影響度ベースでサイズ分類し、XS/S の自動マージが
- * レビューキューに与える効果をシミュレーションする。
- *
- * Usage:
- *   pnpm tsx lab/experiments/003-automerge-simulation.ts
- */
-
 import consola from 'consola'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -78,7 +68,6 @@ function avgQueue(snapshots: { total: number }[]): number {
 }
 
 function main() {
-  // Load data
   const sizesFile = path.join(DATA_DIR, 'pr-sizes.json')
   const eventsFile = path.join(OUTPUT_DIR, 'review-queue-events.json')
 
@@ -98,7 +87,6 @@ function main() {
     fs.readFileSync(eventsFile, 'utf-8'),
   )
 
-  // 1. Classify
   const classified: ClassifiedPR[] = prs
     .filter((pr) => pr.mergedAt && pr.createdAt >= '2025-01-01')
     .map((pr) => ({
@@ -114,7 +102,6 @@ function main() {
       size: classifyPR(pr),
     }))
 
-  // 2. Size distribution
   const sizeCounts: Record<PRSize, number> = { XS: 0, S: 0, M: 0, L: 0, XL: 0 }
   for (const pr of classified) sizeCounts[pr.size]++
 
@@ -127,13 +114,11 @@ function main() {
     )
   }
 
-  // 3. Build size map
   const prSizeMap: Record<string, PRSize> = {}
   for (const pr of classified) {
     prSizeMap[`${pr.repo}#${pr.number}`] = pr.size
   }
 
-  // 4. Simulate
   const baseline = simulateQueue(reviewEvents, prSizeMap, new Set())
   const autoXS = simulateQueue(reviewEvents, prSizeMap, new Set(['XS']))
   const autoXSS = simulateQueue(reviewEvents, prSizeMap, new Set(['XS', 'S']))
@@ -151,7 +136,6 @@ function main() {
     `XS+S auto merge avg queue: ${xssAvg.toFixed(1)} (${((1 - xssAvg / baselineAvg) * 100).toFixed(1)}% reduction)`,
   )
 
-  // 5. Pickup time by size
   const pickupBySize: Record<PRSize, number[]> = {
     XS: [],
     S: [],
@@ -189,7 +173,6 @@ function main() {
     )
   }
 
-  // 6. Save
   fs.mkdirSync(OUTPUT_DIR, { recursive: true })
   const outputFile = path.join(OUTPUT_DIR, 'automerge-simulation-data.json')
   fs.writeFileSync(

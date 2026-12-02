@@ -16,7 +16,6 @@ export const countPullRequestsByType = async (
   }))
 }
 
-/** 種別判定のシグナルが食い違った PR (規約外の命名、#429) */
 export const listSignalConflictPullRequests = async (
   organizationId: OrganizationId,
   limit = 200,

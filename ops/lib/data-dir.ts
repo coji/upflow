@@ -12,7 +12,6 @@ export function isDbFile(filename: string): boolean {
   )
 }
 
-/** Remove all .db / .db-wal / .db-shm files from DATA_DIR */
 export function removeAllDbFiles(): number {
   const files = fs.readdirSync(DATA_DIR).filter(isDbFile)
   for (const file of files) {

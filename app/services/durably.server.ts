@@ -11,9 +11,6 @@ import { crawlJob } from '~/app/services/jobs/crawl.server'
 import { processJob } from '~/app/services/jobs/process.server'
 
 function createDurablyInstance() {
-  // 本番 (cwd=/upflow, UPFLOW_DATA_DIR=/upflow/data) でも既定の .env (./data) でも
-  // 従来の ./data/durably.db と同じ場所。別の UPFLOW_DATA_DIR で起動した instance は
-  // job queue も分かれる。
   const database = new SQLite(path.join(resolveDataDir(), 'durably.db'))
   database.pragma('journal_mode = WAL')
 
@@ -22,14 +19,13 @@ function createDurablyInstance() {
   return createDurably({
     dialect,
     retainRuns: '7d',
-    leaseMs: 300_000, // 5 minutes (default 30s is too short for large orgs)
+    leaseMs: 300_000,
     leaseRenewIntervalMs: 30_000,
     jobs: {
       backfill: backfillJob,
       classify: classifyJob,
       crawl: crawlJob,
       process: processJob,
-      recalculate: processJob, // migration alias: remove after retainRuns window (7d)
     },
   })
 }

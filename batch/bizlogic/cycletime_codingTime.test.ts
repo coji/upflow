@@ -79,7 +79,7 @@ describe('codingTime', () => {
         pickupStartedAt: null,
         pullRequestCreatedAt: '2062-08-01T10:00:00Z',
       }),
-    ).toStrictEqual(40 * 365 + 10) // うるう年が10年 = +10日分ある
+    ).toStrictEqual(40 * 365 + 10)
   })
 
   test('uses pickupStartedAt when present', () => {

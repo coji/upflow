@@ -56,8 +56,6 @@ export const action = async ({ request }: Route.ActionArgs) => {
   const data = await response.json()
   const headers = new Headers(response.headers)
   const handoffCookie = handoffCookieForRedirect(redirectTo)
-  // A fresh non-handoff login must not inherit a delegated bearer nonce left
-  // behind when an earlier OAuth attempt was abandoned at GitHub.
   headers.append('Set-Cookie', handoffCookie ?? clearHandoffCookie())
   return redirect(data.url || redirectTo, { headers })
 }

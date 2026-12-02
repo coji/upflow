@@ -2,7 +2,6 @@ import type { Octokit } from 'octokit'
 import { describe, expect, test, vi } from 'vitest'
 import type { ShapedTimelineItem } from './model'
 
-// 純粋関数なので直接 import してテスト
 const {
   buildRequestedAtMap,
   createFetcher,
@@ -297,7 +296,7 @@ describe('paginateGraphQL shouldStop', () => {
     const pages: Node[][] = [
       [
         { number: 3, updatedAt: '2026-04-02T00:00:00Z' },
-        { number: 2, updatedAt: '2026-04-01T00:00:00Z' }, // == stopBefore → 除外
+        { number: 2, updatedAt: '2026-04-01T00:00:00Z' },
         { number: 1, updatedAt: '2026-03-31T00:00:00Z' },
       ],
     ]
@@ -316,7 +315,7 @@ describe('paginateGraphQL shouldStop', () => {
       [
         { number: 5, updatedAt: '2026-04-03T00:00:00Z' },
         { number: 4, updatedAt: '2026-04-02T00:00:00Z' },
-        { number: 3, updatedAt: '2026-03-31T00:00:00Z' }, // older → stop
+        { number: 3, updatedAt: '2026-03-31T00:00:00Z' },
       ],
     ]
     const result = await paginateGraphQL(
@@ -349,7 +348,6 @@ describe('paginateGraphQL shouldStop', () => {
         isResourceMissing: isRepoMissing,
       }),
     ).rejects.toBeInstanceOf(GraphQLResourceMissingError)
-    // ページサイズを縮小しながらリトライせず、1回呼んだだけで throw
     expect(graphqlFn).toHaveBeenCalledTimes(1)
   })
 

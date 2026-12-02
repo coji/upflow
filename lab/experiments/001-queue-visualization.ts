@@ -1,13 +1,3 @@
-/**
- * 001 - レビューキュー可視化
- *
- * レビューイベントデータからキュー増減イベントを生成し、
- * review-queue-player.html 用の JSON を出力する。
- *
- * Usage:
- *   pnpm tsx lab/experiments/001-queue-visualization.ts
- */
-
 import consola from 'consola'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -121,7 +111,6 @@ function processReviewEvents(data: ReviewEventPR[]): QueueEvent[] {
       }
     }
 
-    // PR がマージされたのに未レビューの人がいたら、マージ時に除去
     if (pr.mergedAt) {
       for (const reviewer of pendingReviewers) {
         events.push({
@@ -152,7 +141,6 @@ function main() {
 
   const events = processReviewEvents(data)
 
-  // 統計
   const reviewerStats: Record<string, { adds: number; removes: number }> = {}
   for (const e of events) {
     if (!reviewerStats[e.reviewer])
@@ -164,7 +152,6 @@ function main() {
   consola.info(`Total events: ${events.length}`)
   consola.info(`Reviewers: ${Object.keys(reviewerStats).length}`)
 
-  // 2025年以降のイベントのみ出力
   const recentEvents = events.filter((e) => e.time >= '2025-01-01')
   consola.info(`2025+ events: ${recentEvents.length}`)
 

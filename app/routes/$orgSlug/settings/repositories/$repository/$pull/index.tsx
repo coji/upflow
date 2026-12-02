@@ -100,7 +100,6 @@ export const action = async ({
   if (!repository) {
     throw new Response('Repository not found', { status: 404 })
   }
-  // Same check as the loader: only act on PRs this org has already crawled
   if (!pull) {
     throw new Response('Pull request not found', { status: 404 })
   }
@@ -147,7 +146,6 @@ export const action = async ({
         repositoryId,
       })
       if (!(await fetchAndSavePr(fetcher, store, pullId))) {
-        // Another fetch (the crawl job) saved this PR during the reads.
         return {
           intent: 'refresh' as const,
           success: false as const,
@@ -214,7 +212,6 @@ const UnifiedDiff = ({
           className = 'text-blue-600 dark:text-blue-400'
         }
         return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: diff lines are static
           <div key={i} className={className}>
             {line}
           </div>
@@ -307,7 +304,6 @@ const RepositoryPullsIndexPage = ({
   const refreshData =
     refreshFetcher.data?.intent === 'refresh' ? refreshFetcher.data : undefined
 
-  // Revalidate loader data after successful refresh (once)
   const lastRefreshRef = useRef<typeof refreshData>(undefined)
   useEffect(() => {
     if (refreshData?.success && refreshData !== lastRefreshRef.current) {

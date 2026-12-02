@@ -1,11 +1,3 @@
-/**
- * Eval 比較スクリプト
- *
- * 2つの eval JSON を読んで差分を表示する。API 呼び出しなし。
- *
- * Usage:
- *   pnpm tsx lab/classify/compare.ts data/evals/eval_A.json data/evals/eval_B.json
- */
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -77,7 +69,6 @@ function main() {
     `  Avg drift: ${a.metrics.avgDrift.toFixed(2)} → ${b.metrics.avgDrift.toFixed(2)}  (${delta(a.metrics.avgDrift, b.metrics.avgDrift)})`,
   )
 
-  // Per-class F1 delta
   console.log('\n--- Per-class F1 ---')
   console.log(
     `${'Label'.padEnd(6)} ${'A'.padStart(7)} ${'B'.padStart(7)} ${'Delta'.padStart(8)}`,
@@ -94,7 +85,6 @@ function main() {
     )
   }
 
-  // Disagreement diff
   const aDisagreeKeys = new Set(a.disagreements.map((d) => d.key))
   const bDisagreeKeys = new Set(b.disagreements.map((d) => d.key))
 

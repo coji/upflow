@@ -47,15 +47,10 @@ function backupExistingData() {
   consola.success(`Backed up ${dbFiles.length} files to ${backupDir}`)
 }
 
-/**
- * リモートの prepare-pull.sh を実行して tar.gz を作成し、
- * 1回の SFTP で取得して展開する。
- */
 function pullAllDbs(app: string) {
   const remoteTar = '/tmp/upflow-data.tar.gz'
   const localTar = path.join(DATA_DIR, '_pull.tar.gz')
 
-  // Step 1: リモートで .backup + tar.gz 作成
   consola.start('Remote: creating atomic backups and archive...')
   const output = execFileSync(
     'fly',
@@ -70,7 +65,6 @@ function pullAllDbs(app: string) {
     { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'] },
   )
 
-  // Parse file list from output between ---FILES--- and ---DONE---
   const lines = output.split('\n').map((l) => l.trim())
   const startIdx = lines.indexOf('---FILES---')
   const endIdx = lines.indexOf('---DONE---')
@@ -87,18 +81,14 @@ function pullAllDbs(app: string) {
     `Remote archive ready: ${dbFiles.length} database(s) — ${dbFiles.join(', ')}`,
   )
 
-  // Step 2: 1回の SFTP で tar.gz を取得
   consola.start('Pulling archive...')
   try {
     fs.unlinkSync(localTar)
-  } catch {
-    // file may not exist
-  }
+  } catch {}
   execFileSync('fly', ['ssh', 'sftp', 'get', '-a', app, remoteTar, localTar], {
     stdio: 'inherit',
   })
 
-  // Step 3: ローカルで展開
   consola.start('Extracting archive...')
   execFileSync('tar', ['xzf', path.resolve(localTar)], {
     cwd: DATA_DIR,
@@ -142,25 +132,21 @@ export function pullDbCommand(options: PullDbOptions) {
 
   consola.info(`Pulling databases from Fly app: ${app}`)
 
-  // Step 1: Backup existing data
   if (!noBackup) {
     backupExistingData()
   }
 
-  // Ensure data directory exists
   fs.mkdirSync(DATA_DIR, { recursive: true })
 
-  // Step 2: Remove old DB files (including -wal/-shm) to prevent
+  // Remove old DB files (including -wal/-shm) to prevent
   // stale WAL journals from corrupting newly pulled databases
   const removed = removeAllDbFiles()
   if (removed > 0) {
     consola.success(`Removed ${removed} old database file(s)`)
   }
 
-  // Step 3: Remote backup + tar + pull + extract
   const dbFiles = pullAllDbs(app)
 
-  // Step 4: Sanitize export settings
   if (!noSanitize) {
     consola.start('Sanitizing export settings...')
     for (const file of dbFiles) {

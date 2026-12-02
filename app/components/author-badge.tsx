@@ -5,10 +5,6 @@ interface AuthorBadgeProps {
   displayName?: string | null
 }
 
-/**
- * 24px GitHub avatar + display name (falls back to login). Used in tables
- * across throughput and analysis screens.
- */
 export function AuthorBadge({ login, displayName }: AuthorBadgeProps) {
   const name = displayName?.trim() || login
   return (

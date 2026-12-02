@@ -15,20 +15,12 @@ import { parseIncludedPrTypes, toAllowedPrTypes } from './pr-type-filter'
 
 export interface PrFilterLoaderState {
   showFiltered: boolean
-  /** query の絞り込みに使うパターン。`showFiltered=1` なら空 */
   normalizedPatterns: readonly PrFilterPattern[]
-  /** 登録済みの有効パターン。`showFiltered=1` でも非表示件数の表示に使う */
   enabledPatterns: readonly PrFilterPattern[]
-  /** パターンで実際に絞り込んでいるか */
   filterActive: boolean
-  /** 集計に含める PR 種別 (`?prTypes=`、#429)。normal は常に含む */
   prTypes: readonly PrType[]
 }
 
-/**
- * Resolves `?showFiltered=1` URL param against enabled DB patterns.
- * `showFiltered=1` でも有効パターンは読む (非表示メニューで件数を出すため)。
- */
 export const loadPrFilterState = async (
   url: URL,
   organizationId: OrganizationId,
@@ -45,12 +37,6 @@ export const loadPrFilterState = async (
   }
 }
 
-/**
- * Cache-key suffix for loaders that gate output on PR-title-filter state.
- * Compose as `` `${routePrefix}:...:${filterCacheKeySuffix(filter)}` ``.
- * `JSON.stringify` on the sorted pattern list prevents collisions when a
- * pattern legitimately contains the cache-key separator character.
- */
 export const filterCacheKeySuffix = (state: PrFilterLoaderState): string => {
   const sf = state.showFiltered ? 't' : 'f'
   const patternSignature = JSON.stringify(
@@ -61,9 +47,7 @@ export const filterCacheKeySuffix = (state: PrFilterLoaderState): string => {
 }
 
 export interface HiddenPrSummaryOptions {
-  /** その画面が PR 種別フィルタを使うか (既定 true) */
   typesApplicable?: boolean
-  /** Draft を隠しているか。undefined はその画面に Draft の切り替えがない */
   hideDrafts?: boolean
 }
 
@@ -86,10 +70,6 @@ const ROW_KEYS: Record<HiddenPrReason, keyof HiddenPrBreakdownRow> = {
   filter: 'hiddenFilter',
 }
 
-/**
- * 画面に出さない理由の行。種別を使わない画面の種別行、Draft の切り替えがない画面の
- * Draft 行、パターン未登録のフィルタ行は出さない。
- */
 const isApplicable = (
   reason: HiddenPrReason,
   input: HiddenPrBreakdownInput,
