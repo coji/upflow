@@ -42,9 +42,18 @@ interface ByAuthorTableProps {
   rows: AuthorRow[]
   totals: AuthorTotals
   mode: MetricMode
+  /** 選択中の作成者の login。null なら未選択 */
+  selectedAuthor: string | null
+  onSelectAuthor: (author: string | null) => void
 }
 
-export function ByAuthorTable({ rows, totals, mode }: ByAuthorTableProps) {
+export function ByAuthorTable({
+  rows,
+  totals,
+  mode,
+  selectedAuthor,
+  onSelectAuthor,
+}: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
   const stageMax = Object.fromEntries(
     STAGES.map((stage) => [
@@ -59,7 +68,7 @@ export function ByAuthorTable({ rows, totals, mode }: ByAuthorTableProps) {
         <CardDescription>
           Cycle time per author so you can spot who and which stage to follow up
           with. Sorted by PR count. Darker cells mark the slower authors in each
-          stage.
+          stage. Click an author to list their PRs below.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -87,49 +96,64 @@ export function ByAuthorTable({ rows, totals, mode }: ByAuthorTableProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.author}>
-                    <TableCell className="font-medium">
-                      <AuthorBadge
-                        login={row.author}
-                        displayName={row.displayName}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {row.prCount}
-                    </TableCell>
-                    <TableCell>
-                      <CompositionBar composition={row.composition} />
-                    </TableCell>
-                    {STAGES.map((stage) => (
-                      <TableCell
-                        key={stage}
-                        className="text-right tabular-nums"
-                        style={{
-                          backgroundColor: heatBackground(
-                            stage,
-                            row.stages[stage],
-                            stageMax[stage],
-                          ),
-                        }}
-                      >
-                        {formatDuration(row.stages[stage])}
+                {rows.map((row) => {
+                  const selected = row.author === selectedAuthor
+                  return (
+                    <TableRow
+                      key={row.author}
+                      data-state={selected ? 'selected' : undefined}
+                    >
+                      <TableCell className="font-medium">
+                        <button
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() =>
+                            onSelectAuthor(selected ? null : row.author)
+                          }
+                          className="hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          <AuthorBadge
+                            login={row.author}
+                            displayName={row.displayName}
+                          />
+                        </button>
                       </TableCell>
-                    ))}
-                    <TableCell className="text-right font-semibold tabular-nums">
-                      {formatDuration(row.total)}
-                    </TableCell>
-                    <TableCell>
-                      <MainDriverPill driver={row.mainDriver} />
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">
-                      {formatDuration(row.reviewP75)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DeltaText delta={row.changeVsPrev} />
-                    </TableCell>
-                  </TableRow>
-                ))}
+                      <TableCell className="text-right tabular-nums">
+                        {row.prCount}
+                      </TableCell>
+                      <TableCell>
+                        <CompositionBar composition={row.composition} />
+                      </TableCell>
+                      {STAGES.map((stage) => (
+                        <TableCell
+                          key={stage}
+                          className="text-right tabular-nums"
+                          style={{
+                            backgroundColor: heatBackground(
+                              stage,
+                              row.stages[stage],
+                              stageMax[stage],
+                            ),
+                          }}
+                        >
+                          {formatDuration(row.stages[stage])}
+                        </TableCell>
+                      ))}
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {formatDuration(row.total)}
+                      </TableCell>
+                      <TableCell>
+                        <MainDriverPill driver={row.mainDriver} />
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatDuration(row.reviewP75)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DeltaText delta={row.changeVsPrev} />
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
               </TableBody>
               <TableFooter>
                 <TableRow>

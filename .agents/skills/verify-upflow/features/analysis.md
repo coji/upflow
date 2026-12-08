@@ -4,7 +4,7 @@ Analysis は 3 か月などの期間で PR の流れを分析するグラフ群�
 
 ## Sub-features
 
-- `an-cycle-time`: 週ごとの積み上げグラフ、段階の割合、Insights、作者ごとの表 (段階ごとの値をヒートマップで塗り、最後に `All authors` の総計行)
+- `an-cycle-time`: 週ごとの積み上げグラフ、段階の割合、Insights、作者ごとの表 (段階ごとの値をヒートマップで塗り、最後に `All authors` の総計行)、`Merged PRs` の全件一覧 (列見出しで並べ替え、20 件ずつ、作者の名前を押すとその人の PR に絞る)
 - `an-cycle-metric`: `Median` / `Average` の切り替え
 - `an-cycle-filters`: repository と期間の combobox。URL に `repository=` と `period=` が入る (既定の 3 か月と All repositories のときは消える)
 - `an-reviews`: Review Queue Trend、WIP Count vs Review Time、PR Size Distribution & Review Time
@@ -39,6 +39,6 @@ Preconditions:
 - グラフの軸の日付はブラウザの locale (`ja-JP`) で出る (`8月 31` など)
 - sidebar の link を押した直後は前の画面の heading が残っている。level 1 の heading だけで待つと前の画面で通ってしまうので、URL と heading の名前の両方で待つ
 - 期間・repository の combobox には accessible name が無い。`getByRole('combobox').filter({ hasText: '3 months' })` のように表示中の値で選ぶ。option は portal に出る role `option`
-- 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Longest Cycle Time PRs` の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
+- 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Merged PRs` の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
 - 所要時間は大きさに合わせて `45m` / `5.3h` / `2.1d` と単位が変わる。日数の文字列に一致させない
 - Feedbacks に行を出すには PR ごとの画面でサイズを直す必要があり、まだシナリオに無い。seed の状態では空の表までしか確かめていない

@@ -6,6 +6,7 @@ import {
   computeInsights,
   computeKpi,
   computeLongestPrs,
+  sortPrRows,
   computeWeeklyTrend,
   filterRowsByWeek,
   type CycleTimeRawRow,
@@ -392,7 +393,72 @@ describe('computeAuthorRows', () => {
   })
 })
 
+describe('sortPrRows', () => {
+  const prs = computeLongestPrs([
+    baseRow({
+      number: 1,
+      codingTime: 1,
+      pickupTime: null,
+      reviewTime: 3,
+      mergedAt: '2026-03-03T00:00:00.000Z',
+    }),
+    baseRow({
+      number: 2,
+      codingTime: 4,
+      pickupTime: 2,
+      reviewTime: 1,
+      mergedAt: '2026-03-01T00:00:00.000Z',
+    }),
+    baseRow({
+      number: 3,
+      codingTime: 2,
+      pickupTime: 1,
+      reviewTime: 3,
+      mergedAt: '2026-03-02T00:00:00.000Z',
+    }),
+  ])
+
+  test('sorts by a stage both ways', () => {
+    expect(sortPrRows(prs, 'coding', 'desc').map((r) => r.number)).toEqual([
+      2, 3, 1,
+    ])
+    expect(sortPrRows(prs, 'coding', 'asc').map((r) => r.number)).toEqual([
+      1, 3, 2,
+    ])
+  })
+
+  test('keeps null stages last in either direction', () => {
+    expect(sortPrRows(prs, 'pickup', 'desc').map((r) => r.number)).toEqual([
+      2, 3, 1,
+    ])
+    expect(sortPrRows(prs, 'pickup', 'asc').map((r) => r.number)).toEqual([
+      3, 2, 1,
+    ])
+  })
+
+  test('ties keep the input order', () => {
+    expect(sortPrRows(prs, 'review', 'desc').map((r) => r.number)).toEqual([
+      3, 1, 2,
+    ])
+  })
+
+  test('sorts by merge date', () => {
+    expect(sortPrRows(prs, 'mergedAt', 'desc').map((r) => r.number)).toEqual([
+      1, 3, 2,
+    ])
+  })
+})
+
 describe('computeLongestPrs', () => {
+  test('returns every merged PR without a limit', () => {
+    const rows = [
+      baseRow({ number: 1 }),
+      baseRow({ number: 2, mergedAt: null }),
+      baseRow({ number: 3 }),
+    ]
+    expect(computeLongestPrs(rows).map((r) => r.number)).toEqual([1, 3])
+  })
+
   test('sorts by merge total desc and keeps limit', () => {
     const rows = [
       baseRow({ number: 1, codingTime: 1, pickupTime: 1, reviewTime: 3 }),
