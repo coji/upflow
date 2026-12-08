@@ -389,6 +389,71 @@ async function classifyWithDecisionsV2(
   }
 }
 
+// ---------- v3: v1 と v2 の質問を 1 リクエストにまとめ、answers を全部残す ----------
+// 質問を増やしてもレイテンシはほぼ変わらない (single prefill pass) ので、
+// 合成ルールはオフラインで比較する。input だけ v1 (PR XML) / v2 (lean) で切り替える。
+
+export function buildDecisionRequestV3(
+  pr: PRInput,
+  model: string,
+  input: 'xml' | 'lean',
+) {
+  const v1 = buildDecisionRequest(pr, model).questions
+  const v2 = buildDecisionRequestV2(pr, model).questions
+  return {
+    model,
+    input: input === 'xml' ? buildPRXml(pr) : buildDecisionInputV2(pr),
+    questions: {
+      size_choice: v1.size,
+      size_score_long: v1.size_score,
+      size_score_short: v2.size,
+      is_release: v2.is_release,
+      is_mechanical: v2.is_mechanical,
+      ...Object.fromEntries(
+        RISK_AREA_VALUES.map((a) => [riskQuestionId(a), v2[riskQuestionId(a)]]),
+      ),
+    },
+  }
+}
+
+async function classifyWithDecisionsV3(
+  apiKey: string,
+  model: string,
+  pr: PRInput,
+  input: 'xml' | 'lean',
+): Promise<Omit<ResultRow, 'key' | 'method'>> {
+  const started = performance.now()
+  const res = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/decisions',
+    {
+      method: 'POST',
+      headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+      body: JSON.stringify(buildDecisionRequestV3(pr, model, input)),
+    },
+  )
+  const latencyMs = performance.now() - started
+  const text = await res.text()
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 500)}`)
+  const json = JSON.parse(text) as DecisionResponse
+  if (json.prompt_feedback?.block_reason)
+    throw new Error(`blocked: ${json.prompt_feedback.block_reason}`)
+  const a = json.answers ?? {}
+  const inputTokens = json.usage?.total_input_tokens ?? 0
+  return {
+    label: (a.size_choice?.choice as Size) ?? null,
+    probabilities: a.size_choice?.probabilities,
+    confidence: a.size_choice?.confidence,
+    raw: a,
+    riskAreas: RISK_AREA_VALUES.filter(
+      (area) => (a[riskQuestionId(area)]?.noul ?? 0) >= 0.5,
+    ),
+    latencyMs,
+    inputTokens,
+    outputTokens: 0,
+    costUsd: (inputTokens * DECISION_INPUT_PRICE) / 1e6,
+  }
+}
+
 // ---------- runner ----------
 
 const METHODS: Record<
@@ -401,6 +466,10 @@ const METHODS: Record<
     classifyWithGenerateContent(k, 'gemini-2.5-flash-lite', pr),
   decision: (k, pr) => classifyWithDecisions(k, 'gemini-decision-1', pr),
   'decision-v2': (k, pr) => classifyWithDecisionsV2(k, 'gemini-decision-1', pr),
+  'decision-v3-xml': (k, pr) =>
+    classifyWithDecisionsV3(k, 'gemini-decision-1', pr, 'xml'),
+  'decision-v3-lean': (k, pr) =>
+    classifyWithDecisionsV3(k, 'gemini-decision-1', pr, 'lean'),
 }
 
 function loadResults(path: string): ResultRow[] {
