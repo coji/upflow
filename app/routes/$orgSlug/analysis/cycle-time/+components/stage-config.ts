@@ -17,16 +17,3 @@ export function formatSignedPct(value: number | null): string {
   const sign = value >= 0 ? '+' : ''
   return `${sign}${(value * 100).toFixed(1)}%`
 }
-
-const HEAT_MAX_PERCENT = 45
-
-/** 列の最大値に対する比率で背景を塗る。値がない / 最大が 0 のときは塗らない */
-export function heatBackground(
-  stage: CycleStage,
-  value: number | null,
-  max: number,
-): string | undefined {
-  if (value === null || max <= 0) return undefined
-  const pct = Math.round((Math.min(value, max) / max) * HEAT_MAX_PERCENT)
-  return `color-mix(in oklab, ${STAGE_COLOR_VAR[stage]} ${pct}%, transparent)`
-}
