@@ -3,6 +3,7 @@ import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
+import { getOrganization } from '../+functions/organization-queries.server'
 import { OrganizationSettings } from './+forms/organization-settings'
 import {
   updateOrganization,
@@ -10,7 +11,6 @@ import {
 } from './+functions/mutations.server'
 import {
   createDefaultOrganizationSetting,
-  getOrganization,
   getOrganizationSetting,
 } from './+functions/queries.server'
 import { organizationSettingsSchema as schema } from './+schema'

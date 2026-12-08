@@ -3,7 +3,6 @@ import { useMemo } from 'react'
 import { data, href } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
-import { z } from 'zod'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
@@ -19,6 +18,7 @@ import {
 import type { Route } from './+types/index'
 import { changeMemberRole, removeMember } from './mutations.server'
 import { listFilteredMembers } from './queries.server'
+import { actionSchema } from './+schema'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
@@ -66,28 +66,6 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     currentMemberRole: membership.role,
   }
 }
-
-export const changeRoleSchema = z.object({
-  intent: z.literal('changeRole'),
-  memberId: z.string().min(1),
-  role: z.enum(['owner', 'admin', 'member']),
-})
-
-const confirmRemoveMemberSchema = z.object({
-  intent: z.literal('confirm-removeMember'),
-  memberId: z.string().min(1),
-})
-
-const removeMemberSchema = z.object({
-  intent: z.literal('removeMember'),
-  memberId: z.string().min(1),
-})
-
-const actionSchema = z.discriminatedUnion('intent', [
-  changeRoleSchema,
-  confirmRemoveMemberSchema,
-  removeMemberSchema,
-])
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const { organization, membership } = context.get(orgContext)

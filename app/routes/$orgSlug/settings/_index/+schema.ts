@@ -17,51 +17,6 @@ export const organizationSettingsSchema = z.object({
   language: z.enum(SUPPORTED_LANGUAGES),
 })
 
-export const integrationSettingsSchema = z.object({
-  provider: z.enum(['github']),
-  method: z.enum(['token', 'github_app']),
-  privateToken: z.string().max(500).optional().default(''),
-})
-
-export const exportSettingsSchema = z.object({
-  sheetId: z.string().max(255),
-  clientEmail: z.email().max(255),
-  privateKey: z.string().max(10000).optional().default(''),
-})
-
-export const deleteOrganizationSchema = z.object({
-  organizationId: z.string().max(100),
-  confirm: z.string().regex(/delete this organization/, {
-    message: 'type "delete this organization" to confirm',
-  }),
-})
-
 export enum INTENTS {
   organizationSettings = 'organization-settings',
-  integrationSettings = 'integration-settings',
-  exportSettings = 'export-settings',
-  deleteOrganization = 'delete-organization',
-  installGithubApp = 'install-github-app',
-  copyInstallUrl = 'copy-install-url',
-  disconnectGithubAppLink = 'disconnect-github-app-link',
-  confirmDisconnectGithubAppLink = 'confirm-disconnect-github-app-link',
-  revertToToken = 'revert-to-token',
-  confirmRevertToToken = 'confirm-revert-to-token',
 }
-
-export const intentsSchema = z.enum(INTENTS)
-
-export const integrationActionSchema = z.discriminatedUnion('intent', [
-  z.object({ intent: z.literal(INTENTS.confirmDisconnectGithubAppLink) }),
-  z.object({
-    intent: z.literal(INTENTS.disconnectGithubAppLink),
-    installationId: z.coerce.number().int().positive(),
-  }),
-  z.object({ intent: z.literal(INTENTS.confirmRevertToToken) }),
-  z.object({ intent: z.literal(INTENTS.revertToToken) }),
-  z.object({ intent: z.literal(INTENTS.installGithubApp) }),
-  z.object({ intent: z.literal(INTENTS.copyInstallUrl) }),
-  z
-    .object({ intent: z.literal(INTENTS.integrationSettings) })
-    .merge(integrationSettingsSchema),
-])
