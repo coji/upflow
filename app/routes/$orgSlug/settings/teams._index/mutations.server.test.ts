@@ -14,7 +14,7 @@ import { closeTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
 import { addTeam, deleteTeam, updateTeam } from './mutations.server'
-import { listTeams } from './queries.server'
+import { listTeams } from '~/app/services/team-queries.server'
 
 const testDir = path.join(tmpdir(), `teams-mutations-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
@@ -53,6 +53,12 @@ describe('teams mutations', () => {
     expect(teams).toHaveLength(1)
     expect(teams[0].name).toBe('Frontend')
     expect(teams[0].displayOrder).toBe(1)
+  })
+
+  test('addTeam without personalLimit stores the default of 2', async () => {
+    await addTeam({ organizationId: orgId, name: 'Default', displayOrder: 0 })
+    const teams = await listTeams(orgId)
+    expect(teams[0].personalLimit).toBe(2)
   })
 
   test('addTeam generates a unique id', async () => {

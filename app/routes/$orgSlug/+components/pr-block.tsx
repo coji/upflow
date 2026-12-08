@@ -13,6 +13,8 @@ import {
 import { Skeleton } from '~/app/components/ui/skeleton'
 import dayjs from '~/app/libs/dayjs'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
+import type { PRReviewStatus } from '~/app/libs/review-status'
+import type { PRPopoverData } from '~/app/services/pr-popover-queries.server'
 import { HidePRsByTitleMenu } from './hide-prs-by-title-menu'
 
 export type PRBlockColorMode = 'size' | 'age'
@@ -162,41 +164,6 @@ function getBlockColor(pr: PRBlockData, mode: PRBlockColorMode): BlockColor {
     : getAgeColor(pr.createdAt)
 }
 
-export type PRReviewStatus =
-  | 'in-review'
-  | 'unassigned'
-  | 'approved-awaiting-merge'
-  | 'changes-pending'
-
-export type PRReviewerState =
-  | 'APPROVED'
-  | 'CHANGES_REQUESTED'
-  | 'COMMENTED'
-  | 'REQUESTED'
-
-export interface PRReviewerStateEntry {
-  login: string
-  displayName: string
-  state: PRReviewerState
-  submittedAt?: string
-}
-
-export interface PRPopoverData {
-  number: number
-  repo: string
-  title: string
-  sourceBranch: string
-  targetBranch: string
-  url: string
-  createdAt: string
-  complexity: string | null
-  author: string
-  authorDisplayName: string | null
-  reviewStatus: PRReviewStatus
-  reviewerStates: PRReviewerStateEntry[]
-  isDraft: boolean
-}
-
 export type PRPopoverLoaderData = {
   pr: PRPopoverData | null
   error?: 'not_found' | 'fetch_failed'
@@ -254,13 +221,6 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
       'size-3.5 rounded-full ring-[1.5px] ring-inset ring-gray-400 bg-gray-400/20 dark:ring-gray-500 dark:bg-gray-500/20',
     icon: '✗',
   },
-}
-
-export const REVIEW_STATUS_PRIORITY: Record<PRReviewStatus, number> = {
-  'approved-awaiting-merge': 0,
-  'changes-pending': 1,
-  unassigned: 2,
-  'in-review': 3,
 }
 
 export const REVIEW_STATE_STYLE: Record<

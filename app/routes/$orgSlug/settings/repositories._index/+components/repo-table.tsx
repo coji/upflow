@@ -19,7 +19,7 @@ import {
   appTableFeatures,
   type AppTableFeatures,
 } from '~/app/components/table-features'
-import type { TeamRow } from '~/app/routes/$orgSlug/settings/teams._index/queries.server'
+import type { TeamRow } from '~/app/services/team-queries.server'
 import type { RepositoryRow } from '../queries.server'
 import { DataTableFloatingBar } from './data-table-floating-bar'
 import {

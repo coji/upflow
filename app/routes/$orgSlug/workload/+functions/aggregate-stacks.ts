@@ -1,8 +1,9 @@
-import type {
-  PRReviewStatus,
-  PRReviewerState,
-  PRReviewerStateEntry,
-} from '~/app/routes/$orgSlug/+components/pr-block'
+import {
+  buildPRReviewerStatesMap,
+  classifyPRReviewStatus,
+  type PRReviewStatus,
+  type SubmittedReviewRow,
+} from '~/app/libs/review-status'
 
 export interface StackPR {
   number: number
@@ -60,109 +61,11 @@ interface PendingReviewRow {
   isDraft: number
 }
 
-interface ReviewRow {
-  number: number
-  repositoryId: string
-  reviewer: string
-  reviewerDisplayName: string | null
-  state: string
-  submittedAt: string
-}
-
 export const DEFAULT_PERSONAL_LIMIT = 2
-const REVIEWER_STATE_SORT_ORDER: Record<PRReviewerState, number> = {
-  APPROVED: 0,
-  CHANGES_REQUESTED: 1,
-  COMMENTED: 2,
-  REQUESTED: 3,
-}
-
-const SUBMITTED_REVIEW_STATES = new Set<PRReviewerState>([
-  'APPROVED',
-  'CHANGES_REQUESTED',
-  'COMMENTED',
-])
-
-export function buildPRReviewerStatesMap(
-  reviews: ReviewRow[],
-  pendingReviews: Pick<
-    PendingReviewRow,
-    'repositoryId' | 'number' | 'reviewer' | 'reviewerDisplayName'
-  >[],
-): Map<string, PRReviewerStateEntry[]> {
-  const byPR = new Map<string, Map<string, PRReviewerStateEntry>>()
-  const getBucket = (prKey: string) => {
-    let bucket = byPR.get(prKey)
-    if (!bucket) {
-      bucket = new Map()
-      byPR.set(prKey, bucket)
-    }
-    return bucket
-  }
-
-  for (const r of reviews) {
-    const state = r.state as PRReviewerState
-    if (!SUBMITTED_REVIEW_STATES.has(state)) continue
-    const prKey = `${r.repositoryId}:${r.number}`
-    const reviewerKey = r.reviewer.toLowerCase()
-    const bucket = getBucket(prKey)
-    const existing = bucket.get(reviewerKey)
-    if (!existing || r.submittedAt > (existing.submittedAt ?? '')) {
-      bucket.set(reviewerKey, {
-        login: r.reviewer,
-        displayName: r.reviewerDisplayName ?? r.reviewer,
-        state,
-        submittedAt: r.submittedAt,
-      })
-    }
-  }
-
-  for (const p of pendingReviews) {
-    const prKey = `${p.repositoryId}:${p.number}`
-    const reviewerKey = p.reviewer.toLowerCase()
-    const bucket = getBucket(prKey)
-    if (bucket.has(reviewerKey)) continue
-    bucket.set(reviewerKey, {
-      login: p.reviewer,
-      displayName: p.reviewerDisplayName ?? p.reviewer,
-      state: 'REQUESTED',
-    })
-  }
-
-  const result = new Map<string, PRReviewerStateEntry[]>()
-  for (const [prKey, bucket] of byPR) {
-    const entries = [...bucket.values()].sort((a, b) => {
-      const d =
-        REVIEWER_STATE_SORT_ORDER[a.state] - REVIEWER_STATE_SORT_ORDER[b.state]
-      return d !== 0 ? d : a.login.localeCompare(b.login)
-    })
-    result.set(prKey, entries)
-  }
-  return result
-}
-
-export function classifyPRReviewStatus(
-  hasPendingReviewer: boolean,
-  statesForPR: PRReviewerStateEntry[] | undefined,
-  author: string,
-): PRReviewStatus {
-  if (hasPendingReviewer) return 'in-review'
-  const authorKey = author.toLowerCase()
-  const submitted =
-    statesForPR?.filter(
-      (s) => s.state !== 'REQUESTED' && s.login.toLowerCase() !== authorKey,
-    ) ?? []
-  if (submitted.some((s) => s.state === 'APPROVED'))
-    return 'approved-awaiting-merge'
-  if (submitted.some((s) => s.state === 'CHANGES_REQUESTED'))
-    return 'changes-pending'
-  return 'unassigned'
-}
-
 export interface AggregateTeamStacksInput {
   openPRs: OpenPRRow[]
   pendingReviews: PendingReviewRow[]
-  reviewHistory?: ReviewRow[]
+  reviewHistory?: SubmittedReviewRow[]
   personalLimit?: number
 }
 
