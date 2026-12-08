@@ -94,6 +94,8 @@ export async function classifyPullRequests(
   const result = await batchClassifyPRs(prInputs, {
     apiKey,
     language: orgSettings?.language,
+    // PR_SIZE_CLASSIFIER=flash で従来どおり全件 generateContent に戻せる
+    strategy: process.env.PR_SIZE_CLASSIFIER === 'flash' ? 'flash' : 'hybrid',
   })
 
   const now = new Date().toISOString()
@@ -108,7 +110,7 @@ export async function classifyPullRequests(
         complexityReason: classification.reason,
         riskAreas: JSON.stringify(classification.risk_areas),
         classifiedAt: now,
-        classifierModel: result.model,
+        classifierModel: classification.classifierModel,
       })
       .where('number', '=', pr.number)
       .where('repositoryId', '=', pr.repositoryId)
@@ -116,7 +118,7 @@ export async function classifyPullRequests(
   }
 
   logger.info(
-    `Classification complete: ${result.successCount} success, ${result.errorCount} errors, cost $${result.estimatedCost.toFixed(4)}`,
+    `Classification complete: ${result.successCount} success (${result.decisionsCount} by Decisions API),${result.errorCount} errors, cost $${result.estimatedCost.toFixed(4)}`,
     organizationId,
   )
 

@@ -122,6 +122,50 @@ pnpm tsx lab/classify/compare.ts data/evals/eval_A.json data/evals/eval_B.json
 
 表示内容: accuracy / avgDrift のデルタ、per-class F1 のデルタ、改善・悪化した PR のリスト
 
+## Decisions API によるサイズ判定 — 評価と再学習
+
+本番の PR サイズ判定 (`batch/lib/llm-classify.ts` の `hybrid`) は次の流れで動く。
+
+1. Gemini Decisions API (`gemini-decision-1`) に、サイズを 3 通りの聞き方で、判定手順の各ステップ (リリースか・機械的な変更か・リスク領域) を yes/no で、1 リクエストでまとめて聞く (`batch/lib/pr-size/decisions.ts`)
+2. 回答の確率と PR の規模を特徴量にして、小さな分類器 (多クラスのロジスティック回帰) で最終サイズを出す (`features.ts`, `size-model.ts`, 重みは `size-model.json`)
+3. 分類器の確信度が `confidenceThreshold` 未満の PR だけ、従来の generateContent (`gemini-3-flash-preview`) で判定し直す
+
+Decisions API で決めた PR は理由文 (`complexity_reason`) が空になり、リスク領域は yes/no の確率を領域ごとの閾値 (`riskThresholds`) で切って出す。`PR_SIZE_CLASSIFIER=flash` で全件 generateContent に戻せる。
+
+`lab/classify/decisions.ts` がこの判定の評価ハーネス。サンプルと回答キャッシュは顧客データなので `lab/classify/data/decisions/` (gitignore) に置き、件数や一致率を PR・コミットに書かない。
+
+```bash
+# 1. サンプルを作る (data/tenant_<org>.db から。無作為が既定、--mode stratified でサイズ均等)
+pnpm tsx lab/classify/decisions.ts sample --org <org-id> --n 400 --name random-2027-01
+#    本番で直接抜く場合は SQL を出して sqlite3 -readonly -json で流す (docs/agent-rules/production-access.md)
+pnpm tsx lab/classify/decisions.ts sample --print-sql --n 140
+
+# 2. Decisions API と flash を実行して回答をキャッシュ (<sample>.results.jsonl。途中で止めても再開できる)
+pnpm tsx lab/classify/decisions.ts run --sample lab/classify/data/decisions/random-2027-01.json
+
+# 3. いまの size-model.json を新しいサンプルで評価 (学習に使っていないデータで確かめる)
+pnpm tsx lab/classify/decisions.ts report --sample lab/classify/data/decisions/random-2027-01.json
+
+# 4. 精度が落ちていたら、手元の全サンプルで交差検証して学習し直す (--write で size-model.json を更新)
+pnpm tsx lab/classify/decisions.ts train \
+  --sample lab/classify/data/decisions/balanced-2026-12-08.json \
+  --sample lab/classify/data/decisions/random-2027-01.json \
+  --c 0.1 --threshold 0.6 [--write]
+```
+
+見る指標:
+
+- **保存済みと完全一致 / QWK**: 本番に保存されたラベル (多くは flash の判定) との一致。QWK は 5 段階の順序を考慮した一致度で、大きく外すほど減点される
+- **flash 再実行**: 同じ PR をいまの flash でもう一度判定した一致率。flash 自身の揺れがあるので、これが実質の上限
+- **Decisions で返す割合**: 閾値を上げるほど精度は flash に近づき、速度とコストの効果は減る
+- **人の修正ラベルとの一致**: ユーザーが UI で直したラベル。件数は少ないが、本当の正解に一番近い
+
+変えるときの注意:
+
+- 質問の文面 (`decisions.ts`) を変えたら `DECISIONS_QUESTIONS_VERSION` を上げる。古い回答キャッシュは使われなくなるので `run --methods decisions` で取り直してから `train --write` する。バージョンが合わないモデルは本番で読み込まれず、全件 flash にフォールバックする
+- flash のプロンプト (`SYSTEM_INSTRUCTION`) を変えると flash の結果キャッシュも無効になる (プロンプトのハッシュで区別している)
+- 特徴量 (`features.ts`) を変えたら学習し直す。`featureNames` が合わないモデルは読み込まれない
+
 ## 新しい実験の追加
 
 1. `lab/experiments/NNN-description.ts` を作成

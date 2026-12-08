@@ -1,6 +1,5 @@
 import { Type, type GoogleGenAI } from '@google/genai'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
-import { escapeXml } from '~/app/libs/escape-xml'
 import {
   buildOutputLanguageSection,
   DECISION_PROCEDURE,
@@ -12,6 +11,21 @@ import {
   classifyGeminiError,
   createGeminiClient,
 } from '~/batch/lib/gemini-client'
+import {
+  classifyDecisionsError,
+  DECISIONS_INPUT_PRICE,
+  requestSizeDecisions,
+} from '~/batch/lib/pr-size/decisions'
+import {
+  acceptedPrediction,
+  loadSizeModel,
+  predictSize,
+  sizeModelLabel,
+  type SizeModel,
+} from '~/batch/lib/pr-size/size-model'
+import { buildPRXml, type PRInput } from '~/batch/lib/pr-xml'
+
+export type { PRInput } from '~/batch/lib/pr-xml'
 
 export type ReviewComplexity = 'XS' | 'S' | 'M' | 'L' | 'XL'
 
@@ -21,19 +35,21 @@ export interface LLMClassification {
   risk_areas: string[]
 }
 
-interface PRInput {
-  repositoryId: string
-  number: number
-  title: string
-  author: string | null
-  body: string | null
-  sourceBranch: string | null
-  targetBranch: string | null
-  additions: number | null
-  deletions: number | null
-  changedFiles: number | null
-  files: { path: string; additions: number; deletions: number }[]
+/**
+ * 保存する分類結果。Decisions API で決めた PR は理由文を生成しないので reason が null になる。
+ */
+export interface PRClassification {
+  complexity: ReviewComplexity
+  reason: string | null
+  risk_areas: string[]
+  classifierModel: string
 }
+
+/**
+ * - `hybrid`: まず Decisions API + 分類器で判定し、確信度が閾値未満の PR だけ generateContent で判定する
+ * - `flash`: すべて generateContent で判定する (従来の動作)
+ */
+export type ClassifyStrategy = 'hybrid' | 'flash'
 
 function toResultKey(pr: Pick<PRInput, 'repositoryId' | 'number'>): string {
   return `${pr.repositoryId}#${pr.number}`
@@ -52,7 +68,7 @@ interface ClassifyResult {
 
 const DEFAULT_MODEL = 'gemini-3-flash-preview'
 
-const SYSTEM_INSTRUCTION = `<goal>
+export const SYSTEM_INSTRUCTION = `<goal>
 Classify each pull request into exactly one review complexity level (XS/S/M/L/XL). Your labels will be used as ground-truth for evaluating and improving an automated classifier, so accuracy and consistency are critical.
 </goal>
 
@@ -84,7 +100,7 @@ When multiple signals align, classify as XS with high confidence regardless of d
 These file types inflate diff size without adding review burden: lock files (package-lock.json, yarn.lock, Gemfile.lock, pnpm-lock.yaml), auto-generated code (DBFlute output, codegen, snapshots), and vendored dependencies. Discount these when assessing cognitive load.
 </volume_discounting>`
 
-const RESPONSE_SCHEMA = {
+export const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     complexity: {
@@ -115,33 +131,7 @@ async function classifySinglePR(
   systemInstruction: string,
   pr: PRInput,
 ): Promise<ClassifyResult> {
-  const fileList =
-    pr.files.length > 0
-      ? pr.files
-          .slice(0, 30)
-          .map((f) => `  ${f.path} (+${f.additions}/-${f.deletions})`)
-          .join('\n') +
-        (pr.files.length > 30 ? `\n  ... (${pr.files.length} files total)` : '')
-      : '(no file list available)'
-
-  const branchesTag =
-    pr.sourceBranch && pr.targetBranch
-      ? `\n  <branches>${escapeXml(pr.sourceBranch)} → ${escapeXml(pr.targetBranch)}</branches>`
-      : ''
-
-  const descriptionTag = pr.body
-    ? `\n  <description>${escapeXml(pr.body.slice(0, 2000))}</description>`
-    : ''
-
-  const prompt = `<pr>
-  <number>${pr.number}</number>
-  <title>${escapeXml(pr.title)}</title>
-  <author>${escapeXml(pr.author ?? 'unknown')}</author>${branchesTag}
-  <stats additions="${pr.additions ?? 0}" deletions="${pr.deletions ?? 0}" files="${pr.changedFiles ?? 0}" />${descriptionTag}
-  <files>
-${fileList}
-  </files>
-</pr>
+  const prompt = `${buildPRXml(pr)}
 
 Classify this PR's review complexity.`
 
@@ -169,7 +159,7 @@ Classify this PR's review complexity.`
   }
 }
 
-const PRICING: Record<string, { input: number; output: number }> = {
+export const PRICING: Record<string, { input: number; output: number }> = {
   'gemini-3-flash-preview': { input: 0.5, output: 3.0 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
@@ -184,12 +174,73 @@ function estimateCost(usage: TokenUsage, model: string): number {
 }
 
 export interface BatchClassifyResult {
-  results: Map<string, LLMClassification>
+  results: Map<string, PRClassification>
+  /** generateContent で使ったモデル */
   model: string
   totalUsage: TokenUsage
   estimatedCost: number
   successCount: number
   errorCount: number
+  /** Decisions API の判定を採用した件数 (残りは generateContent) */
+  decisionsCount: number
+}
+
+/**
+ * Decisions API で判定する。確信度が閾値未満、またはリトライしても失敗したら classification: null を返し、
+ * 呼び出し側が generateContent にフォールバックする。
+ * 認証エラーや 404 (API やモデルが無い) のときは onAbort を呼び、以降の PR では Decisions を使わない。
+ */
+async function tryDecisions(
+  apiKey: string,
+  sizeModel: SizeModel,
+  pr: PRInput,
+  onAbort: (msg: string) => void,
+): Promise<{ classification: PRClassification | null; inputTokens: number }> {
+  const maxRetries = 2
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { answers, inputTokens } = await requestSizeDecisions(apiKey, pr)
+      const prediction = acceptedPrediction(
+        sizeModel,
+        predictSize(sizeModel, answers, pr),
+      )
+      return {
+        classification: prediction && {
+          complexity: prediction.size,
+          reason: null,
+          risk_areas: prediction.riskAreas,
+          classifierModel: sizeModelLabel(sizeModel),
+        },
+        inputTokens,
+      }
+    } catch (err) {
+      const msg = getErrorMessageForLog(err)
+      const action = classifyDecisionsError(err)
+      if (action === 'abort') {
+        onAbort(msg)
+        return { classification: null, inputTokens: 0 }
+      }
+      if (action === 'retry' && attempt < maxRetries) {
+        await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt))
+        continue
+      }
+      logger.warn(
+        `Decisions API failed for PR ${pr.repositoryId}#${pr.number}, falling back to generateContent: ${msg}`,
+      )
+      return { classification: null, inputTokens: 0 }
+    }
+  }
+}
+
+function loadSizeModelOrNull(): SizeModel | null {
+  try {
+    return loadSizeModel()
+  } catch (err) {
+    logger.warn(
+      `PR size model is unusable, classifying with generateContent only: ${getErrorMessageForLog(err)}`,
+    )
+    return null
+  }
 }
 
 export async function batchClassifyPRs(
@@ -200,6 +251,8 @@ export async function batchClassifyPRs(
     concurrency?: number
     delayMs?: number
     language?: string
+    /** 既定は flash (全件 generateContent) */
+    strategy?: ClassifyStrategy
   },
 ): Promise<BatchClassifyResult> {
   const apiKey = options?.apiKey ?? process.env.GEMINI_API_KEY
@@ -216,20 +269,48 @@ export async function batchClassifyPRs(
   const systemInstruction =
     SYSTEM_INSTRUCTION +
     buildOutputLanguageSection(options?.language, 'the "reason" field')
+  let sizeModel = options?.strategy === 'hybrid' ? loadSizeModelOrNull() : null
 
-  const results = new Map<string, LLMClassification>()
+  const results = new Map<string, PRClassification>()
   const totalUsage: TokenUsage = {
     promptTokens: 0,
     candidatesTokens: 0,
     totalTokens: 0,
   }
+  let decisionsInputTokens = 0
   let successCount = 0
   let errorCount = 0
+  let decisionsCount = 0
+
+  const disableDecisions = (msg: string) => {
+    if (!sizeModel) return
+    sizeModel = null
+    logger.warn(
+      `Decisions API rejected the request, classifying the rest with ${model}: ${msg}`,
+    )
+  }
 
   for (let i = 0; i < prs.length; i += concurrency) {
     const batch = prs.slice(i, i + concurrency)
     const promises = batch.map(async (pr) => {
       const key = toResultKey(pr)
+
+      if (sizeModel) {
+        const decided = await tryDecisions(
+          apiKey,
+          sizeModel,
+          pr,
+          disableDecisions,
+        )
+        decisionsInputTokens += decided.inputTokens
+        if (decided.classification) {
+          results.set(key, decided.classification)
+          successCount++
+          decisionsCount++
+          return
+        }
+      }
+
       const maxRetries = 3
       for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
@@ -239,7 +320,7 @@ export async function batchClassifyPRs(
             systemInstruction,
             pr,
           )
-          results.set(key, result.classification)
+          results.set(key, { ...result.classification, classifierModel: model })
           totalUsage.promptTokens += result.usage.promptTokens
           totalUsage.candidatesTokens += result.usage.candidatesTokens
           totalUsage.totalTokens += result.usage.totalTokens
@@ -287,9 +368,11 @@ export async function batchClassifyPRs(
     }
   }
 
-  const cost = estimateCost(totalUsage, model)
+  const cost =
+    estimateCost(totalUsage, model) +
+    (decisionsInputTokens / 1_000_000) * DECISIONS_INPUT_PRICE
   logger.info(
-    `Classification complete: ${successCount} success, ${errorCount} errors, cost $${cost.toFixed(4)}`,
+    `Classification complete: ${successCount} success (${decisionsCount} by Decisions API), ${errorCount} errors, cost $${cost.toFixed(4)}`,
   )
 
   return {
@@ -299,5 +382,6 @@ export async function batchClassifyPRs(
     estimatedCost: cost,
     successCount,
     errorCount,
+    decisionsCount,
   }
 }
