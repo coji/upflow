@@ -476,9 +476,13 @@ export interface LongestPrRow {
   mergedAt: string
 }
 
+/**
+ * マージ済み PR を total (first commit → merge) の降順で返す。
+ * `limit` を省くと全件。
+ */
 export function computeLongestPrs(
   rows: CycleTimeRawRow[],
-  limit = 10,
+  limit?: number,
 ): LongestPrRow[] {
   type Decorated = CycleTimeRawRow & { mergedAt: string; mergeTotal: number }
   const decorated: Decorated[] = []
@@ -489,7 +493,7 @@ export function computeLongestPrs(
     decorated.push({ ...r, mergedAt: r.mergedAt, mergeTotal: t })
   }
   decorated.sort((a, b) => b.mergeTotal - a.mergeTotal)
-  return decorated.slice(0, limit).map((r) => ({
+  return decorated.slice(0, limit ?? decorated.length).map((r) => ({
     repositoryId: r.repositoryId,
     repo: r.repo,
     number: r.number,
@@ -505,4 +509,42 @@ export function computeLongestPrs(
     bottleneck: bottleneckStage(r),
     mergedAt: r.mergedAt,
   }))
+}
+
+export type PrSortKey = 'total' | 'coding' | 'pickup' | 'review' | 'mergedAt'
+export type SortDirection = 'asc' | 'desc'
+
+const PR_SORT_VALUE: Record<
+  PrSortKey,
+  (row: LongestPrRow) => number | string | null
+> = {
+  total: (r) => r.totalTime,
+  coding: (r) => r.codingTime,
+  pickup: (r) => r.pickupTime,
+  review: (r) => r.reviewTime,
+  mergedAt: (r) => r.mergedAt,
+}
+
+/**
+ * PR 一覧の並べ替え。値のない区間 (null) は向きにかかわらず末尾に置く。
+ * 同じ値のときは元の順 (total の降順) を保つ。
+ */
+export function sortPrRows(
+  rows: readonly LongestPrRow[],
+  key: PrSortKey,
+  direction: SortDirection,
+): LongestPrRow[] {
+  const valueOf = PR_SORT_VALUE[key]
+  const sign = direction === 'asc' ? 1 : -1
+  return rows
+    .map((row, index) => ({ row, index, value: valueOf(row) }))
+    .sort((a, b) => {
+      if (a.value === null && b.value === null) return a.index - b.index
+      if (a.value === null) return 1
+      if (b.value === null) return -1
+      if (a.value < b.value) return -sign
+      if (a.value > b.value) return sign
+      return a.index - b.index
+    })
+    .map((d) => d.row)
 }

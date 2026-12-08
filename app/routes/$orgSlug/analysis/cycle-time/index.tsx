@@ -37,7 +37,7 @@ import { BottleneckMixCard } from './+components/bottleneck-mix-card'
 import { ByAuthorTable } from './+components/by-author-table'
 import { InsightsCard } from './+components/insights-card'
 import { KpiCards } from './+components/kpi-cards'
-import { LongestPrsTable } from './+components/longest-prs-table'
+import { MergedPrsTable } from './+components/merged-prs-table'
 import { WeeklyTrendChart } from './+components/weekly-trend-chart'
 import {
   computeAuthorRows,
@@ -204,7 +204,7 @@ export const clientLoader = async ({
     data.metricMode,
   )
   const authorTotals = computeAuthorTotals(data.currentRows, data.metricMode)
-  const longest = computeLongestPrs(data.currentRows, 10)
+  const longest = computeLongestPrs(data.currentRows)
 
   return {
     currentRows: data.currentRows,
@@ -260,6 +260,7 @@ export default function CycleTimePage({
 }: Route.ComponentProps) {
   const [, setSearchParams] = useSearchParams()
   const [selectedWeek, setSelectedWeek] = useState<string | null>(null)
+  const [selectedAuthor, setSelectedAuthor] = useState<string | null>(null)
 
   const periodLabel = PERIOD_LABEL[periodMonths] ?? `${periodMonths} months`
 
@@ -278,7 +279,7 @@ export default function CycleTimePage({
       mix: computeBottleneckMix(weekRows, metricMode),
       authors: computeAuthorRows(weekRows, [], metricMode),
       authorTotals: computeAuthorTotals(weekRows, metricMode),
-      longest: computeLongestPrs(weekRows, 10),
+      longest: computeLongestPrs(weekRows),
       prCount: weekRows.length,
     }
   }, [effectiveSelectedWeek, currentRows, timezone, metricMode])
@@ -290,6 +291,12 @@ export default function CycleTimePage({
     longest,
     prCount: kpi.prCount,
   }
+
+  // 週を切り替えてその作成者がいなくなったら絞り込みを外す
+  const authorFilter =
+    selectedAuthor === null
+      ? null
+      : (drilldown.authors.find((a) => a.author === selectedAuthor) ?? null)
 
   const selectedWeekPoint = effectiveSelectedWeek
     ? weekly.find((w) => w.weekStart === effectiveSelectedWeek)
@@ -408,8 +415,22 @@ export default function CycleTimePage({
         rows={drilldown.authors}
         totals={drilldown.authorTotals}
         mode={metricMode}
+        selectedAuthor={authorFilter?.author ?? null}
+        onSelectAuthor={setSelectedAuthor}
       />
-      <LongestPrsTable rows={drilldown.longest} />
+      <MergedPrsTable
+        key={`${effectiveSelectedWeek ?? 'all'}:${authorFilter?.author ?? 'all'}`}
+        rows={
+          authorFilter
+            ? drilldown.longest.filter(
+                (r) =>
+                  r.author.toLowerCase() === authorFilter.author.toLowerCase(),
+              )
+            : drilldown.longest
+        }
+        authorFilterLabel={authorFilter?.displayName ?? null}
+        onClearAuthorFilter={() => setSelectedAuthor(null)}
+      />
     </Stack>
   )
 }
