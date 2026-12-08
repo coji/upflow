@@ -15,6 +15,12 @@ import { formatPrIdentifier } from '~/app/libs/format-pr'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { PR_SIZE_RANK } from '~/app/libs/pr-classify'
 import {
+  REVIEW_STATUS_PRIORITY,
+  buildPRReviewerStatesMap,
+  classifyPRReviewStatus,
+  type PRReviewStatus,
+} from '~/app/libs/review-status'
+import {
   loadHiddenPrSummary,
   loadPrFilterState,
 } from '~/app/libs/pr-title-filter.server'
@@ -23,14 +29,8 @@ import {
   PRBlock,
   PRPopover,
   REVIEW_STATE_STYLE,
-  REVIEW_STATUS_PRIORITY,
-  type PRReviewStatus,
 } from '~/app/routes/$orgSlug/+components/pr-block'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
-import {
-  buildPRReviewerStatesMap,
-  classifyPRReviewStatus,
-} from '~/app/routes/$orgSlug/workload/+functions/aggregate-stacks'
 import {
   countCreatedPRs,
   getBacklogDetails,
