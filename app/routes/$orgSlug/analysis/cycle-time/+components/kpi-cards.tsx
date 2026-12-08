@@ -16,16 +16,18 @@ import type {
   CycleTimeKpi,
   MetricMode,
 } from '../+functions/aggregate'
-import { formatSignedPct } from './stage-config'
+import { STAGE_LABEL, formatSignedPct } from './stage-config'
 
 interface KpiCardsProps {
   kpi: CycleTimeKpi
   mode: MetricMode
-  periodLabel: string
+  /** 比べる相手の説明。null なら前期間と比べられない絞り込み中 */
+  comparisonLabel: string | null
 }
 
-export function KpiCards({ kpi, mode, periodLabel }: KpiCardsProps) {
+export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
   const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const focusLabel = STAGE_LABEL[kpi.focusStage]
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       <KpiCard
@@ -33,21 +35,23 @@ export function KpiCards({ kpi, mode, periodLabel }: KpiCardsProps) {
         value={formatDuration(kpi.total)}
         delta={kpi.totalDelta}
         deltaInversed
-        periodLabel={periodLabel}
+        comparisonLabel={comparisonLabel}
       />
       <KpiCard
         label="PRs"
         value={kpi.prCount.toString()}
         delta={kpi.prCountDelta}
         countMode
-        periodLabel={periodLabel}
+        comparisonLabel={comparisonLabel}
       />
       <KpiCard
-        label={mode === 'median' ? 'Review (median)' : 'Review (avg)'}
-        value={formatDuration(kpi.review)}
-        delta={kpi.reviewDelta}
+        label={
+          mode === 'median' ? `${focusLabel} (median)` : `${focusLabel} (avg)`
+        }
+        value={formatDuration(kpi.focus)}
+        delta={kpi.focusDelta}
         deltaInversed
-        periodLabel={periodLabel}
+        comparisonLabel={comparisonLabel}
       />
     </div>
   )
@@ -59,7 +63,7 @@ interface KpiCardProps {
   delta: CycleTimeDelta
   deltaInversed?: boolean
   countMode?: boolean
-  periodLabel: string
+  comparisonLabel: string | null
 }
 
 function KpiCard({
@@ -68,7 +72,7 @@ function KpiCard({
   delta,
   deltaInversed,
   countMode,
-  periodLabel,
+  comparisonLabel,
 }: KpiCardProps) {
   return (
     <Card>
@@ -77,14 +81,22 @@ function KpiCard({
         <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-muted-foreground text-xs">
-          vs previous {periodLabel}
-        </div>
-        <DeltaBadge
-          delta={delta}
-          deltaInversed={deltaInversed}
-          countMode={countMode}
-        />
+        {comparisonLabel === null ? (
+          <div className="text-muted-foreground text-xs">
+            No comparison while a week or release is selected
+          </div>
+        ) : (
+          <>
+            <div className="text-muted-foreground text-xs">
+              vs {comparisonLabel}
+            </div>
+            <DeltaBadge
+              delta={delta}
+              deltaInversed={deltaInversed}
+              countMode={countMode}
+            />
+          </>
+        )}
       </CardContent>
     </Card>
   )

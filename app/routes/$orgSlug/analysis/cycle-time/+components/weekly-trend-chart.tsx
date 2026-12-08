@@ -24,21 +24,31 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '~/app/components/ui/chart'
-import type { MetricMode, WeeklyTrendPoint } from '../+functions/aggregate'
-import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+import {
+  BASIS_STAGES,
+  type Basis,
+  type MetricMode,
+  type WeeklyTrendPoint,
+} from '../+functions/aggregate'
+import { BASIS_COPY, STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 
-const chartConfig = {
-  coding: { label: STAGE_LABEL.coding, color: STAGE_COLOR_VAR.coding },
-  pickup: { label: STAGE_LABEL.pickup, color: STAGE_COLOR_VAR.pickup },
-  review: { label: STAGE_LABEL.review, color: STAGE_COLOR_VAR.review },
-  prCount: { label: 'PRs merged', color: 'var(--color-foreground)' },
-} satisfies ChartConfig
-
-const STAGES = ['coding', 'pickup', 'review'] as const
+function buildChartConfig(basis: Basis) {
+  return {
+    coding: { label: STAGE_LABEL.coding, color: STAGE_COLOR_VAR.coding },
+    pickup: { label: STAGE_LABEL.pickup, color: STAGE_COLOR_VAR.pickup },
+    review: { label: STAGE_LABEL.review, color: STAGE_COLOR_VAR.review },
+    deploy: { label: STAGE_LABEL.deploy, color: STAGE_COLOR_VAR.deploy },
+    prCount: {
+      label: `PRs ${BASIS_COPY[basis].eventPast.toLowerCase()}`,
+      color: 'var(--color-foreground)',
+    },
+  } satisfies ChartConfig
+}
 
 interface WeeklyTrendChartProps {
   weeks: WeeklyTrendPoint[]
   mode: MetricMode
+  basis: Basis
   selectedWeek: string | null
   onSelectWeek: (weekStart: string | null) => void
 }
@@ -46,19 +56,21 @@ interface WeeklyTrendChartProps {
 export function WeeklyTrendChart({
   weeks,
   mode,
+  basis,
   selectedWeek,
   onSelectWeek,
 }: WeeklyTrendChartProps) {
   const titleSuffix = mode === 'median' ? 'median' : 'average'
+  const chartConfig = buildChartConfig(basis)
+  const stages = BASIS_STAGES[basis]
+  const eventPast = BASIS_COPY[basis].eventPast.toLowerCase()
 
   if (weeks.length === 0 || weeks.every((w) => w.prCount === 0)) {
     return (
       <Card>
         <CardHeader>
           <CardTitle>Weekly Cycle Time Trend</CardTitle>
-          <CardDescription>
-            No merged pull requests in this period.
-          </CardDescription>
+          <CardDescription>{BASIS_COPY[basis].none}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -66,9 +78,10 @@ export function WeeklyTrendChart({
 
   // recharts 3 removed activePayload from chart click state; resolve the
   // clicked week via the tooltip index into the data array instead.
+  // The index arrives as a string ("3") in recharts 3, so parse it.
   const handleChartClick = (state: MouseHandlerDataParam) => {
-    const index = state?.activeTooltipIndex
-    const payload = typeof index === 'number' ? weeks[index] : undefined
+    const index = Number(state?.activeTooltipIndex ?? Number.NaN)
+    const payload = Number.isInteger(index) ? weeks[index] : undefined
     if (!payload) return
     onSelectWeek(payload.weekStart === selectedWeek ? null : payload.weekStart)
   }
@@ -78,8 +91,9 @@ export function WeeklyTrendChart({
       <CardHeader>
         <CardTitle>Weekly Cycle Time Trend</CardTitle>
         <CardDescription>
-          Stacked stage breakdown ({titleSuffix} days). The line shows weekly
-          merged PR count (right axis). Click a week to drill down.
+          Stacked stage breakdown ({titleSuffix} days), by week {eventPast}. The
+          line shows the PR count (right axis). Click a week to filter every
+          panel.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -150,7 +164,7 @@ export function WeeklyTrendChart({
               itemSorter={null}
               content={<ChartLegendContent className="flex-wrap" />}
             />
-            {STAGES.map((stage, i) => (
+            {stages.map((stage, i) => (
               <Bar
                 key={stage}
                 yAxisId="left"
@@ -158,7 +172,7 @@ export function WeeklyTrendChart({
                 stackId="cycle"
                 fill={`var(--color-${stage})`}
                 radius={
-                  i === STAGES.length - 1
+                  i === stages.length - 1
                     ? ([4, 4, 0, 0] as [number, number, number, number])
                     : undefined
                 }

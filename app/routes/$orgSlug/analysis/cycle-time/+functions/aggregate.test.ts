@@ -5,7 +5,8 @@ import {
   computeBottleneckMix,
   computeInsights,
   computeKpi,
-  computeLongestPrs,
+  computePrRows,
+  computeReleaseDays,
   sortPrRows,
   computeWeeklyTrend,
   filterRowsByWeek,
@@ -26,6 +27,9 @@ const baseRow = (overrides: Partial<CycleTimeRawRow>): CycleTimeRawRow => ({
   codingTime: 1,
   pickupTime: 1,
   reviewTime: 1,
+  releasedAt: null,
+  deployTime: null,
+  totalTime: null,
   ...overrides,
 })
 
@@ -56,7 +60,8 @@ describe('computeKpi', () => {
     ]
     const kpi = computeKpi(rows, prevRows, 'median')
     expect(kpi.total).toBe(4)
-    expect(kpi.review).toBe(2)
+    expect(kpi.focusStage).toBe('review')
+    expect(kpi.focus).toBe(2)
     expect(kpi.prCount).toBe(3)
     expect(kpi.totalDelta.diff).toBe(-1)
   })
@@ -78,7 +83,7 @@ describe('computeKpi', () => {
       baseRow({ number: 1, reviewTime: null }),
       baseRow({ number: 2, reviewTime: 3 }),
     ]
-    expect(computeKpi(rows, [], 'median').review).toBe(3)
+    expect(computeKpi(rows, [], 'median').focus).toBe(3)
   })
 
   test('empty current rows yields null metrics and zero count', () => {
@@ -250,7 +255,7 @@ describe('computeAuthorTotals', () => {
     const totals = computeAuthorTotals([], 'median')
     expect(totals).toEqual({
       prCount: 0,
-      stages: { coding: null, pickup: null, review: null },
+      stages: { coding: null, pickup: null, review: null, deploy: null },
       total: null,
     })
   })
@@ -311,7 +316,12 @@ describe('computeAuthorRows', () => {
     expect(alpha?.reviewP75).toBeCloseTo(4)
     expect(alpha?.changeVsPrev.diff).toBe(-4)
     expect(alpha?.composition.reduce((s, c) => s + c.ratio, 0)).toBeCloseTo(1)
-    expect(alpha?.stages).toEqual({ coding: 1, pickup: 2, review: 3 })
+    expect(alpha?.stages).toEqual({
+      coding: 1,
+      pickup: 2,
+      review: 3,
+      deploy: null,
+    })
 
     const beta = out.find((a) => a.author === 'beta')
     expect(beta?.prCount).toBe(1)
@@ -394,7 +404,7 @@ describe('computeAuthorRows', () => {
 })
 
 describe('sortPrRows', () => {
-  const prs = computeLongestPrs([
+  const prs = computePrRows([
     baseRow({
       number: 1,
       codingTime: 1,
@@ -443,30 +453,30 @@ describe('sortPrRows', () => {
   })
 
   test('sorts by merge date', () => {
-    expect(sortPrRows(prs, 'mergedAt', 'desc').map((r) => r.number)).toEqual([
+    expect(sortPrRows(prs, 'date', 'desc').map((r) => r.number)).toEqual([
       1, 3, 2,
     ])
   })
 })
 
-describe('computeLongestPrs', () => {
+describe('computePrRows', () => {
   test('returns every merged PR without a limit', () => {
     const rows = [
       baseRow({ number: 1 }),
       baseRow({ number: 2, mergedAt: null }),
       baseRow({ number: 3 }),
     ]
-    expect(computeLongestPrs(rows).map((r) => r.number)).toEqual([1, 3])
+    expect(computePrRows(rows).map((r) => r.number)).toEqual([1, 3])
   })
 
-  test('sorts by merge total desc and keeps limit', () => {
+  test('sorts by merge total desc', () => {
     const rows = [
       baseRow({ number: 1, codingTime: 1, pickupTime: 1, reviewTime: 3 }),
       baseRow({ number: 2, codingTime: 4, pickupTime: 4, reviewTime: 4 }),
       baseRow({ number: 3, codingTime: 2, pickupTime: 3, reviewTime: 3 }),
     ]
-    const out = computeLongestPrs(rows, 2)
-    expect(out.map((r) => r.number)).toEqual([2, 3])
+    const out = computePrRows(rows)
+    expect(out.map((r) => r.number)).toEqual([2, 3, 1])
     expect(out[0].totalTime).toBe(12)
     expect(out[1].totalTime).toBe(8)
   })
@@ -480,7 +490,7 @@ describe('computeLongestPrs', () => {
         reviewTime: 7,
       }),
     ]
-    expect(computeLongestPrs(rows)[0].bottleneck).toBe('review')
+    expect(computePrRows(rows)[0].bottleneck).toBe('review')
   })
 
   test('PR with all-null stages is dropped (no merge total)', () => {
@@ -493,7 +503,7 @@ describe('computeLongestPrs', () => {
       }),
       baseRow({ number: 2, codingTime: 1, pickupTime: 1, reviewTime: 1 }),
     ]
-    const out = computeLongestPrs(rows)
+    const out = computePrRows(rows)
     expect(out.map((r) => r.number)).toEqual([2])
   })
 
@@ -502,11 +512,11 @@ describe('computeLongestPrs', () => {
       baseRow({ number: 1, mergedAt: null }),
       baseRow({ number: 2, codingTime: 1, pickupTime: 1, reviewTime: 1 }),
     ]
-    const out = computeLongestPrs(rows)
+    const out = computePrRows(rows)
     expect(out.map((r) => r.number)).toEqual([2])
   })
 
-  test('mergedAt is exposed in row output', () => {
+  test('eventAt is mergedAt in merge basis', () => {
     const rows = [
       baseRow({
         number: 1,
@@ -516,7 +526,7 @@ describe('computeLongestPrs', () => {
         reviewTime: 1,
       }),
     ]
-    expect(computeLongestPrs(rows)[0].mergedAt).toBe('2026-03-15T12:00:00.000Z')
+    expect(computePrRows(rows)[0].eventAt).toBe('2026-03-15T12:00:00.000Z')
   })
 })
 
@@ -657,5 +667,119 @@ describe('computeInsights', () => {
       mode,
     })
     expect(out).toEqual([])
+  })
+})
+
+describe('release basis', () => {
+  const released = (overrides: Partial<CycleTimeRawRow>) =>
+    baseRow({
+      releasedAt: '2026-03-10T03:00:00.000Z',
+      deployTime: 4,
+      totalTime: 7,
+      ...overrides,
+    })
+
+  test('KPI uses stored totalTime and focuses on deploy', () => {
+    const rows = [
+      released({ number: 1, totalTime: 7, deployTime: 4 }),
+      released({ number: 2, totalTime: 9, deployTime: 6 }),
+      released({ number: 3, totalTime: 20, deployTime: 16 }),
+    ]
+    const kpi = computeKpi(rows, null, 'median', 'release')
+    expect(kpi.total).toBe(9)
+    expect(kpi.focusStage).toBe('deploy')
+    expect(kpi.focus).toBe(6)
+    expect(kpi.totalDelta.diff).toBeNull()
+  })
+
+  test('buckets weeks by release date, not merge date', () => {
+    const rows = [
+      released({
+        number: 1,
+        mergedAt: '2026-03-01T00:00:00.000Z',
+        releasedAt: '2026-03-10T03:00:00.000Z',
+      }),
+    ]
+    const weeks = computeWeeklyTrend(
+      rows,
+      '2026-02-23T00:00:00.000Z',
+      '2026-03-16T00:00:00.000Z',
+      'UTC',
+      'median',
+      'release',
+    )
+    expect(weeks.find((w) => w.prCount > 0)?.weekStart).toBe('2026-03-09')
+    expect(weeks.find((w) => w.prCount > 0)?.deploy).toBe(4)
+    expect(filterRowsByWeek(rows, '2026-03-09', 'UTC', 'release')).toHaveLength(
+      1,
+    )
+  })
+
+  test('mix and PR rows include deploy', () => {
+    const rows = [
+      released({
+        codingTime: 1,
+        pickupTime: 1,
+        reviewTime: 1,
+        deployTime: 9,
+        totalTime: 12,
+      }),
+    ]
+    expect(
+      computeBottleneckMix(rows, 'median', 'release').slices.map(
+        (s) => s.stage,
+      ),
+    ).toEqual(['coding', 'pickup', 'review', 'deploy'])
+    const [pr] = computePrRows(rows, 'release')
+    expect(pr.totalTime).toBe(12)
+    expect(pr.deployTime).toBe(9)
+    expect(pr.bottleneck).toBe('deploy')
+    expect(pr.eventAt).toBe('2026-03-10T03:00:00.000Z')
+  })
+
+  test('merge basis ignores deploy even when present', () => {
+    const rows = [released({ deployTime: 30 })]
+    expect(computePrRows(rows)[0].deployTime).toBeNull()
+    expect(computePrRows(rows)[0].totalTime).toBe(3)
+  })
+
+  test('unreleased rows are skipped from PR rows', () => {
+    expect(computePrRows([baseRow({})], 'release')).toEqual([])
+  })
+
+  test('author rows without previous rows have no change', () => {
+    const [row] = computeAuthorRows([released({})], null, 'median', 'release')
+    expect(row.changeVsPrev).toEqual({ diff: null, pct: null })
+    expect(row.stages.deploy).toBe(4)
+  })
+
+  test('release days group by date in the org timezone, newest first', () => {
+    const rows = [
+      released({ number: 1, releasedAt: '2026-03-10T16:00:00.000Z' }),
+      released({ number: 2, releasedAt: '2026-03-10T03:00:00.000Z' }),
+      released({ number: 3, releasedAt: '2026-03-12T03:00:00.000Z' }),
+    ]
+    const days = computeReleaseDays(rows, 'Asia/Tokyo', 'median')
+    expect(days.map((d) => [d.date, d.prCount])).toEqual([
+      ['2026-03-12', 1],
+      ['2026-03-11', 1],
+      ['2026-03-10', 1],
+    ])
+  })
+})
+
+describe('insights without a comparable previous period', () => {
+  test('only states the largest stage', () => {
+    const rows = [baseRow({ codingTime: 1, pickupTime: 1, reviewTime: 6 })]
+    const mix = computeBottleneckMix(rows, 'median')
+    expect(
+      computeInsights({
+        current: rows,
+        previous: null,
+        mix,
+        prevMix: null,
+        mode: 'median',
+      }),
+    ).toEqual(['Review accounts for 75% of cycle time in this selection.'])
   })
 })

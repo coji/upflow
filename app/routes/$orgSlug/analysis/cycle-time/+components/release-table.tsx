@@ -17,13 +17,15 @@ import {
 } from '~/app/components/ui/table'
 import { heatBackground } from '~/app/libs/heat-background'
 import {
-  RELEASE_STAGES,
+  BASIS_STAGES,
+  type CycleStage,
   type MetricMode,
   type ReleaseDayRow,
-  type ReleaseStage,
   type StageSummary,
 } from '../+functions/aggregate'
-import { RELEASE_STAGE_COLOR_VAR, RELEASE_STAGE_LABEL } from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+
+const RELEASE_STAGES = BASIS_STAGES.release
 
 interface ReleaseTableProps {
   days: ReleaseDayRow[]
@@ -46,7 +48,7 @@ export function ReleaseTable({
       stage,
       Math.max(0, ...days.map((d) => d.stages[stage] ?? 0)),
     ]),
-  ) as Record<ReleaseStage, number>
+  ) as Record<CycleStage, number>
 
   return (
     <Card>
@@ -55,13 +57,13 @@ export function ReleaseTable({
         <CardDescription>
           Cycle time of the PRs shipped on each release date, newest first.
           Darker cells mark the slower releases in each stage. Click a date to
-          list its PRs.
+          filter every panel.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {days.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No releases in this period.
+            No released pull requests match.
           </p>
         ) : (
           <div className="max-h-[480px] overflow-auto">
@@ -72,7 +74,7 @@ export function ReleaseTable({
                   <TableHead className="text-right">PRs</TableHead>
                   {RELEASE_STAGES.map((stage) => (
                     <TableHead key={stage} className="text-right">
-                      {RELEASE_STAGE_LABEL[stage]}
+                      {STAGE_LABEL[stage]}
                     </TableHead>
                   ))}
                   <TableHead className="text-right">{totalLabel}</TableHead>
@@ -107,7 +109,7 @@ export function ReleaseTable({
                           className="text-right tabular-nums"
                           style={{
                             backgroundColor: heatBackground(
-                              RELEASE_STAGE_COLOR_VAR[stage],
+                              STAGE_COLOR_VAR[stage],
                               day.stages[stage],
                               stageMax[stage],
                             ),

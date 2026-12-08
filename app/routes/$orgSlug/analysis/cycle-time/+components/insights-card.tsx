@@ -17,7 +17,7 @@ export function InsightsCard({ insights }: InsightsCardProps) {
       <CardHeader>
         <CardTitle>Insights</CardTitle>
         <CardDescription>
-          Auto-generated highlights based on the current period data.
+          Auto-generated highlights for the PRs shown.
         </CardDescription>
       </CardHeader>
       <CardContent>

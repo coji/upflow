@@ -1,0 +1,262 @@
+import { formatDuration } from '~/app/libs/format-duration'
+import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
+import { useState } from 'react'
+import { AuthorBadge } from '~/app/components/author-badge'
+import { ExternalLink } from '~/app/components/external-link'
+import { Button } from '~/app/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '~/app/components/ui/card'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '~/app/components/ui/table'
+import { useTimezone } from '~/app/hooks/use-timezone'
+import dayjs from '~/app/libs/dayjs'
+import {
+  BASIS_STAGES,
+  sortPrRows,
+  type Basis,
+  type CycleStage,
+  type PrRow,
+  type PrSortKey,
+  type SortDirection,
+} from '../+functions/aggregate'
+import { CompositionBar, compositionFromStageTimes } from './composition-bar'
+import { BASIS_COPY, STAGE_LABEL } from './stage-config'
+
+const PAGE_SIZE = 20
+
+const STAGE_VALUE: Record<CycleStage, (row: PrRow) => number | null> = {
+  coding: (r) => r.codingTime,
+  pickup: (r) => r.pickupTime,
+  review: (r) => r.reviewTime,
+  deploy: (r) => r.deployTime,
+}
+
+interface PrTableProps {
+  rows: PrRow[]
+  basis: Basis
+  selectedAuthor: string | null
+  selectedRepositoryId: string | null
+  onSelectAuthor: (author: string | null) => void
+  onSelectRepository: (repositoryId: string | null) => void
+}
+
+interface SortState {
+  key: PrSortKey
+  direction: SortDirection
+}
+
+const DEFAULT_SORT: SortState = { key: 'total', direction: 'desc' }
+
+const filterButtonClass =
+  'rounded-sm text-left hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:font-medium'
+
+export function PrTable({
+  rows,
+  basis,
+  selectedAuthor,
+  selectedRepositoryId,
+  onSelectAuthor,
+  onSelectRepository,
+}: PrTableProps) {
+  const timezone = useTimezone()
+  const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
+  const [page, setPage] = useState(0)
+  const stages = BASIS_STAGES[basis]
+  const copy = BASIS_COPY[basis]
+
+  // 基準を切り替えて deploy 列がなくなったら既定の並びに戻す
+  const effectiveSort =
+    sort.key === 'deploy' && !stages.includes('deploy') ? DEFAULT_SORT : sort
+  const sorted = sortPrRows(rows, effectiveSort.key, effectiveSort.direction)
+  const pageCount = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount - 1)
+  const pageRows = sorted.slice(
+    currentPage * PAGE_SIZE,
+    (currentPage + 1) * PAGE_SIZE,
+  )
+
+  const toggleSort = (key: PrSortKey) => {
+    setSort((prev) =>
+      prev.key === key
+        ? { key, direction: prev.direction === 'desc' ? 'asc' : 'desc' }
+        : { key, direction: 'desc' },
+    )
+    setPage(0)
+  }
+
+  const sortHeader = (key: PrSortKey, label: string, className?: string) => (
+    <TableHead
+      className={className}
+      aria-sort={
+        effectiveSort.key === key
+          ? effectiveSort.direction === 'asc'
+            ? 'ascending'
+            : 'descending'
+          : undefined
+      }
+    >
+      <button
+        type="button"
+        onClick={() => toggleSort(key)}
+        className="hover:text-foreground inline-flex items-center gap-1"
+      >
+        {label}
+        {effectiveSort.key === key &&
+          (effectiveSort.direction === 'desc' ? (
+            <ArrowDownIcon className="size-3" aria-hidden />
+          ) : (
+            <ArrowUpIcon className="size-3" aria-hidden />
+          ))}
+      </button>
+    </TableHead>
+  )
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Pull Requests</CardTitle>
+        <CardDescription>
+          Every PR behind the numbers above, longest first. Click a column to
+          sort, or an author or repository to filter every panel.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {rows.length === 0 ? (
+          <p className="text-muted-foreground text-sm">{copy.none}</p>
+        ) : (
+          <div className="space-y-2">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>PR</TableHead>
+                    <TableHead>Repository</TableHead>
+                    <TableHead>Author</TableHead>
+                    <TableHead className="min-w-[120px]">Composition</TableHead>
+                    {stages.map((stage) =>
+                      sortHeader(stage, STAGE_LABEL[stage], 'text-right'),
+                    )}
+                    {sortHeader('total', 'Total', 'text-right')}
+                    {sortHeader('date', copy.eventPast)}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pageRows.map((row) => {
+                    const authorSelected =
+                      selectedAuthor !== null &&
+                      row.author.toLowerCase() === selectedAuthor.toLowerCase()
+                    const repositorySelected =
+                      row.repositoryId === selectedRepositoryId
+                    return (
+                      <TableRow
+                        key={`${row.repositoryId}:${row.number}`}
+                        className="hover:bg-muted/50"
+                      >
+                        <TableCell className="max-w-[320px]">
+                          <ExternalLink
+                            href={row.url}
+                            aria-label={`Open ${row.repo}#${row.number}: ${row.title}`}
+                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                          >
+                            <div className="text-muted-foreground text-xs tabular-nums">
+                              #{row.number}
+                            </div>
+                            <div className="text-primary line-clamp-1">
+                              {row.title}
+                            </div>
+                          </ExternalLink>
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          <button
+                            type="button"
+                            aria-pressed={repositorySelected}
+                            onClick={() =>
+                              onSelectRepository(
+                                repositorySelected ? null : row.repositoryId,
+                              )
+                            }
+                            className={filterButtonClass}
+                          >
+                            {row.repo}
+                          </button>
+                        </TableCell>
+                        <TableCell>
+                          <button
+                            type="button"
+                            aria-pressed={authorSelected}
+                            onClick={() =>
+                              onSelectAuthor(authorSelected ? null : row.author)
+                            }
+                            className={filterButtonClass}
+                          >
+                            <AuthorBadge
+                              login={row.author}
+                              displayName={row.authorDisplayName}
+                            />
+                          </button>
+                        </TableCell>
+                        <TableCell>
+                          <CompositionBar
+                            composition={compositionFromStageTimes(row, stages)}
+                          />
+                        </TableCell>
+                        {stages.map((stage) => (
+                          <TableCell
+                            key={stage}
+                            className="text-right tabular-nums"
+                          >
+                            {formatDuration(STAGE_VALUE[stage](row))}
+                          </TableCell>
+                        ))}
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {formatDuration(row.totalTime)}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm tabular-nums">
+                          {dayjs.utc(row.eventAt).tz(timezone).format('MMM D')}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+            <div className="flex items-center justify-end gap-2 text-sm">
+              <span className="text-muted-foreground tabular-nums">
+                {currentPage * PAGE_SIZE + 1}–
+                {Math.min((currentPage + 1) * PAGE_SIZE, sorted.length)} of{' '}
+                {sorted.length}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage === 0}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= pageCount - 1}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
