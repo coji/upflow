@@ -61,6 +61,7 @@ interface ResultRow {
   scoreEv?: number
   probabilities?: Record<string, number>
   confidence?: number
+  raw?: Record<string, unknown>
   riskAreas: string[]
   latencyMs: number
   inputTokens: number
@@ -236,6 +237,158 @@ async function classifyWithDecisions(
   }
 }
 
+// ---------- 新方式 v2: ガイドの best practices に沿った形 ----------
+// https://aistudio.google.com/docs/decisions-api.md の Best practices より:
+// - 1 question = 1 判断。複合ルール (DECISION_PROCEDURE) は question に分けてコードで合成する
+// - criteria は各選択肢/段階の短い説明。score は線形で隣接段階をはっきり区別する
+// - 数値比較はコードでやって bucket 名を渡す。判断に要らないフィールドは送らない
+// - 否定形ではなく肯定形で聞く
+
+const LOCK_OR_GENERATED =
+  /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|Cargo\.lock|Gemfile\.lock|poetry\.lock|go\.sum|composer\.lock)$|(\.snap$|__snapshots__\/|\.generated\.|\/generated\/|\.min\.(js|css)$|\.pb\.go$|_pb2\.py$)/
+
+function volumeBucket(lines: number) {
+  if (lines <= 10) return 'tiny (≤10 lines)'
+  if (lines <= 50) return 'small (11–50 lines)'
+  if (lines <= 200) return 'medium (51–200 lines)'
+  if (lines <= 800) return 'large (201–800 lines)'
+  return 'very large (>800 lines)'
+}
+
+/** コードで算出した事実 + 判断に必要なフィールドだけの input (author と number は外す) */
+export function buildDecisionInputV2(pr: PRInput) {
+  const files = pr.files
+  const reviewable = files.filter((f) => !LOCK_OR_GENERATED.test(f.path))
+  const reviewLines = files.length
+    ? reviewable.reduce((s, f) => s + f.additions + f.deletions, 0)
+    : (pr.additions ?? 0) + (pr.deletions ?? 0)
+  const areas = new Set(
+    reviewable.map((f) => f.path.split('/').slice(0, 2).join('/')),
+  )
+  const fileList = files
+    .slice(0, 30)
+    .map((f) => `  ${f.path} (+${f.additions}/-${f.deletions})`)
+    .join('\n')
+  const lines = [
+    `Title: ${pr.title}`,
+    pr.sourceBranch && pr.targetBranch
+      ? `Branches: ${pr.sourceBranch} → ${pr.targetBranch}`
+      : null,
+    `Diff volume excluding lock/generated files: ${volumeBucket(reviewLines)}`,
+    `Files changed: ${pr.changedFiles ?? files.length} (${files.length - reviewable.length} lock/generated), spanning ${areas.size} top-level directories`,
+    pr.body ? `Description:\n${pr.body.slice(0, 2000)}` : 'Description: (none)',
+    files.length
+      ? `Files:\n${fileList}${files.length > 30 ? `\n  ... (${files.length} files total)` : ''}`
+      : null,
+  ]
+  return lines.filter(Boolean).join('\n')
+}
+
+const SIZE_LEVELS_V2 = [
+  'XS: near-zero reviewer effort. Mechanical and localized; the reviewer does not need to understand intent (typo, config value, version bump, revert, rename/move, deleting unused code, release/merge between branches).',
+  'S: low effort. One small, single-purpose change that is straightforward to verify (small bug fix, a test for existing behavior, docs, a flag toggle).',
+  'M: moderate effort. Needs the context of one component; clear boundaries (one endpoint or one UI component, a module-internal refactor, multi-file change with one purpose).',
+  'L: high effort. Spans multiple components (e.g. DB + API + UI), or touches risky logic such as auth, payment, security or DB schema, or adds a new subsystem.',
+  'XL: very high effort. Requires system-level understanding (architecture overhaul, framework migration, major rewrite).',
+]
+
+export function buildDecisionRequestV2(pr: PRInput, model: string) {
+  const questions: Record<string, unknown> = {
+    is_release: {
+      type: 'noul',
+      instructions:
+        'Is this pull request a release or a merge of already-reviewed code between long-lived branches (for example develop → main, main → production, release/* → main, a PR listing merged PRs, or a "Release"/"Deploy"/version title)?',
+    },
+    is_mechanical: {
+      type: 'noul',
+      instructions:
+        'Is this pull request a purely mechanical change that a reviewer can approve without understanding its intent?',
+      criteria: {
+        true_description:
+          'Version or dependency bumps, lock file updates, renames or moves, reverts, codegen output, formatting, typo or config value changes, bulk deletion of unused code.',
+        false_description:
+          'Any change to behavior or logic that the reviewer has to read and understand.',
+      },
+    },
+    size: {
+      type: 'score',
+      instructions:
+        'How much cognitive effort does a reviewer need to review this pull request? Judge by the number of components involved and the risk of the logic touched, not by diff line count.',
+      criteria: SIZE_LEVELS_V2,
+    },
+  }
+  for (const area of RISK_AREA_VALUES) {
+    questions[riskQuestionId(area)] = {
+      type: 'noul',
+      instructions: `Does this pull request change ${RISK_DESCRIPTIONS[area]}?`,
+    }
+  }
+  return { model, input: buildDecisionInputV2(pr), questions }
+}
+
+/** DECISION_PROCEDURE をコードで合成する */
+export function combineV2(a: {
+  release: number
+  mechanical: number
+  sizeProbs: number[]
+  risky: boolean
+}): Size {
+  if (a.release >= 0.5) return 'XS'
+  let idx = a.sizeProbs.indexOf(Math.max(...a.sizeProbs))
+  if (a.mechanical >= 0.5) return idx === 0 ? 'XS' : 'S'
+  if (a.risky && idx < 3) idx = 3
+  return SIZES[idx]
+}
+
+async function classifyWithDecisionsV2(
+  apiKey: string,
+  model: string,
+  pr: PRInput,
+): Promise<Omit<ResultRow, 'key' | 'method'>> {
+  const started = performance.now()
+  const res = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/decisions',
+    {
+      method: 'POST',
+      headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+      body: JSON.stringify(buildDecisionRequestV2(pr, model)),
+    },
+  )
+  const latencyMs = performance.now() - started
+  const text = await res.text()
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 500)}`)
+  const json = JSON.parse(text) as DecisionResponse
+  if (json.prompt_feedback?.block_reason)
+    throw new Error(`blocked: ${json.prompt_feedback.block_reason}`)
+  const a = json.answers ?? {}
+  const riskAreas = RISK_AREA_VALUES.filter(
+    (area) => (a[riskQuestionId(area)]?.noul ?? 0) >= 0.5,
+  )
+  const sizeProbs = SIZES.map((_, i) => a.size?.probabilities?.[String(i)] ?? 0)
+  const inputTokens = json.usage?.total_input_tokens ?? 0
+  return {
+    label: combineV2({
+      release: a.is_release?.noul ?? 0,
+      mechanical: a.is_mechanical?.noul ?? 0,
+      sizeProbs,
+      risky: riskAreas.length > 0,
+    }),
+    probabilities: Object.fromEntries(SIZES.map((s, i) => [s, sizeProbs[i]])),
+    confidence: a.size?.confidence,
+    scoreEv: a.size?.score,
+    raw: {
+      release: a.is_release?.noul,
+      mechanical: a.is_mechanical?.noul,
+      sizeArgmax: SIZES[sizeProbs.indexOf(Math.max(...sizeProbs))],
+    },
+    riskAreas,
+    latencyMs,
+    inputTokens,
+    outputTokens: 0,
+    costUsd: (inputTokens * DECISION_INPUT_PRICE) / 1e6,
+  }
+}
+
 // ---------- runner ----------
 
 const METHODS: Record<
@@ -247,6 +400,7 @@ const METHODS: Record<
   'flash-lite': (k, pr) =>
     classifyWithGenerateContent(k, 'gemini-2.5-flash-lite', pr),
   decision: (k, pr) => classifyWithDecisions(k, 'gemini-decision-1', pr),
+  'decision-v2': (k, pr) => classifyWithDecisionsV2(k, 'gemini-decision-1', pr),
 }
 
 function loadResults(path: string): ResultRow[] {
