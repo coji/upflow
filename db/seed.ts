@@ -685,8 +685,15 @@ async function seed() {
     },
   ]
 
+  // 週 1 回 (今日、7 日前、14 日前 …) リリースしている想定。直近 2 日以内のマージはまだ出ていない
+  const releasedDaysAgoOf = (mergedDaysAgo: number) =>
+    mergedDaysAgo < 2 ? null : Math.floor(mergedDaysAgo / 7) * 7
+
   for (const pr of mergedPRs) {
     const repoData = pr.repo
+    const releasedDaysAgo = releasedDaysAgoOf(pr.mergedDaysAgo)
+    const deployTime =
+      releasedDaysAgo === null ? null : pr.mergedDaysAgo - releasedDaysAgo
     await tenantDb
       .insertInto('pullRequests')
       .values({
@@ -697,6 +704,7 @@ async function seed() {
         url: `https://github.com/${repoData.owner}/${repoData.repo}/pull/${pr.n}`,
         pullRequestCreatedAt: daysAgo(pr.createdDaysAgo),
         mergedAt: daysAgo(pr.mergedDaysAgo),
+        releasedAt: releasedDaysAgo === null ? null : daysAgo(releasedDaysAgo),
         state: 'closed',
         repositoryId: repoData.id,
         sourceBranch: `feature/pr-${pr.n}`,
@@ -707,7 +715,8 @@ async function seed() {
         reviewTime: pr.reviewTime,
         codingTime: pr.reviewTime * 0.5,
         pickupTime: pr.reviewTime * 0.3,
-        totalTime: pr.reviewTime * 1.8,
+        deployTime,
+        totalTime: pr.reviewTime * 1.8 + (deployTime ?? 0),
         complexity: pr.c,
         complexityReason: pr.cr,
         riskAreas: pr.ra,

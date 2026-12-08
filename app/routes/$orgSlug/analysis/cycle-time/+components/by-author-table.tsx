@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
+import { heatBackground } from '~/app/libs/heat-background'
 import { cn } from '~/app/libs/utils'
 import {
   STAGES,
@@ -31,12 +32,7 @@ import {
   type MetricMode,
 } from '../+functions/aggregate'
 import { CompositionBar } from './composition-bar'
-import {
-  STAGE_COLOR_VAR,
-  STAGE_LABEL,
-  formatSignedPct,
-  heatBackground,
-} from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL, formatSignedPct } from './stage-config'
 
 interface ByAuthorTableProps {
   rows: AuthorRow[]
@@ -130,7 +126,7 @@ export function ByAuthorTable({
                           className="text-right tabular-nums"
                           style={{
                             backgroundColor: heatBackground(
-                              stage,
+                              STAGE_COLOR_VAR[stage],
                               row.stages[stage],
                               stageMax[stage],
                             ),
