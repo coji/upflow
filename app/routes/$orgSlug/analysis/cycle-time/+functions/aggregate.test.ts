@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   computeAuthorRows,
+  computeAuthorTotals,
   computeBottleneckMix,
   computeInsights,
   computeKpi,
@@ -220,6 +221,40 @@ describe('computeBottleneckMix', () => {
   })
 })
 
+describe('computeAuthorTotals', () => {
+  test('aggregates over all PRs, not over per-author values', () => {
+    const rows = [
+      baseRow({ author: 'alpha', number: 1, reviewTime: 1 }),
+      baseRow({ author: 'alpha', number: 2, reviewTime: 1 }),
+      baseRow({ author: 'alpha', number: 3, reviewTime: 1 }),
+      baseRow({ author: 'beta', number: 4, reviewTime: 9 }),
+    ]
+    const totals = computeAuthorTotals(rows, 'average')
+    expect(totals.prCount).toBe(4)
+    // 作成者ごとの平均 (1 と 9) を平均すると 5 になるが、PR 全体では 3
+    expect(totals.stages.review).toBe(3)
+    expect(totals.total).toBe(5)
+  })
+
+  test('stage with no values is null', () => {
+    const totals = computeAuthorTotals(
+      [baseRow({ reviewTime: null })],
+      'median',
+    )
+    expect(totals.stages.review).toBeNull()
+    expect(totals.stages.coding).toBe(1)
+  })
+
+  test('empty rows', () => {
+    const totals = computeAuthorTotals([], 'median')
+    expect(totals).toEqual({
+      prCount: 0,
+      stages: { coding: null, pickup: null, review: null },
+      total: null,
+    })
+  })
+})
+
 describe('computeAuthorRows', () => {
   test('groups by author and computes Review p75 and change vs prev', () => {
     const rows = [
@@ -275,6 +310,7 @@ describe('computeAuthorRows', () => {
     expect(alpha?.reviewP75).toBeCloseTo(4)
     expect(alpha?.changeVsPrev.diff).toBe(-4)
     expect(alpha?.composition.reduce((s, c) => s + c.ratio, 0)).toBeCloseTo(1)
+    expect(alpha?.stages).toEqual({ coding: 1, pickup: 2, review: 3 })
 
     const beta = out.find((a) => a.author === 'beta')
     expect(beta?.prCount).toBe(1)

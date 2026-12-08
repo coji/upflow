@@ -16,33 +16,50 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
 import { cn } from '~/app/libs/utils'
-import type {
-  AuthorRow,
-  CycleTimeDelta,
-  MetricMode,
+import {
+  STAGES,
+  type AuthorRow,
+  type AuthorTotals,
+  type CycleStage,
+  type CycleTimeDelta,
+  type MetricMode,
 } from '../+functions/aggregate'
 import { CompositionBar } from './composition-bar'
-import { STAGE_COLOR_VAR, STAGE_LABEL, formatSignedPct } from './stage-config'
+import {
+  STAGE_COLOR_VAR,
+  STAGE_LABEL,
+  formatSignedPct,
+  heatBackground,
+} from './stage-config'
 
 interface ByAuthorTableProps {
   rows: AuthorRow[]
+  totals: AuthorTotals
   mode: MetricMode
 }
 
-export function ByAuthorTable({ rows, mode }: ByAuthorTableProps) {
+export function ByAuthorTable({ rows, totals, mode }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const stageMax = Object.fromEntries(
+    STAGES.map((stage) => [
+      stage,
+      Math.max(0, ...rows.map((r) => r.stages[stage] ?? 0)),
+    ]),
+  ) as Record<CycleStage, number>
   return (
     <Card>
       <CardHeader>
         <CardTitle>By Author</CardTitle>
         <CardDescription>
           Cycle time per author so you can spot who and which stage to follow up
-          with. Sorted by PR count.
+          with. Sorted by PR count. Darker cells mark the slower authors in each
+          stage.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -58,6 +75,11 @@ export function ByAuthorTable({ rows, mode }: ByAuthorTableProps) {
                   <TableHead>Author</TableHead>
                   <TableHead className="text-right">PRs</TableHead>
                   <TableHead className="min-w-[160px]">Composition</TableHead>
+                  {STAGES.map((stage) => (
+                    <TableHead key={stage} className="text-right">
+                      {STAGE_LABEL[stage]}
+                    </TableHead>
+                  ))}
                   <TableHead className="text-right">{totalLabel}</TableHead>
                   <TableHead>Main driver</TableHead>
                   <TableHead className="text-right">Review p75</TableHead>
@@ -79,6 +101,21 @@ export function ByAuthorTable({ rows, mode }: ByAuthorTableProps) {
                     <TableCell>
                       <CompositionBar composition={row.composition} />
                     </TableCell>
+                    {STAGES.map((stage) => (
+                      <TableCell
+                        key={stage}
+                        className="text-right tabular-nums"
+                        style={{
+                          backgroundColor: heatBackground(
+                            stage,
+                            row.stages[stage],
+                            stageMax[stage],
+                          ),
+                        }}
+                      >
+                        {formatDuration(row.stages[stage])}
+                      </TableCell>
+                    ))}
                     <TableCell className="text-right font-semibold tabular-nums">
                       {formatDuration(row.total)}
                     </TableCell>
@@ -94,6 +131,24 @@ export function ByAuthorTable({ rows, mode }: ByAuthorTableProps) {
                   </TableRow>
                 ))}
               </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell className="font-medium">All authors</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {totals.prCount}
+                  </TableCell>
+                  <TableCell />
+                  {STAGES.map((stage) => (
+                    <TableCell key={stage} className="text-right tabular-nums">
+                      {formatDuration(totals.stages[stage])}
+                    </TableCell>
+                  ))}
+                  <TableCell className="text-right font-semibold tabular-nums">
+                    {formatDuration(totals.total)}
+                  </TableCell>
+                  <TableCell colSpan={3} />
+                </TableRow>
+              </TableFooter>
             </Table>
           </div>
         )}

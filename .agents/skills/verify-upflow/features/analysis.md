@@ -4,7 +4,7 @@ Analysis は 3 か月などの期間で PR の流れを分析するグラフ群�
 
 ## Sub-features
 
-- `an-cycle-time`: 週ごとの積み上げグラフ、段階の割合、Insights、作者ごとの表
+- `an-cycle-time`: 週ごとの積み上げグラフ、段階の割合、Insights、作者ごとの表 (段階ごとの値をヒートマップで塗り、最後に `All authors` の総計行)
 - `an-cycle-metric`: `Median` / `Average` の切り替え
 - `an-cycle-filters`: repository と期間の combobox。URL に `repository=` と `period=` が入る (既定の 3 か月と All repositories のときは消える)
 - `an-reviews`: Review Queue Trend、WIP Count vs Review Time、PR Size Distribution & Review Time
