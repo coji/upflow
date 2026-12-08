@@ -1,7 +1,7 @@
 import { requireOrgMember } from '~/app/libs/auth.server'
 import { getSelectedTeam } from '~/app/libs/team-cookie.server'
 import { getOrganizationTimezone } from '~/app/libs/timezone.server'
-import { listTeams } from '~/app/routes/$orgSlug/settings/teams._index/queries.server'
+import { listTeams } from '~/app/services/team-queries.server'
 import type { Route } from '../routes/$orgSlug/+types/_layout'
 import { orgContext, teamContext, timezoneContext } from './context'
 
