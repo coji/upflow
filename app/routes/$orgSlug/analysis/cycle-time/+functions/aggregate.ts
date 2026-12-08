@@ -353,6 +353,8 @@ export interface AuthorRow {
   displayName: string
   prCount: number
   composition: StageRatio[]
+  /** 区間ごとの代表値 (median / average)。値が 1 件もない区間は null */
+  stages: Record<CycleStage, number | null>
   total: number | null
   mainDriver: CycleStage | null
   reviewP75: number | null
@@ -387,9 +389,10 @@ export function computeAuthorRows(
   const out: AuthorRow[] = []
   for (const [authorKey, authorRows] of groupCurrent) {
     const buckets = partitionStageValues(authorRows)
+    const stages = aggregateStages(buckets, mode)
     const stageValues = STAGES.map((stage) => ({
       stage,
-      value: aggregateValue(buckets[stage], mode) ?? 0,
+      value: stages[stage] ?? 0,
     }))
     const sum = stageValues.reduce((s, v) => s + v.value, 0)
 
@@ -418,6 +421,7 @@ export function computeAuthorRows(
       displayName: authorDisplay(authorRows[0]),
       prCount: authorRows.length,
       composition,
+      stages,
       total,
       mainDriver,
       reviewP75,
@@ -431,6 +435,27 @@ export function computeAuthorRows(
   })
 
   return out
+}
+
+export interface AuthorTotals {
+  prCount: number
+  stages: Record<CycleStage, number | null>
+  total: number | null
+}
+
+/**
+ * 作成者別の表の総計行。作成者ごとの値を平均し直すのではなく、
+ * 対象の PR 全体から区間ごとの代表値を出す。
+ */
+export function computeAuthorTotals(
+  rows: CycleTimeRawRow[],
+  mode: MetricMode,
+): AuthorTotals {
+  return {
+    prCount: rows.length,
+    stages: aggregateStages(partitionStageValues(rows), mode),
+    total: aggregateValue(nonNullMergeTotals(rows), mode),
+  }
 }
 
 export interface LongestPrRow {

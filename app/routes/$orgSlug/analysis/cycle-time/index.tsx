@@ -41,6 +41,7 @@ import { LongestPrsTable } from './+components/longest-prs-table'
 import { WeeklyTrendChart } from './+components/weekly-trend-chart'
 import {
   computeAuthorRows,
+  computeAuthorTotals,
   computeBottleneckMix,
   computeInsights,
   computeKpi,
@@ -202,6 +203,7 @@ export const clientLoader = async ({
     data.previousRows,
     data.metricMode,
   )
+  const authorTotals = computeAuthorTotals(data.currentRows, data.metricMode)
   const longest = computeLongestPrs(data.currentRows, 10)
 
   return {
@@ -212,6 +214,7 @@ export const clientLoader = async ({
     mix,
     insights,
     authors,
+    authorTotals,
     longest,
     periodMonths: data.periodMonths,
     metricMode: data.metricMode,
@@ -245,6 +248,7 @@ export default function CycleTimePage({
     mix,
     insights,
     authors,
+    authorTotals,
     longest,
     periodMonths,
     metricMode,
@@ -273,6 +277,7 @@ export default function CycleTimePage({
     return {
       mix: computeBottleneckMix(weekRows, metricMode),
       authors: computeAuthorRows(weekRows, [], metricMode),
+      authorTotals: computeAuthorTotals(weekRows, metricMode),
       longest: computeLongestPrs(weekRows, 10),
       prCount: weekRows.length,
     }
@@ -281,6 +286,7 @@ export default function CycleTimePage({
   const drilldown = weekDrilldown ?? {
     mix,
     authors,
+    authorTotals,
     longest,
     prCount: kpi.prCount,
   }
@@ -398,7 +404,11 @@ export default function CycleTimePage({
         />
       )}
 
-      <ByAuthorTable rows={drilldown.authors} mode={metricMode} />
+      <ByAuthorTable
+        rows={drilldown.authors}
+        totals={drilldown.authorTotals}
+        mode={metricMode}
+      />
       <LongestPrsTable rows={drilldown.longest} />
     </Stack>
   )
