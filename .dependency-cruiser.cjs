@@ -57,6 +57,65 @@ module.exports = {
         dependencyTypesNot: ['type-only', 'type-import'],
       },
     },
+    {
+      name: 'no-circular',
+      severity: 'error',
+      comment:
+        'import の循環を禁止する。循環があると、どちらか一方だけを読んでも ' +
+        '意味が閉じず、変更の影響範囲も読めなくなる。型だけの import ' +
+        '(フォームが同じページの `typeof action` を参照する React Router の定石など) ' +
+        'は実行時に消えるので対象外。動的 import は durably.server.ts と ' +
+        'jobs/* の既知の循環 (後続ジョブの起動) を通すため対象外にしている。',
+      from: {},
+      to: {
+        circular: true,
+        viaOnly: {
+          dependencyTypesNot: ['type-only', 'type-import', 'dynamic-import'],
+        },
+      },
+    },
+    {
+      name: 'no-shared-to-routes',
+      severity: 'error',
+      comment:
+        '共有層 (components / hooks / libs / middleware / services / types) は ' +
+        'routes に依存しない。複数画面で使うものは共有層に置き、routes から使う。' +
+        '型だけの import (useRouteLoaderData<typeof loader> など) は対象外。' +
+        'ローダーと UI を 1 ファイルにまとめた resource route の部品 ' +
+        '(ログアウトメニュー、組織スイッチャー) は例外。',
+      from: { path: '^app/(components|hooks|libs|middleware|services|types)/' },
+      to: {
+        path: '^app/routes/',
+        pathNot: '^app/routes/(_auth/logout|resources/organization)\\.tsx$',
+        dependencyTypesNot: ['type-only', 'type-import'],
+      },
+    },
+    {
+      name: 'no-cross-feature-route-import',
+      severity: 'error',
+      comment:
+        '$orgSlug 直下の機能 (workload, analysis, settings など) は、他の機能の ' +
+        'ディレクトリを import しない。共有するものは $orgSlug/+components か ' +
+        'services / libs に上げる。',
+      from: { path: '^app/routes/[$]orgSlug/([^/+_][^/]*)/' },
+      to: {
+        path: '^app/routes/[$]orgSlug/[^/+_][^/]*/',
+        pathNot: '^app/routes/[$]orgSlug/$1/',
+      },
+    },
+    {
+      name: 'no-cross-page-settings-import',
+      severity: 'error',
+      comment:
+        '設定画面の各ページ (settings/danger, settings/export など) は、他の ' +
+        'ページのディレクトリを import しない。設定画面内で共有するものは ' +
+        'settings/+components か settings/+functions に置く。',
+      from: { path: '^app/routes/[$]orgSlug/settings/([^/+]+)/' },
+      to: {
+        path: '^app/routes/[$]orgSlug/settings/[^/+]+/',
+        pathNot: '^app/routes/[$]orgSlug/settings/$1/',
+      },
+    },
   ],
   options: {
     tsConfig: { fileName: 'tsconfig.json' },
