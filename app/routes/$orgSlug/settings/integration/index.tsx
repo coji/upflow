@@ -19,9 +19,9 @@ import {
 import { getGithubAppSlug } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
 import ContentSection from '../+components/content-section'
-import { IntegrationSettings } from '../_index/+forms/integration-settings'
-import { upsertIntegration } from '../_index/+functions/mutations.server'
-import { INTENTS, integrationActionSchema } from '../_index/+schema'
+import { IntegrationSettings } from './+forms/integration-settings'
+import { upsertIntegration } from './+functions/mutations.server'
+import { INTENTS, integrationActionSchema } from './+schema'
 import type { Route } from './+types/index'
 
 export const handle = {

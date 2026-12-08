@@ -32,7 +32,7 @@ import {
 } from '~/app/components/ui/select'
 import { isOrgOwner, type MemberRole } from '~/app/libs/member-role'
 import type { action } from '../index'
-import { changeRoleSchema } from '../index'
+import { changeRoleSchema } from '../+schema'
 import type { MemberRow } from '../queries.server'
 
 export function MemberRowActions({
