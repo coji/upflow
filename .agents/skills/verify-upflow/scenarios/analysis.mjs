@@ -1,5 +1,6 @@
 // features/analysis.md の journey。Analysis の 4 画面が seed データで描画され、
-// Cycle Time の集計・期間・repository の切り替えが URL と表示に効くことを確かめる。
+// Cycle Time の集計・期間・repository の切り替えと、クリックでの絞り込み・
+// マージ基準とリリース基準の切り替えが URL と表示に効くことを確かめる。
 export default async ({ page, expect, capture }) => {
   await page.goto('/techtalk/workload')
 
@@ -27,7 +28,7 @@ export default async ({ page, expect, capture }) => {
   await page.getByRole('combobox').filter({ hasText: '3 months' }).click()
   await page.getByRole('option', { name: '1 month' }).click()
   await expect(page).toHaveURL(/period=1/)
-  await expect(page.getByText(/^1 month trend of PR cycle time/)).toBeVisible()
+  await expect(page.getByText(/^1 month of PR cycle time/)).toBeVisible()
   await page
     .getByRole('combobox')
     .filter({ hasText: 'All repositories' })
@@ -37,7 +38,76 @@ export default async ({ page, expect, capture }) => {
   await expect(
     page.getByRole('combobox').filter({ hasText: 'techtalk/frontend' }),
   ).toBeVisible()
+  await expect(
+    page.getByRole('button', {
+      name: 'Remove repository filter: techtalk/frontend',
+    }),
+  ).toBeVisible()
   await capture('cycle-time-1-month-frontend')
+
+  // 作成者を押すと全パネルが絞られ、上に chip が出る
+  await page.goto('/techtalk/analysis/cycle-time')
+  await expect(page.getByText(/^3 months of PR cycle time/)).toBeVisible()
+  const authorRow = page.getByRole('row', { name: /^\S+ Alice Chen \d/ })
+  await authorRow.getByRole('button').click()
+  await expect(page).toHaveURL(/author=/)
+  const authorChip = page.getByRole('button', {
+    name: 'Remove author filter: Alice Chen',
+  })
+  await expect(authorChip).toBeVisible()
+  await expect(page.getByText(/^\d+ of \d+ PRs$/)).toBeVisible()
+  await expect(authorRow.getByRole('button')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await capture('cycle-time-author-filter')
+
+  // グラフの週を押すと週でも絞られる。recharts はホバーしてから押さないと週が決まらない
+  const chart = await page.locator('.recharts-wrapper').first().boundingBox()
+  const x = chart.x + chart.width * 0.3
+  const y = chart.y + chart.height * 0.5
+  await page.mouse.move(x - 10, y)
+  await page.mouse.move(x, y, { steps: 5 })
+  await page.mouse.click(x, y)
+  await expect(page).toHaveURL(/week=\d{4}-\d{2}-\d{2}/)
+  const weekChip = page.getByRole('button', {
+    name: /^Remove week merged filter: /,
+  })
+  await expect(weekChip).toBeVisible()
+  await weekChip.click()
+  await expect(page).not.toHaveURL(/week=/)
+
+  // リリース基準に切り替えると By Release の表と Deploy が出る。作成者の絞り込みは残る
+  await page.getByRole('radio', { name: 'Until release' }).click()
+  await expect(page).toHaveURL(/basis=release/)
+  await expect(
+    page.getByText(/^3 months of PR cycle time \(first commit → release\)/),
+  ).toBeVisible()
+  await expect(page.getByText('By Release')).toBeVisible()
+  await expect(authorChip).toBeVisible()
+  await page
+    .getByRole('row', { name: /^\d{4}-\d{2}-\d{2} / })
+    .first()
+    .getByRole('button')
+    .click()
+  await expect(page).toHaveURL(/release=\d{4}-\d{2}-\d{2}/)
+  await expect(
+    page.getByRole('button', { name: /^Remove release filter: / }),
+  ).toBeVisible()
+  await expect(
+    page.getByText('No comparison while a week or release is selected').first(),
+  ).toBeVisible()
+  await capture('cycle-time-release-filtered')
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page).not.toHaveURL(/author=|release=/)
+  await expect(
+    page.getByText(/^Click a week, release date, author, or repository/),
+  ).toBeVisible()
+
+  // 旧 Releases の URL はリリース基準の Cycle Time に転送する
+  await page.goto('/techtalk/analysis/releases?period=1')
+  await expect(page).toHaveURL(/\/analysis\/cycle-time\?.*basis=release/)
+  await expect(page).toHaveURL(/period=1/)
 
   await page.getByRole('link', { name: 'Review Bottleneck' }).click()
   await expect(page).toHaveURL(/\/analysis\/reviews/)

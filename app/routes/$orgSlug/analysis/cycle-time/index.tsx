@@ -1,6 +1,5 @@
-import { XIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useMemo } from 'react'
+import { type ShouldRevalidateFunction, useSearchParams } from 'react-router'
 import {
   PageHeader,
   PageHeaderActions,
@@ -8,7 +7,6 @@ import {
   PageHeaderHeading,
   PageHeaderTitle,
 } from '~/app/components/layout/page-header'
-import { Button } from '~/app/components/ui/button'
 import {
   Select,
   SelectContent,
@@ -22,8 +20,8 @@ import { calcSinceDate } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
-  loadHiddenPrSummary,
   filterCacheKeySuffix,
+  loadHiddenPrSummary,
   loadPrFilterState,
 } from '~/app/libs/pr-title-filter.server'
 import {
@@ -35,9 +33,12 @@ import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu
 import { getOrgCachedData } from '~/app/services/cache.server'
 import { BottleneckMixCard } from './+components/bottleneck-mix-card'
 import { ByAuthorTable } from './+components/by-author-table'
+import { FilterBar, type FilterChip } from './+components/filter-bar'
 import { InsightsCard } from './+components/insights-card'
 import { KpiCards } from './+components/kpi-cards'
-import { MergedPrsTable } from './+components/merged-prs-table'
+import { PrTable } from './+components/pr-table'
+import { ReleaseTable } from './+components/release-table'
+import { BASIS_COPY } from './+components/stage-config'
 import { WeeklyTrendChart } from './+components/weekly-trend-chart'
 import {
   computeAuthorRows,
@@ -45,11 +46,19 @@ import {
   computeBottleneckMix,
   computeInsights,
   computeKpi,
-  computeLongestPrs,
+  computePrRows,
+  computeReleaseDays,
   computeWeeklyTrend,
-  filterRowsByWeek,
   type MetricMode,
 } from './+functions/aggregate'
+import {
+  applyCrossFilter,
+  CROSS_FILTER_KEYS,
+  type CrossFilterKey,
+  isComparableToPrevious,
+  parseBasis,
+  parseCrossFilter,
+} from './+functions/cross-filter'
 import {
   countCycleTimePullRequests,
   getCycleTimeRawData,
@@ -98,6 +107,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ? (metricParam as MetricMode)
     : 'median'
 
+  const basis = parseBasis(url.searchParams.get('basis'))
+
   const repositoryParamRaw = url.searchParams.get('repository')
   const repositoryParam =
     repositoryParamRaw && repositoryParamRaw.length > 0
@@ -119,7 +130,13 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ? repositoryParam
     : null
 
-  const cacheKey = `cycle-time:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
+  const query = {
+    organizationId: organization.id,
+    basis,
+    teamId: teamParam,
+    repositoryId,
+  }
+  const cacheKey = `cycle-time:${basis}:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
   const FIVE_MINUTES = 5 * 60 * 1000
 
   const [[currentRows, previousRows], hiddenPrs] = await Promise.all([
@@ -129,20 +146,12 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
       () =>
         Promise.all([
           getCycleTimeRawData(
-            organization.id,
-            sinceDate,
-            null,
-            teamParam,
-            repositoryId,
+            { ...query, sinceDate, untilDate: null },
             filter.normalizedPatterns,
             filter.prTypes,
           ),
           getCycleTimeRawData(
-            organization.id,
-            prevSinceDate,
-            sinceDate,
-            teamParam,
-            repositoryId,
+            { ...query, sinceDate: prevSinceDate, untilDate: sinceDate },
             filter.normalizedPatterns,
             filter.prTypes,
           ),
@@ -151,10 +160,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ),
     loadHiddenPrSummary(filter, (breakdown) =>
       countCycleTimePullRequests(
-        organization.id,
-        sinceDate,
-        teamParam,
-        repositoryId,
+        { ...query, sinceDate, untilDate: null },
         breakdown,
       ),
     ),
@@ -168,6 +174,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     timezone,
     periodMonths,
     metricMode,
+    basis,
     repositoryId,
     repositories,
     hiddenPrs,
@@ -175,132 +182,187 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   }
 }
 
-export const clientLoader = async ({
-  serverLoader,
-}: Route.ClientLoaderArgs) => {
-  const data = await serverLoader()
-
-  const weekly = computeWeeklyTrend(
-    data.currentRows,
-    data.sinceDate,
-    data.untilDate,
-    data.timezone,
-    data.metricMode,
-  )
-
-  const kpi = computeKpi(data.currentRows, data.previousRows, data.metricMode)
-  const mix = computeBottleneckMix(data.currentRows, data.metricMode)
-  const prevMix = computeBottleneckMix(data.previousRows, data.metricMode)
-  const insights = computeInsights({
-    current: data.currentRows,
-    previous: data.previousRows,
-    mix,
-    prevMix,
-    mode: data.metricMode,
-  })
-  const authors = computeAuthorRows(
-    data.currentRows,
-    data.previousRows,
-    data.metricMode,
-  )
-  const authorTotals = computeAuthorTotals(data.currentRows, data.metricMode)
-  const longest = computeLongestPrs(data.currentRows)
-
-  return {
-    currentRows: data.currentRows,
-    timezone: data.timezone,
-    kpi,
-    weekly,
-    mix,
-    insights,
-    authors,
-    authorTotals,
-    longest,
-    periodMonths: data.periodMonths,
-    metricMode: data.metricMode,
-    repositoryId: data.repositoryId,
-    repositories: data.repositories,
-    hiddenPrs: data.hiddenPrs,
-    isAdmin: data.isAdmin,
+/**
+ * 週・作成者・リリース日の絞り込みは読み込んだ行をブラウザで絞るだけなので、
+ * それだけが変わったときはサーバーに取りに行かない。
+ */
+export const shouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  formMethod,
+  defaultShouldRevalidate,
+}) => {
+  if (formMethod && formMethod !== 'GET') return defaultShouldRevalidate
+  if (currentUrl.pathname !== nextUrl.pathname) return defaultShouldRevalidate
+  const withoutCrossFilter = (url: URL) => {
+    const params = new URLSearchParams(url.search)
+    for (const key of CROSS_FILTER_KEYS) params.delete(key)
+    params.sort()
+    return params.toString()
   }
+  if (withoutCrossFilter(currentUrl) === withoutCrossFilter(nextUrl)) {
+    return false
+  }
+  return defaultShouldRevalidate
 }
-clientLoader.hydrate = true as const
 
-export function HydrateFallback() {
-  return (
-    <Stack>
-      <PageHeader>
-        <PageHeaderHeading>
-          <PageHeaderTitle>Cycle Time</PageHeaderTitle>
-          <PageHeaderDescription>Loading…</PageHeaderDescription>
-        </PageHeaderHeading>
-      </PageHeader>
-    </Stack>
-  )
+function formatDay(date: string): string {
+  return dayjs(date).format('MMM D')
 }
 
 export default function CycleTimePage({
   loaderData: {
     currentRows,
+    previousRows,
+    sinceDate,
+    untilDate,
     timezone,
-    kpi,
-    weekly,
-    mix,
-    insights,
-    authors,
-    authorTotals,
-    longest,
     periodMonths,
     metricMode,
+    basis,
     repositoryId,
     repositories,
     hiddenPrs,
     isAdmin,
   },
 }: Route.ComponentProps) {
-  const [, setSearchParams] = useSearchParams()
-  const [selectedWeek, setSelectedWeek] = useState<string | null>(null)
-  const [selectedAuthor, setSelectedAuthor] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const filter = useMemo(
+    () => parseCrossFilter(searchParams, basis),
+    [searchParams, basis],
+  )
+  const copy = BASIS_COPY[basis]
 
   const periodLabel = PERIOD_LABEL[periodMonths] ?? `${periodMonths} months`
 
-  const selectedWeekValid =
-    selectedWeek !== null && weekly.some((w) => w.weekStart === selectedWeek)
-  const effectiveSelectedWeek = selectedWeekValid ? selectedWeek : null
+  const setParams = (updates: Record<string, string | null>) => {
+    setSearchParams(
+      (prev) => {
+        for (const [key, value] of Object.entries(updates)) {
+          if (value === null) prev.delete(key)
+          else prev.set(key, value)
+        }
+        return prev
+      },
+      { preventScrollReset: true },
+    )
+  }
+  const setFilter = (key: CrossFilterKey, value: string | null) =>
+    setParams({ [key]: value })
 
-  const weekDrilldown = useMemo(() => {
-    if (effectiveSelectedWeek === null) return null
-    const weekRows = filterRowsByWeek(
+  const view = useMemo(() => {
+    // 各パネルは自分の軸以外の絞り込みで集計し、自分の軸は選択の強調で示す
+    const filtered = applyCrossFilter(currentRows, filter, timezone, basis)
+    const comparable = isComparableToPrevious(filter)
+    const prevFiltered = comparable
+      ? applyCrossFilter(previousRows, filter, timezone, basis)
+      : null
+    const mix = computeBottleneckMix(filtered, metricMode, basis)
+    const prevMix =
+      prevFiltered === null
+        ? null
+        : computeBottleneckMix(prevFiltered, metricMode, basis)
+    const exceptAuthor = applyCrossFilter(
       currentRows,
-      effectiveSelectedWeek,
+      filter,
       timezone,
+      basis,
+      'author',
+    )
+    const exceptRelease = applyCrossFilter(
+      currentRows,
+      filter,
+      timezone,
+      basis,
+      'release',
     )
     return {
-      mix: computeBottleneckMix(weekRows, metricMode),
-      authors: computeAuthorRows(weekRows, [], metricMode),
-      authorTotals: computeAuthorTotals(weekRows, metricMode),
-      longest: computeLongestPrs(weekRows),
-      prCount: weekRows.length,
+      filtered,
+      comparable,
+      kpi: computeKpi(filtered, prevFiltered, metricMode, basis),
+      weekly: computeWeeklyTrend(
+        applyCrossFilter(currentRows, filter, timezone, basis, 'week'),
+        sinceDate,
+        untilDate,
+        timezone,
+        metricMode,
+        basis,
+      ),
+      mix,
+      insights: computeInsights({
+        current: filtered,
+        previous: prevFiltered,
+        mix,
+        prevMix,
+        mode: metricMode,
+        basis,
+      }),
+      authors: computeAuthorRows(
+        exceptAuthor,
+        comparable ? previousRows : null,
+        metricMode,
+        basis,
+      ),
+      authorTotals: computeAuthorTotals(exceptAuthor, metricMode, basis),
+      releaseDays:
+        basis === 'release'
+          ? computeReleaseDays(exceptRelease, timezone, metricMode)
+          : [],
+      releaseTotals: computeAuthorTotals(exceptRelease, metricMode, basis),
+      prs: computePrRows(filtered, basis),
     }
-  }, [effectiveSelectedWeek, currentRows, timezone, metricMode])
+  }, [
+    currentRows,
+    previousRows,
+    sinceDate,
+    untilDate,
+    timezone,
+    metricMode,
+    basis,
+    filter,
+  ])
 
-  const drilldown = weekDrilldown ?? {
-    mix,
-    authors,
-    authorTotals,
-    longest,
-    prCount: kpi.prCount,
+  const authorName = (login: string) => {
+    const key = login.toLowerCase()
+    const row = currentRows.find((r) => r.author.toLowerCase() === key)
+    return row?.authorDisplayName?.trim() || row?.author || login
   }
+  const repository = repositories.find((r) => r.id === repositoryId)
 
-  // 週を切り替えてその作成者がいなくなったら絞り込みを外す
-  const authorFilter =
-    selectedAuthor === null
-      ? null
-      : (drilldown.authors.find((a) => a.author === selectedAuthor) ?? null)
-
-  const selectedWeekPoint = effectiveSelectedWeek
-    ? weekly.find((w) => w.weekStart === effectiveSelectedWeek)
-    : null
+  const chips: FilterChip[] = []
+  if (filter.week !== null) {
+    const week = filter.week
+    chips.push({
+      key: 'week',
+      kind: `Week ${copy.eventPast.toLowerCase()}`,
+      value: `${formatDay(week)} – ${formatDay(dayjs(week).add(6, 'day').format('YYYY-MM-DD'))}`,
+      onRemove: () => setFilter('week', null),
+    })
+  }
+  if (filter.release !== null) {
+    chips.push({
+      key: 'release',
+      kind: 'Release',
+      value: formatDay(filter.release),
+      onRemove: () => setFilter('release', null),
+    })
+  }
+  if (filter.author !== null) {
+    chips.push({
+      key: 'author',
+      kind: 'Author',
+      value: authorName(filter.author),
+      onRemove: () => setFilter('author', null),
+    })
+  }
+  if (repository) {
+    chips.push({
+      key: 'repository',
+      kind: 'Repository',
+      value: `${repository.owner}/${repository.repo}`,
+      onRemove: () => setParams({ repository: null }),
+    })
+  }
 
   return (
     <Stack gap="6">
@@ -308,24 +370,16 @@ export default function CycleTimePage({
         <PageHeaderHeading>
           <PageHeaderTitle>Cycle Time</PageHeaderTitle>
           <PageHeaderDescription>
-            {periodLabel} trend of PR cycle time (first commit → merge) and
-            bottlenecks. Deploy lag is tracked separately.
+            {periodLabel} of PR cycle time ({copy.span}) and where it goes.
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions className="flex flex-wrap">
           <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
           <Select
             value={repositoryId ?? 'all'}
-            onValueChange={(value) => {
-              setSearchParams((prev) => {
-                if (value === 'all') {
-                  prev.delete('repository')
-                } else {
-                  prev.set('repository', value)
-                }
-                return prev
-              })
-            }}
+            onValueChange={(value) =>
+              setParams({ repository: value === 'all' ? null : value })
+            }
           >
             <SelectTrigger className="w-[200px]">
               <SelectValue placeholder="All repositories" />
@@ -341,16 +395,9 @@ export default function CycleTimePage({
           </Select>
           <Select
             value={String(periodMonths)}
-            onValueChange={(value) => {
-              setSearchParams((prev) => {
-                if (value === '3') {
-                  prev.delete('period')
-                } else {
-                  prev.set('period', value)
-                }
-                return prev
-              })
-            }}
+            onValueChange={(value) =>
+              setParams({ period: value === '3' ? null : value })
+            }
           >
             <SelectTrigger className="w-[130px]">
               <SelectValue />
@@ -367,17 +414,28 @@ export default function CycleTimePage({
             type="single"
             variant="outline"
             size="sm"
+            aria-label="Measure cycle time until"
+            value={basis}
+            onValueChange={(value) => {
+              if (!value) return
+              setParams({
+                basis: value === 'merge' ? null : value,
+                release: null,
+              })
+            }}
+          >
+            <ToggleGroupItem value="merge">Until merge</ToggleGroupItem>
+            <ToggleGroupItem value="release">Until release</ToggleGroupItem>
+          </ToggleGroup>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-label="Aggregate by"
             value={metricMode}
             onValueChange={(value) => {
               if (!value) return
-              setSearchParams((prev) => {
-                if (value === 'median') {
-                  prev.delete('metric')
-                } else {
-                  prev.set('metric', value)
-                }
-                return prev
-              })
+              setParams({ metric: value === 'median' ? null : value })
             }}
           >
             <ToggleGroupItem value="median">Median</ToggleGroupItem>
@@ -386,78 +444,78 @@ export default function CycleTimePage({
         </PageHeaderActions>
       </PageHeader>
 
-      <KpiCards kpi={kpi} mode={metricMode} periodLabel={periodLabel} />
+      <FilterBar
+        chips={chips}
+        shownCount={view.filtered.length}
+        totalCount={currentRows.length}
+        hint={
+          basis === 'release'
+            ? 'Click a week, release date, author, or repository to filter every panel.'
+            : 'Click a week, author, or repository to filter every panel.'
+        }
+        onClearAll={() =>
+          setParams({
+            week: null,
+            author: null,
+            release: null,
+            repository: null,
+          })
+        }
+      />
+
+      <KpiCards
+        kpi={view.kpi}
+        mode={metricMode}
+        comparisonLabel={view.comparable ? `previous ${periodLabel}` : null}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <WeeklyTrendChart
-            weeks={weekly}
+            weeks={view.weekly}
             mode={metricMode}
-            selectedWeek={effectiveSelectedWeek}
-            onSelectWeek={setSelectedWeek}
+            basis={basis}
+            selectedWeek={filter.week}
+            onSelectWeek={(week) => setFilter('week', week)}
           />
         </div>
         <div className="space-y-4">
-          <BottleneckMixCard mix={drilldown.mix} mode={metricMode} />
-          <InsightsCard insights={insights} />
+          <BottleneckMixCard mix={view.mix} mode={metricMode} />
+          <InsightsCard insights={view.insights} />
         </div>
       </div>
 
-      {selectedWeekPoint && (
-        <DrilldownBanner
-          weekLabel={selectedWeekPoint.weekLabel}
-          prCount={drilldown.prCount}
-          onClear={() => setSelectedWeek(null)}
+      {basis === 'release' && (
+        <ReleaseTable
+          days={view.releaseDays}
+          totals={view.releaseTotals}
+          mode={metricMode}
+          selectedDate={filter.release}
+          onSelectDate={(date) => setFilter('release', date)}
         />
       )}
 
       <ByAuthorTable
-        rows={drilldown.authors}
-        totals={drilldown.authorTotals}
+        rows={view.authors}
+        totals={view.authorTotals}
         mode={metricMode}
-        selectedAuthor={authorFilter?.author ?? null}
-        onSelectAuthor={setSelectedAuthor}
-      />
-      <MergedPrsTable
-        key={`${effectiveSelectedWeek ?? 'all'}:${authorFilter?.author ?? 'all'}`}
-        rows={
-          authorFilter
-            ? drilldown.longest.filter(
-                (r) =>
-                  r.author.toLowerCase() === authorFilter.author.toLowerCase(),
-              )
-            : drilldown.longest
+        basis={basis}
+        selectedAuthor={
+          view.authors.find(
+            (a) => a.author.toLowerCase() === filter.author?.toLowerCase(),
+          )?.author ?? null
         }
-        authorFilterLabel={authorFilter?.displayName ?? null}
-        onClearAuthorFilter={() => setSelectedAuthor(null)}
+        onSelectAuthor={(author) => setFilter('author', author)}
+      />
+      <PrTable
+        key={`${basis}:${repositoryId ?? ''}:${filter.week ?? ''}:${filter.author ?? ''}:${filter.release ?? ''}`}
+        rows={view.prs}
+        basis={basis}
+        selectedAuthor={filter.author}
+        selectedRepositoryId={repositoryId}
+        onSelectAuthor={(author) => setFilter('author', author)}
+        onSelectRepository={(id) => setParams({ repository: id })}
       />
     </Stack>
-  )
-}
-
-function DrilldownBanner({
-  weekLabel,
-  prCount,
-  onClear,
-}: {
-  weekLabel: string
-  prCount: number
-  onClear: () => void
-}) {
-  return (
-    <div className="bg-muted/50 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
-      <span>
-        Drilled down to week of <span className="font-medium">{weekLabel}</span>{' '}
-        ·{' '}
-        <span className="tabular-nums">
-          {prCount} PR{prCount === 1 ? '' : 's'}
-        </span>
-        . Bottleneck Mix and tables below reflect this week only.
-      </span>
-      <Button variant="ghost" size="sm" onClick={onClear} className="h-7">
-        <XIcon className="size-4" />
-        Clear
-      </Button>
-    </div>
   )
 }

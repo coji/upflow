@@ -21,7 +21,7 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
       <CardHeader>
         <CardTitle>Bottleneck Mix</CardTitle>
         <CardDescription>
-          Stage share by {mode} time across merged PRs in this period.
+          Stage share by {mode} time across the PRs shown.
         </CardDescription>
       </CardHeader>
       <CardContent>

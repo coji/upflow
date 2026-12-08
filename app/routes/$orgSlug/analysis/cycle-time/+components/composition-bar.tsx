@@ -1,4 +1,4 @@
-import { STAGES, type StageRatio } from '../+functions/aggregate'
+import type { CycleStage, PrRow, StageRatio } from '../+functions/aggregate'
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 
 interface CompositionBarProps {
@@ -32,26 +32,24 @@ export function CompositionBar({ composition }: CompositionBarProps) {
   )
 }
 
-interface StageTimes {
-  codingTime: number | null
-  pickupTime: number | null
-  reviewTime: number | null
-}
-
 const STAGE_TIME_KEY = {
   coding: 'codingTime',
   pickup: 'pickupTime',
   review: 'reviewTime',
-} as const satisfies Record<StageRatio['stage'], keyof StageTimes>
+  deploy: 'deployTime',
+} as const satisfies Record<CycleStage, keyof PrRow>
 
 /**
  * Compute per-PR stage composition ratios from a row's raw stage times.
  * Null stages count as zero; when all stages are null/zero, every ratio is 0.
  */
-export function compositionFromStageTimes(times: StageTimes): StageRatio[] {
-  const values = STAGES.map((stage) => times[STAGE_TIME_KEY[stage]] ?? 0)
+export function compositionFromStageTimes(
+  row: Pick<PrRow, (typeof STAGE_TIME_KEY)[CycleStage]>,
+  stages: readonly CycleStage[],
+): StageRatio[] {
+  const values = stages.map((stage) => row[STAGE_TIME_KEY[stage]] ?? 0)
   const sum = values.reduce((s, v) => s + v, 0)
-  return STAGES.map((stage, i) => ({
+  return stages.map((stage, i) => ({
     stage,
     ratio: sum > 0 ? values[i] / sum : 0,
   }))

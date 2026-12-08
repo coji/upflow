@@ -24,20 +24,27 @@ import {
 import { heatBackground } from '~/app/libs/heat-background'
 import { cn } from '~/app/libs/utils'
 import {
-  STAGES,
+  BASIS_STAGES,
   type AuthorRow,
-  type AuthorTotals,
+  type Basis,
   type CycleStage,
   type CycleTimeDelta,
   type MetricMode,
+  type StageSummary,
 } from '../+functions/aggregate'
 import { CompositionBar } from './composition-bar'
-import { STAGE_COLOR_VAR, STAGE_LABEL, formatSignedPct } from './stage-config'
+import {
+  BASIS_COPY,
+  STAGE_COLOR_VAR,
+  STAGE_LABEL,
+  formatSignedPct,
+} from './stage-config'
 
 interface ByAuthorTableProps {
   rows: AuthorRow[]
-  totals: AuthorTotals
+  totals: StageSummary
   mode: MetricMode
+  basis: Basis
   /** 選択中の作成者の login。null なら未選択 */
   selectedAuthor: string | null
   onSelectAuthor: (author: string | null) => void
@@ -47,12 +54,14 @@ export function ByAuthorTable({
   rows,
   totals,
   mode,
+  basis,
   selectedAuthor,
   onSelectAuthor,
 }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const stages = BASIS_STAGES[basis]
   const stageMax = Object.fromEntries(
-    STAGES.map((stage) => [
+    stages.map((stage) => [
       stage,
       Math.max(0, ...rows.map((r) => r.stages[stage] ?? 0)),
     ]),
@@ -64,13 +73,13 @@ export function ByAuthorTable({
         <CardDescription>
           Cycle time per author so you can spot who and which stage to follow up
           with. Sorted by PR count. Darker cells mark the slower authors in each
-          stage. Click an author to list their PRs below.
+          stage. Click an author to filter every panel.
         </CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No merged pull requests in this period.
+            {BASIS_COPY[basis].none}
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -80,7 +89,7 @@ export function ByAuthorTable({
                   <TableHead>Author</TableHead>
                   <TableHead className="text-right">PRs</TableHead>
                   <TableHead className="min-w-[160px]">Composition</TableHead>
-                  {STAGES.map((stage) => (
+                  {stages.map((stage) => (
                     <TableHead key={stage} className="text-right">
                       {STAGE_LABEL[stage]}
                     </TableHead>
@@ -120,7 +129,7 @@ export function ByAuthorTable({
                       <TableCell>
                         <CompositionBar composition={row.composition} />
                       </TableCell>
-                      {STAGES.map((stage) => (
+                      {stages.map((stage) => (
                         <TableCell
                           key={stage}
                           className="text-right tabular-nums"
@@ -158,7 +167,7 @@ export function ByAuthorTable({
                     {totals.prCount}
                   </TableCell>
                   <TableCell />
-                  {STAGES.map((stage) => (
+                  {stages.map((stage) => (
                     <TableCell key={stage} className="text-right tabular-nums">
                       {formatDuration(totals.stages[stage])}
                     </TableCell>

@@ -5,13 +5,19 @@ import { average, median, percentile } from '~/app/libs/stats'
 
 export type MetricMode = 'median' | 'average'
 
-export type CycleStage = 'coding' | 'pickup' | 'review'
+export type CycleStage = 'coding' | 'pickup' | 'review' | 'deploy'
 
-export const STAGES: readonly CycleStage[] = [
-  'coding',
-  'pickup',
-  'review',
-] as const
+/**
+ * どこまでをサイクルタイムとして測るか。
+ * - merge: first commit → merge。PR は merge 日で期間・週に振り分ける
+ * - release: first commit → release。PR は release 日で振り分ける
+ */
+export type Basis = 'merge' | 'release'
+
+export const BASIS_STAGES: Record<Basis, readonly CycleStage[]> = {
+  merge: ['coding', 'pickup', 'review'],
+  release: ['coding', 'pickup', 'review', 'deploy'],
+}
 
 export interface CycleTimeRawRow {
   repositoryId: string
@@ -24,21 +30,58 @@ export interface CycleTimeRawRow {
   state: 'open' | 'closed' | 'merged'
   pullRequestCreatedAt: string
   mergedAt: string | null
+  releasedAt: string | null
   codingTime: number | null
   pickupTime: number | null
   reviewTime: number | null
+  deployTime: number | null
+  /** crawl が保存した first commit → release の日数 */
+  totalTime: number | null
+}
+
+const STAGE_KEY: Record<
+  CycleStage,
+  'codingTime' | 'pickupTime' | 'reviewTime' | 'deployTime'
+> = {
+  coding: 'codingTime',
+  pickup: 'pickupTime',
+  review: 'reviewTime',
+  deploy: 'deployTime',
+}
+
+/** 基準となる日時 (merge 基準なら mergedAt、release 基準なら releasedAt) */
+export function eventAtOf(row: CycleTimeRawRow, basis: Basis): string | null {
+  return basis === 'merge' ? row.mergedAt : row.releasedAt
+}
+
+/** 組織のタイムゾーンでの基準日 (YYYY-MM-DD) */
+export function eventDateOf(
+  row: CycleTimeRawRow,
+  timezone: string,
+  basis: Basis,
+): string | null {
+  const at = eventAtOf(row, basis)
+  return at === null ? null : dayjs.utc(at).tz(timezone).format('YYYY-MM-DD')
+}
+
+/** 基準日が属する週の月曜日 (YYYY-MM-DD) */
+export function eventWeekOf(
+  row: CycleTimeRawRow,
+  timezone: string,
+  basis: Basis,
+): string | null {
+  const at = eventAtOf(row, basis)
+  if (at === null) return null
+  return startOfWeekMonday(dayjs.utc(at).tz(timezone)).format('YYYY-MM-DD')
 }
 
 export function filterRowsByWeek(
   rows: CycleTimeRawRow[],
   weekStart: string,
   timezone: string,
+  basis: Basis = 'merge',
 ): CycleTimeRawRow[] {
-  return rows.filter((row) => {
-    if (row.mergedAt === null) return false
-    const wk = startOfWeekMonday(dayjs.utc(row.mergedAt).tz(timezone))
-    return wk.format('YYYY-MM-DD') === weekStart
-  })
+  return rows.filter((row) => eventWeekOf(row, timezone, basis) === weekStart)
 }
 
 function aggregateValue(values: number[], mode: MetricMode): number | null {
@@ -47,25 +90,21 @@ function aggregateValue(values: number[], mode: MetricMode): number | null {
 
 type StageValues = Record<CycleStage, number[]>
 
-const STAGE_KEY: Record<
-  CycleStage,
-  'codingTime' | 'pickupTime' | 'reviewTime'
-> = {
-  coding: 'codingTime',
-  pickup: 'pickupTime',
-  review: 'reviewTime',
-}
-
-function partitionStageValues(rows: CycleTimeRawRow[]): StageValues {
-  const out: StageValues = { coding: [], pickup: [], review: [] }
+function partitionStageValues(
+  rows: CycleTimeRawRow[],
+  basis: Basis,
+): StageValues {
+  const out: StageValues = { coding: [], pickup: [], review: [], deploy: [] }
   for (const r of rows) {
-    if (r.codingTime !== null) out.coding.push(r.codingTime)
-    if (r.pickupTime !== null) out.pickup.push(r.pickupTime)
-    if (r.reviewTime !== null) out.review.push(r.reviewTime)
+    for (const stage of BASIS_STAGES[basis]) {
+      const v = r[STAGE_KEY[stage]]
+      if (v !== null) out[stage].push(v)
+    }
   }
   return out
 }
 
+/** 基準に含まれない段階は常に null */
 function aggregateStages(
   buckets: StageValues,
   mode: MetricMode,
@@ -74,10 +113,16 @@ function aggregateStages(
     coding: aggregateValue(buckets.coding, mode),
     pickup: aggregateValue(buckets.pickup, mode),
     review: aggregateValue(buckets.review, mode),
+    deploy: aggregateValue(buckets.deploy, mode),
   }
 }
 
-function rowMergeTotal(row: CycleTimeRawRow): number | null {
+/**
+ * PR 1 件の total。merge 基準は coding + pickup + review (null は 0 扱い、
+ * すべて null なら null)。release 基準は crawl が保存した totalTime。
+ */
+export function rowTotal(row: CycleTimeRawRow, basis: Basis): number | null {
+  if (basis === 'release') return row.totalTime
   if (
     row.codingTime === null &&
     row.pickupTime === null &&
@@ -88,19 +133,22 @@ function rowMergeTotal(row: CycleTimeRawRow): number | null {
   return (row.codingTime ?? 0) + (row.pickupTime ?? 0) + (row.reviewTime ?? 0)
 }
 
-function nonNullMergeTotals(rows: CycleTimeRawRow[]): number[] {
+function nonNullTotals(rows: CycleTimeRawRow[], basis: Basis): number[] {
   const out: number[] = []
   for (const r of rows) {
-    const t = rowMergeTotal(r)
+    const t = rowTotal(r, basis)
     if (t !== null) out.push(t)
   }
   return out
 }
 
-function bottleneckStage(row: CycleTimeRawRow): CycleStage | null {
+function bottleneckStage(
+  row: CycleTimeRawRow,
+  basis: Basis,
+): CycleStage | null {
   let best: CycleStage | null = null
   let bestVal = -Infinity
-  for (const s of STAGES) {
+  for (const s of BASIS_STAGES[basis]) {
     const v = row[STAGE_KEY[s]]
     if (v === null) continue
     if (v > bestVal) {
@@ -121,45 +169,67 @@ export interface CycleTimeDelta {
 export interface CycleTimeKpi {
   total: number | null
   prCount: number
-  review: number | null
-  prevTotal: number | null
-  prevPrCount: number
-  prevReview: number | null
+  /** KPI に出す段階 (merge 基準は review、release 基準は deploy) */
+  focusStage: CycleStage
+  focus: number | null
   totalDelta: CycleTimeDelta
   prCountDelta: CycleTimeDelta
-  reviewDelta: CycleTimeDelta
+  focusDelta: CycleTimeDelta
 }
+
+const NO_DELTA: CycleTimeDelta = { diff: null, pct: null }
 
 function makeDelta(
   current: number | null,
   prev: number | null,
 ): CycleTimeDelta {
-  if (current === null || prev === null) return { diff: null, pct: null }
+  if (current === null || prev === null) return NO_DELTA
   const diff = current - prev
   const pct = prev === 0 ? null : current / prev - 1
   return { diff, pct }
 }
 
+export const KPI_FOCUS_STAGE: Record<Basis, CycleStage> = {
+  merge: 'review',
+  release: 'deploy',
+}
+
+/**
+ * KPI。`prevRows` が null のとき (週やリリース日で絞り込んでいて前期間と
+ * 比べられないとき) は差分をすべて null にする。
+ */
 export function computeKpi(
   rows: CycleTimeRawRow[],
-  prevRows: CycleTimeRawRow[],
+  prevRows: CycleTimeRawRow[] | null,
   mode: MetricMode,
+  basis: Basis = 'merge',
 ): CycleTimeKpi {
-  const cur = aggregateStages(partitionStageValues(rows), mode)
-  const prev = aggregateStages(partitionStageValues(prevRows), mode)
-  const total = aggregateValue(nonNullMergeTotals(rows), mode)
-  const prevTotal = aggregateValue(nonNullMergeTotals(prevRows), mode)
+  const focusStage = KPI_FOCUS_STAGE[basis]
+  const cur = aggregateStages(partitionStageValues(rows, basis), mode)
+  const total = aggregateValue(nonNullTotals(rows, basis), mode)
 
+  if (prevRows === null) {
+    return {
+      total,
+      prCount: rows.length,
+      focusStage,
+      focus: cur[focusStage],
+      totalDelta: NO_DELTA,
+      prCountDelta: NO_DELTA,
+      focusDelta: NO_DELTA,
+    }
+  }
+
+  const prev = aggregateStages(partitionStageValues(prevRows, basis), mode)
+  const prevTotal = aggregateValue(nonNullTotals(prevRows, basis), mode)
   return {
     total,
     prCount: rows.length,
-    review: cur.review,
-    prevTotal,
-    prevPrCount: prevRows.length,
-    prevReview: prev.review,
+    focusStage,
+    focus: cur[focusStage],
     totalDelta: makeDelta(total, prevTotal),
     prCountDelta: makeDelta(rows.length, prevRows.length),
-    reviewDelta: makeDelta(cur.review, prev.review),
+    focusDelta: makeDelta(cur[focusStage], prev[focusStage]),
   }
 }
 
@@ -170,6 +240,7 @@ export interface WeeklyTrendPoint {
   coding: number | null
   pickup: number | null
   review: number | null
+  deploy: number | null
 }
 
 export function computeWeeklyTrend(
@@ -178,6 +249,7 @@ export function computeWeeklyTrend(
   untilDate: string,
   timezone: string,
   mode: MetricMode,
+  basis: Basis = 'merge',
 ): WeeklyTrendPoint[] {
   const since = dayjs.utc(sinceDate).tz(timezone)
   const until = dayjs.utc(untilDate).tz(timezone)
@@ -197,16 +269,14 @@ export function computeWeeklyTrend(
   }
 
   for (const row of rows) {
-    if (row.mergedAt === null) continue
-    const wk = startOfWeekMonday(dayjs.utc(row.mergedAt).tz(timezone))
-    const key = wk.format('YYYY-MM-DD')
-    const bucket = buckets.get(key)
-    if (bucket) bucket.push(row)
+    const key = eventWeekOf(row, timezone, basis)
+    if (key === null) continue
+    buckets.get(key)?.push(row)
   }
 
   return weekKeys.map((key) => {
     const bucket = buckets.get(key) ?? []
-    const stages = aggregateStages(partitionStageValues(bucket), mode)
+    const stages = aggregateStages(partitionStageValues(bucket, basis), mode)
     return {
       weekStart: key,
       weekLabel: dayjs(key).format('MMM D'),
@@ -230,9 +300,10 @@ export interface BottleneckMix {
 export function computeBottleneckMix(
   rows: CycleTimeRawRow[],
   mode: MetricMode,
+  basis: Basis = 'merge',
 ): BottleneckMix {
-  const stages = aggregateStages(partitionStageValues(rows), mode)
-  const values = STAGES.map((stage) => ({
+  const stages = aggregateStages(partitionStageValues(rows, basis), mode)
+  const values = BASIS_STAGES[basis].map((stage) => ({
     stage,
     value: stages[stage] ?? 0,
   }))
@@ -254,6 +325,7 @@ const STAGE_LABEL_NICE: Record<CycleStage, string> = {
   coding: 'Coding',
   pickup: 'Pickup',
   review: 'Review',
+  deploy: 'Deploy',
 }
 
 function formatPct(p: number): string {
@@ -271,23 +343,40 @@ function directionVsPrev(
   return 'steady'
 }
 
+/**
+ * 自動で出す気づき。`previous` が null のとき (前期間と比べられないとき) は
+ * 最大の段階だけを述べる。
+ */
 export function computeInsights(args: {
   current: CycleTimeRawRow[]
-  previous: CycleTimeRawRow[]
+  previous: CycleTimeRawRow[] | null
   mix: BottleneckMix
-  prevMix: BottleneckMix
+  prevMix: BottleneckMix | null
   mode: MetricMode
+  basis?: Basis
 }): string[] {
-  const { current, previous, mix, prevMix, mode } = args
+  const { current, previous, mix, prevMix, mode, basis = 'merge' } = args
   const insights: string[] = []
 
   if (current.length === 0) return insights
 
-  const curStages = aggregateStages(partitionStageValues(current), mode)
-  const prevStages = aggregateStages(partitionStageValues(previous), mode)
-
   const ranked = [...mix.slices].sort((a, b) => b.ratio - a.ratio)
   const dominant = ranked[0]
+
+  if (previous === null || prevMix === null) {
+    if (dominant && dominant.ratio > 0) {
+      insights.push(
+        `${STAGE_LABEL_NICE[dominant.stage]} accounts for ${(dominant.ratio * 100).toFixed(0)}% of cycle time in this selection.`,
+      )
+    }
+    return insights
+  }
+
+  const curStages = aggregateStages(partitionStageValues(current, basis), mode)
+  const prevStages = aggregateStages(
+    partitionStageValues(previous, basis),
+    mode,
+  )
 
   if (dominant && dominant.ratio >= DOMINANT_THRESHOLD) {
     const stageLabel = STAGE_LABEL_NICE[dominant.stage]
@@ -317,7 +406,7 @@ export function computeInsights(args: {
     }
   }
 
-  for (const stage of STAGES) {
+  for (const stage of BASIS_STAGES[basis]) {
     if (dominant && stage === dominant.stage) continue
     const cur = curStages[stage]
     const prv = prevStages[stage]
@@ -365,32 +454,34 @@ function authorDisplay(row: CycleTimeRawRow): string {
   return row.authorDisplayName?.trim() || row.author
 }
 
-export function computeAuthorRows(
+function groupByAuthor(
   rows: CycleTimeRawRow[],
-  prevRows: CycleTimeRawRow[],
-  mode: MetricMode,
-): AuthorRow[] {
-  const groupCurrent = new Map<string, CycleTimeRawRow[]>()
+): Map<string, CycleTimeRawRow[]> {
+  const groups = new Map<string, CycleTimeRawRow[]>()
   for (const r of rows) {
     const key = r.author.toLowerCase()
-    const list = groupCurrent.get(key)
+    const list = groups.get(key)
     if (list) list.push(r)
-    else groupCurrent.set(key, [r])
+    else groups.set(key, [r])
   }
+  return groups
+}
 
-  const groupPrev = new Map<string, CycleTimeRawRow[]>()
-  for (const r of prevRows) {
-    const key = r.author.toLowerCase()
-    const list = groupPrev.get(key)
-    if (list) list.push(r)
-    else groupPrev.set(key, [r])
-  }
+/** `prevRows` が null なら前期間との差分 (changeVsPrev) を出さない */
+export function computeAuthorRows(
+  rows: CycleTimeRawRow[],
+  prevRows: CycleTimeRawRow[] | null,
+  mode: MetricMode,
+  basis: Basis = 'merge',
+): AuthorRow[] {
+  const groupCurrent = groupByAuthor(rows)
+  const groupPrev = prevRows === null ? null : groupByAuthor(prevRows)
 
   const out: AuthorRow[] = []
   for (const [authorKey, authorRows] of groupCurrent) {
-    const buckets = partitionStageValues(authorRows)
+    const buckets = partitionStageValues(authorRows, basis)
     const stages = aggregateStages(buckets, mode)
-    const stageValues = STAGES.map((stage) => ({
+    const stageValues = BASIS_STAGES[basis].map((stage) => ({
       stage,
       value: stages[stage] ?? 0,
     }))
@@ -410,11 +501,19 @@ export function computeAuthorRows(
       }
     }
 
-    const total = aggregateValue(nonNullMergeTotals(authorRows), mode)
+    const total = aggregateValue(nonNullTotals(authorRows, basis), mode)
     const reviewP75 = percentile(buckets.review, 0.75)
 
-    const prevList = groupPrev.get(authorKey) ?? []
-    const prevTotal = aggregateValue(nonNullMergeTotals(prevList), mode)
+    const changeVsPrev =
+      groupPrev === null
+        ? NO_DELTA
+        : makeDelta(
+            total,
+            aggregateValue(
+              nonNullTotals(groupPrev.get(authorKey) ?? [], basis),
+              mode,
+            ),
+          )
 
     out.push({
       author: authorRows[0].author,
@@ -425,7 +524,7 @@ export function computeAuthorRows(
       total,
       mainDriver,
       reviewP75,
-      changeVsPrev: makeDelta(total, prevTotal),
+      changeVsPrev,
     })
   }
 
@@ -437,28 +536,56 @@ export function computeAuthorRows(
   return out
 }
 
-export interface AuthorTotals {
+export interface StageSummary {
   prCount: number
   stages: Record<CycleStage, number | null>
   total: number | null
 }
 
 /**
- * 作成者別の表の総計行。作成者ごとの値を平均し直すのではなく、
+ * 表の総計行など、PR の集合全体の代表値。グループごとの値を平均し直すのではなく、
  * 対象の PR 全体から区間ごとの代表値を出す。
  */
 export function computeAuthorTotals(
   rows: CycleTimeRawRow[],
   mode: MetricMode,
-): AuthorTotals {
+  basis: Basis = 'merge',
+): StageSummary {
   return {
     prCount: rows.length,
-    stages: aggregateStages(partitionStageValues(rows), mode),
-    total: aggregateValue(nonNullMergeTotals(rows), mode),
+    stages: aggregateStages(partitionStageValues(rows, basis), mode),
+    total: aggregateValue(nonNullTotals(rows, basis), mode),
   }
 }
 
-export interface LongestPrRow {
+export interface ReleaseDayRow extends StageSummary {
+  /** YYYY-MM-DD (組織のタイムゾーン) */
+  date: string
+}
+
+/** リリース日ごとに集計する。新しい日付が先 */
+export function computeReleaseDays(
+  rows: CycleTimeRawRow[],
+  timezone: string,
+  mode: MetricMode,
+): ReleaseDayRow[] {
+  const byDate = new Map<string, CycleTimeRawRow[]>()
+  for (const row of rows) {
+    const date = eventDateOf(row, timezone, 'release')
+    if (date === null) continue
+    const list = byDate.get(date)
+    if (list) list.push(row)
+    else byDate.set(date, [row])
+  }
+  return [...byDate.entries()]
+    .map(([date, list]) => ({
+      date,
+      ...computeAuthorTotals(list, mode, 'release'),
+    }))
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+}
+
+export interface PrRow {
   repositoryId: string
   repo: string
   number: number
@@ -467,73 +594,73 @@ export interface LongestPrRow {
   author: string
   authorDisplayName: string | null
   state: 'open' | 'closed' | 'merged'
-  /** first commit → merge, computed as coding + pickup + review (null stages count as 0). */
+  /** merge 基準は first commit → merge、release 基準は first commit → release */
   totalTime: number
   codingTime: number | null
   pickupTime: number | null
   reviewTime: number | null
+  deployTime: number | null
   bottleneck: CycleStage | null
-  mergedAt: string
+  /** 基準日時 (merge 基準なら mergedAt、release 基準なら releasedAt) */
+  eventAt: string
 }
 
 /**
- * マージ済み PR を total (first commit → merge) の降順で返す。
- * `limit` を省くと全件。
+ * PR 一覧。total の降順で返す。基準日時か total のない PR は除く。
  */
-export function computeLongestPrs(
+export function computePrRows(
   rows: CycleTimeRawRow[],
-  limit?: number,
-): LongestPrRow[] {
-  type Decorated = CycleTimeRawRow & { mergedAt: string; mergeTotal: number }
-  const decorated: Decorated[] = []
+  basis: Basis = 'merge',
+): PrRow[] {
+  const out: PrRow[] = []
   for (const r of rows) {
-    if (r.mergedAt === null) continue
-    const t = rowMergeTotal(r)
-    if (t === null) continue
-    decorated.push({ ...r, mergedAt: r.mergedAt, mergeTotal: t })
+    const eventAt = eventAtOf(r, basis)
+    if (eventAt === null) continue
+    const total = rowTotal(r, basis)
+    if (total === null) continue
+    out.push({
+      repositoryId: r.repositoryId,
+      repo: r.repo,
+      number: r.number,
+      title: r.title,
+      url: r.url,
+      author: r.author,
+      authorDisplayName: r.authorDisplayName,
+      state: r.state,
+      totalTime: total,
+      codingTime: r.codingTime,
+      pickupTime: r.pickupTime,
+      reviewTime: r.reviewTime,
+      deployTime: basis === 'release' ? r.deployTime : null,
+      bottleneck: bottleneckStage(r, basis),
+      eventAt,
+    })
   }
-  decorated.sort((a, b) => b.mergeTotal - a.mergeTotal)
-  return decorated.slice(0, limit ?? decorated.length).map((r) => ({
-    repositoryId: r.repositoryId,
-    repo: r.repo,
-    number: r.number,
-    title: r.title,
-    url: r.url,
-    author: r.author,
-    authorDisplayName: r.authorDisplayName,
-    state: r.state,
-    totalTime: r.mergeTotal,
-    codingTime: r.codingTime,
-    pickupTime: r.pickupTime,
-    reviewTime: r.reviewTime,
-    bottleneck: bottleneckStage(r),
-    mergedAt: r.mergedAt,
-  }))
+  return out.sort((a, b) => b.totalTime - a.totalTime)
 }
 
-export type PrSortKey = 'total' | 'coding' | 'pickup' | 'review' | 'mergedAt'
+export type PrSortKey = 'total' | CycleStage | 'date'
 export type SortDirection = 'asc' | 'desc'
 
-const PR_SORT_VALUE: Record<
-  PrSortKey,
-  (row: LongestPrRow) => number | string | null
-> = {
-  total: (r) => r.totalTime,
-  coding: (r) => r.codingTime,
-  pickup: (r) => r.pickupTime,
-  review: (r) => r.reviewTime,
-  mergedAt: (r) => r.mergedAt,
-}
+const PR_SORT_VALUE: Record<PrSortKey, (row: PrRow) => number | string | null> =
+  {
+    total: (r) => r.totalTime,
+    coding: (r) => r.codingTime,
+    pickup: (r) => r.pickupTime,
+    review: (r) => r.reviewTime,
+    deploy: (r) => r.deployTime,
+    date: (r) => r.eventAt,
+  }
 
 /**
  * PR 一覧の並べ替え。値のない区間 (null) は向きにかかわらず末尾に置く。
  * 同じ値のときは元の順 (total の降順) を保つ。
  */
 export function sortPrRows(
-  rows: readonly LongestPrRow[],
+  rows: readonly PrRow[],
   key: PrSortKey,
   direction: SortDirection,
-): LongestPrRow[] {
+): PrRow[] {
   const valueOf = PR_SORT_VALUE[key]
   const sign = direction === 'asc' ? 1 : -1
   return rows
