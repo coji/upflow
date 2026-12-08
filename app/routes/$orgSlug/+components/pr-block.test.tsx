@@ -15,9 +15,9 @@ import {
   PRBlock,
   PRPopover,
   PRPopoverContent,
-  type PRPopoverData,
   type PRPopoverLoaderData,
 } from './pr-block'
+import type { PRPopoverData } from '~/app/services/pr-popover-queries.server'
 
 const fetcherBag: {
   state: 'idle' | 'loading' | 'submitting'

@@ -1,14 +1,28 @@
 import { excludeBots } from '~/app/libs/tenant-query.server'
-import type {
-  PRPopoverData,
-  PRReviewStatus,
-} from '~/app/routes/$orgSlug/+components/pr-block'
 import {
   buildPRReviewerStatesMap,
   classifyPRReviewStatus,
-} from '~/app/routes/$orgSlug/workload/+functions/aggregate-stacks'
+  type PRReviewStatus,
+  type PRReviewerStateEntry,
+} from '~/app/libs/review-status'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+
+export interface PRPopoverData {
+  number: number
+  repo: string
+  title: string
+  sourceBranch: string
+  targetBranch: string
+  url: string
+  createdAt: string
+  complexity: string | null
+  author: string
+  authorDisplayName: string | null
+  reviewStatus: PRReviewStatus
+  reviewerStates: PRReviewerStateEntry[]
+  isDraft: boolean
+}
 
 export async function getPullRequestForPopover(
   organizationId: OrganizationId,

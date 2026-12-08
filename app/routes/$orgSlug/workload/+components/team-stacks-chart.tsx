@@ -14,14 +14,16 @@ import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import dayjs from '~/app/libs/dayjs'
 import { PR_SIZE_LABELS, PR_SIZE_RANK } from '~/app/libs/pr-classify'
 import {
+  REVIEW_STATUS_PRIORITY,
+  type PRReviewStatus,
+} from '~/app/libs/review-status'
+import {
   AGE_THRESHOLDS,
   PRBlock as PRBlockBase,
-  REVIEW_STATUS_PRIORITY,
   REVIEW_STATUS_SHAPE,
   SIZE_BLOCK_COLORS,
   UNKNOWN_COLOR,
   type PRBlockColorMode as ColorMode,
-  type PRReviewStatus,
 } from '~/app/routes/$orgSlug/+components/pr-block'
 import type {
   PersonStack,
