@@ -1,4 +1,3 @@
-import { DEFAULT_PERSONAL_LIMIT } from '~/app/routes/$orgSlug/workload/+functions/aggregate-stacks'
 import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
@@ -16,7 +15,7 @@ export const addTeam = async (params: {
       id: crypto.randomUUID(),
       name: params.name,
       displayOrder: params.displayOrder,
-      personalLimit: params.personalLimit ?? DEFAULT_PERSONAL_LIMIT,
+      personalLimit: params.personalLimit,
     })
     .execute()
   clearOrgCache(params.organizationId)

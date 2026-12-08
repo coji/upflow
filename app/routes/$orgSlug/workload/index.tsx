@@ -14,7 +14,7 @@ import {
 } from '~/app/libs/pr-title-filter.server'
 import { orgContext, teamContext } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
-import { listTeams } from '~/app/routes/$orgSlug/settings/teams._index/queries.server'
+import { listTeams } from '~/app/services/team-queries.server'
 import { getOrgCachedData } from '~/app/services/cache.server'
 import { TeamStacksChart } from './+components/team-stacks-chart'
 import {

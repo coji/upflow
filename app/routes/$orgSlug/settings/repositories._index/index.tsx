@@ -9,7 +9,7 @@ import { orgContext } from '~/app/middleware/context'
 import { reassignBrokenRepository } from '~/app/services/github-app-membership.server'
 import { getIntegration } from '~/app/services/github-integration-queries.server'
 import ContentSection from '../+components/content-section'
-import { listTeams } from '../teams._index/queries.server'
+import { listTeams } from '~/app/services/team-queries.server'
 import { createColumns } from './+components/repo-columns'
 import { RepoTable } from './+components/repo-table'
 import {

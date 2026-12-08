@@ -22,7 +22,7 @@ import { orgContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
 import { addTeam, deleteTeam, updateTeam } from './mutations.server'
-import { listTeams } from './queries.server'
+import { listTeams } from '~/app/services/team-queries.server'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
