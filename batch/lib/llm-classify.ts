@@ -21,7 +21,7 @@ export interface LLMClassification {
   risk_areas: string[]
 }
 
-interface PRInput {
+export interface PRInput {
   repositoryId: string
   number: number
   title: string
@@ -52,7 +52,7 @@ interface ClassifyResult {
 
 const DEFAULT_MODEL = 'gemini-3-flash-preview'
 
-const SYSTEM_INSTRUCTION = `<goal>
+export const SYSTEM_INSTRUCTION = `<goal>
 Classify each pull request into exactly one review complexity level (XS/S/M/L/XL). Your labels will be used as ground-truth for evaluating and improving an automated classifier, so accuracy and consistency are critical.
 </goal>
 
@@ -84,7 +84,7 @@ When multiple signals align, classify as XS with high confidence regardless of d
 These file types inflate diff size without adding review burden: lock files (package-lock.json, yarn.lock, Gemfile.lock, pnpm-lock.yaml), auto-generated code (DBFlute output, codegen, snapshots), and vendored dependencies. Discount these when assessing cognitive load.
 </volume_discounting>`
 
-const RESPONSE_SCHEMA = {
+export const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     complexity: {
@@ -109,12 +109,8 @@ const RESPONSE_SCHEMA = {
   required: ['complexity', 'reason', 'risk_areas'],
 } as const
 
-async function classifySinglePR(
-  ai: GoogleGenAI,
-  model: string,
-  systemInstruction: string,
-  pr: PRInput,
-): Promise<ClassifyResult> {
+/** PR メタデータを LLM に渡す `<pr>` XML にする。分類器 (generateContent / Decisions PoC) で共通。 */
+export function buildPRXml(pr: PRInput): string {
   const fileList =
     pr.files.length > 0
       ? pr.files
@@ -133,7 +129,7 @@ async function classifySinglePR(
     ? `\n  <description>${escapeXml(pr.body.slice(0, 2000))}</description>`
     : ''
 
-  const prompt = `<pr>
+  return `<pr>
   <number>${pr.number}</number>
   <title>${escapeXml(pr.title)}</title>
   <author>${escapeXml(pr.author ?? 'unknown')}</author>${branchesTag}
@@ -141,7 +137,16 @@ async function classifySinglePR(
   <files>
 ${fileList}
   </files>
-</pr>
+</pr>`
+}
+
+async function classifySinglePR(
+  ai: GoogleGenAI,
+  model: string,
+  systemInstruction: string,
+  pr: PRInput,
+): Promise<ClassifyResult> {
+  const prompt = `${buildPRXml(pr)}
 
 Classify this PR's review complexity.`
 
@@ -169,7 +174,7 @@ Classify this PR's review complexity.`
   }
 }
 
-const PRICING: Record<string, { input: number; output: number }> = {
+export const PRICING: Record<string, { input: number; output: number }> = {
   'gemini-3-flash-preview': { input: 0.5, output: 3.0 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
