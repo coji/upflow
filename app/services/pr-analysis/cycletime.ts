@@ -107,3 +107,13 @@ export const totalTime = ({
   }
   return null
 }
+
+/**
+ * リリースの流れで数えるときのリリース時刻・Deploy Time・Total Time。
+ * PR に保存した値は流れのうち最も早いリリースで数えているので、流れを選んだら数え直す。
+ */
+export const releaseTimesForStream = (props: totalTimeProps) => ({
+  releasedAt: props.releasedAt,
+  deployTime: deployTime(props),
+  totalTime: totalTime(props),
+})

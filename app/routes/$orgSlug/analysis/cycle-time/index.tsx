@@ -62,6 +62,7 @@ import {
 import {
   countCycleTimePullRequests,
   getCycleTimeRawData,
+  listCycleTimeReleaseStreams,
   listCycleTimeRepositories,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
@@ -126,13 +127,23 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ? repositoryParam
     : null
 
+  const releaseStreams = await listCycleTimeReleaseStreams(
+    organization.id,
+    repositoryId,
+  )
+  const streamParam = url.searchParams.get('stream')
+  const releaseStreamId = releaseStreams.some((s) => s.id === streamParam)
+    ? streamParam
+    : null
+
   const query = {
     organizationId: organization.id,
     basis,
     teamId: teamParam,
     repositoryId,
+    releaseStreamId,
   }
-  const cacheKey = `cycle-time:${basis}:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
+  const cacheKey = `cycle-time:${basis}:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${releaseStreamId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
   const FIVE_MINUTES = 5 * 60 * 1000
 
   const [[currentRows, previousRows], hiddenPrs] = await Promise.all([
@@ -173,6 +184,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     basis,
     repositoryId,
     repositories,
+    releaseStreamId,
+    releaseStreams,
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
   }
@@ -210,6 +223,8 @@ export default function CycleTimePage({
     basis,
     repositoryId,
     repositories,
+    releaseStreamId,
+    releaseStreams,
     hiddenPrs,
     isAdmin,
   },
@@ -348,7 +363,16 @@ export default function CycleTimePage({
       key: 'repository',
       kind: m.ct_chip_repository(),
       value: `${repository.owner}/${repository.repo}`,
-      onRemove: () => setParams({ repository: null }),
+      onRemove: () => setParams({ repository: null, stream: null }),
+    })
+  }
+  const releaseStream = releaseStreams.find((s) => s.id === releaseStreamId)
+  if (releaseStream) {
+    chips.push({
+      key: 'stream',
+      kind: m.release_stream_filter_label(),
+      value: releaseStream.name,
+      onRemove: () => setParams({ stream: null }),
     })
   }
 
@@ -366,7 +390,10 @@ export default function CycleTimePage({
           <Select
             value={repositoryId ?? 'all'}
             onValueChange={(value) =>
-              setParams({ repository: value === 'all' ? null : value })
+              setParams({
+                repository: value === 'all' ? null : value,
+                stream: null,
+              })
             }
           >
             <SelectTrigger className="w-[200px]">
@@ -381,6 +408,31 @@ export default function CycleTimePage({
               ))}
             </SelectContent>
           </Select>
+          {releaseStreams.length > 0 && (
+            <Select
+              value={releaseStreamId ?? 'all'}
+              onValueChange={(value) =>
+                setParams({ stream: value === 'all' ? null : value })
+              }
+            >
+              <SelectTrigger
+                className="w-[180px]"
+                aria-label={m.release_stream_filter_label()}
+              >
+                <SelectValue placeholder={m.release_stream_filter_all()} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">
+                  {m.release_stream_filter_all()}
+                </SelectItem>
+                {releaseStreams.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
           <Select
             value={String(periodMonths)}
             onValueChange={(value) =>
@@ -447,6 +499,7 @@ export default function CycleTimePage({
             author: null,
             release: null,
             repository: null,
+            stream: null,
           })
         }
       />
@@ -498,13 +551,13 @@ export default function CycleTimePage({
         onSelectAuthor={(author) => setFilter('author', author)}
       />
       <PrTable
-        key={`${basis}:${repositoryId ?? ''}:${filter.week ?? ''}:${filter.author ?? ''}:${filter.release ?? ''}`}
+        key={`${basis}:${repositoryId ?? ''}:${releaseStreamId ?? ''}:${filter.week ?? ''}:${filter.author ?? ''}:${filter.release ?? ''}`}
         rows={view.prs}
         basis={basis}
         selectedAuthor={filter.author}
         selectedRepositoryId={repositoryId}
         onSelectAuthor={(author) => setFilter('author', author)}
-        onSelectRepository={(id) => setParams({ repository: id })}
+        onSelectRepository={(id) => setParams({ repository: id, stream: null })}
       />
     </Stack>
   )

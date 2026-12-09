@@ -98,3 +98,49 @@ export async function listPendingReleasePrNumbers(
     ...pendingStreams.map((r) => r.pullRequestNumber),
   ])
 }
+
+export interface ReleaseStreamFilterOption {
+  id: string
+  repositoryId: string
+  owner: string
+  repo: string
+  name: string
+}
+
+/**
+ * ダッシュボードの「リリースの流れ」の選択肢。流れが 2 つ以上ある repository の流れだけを返す
+ * (1 つなら PR 全体のリリース時刻と同じなので、選ぶ意味がない)。
+ */
+export async function listReleaseStreamFilterOptions(
+  tenantDb: Kysely<TenantDB.DB>,
+  repositoryId?: string | null,
+): Promise<ReleaseStreamFilterOption[]> {
+  return await tenantDb
+    .selectFrom('releaseStreams')
+    .innerJoin('repositories', 'repositories.id', 'releaseStreams.repositoryId')
+    .select([
+      'releaseStreams.id',
+      'releaseStreams.repositoryId',
+      'repositories.owner',
+      'repositories.repo',
+      'releaseStreams.name',
+    ])
+    .$if(repositoryId != null, (qb) =>
+      qb.where('releaseStreams.repositoryId', '=', repositoryId as string),
+    )
+    .where((eb) =>
+      eb(
+        eb
+          .selectFrom('releaseStreams as siblings')
+          .whereRef('siblings.repositoryId', '=', 'releaseStreams.repositoryId')
+          .select((sub) => sub.fn.countAll<number>().as('n')),
+        '>',
+        1,
+      ),
+    )
+    .orderBy('repositories.owner')
+    .orderBy('repositories.repo')
+    .orderBy('releaseStreams.displayOrder')
+    .orderBy('releaseStreams.name')
+    .execute()
+}
