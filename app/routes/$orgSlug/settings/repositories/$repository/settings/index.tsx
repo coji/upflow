@@ -1,10 +1,5 @@
 import { zx } from '@coji/zodix/v4'
-import {
-  getFormProps,
-  getInputProps,
-  getSelectProps,
-  useForm,
-} from '@conform-to/react'
+import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import {
   Form,
@@ -20,27 +15,13 @@ import { match } from 'ts-pattern'
 import { z } from 'zod'
 import { AppProviderBadge } from '~/app/components'
 import { ConfirmDialog } from '~/app/components/confirm-dialog'
-import {
-  Button,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Stack,
-} from '~/app/components/ui'
+import { Button, Input, Label, Stack } from '~/app/components/ui'
 import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import { getIntegration } from '~/app/services/github-integration-queries.server'
-import {
-  getRepository,
-  getRepositoryWithReleaseDetection,
-} from '../queries.server'
+import { getRepository } from '../queries.server'
 import {
   deleteRepository,
   updateRepository,
@@ -54,8 +35,6 @@ const githubSchema = z.object({
   provider: z.literal('github'),
   owner: z.string().min(1),
   repo: z.string().min(1),
-  detectionMethod: z.enum(['branch', 'tags']),
-  detectionKey: z.string().min(1),
 })
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
@@ -63,10 +42,7 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const { repository: repositoryId } = zx.parseParams(params, {
     repository: z.string(),
   })
-  const repository = await getRepositoryWithReleaseDetection(
-    organization.id,
-    repositoryId,
-  )
+  const repository = await getRepository(organization.id, repositoryId)
   if (!repository) {
     throw new Response(m.not_found_repository(), { status: 404 })
   }
@@ -177,14 +153,12 @@ const GithubRepositoryForm = ({
   repository,
 }: {
   organization: { slug: string }
-  repository: NonNullable<
-    Awaited<ReturnType<typeof getRepositoryWithReleaseDetection>>
-  >
+  repository: NonNullable<Awaited<ReturnType<typeof getRepository>>>
 }) => {
   const navigation = useNavigation()
   const isSubmitting = navigation.state === 'submitting'
   const actionData = useActionData<typeof action>()
-  const [form, { owner, repo, detectionKey, detectionMethod }] = useForm({
+  const [form, { owner, repo }] = useForm({
     id: 'repository-edit-form',
     lastResult: actionData?.lastResult ?? undefined,
     onValidate: ({ formData }) =>
@@ -211,33 +185,6 @@ const GithubRepositoryForm = ({
           <Label htmlFor={repo.id}>{m.repo_repo()}</Label>
           <Input {...getInputProps(repo, { type: 'text' })} />
           <div className="text-destructive">{repo.errors}</div>
-        </fieldset>
-
-        <fieldset className="space-y-1">
-          <Label htmlFor={detectionMethod.id}>
-            {m.general_release_method()}
-          </Label>
-          <Select
-            name={detectionMethod.name}
-            defaultValue={detectionMethod.initialValue}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder={m.general_select_method()} />
-            </SelectTrigger>
-            <SelectContent {...getSelectProps(detectionMethod)}>
-              <SelectGroup>
-                <SelectItem value="branch">{m.common_branch()}</SelectItem>
-                <SelectItem value="tags">{m.common_tags()}</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <div className="text-destructive">{detectionMethod.errors}</div>
-        </fieldset>
-
-        <fieldset className="space-y-1">
-          <Label htmlFor={detectionKey.id}>{m.general_release_key()}</Label>
-          <Input {...getInputProps(detectionKey, { type: 'text' })} />
-          <div className="text-destructive">{detectionKey.errors}</div>
         </fieldset>
 
         {form.errors && form.errors.length > 0 && (
@@ -316,6 +263,21 @@ export default function EditRepositoryPage({
         desc={m.repo_edit_description()}
       >
         {form}
+      </ContentSection>
+
+      <ContentSection title={m.streams_title()} desc={m.streams_description()}>
+        <div>
+          <Button asChild variant="outline">
+            <Link
+              to={href('/:orgSlug/settings/repositories/:repository/streams', {
+                orgSlug: organization.slug,
+                repository: repository.id,
+              })}
+            >
+              {m.streams_edit()}
+            </Link>
+          </Button>
+        </div>
       </ContentSection>
 
       <DangerZone repository={repository} />

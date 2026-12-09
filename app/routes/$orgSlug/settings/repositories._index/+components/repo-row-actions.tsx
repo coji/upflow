@@ -1,6 +1,11 @@
 import type { Row } from '@tanstack/react-table'
 import type { AppTableFeatures } from '~/app/components/table-features'
-import { EyeIcon, MoreHorizontalIcon, SettingsIcon } from 'lucide-react'
+import {
+  EyeIcon,
+  GitBranchIcon,
+  MoreHorizontalIcon,
+  SettingsIcon,
+} from 'lucide-react'
 import { Link, href } from 'react-router'
 import { Button } from '~/app/components/ui/button'
 import {
@@ -54,6 +59,17 @@ export function RepoRowActions({
           >
             <SettingsIcon className="mr-2 h-4 w-4" />
             {m.settings_title()}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link
+            to={href('/:orgSlug/settings/repositories/:repository/streams', {
+              orgSlug,
+              repository: repo.id,
+            })}
+          >
+            <GitBranchIcon className="mr-2 h-4 w-4" />
+            {m.streams_nav()}
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

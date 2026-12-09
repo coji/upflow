@@ -1,10 +1,6 @@
 import type { Updateable } from 'kysely'
 import { AppError } from '~/app/libs/app-error'
 import { clearOrgCache } from '~/app/services/cache.server'
-import {
-  type ReleaseDetection,
-  upsertDefaultReleaseStream,
-} from '~/app/services/release-streams.server'
 import { getTenantDb, type TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import { m } from '~/app/paraglide/messages'
@@ -28,25 +24,15 @@ export const deleteRepository = async (
 export const updateRepository = async (
   organizationId: OrganizationId,
   repositoryId: string,
-  data: Pick<Updateable<TenantDB.Repositories>, 'owner' | 'repo'> &
-    ReleaseDetection,
+  data: Pick<Updateable<TenantDB.Repositories>, 'owner' | 'repo'>,
 ) => {
-  const { owner, repo, detectionMethod, detectionKey } = data
-  await getTenantDb(organizationId)
-    .transaction()
-    .execute(async (trx) => {
-      const result = await trx
-        .updateTable('repositories')
-        .where('id', '=', repositoryId)
-        .set({ owner, repo })
-        .executeTakeFirst()
-      if (Number(result.numUpdatedRows) !== 1) {
-        throw new AppError((o) => m.repos_not_found({}, o))
-      }
-      await upsertDefaultReleaseStream(trx, repositoryId, {
-        detectionMethod,
-        detectionKey,
-      })
-    })
+  const result = await getTenantDb(organizationId)
+    .updateTable('repositories')
+    .where('id', '=', repositoryId)
+    .set({ owner: data.owner, repo: data.repo })
+    .executeTakeFirst()
+  if (Number(result.numUpdatedRows) !== 1) {
+    throw new AppError((o) => m.repos_not_found({}, o))
+  }
   clearOrgCache(organizationId)
 }
