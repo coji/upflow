@@ -10,13 +10,13 @@ if (import.meta.url.endsWith('.ts')) {
 
 import 'dotenv/config'
 import { parentPort, workerData } from 'node:worker_threads'
+import type { ReleaseStreamConfig } from '~/app/services/github-sync/release-streams'
 import type { OrganizationId } from '~/app/types/organization'
 
 interface WorkerInput {
   organizationId: string
   repositoryId: string
-  releaseDetectionMethod: string
-  releaseDetectionKey: string
+  releaseStreams: ReleaseStreamConfig[]
   botLogins: string[]
   filterPrNumbers?: number[]
 }
@@ -24,15 +24,28 @@ interface WorkerInput {
 const input = workerData as WorkerInput
 const orgId = input.organizationId as OrganizationId
 
-const [{ buildPullRequests }, { createStore }] = (await Promise.all([
+const [
+  { buildPullRequests },
+  { createStore },
+  { listPendingReleasePrNumbers },
+  { getTenantDb },
+] = (await Promise.all([
   import('~/app/services/github-sync/pullrequest'),
   import('~/app/services/github-sync/store.server'),
+  import('~/app/services/release-streams.server'),
+  import('~/app/services/tenant-db.server'),
 ])) as [
   {
     buildPullRequests: typeof import('~/app/services/github-sync/pullrequest').buildPullRequests
   },
   {
     createStore: typeof import('~/app/services/github-sync/store.server').createStore
+  },
+  {
+    listPendingReleasePrNumbers: typeof import('~/app/services/release-streams.server').listPendingReleasePrNumbers
+  },
+  {
+    getTenantDb: typeof import('~/app/services/tenant-db.server').getTenantDb
   },
 ]
 
@@ -47,13 +60,18 @@ const result: Awaited<ReturnType<typeof buildPullRequests>> =
     {
       organizationId: orgId,
       repositoryId: input.repositoryId,
-      releaseDetectionMethod: input.releaseDetectionMethod,
-      releaseDetectionKey: input.releaseDetectionKey,
+      releaseStreams: input.releaseStreams,
       botLogins: new Set(input.botLogins),
     },
     await store.loader.pullrequests(),
     store.loader,
     input.filterPrNumbers ? new Set(input.filterPrNumbers) : undefined,
+    input.filterPrNumbers
+      ? await listPendingReleasePrNumbers(
+          getTenantDb(orgId),
+          input.repositoryId,
+        )
+      : undefined,
   )
 
 parentPort?.postMessage({

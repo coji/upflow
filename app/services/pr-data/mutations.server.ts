@@ -3,6 +3,7 @@ import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { getTenantDb, type TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import type {
+  AnalyzedPullRequestReleaseStreams,
   AnalyzedReview,
   AnalyzedReviewer,
 } from '~/app/services/github-sync/types'
@@ -226,6 +227,67 @@ export async function batchReplacePullRequestReviewers(
   }
 }
 
+/**
+ * 分析した PR ごとに、ストリームとの対応を入れ替える。分析のあいだに消されたストリームの行は捨てる。
+ */
+export async function batchReplacePullRequestReleaseStreams(
+  organizationId: OrganizationId,
+  rows: AnalyzedPullRequestReleaseStreams[],
+  chunkSize = 50,
+) {
+  if (rows.length === 0) return
+
+  const tenantDb = getTenantDb(organizationId)
+
+  for (let i = 0; i < rows.length; i += chunkSize) {
+    const chunk = rows.slice(i, i + chunkSize)
+    await tenantDb.transaction().execute(async (trx) => {
+      for (const row of chunk) {
+        await trx
+          .deleteFrom('pullRequestReleaseStreams')
+          .where('repositoryId', '=', row.repositoryId)
+          .where('pullRequestNumber', '=', row.pullRequestNumber)
+          .execute()
+      }
+
+      const streamIds = [
+        ...new Set(
+          chunk.flatMap((r) => r.streams.map((s) => s.releaseStreamId)),
+        ),
+      ]
+      if (streamIds.length === 0) return
+      const existing = new Set(
+        (
+          await trx
+            .selectFrom('releaseStreams')
+            .select('id')
+            .where('id', 'in', streamIds)
+            .execute()
+        ).map((r) => r.id),
+      )
+
+      const values = chunk.flatMap((row) =>
+        row.streams
+          .filter((s) => existing.has(s.releaseStreamId))
+          .map((s) => ({
+            repositoryId: row.repositoryId,
+            pullRequestNumber: row.pullRequestNumber,
+            releaseStreamId: s.releaseStreamId,
+            releasedAt: s.releasedAt,
+          })),
+      )
+      if (values.length > 0) {
+        await trx
+          .insertInto('pullRequestReleaseStreams')
+          .values(values)
+          .execute()
+      }
+    })
+
+    await yieldToEventLoop()
+  }
+}
+
 export async function upsertCompanyGithubUsers(
   organizationId: OrganizationId,
   logins: string[],
@@ -301,6 +363,7 @@ export async function upsertAnalyzedData(
     pulls: Selectable<TenantDB.PullRequests>[]
     reviews: AnalyzedReview[]
     reviewers: AnalyzedReviewer[]
+    releaseStreams: AnalyzedPullRequestReleaseStreams[]
     botUsers?: Set<string>
   },
 ) {
@@ -354,4 +417,10 @@ export async function upsertAnalyzedData(
   logger.info('upsert reviewers started...', organizationId)
   await batchReplacePullRequestReviewers(organizationId, data.reviewers)
   logger.info('upsert reviewers completed.', organizationId)
+
+  await batchReplacePullRequestReleaseStreams(
+    organizationId,
+    data.releaseStreams,
+  )
+  logger.info('upsert release streams completed.', organizationId)
 }

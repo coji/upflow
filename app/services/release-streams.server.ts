@@ -11,16 +11,6 @@ export type ReleaseDetection = Pick<
 
 export const DEFAULT_RELEASE_STREAM_NAME = 'default'
 
-/**
- * repo のリリース判定に使う default ストリームを返す。
- * ストリームごとの判定 (#328) が入るまでは、repo ごとにこの 1 本だけを使う。
- */
-export function findDefaultReleaseStream<T extends Pick<ReleaseStream, 'name'>>(
-  streams: readonly T[],
-): T | null {
-  return streams.find((s) => s.name === DEFAULT_RELEASE_STREAM_NAME) ?? null
-}
-
 export async function listReleaseStreamsByRepository(
   tenantDb: Kysely<TenantDB.DB>,
 ): Promise<Map<string, ReleaseStream[]>> {
@@ -78,4 +68,33 @@ export async function upsertDefaultReleaseStream(
       })),
     )
     .execute()
+}
+
+/**
+ * マージ済みでまだリリース時刻が決まっていない PR。PR 全体か、属するストリームのどれかが未リリースのもの。
+ * 新しいタグやリリースブランチへのマージが来ても PR 自体は更新されないので、分析のたびに見直す。
+ */
+export async function listPendingReleasePrNumbers(
+  tenantDb: Kysely<TenantDB.DB>,
+  repositoryId: string,
+): Promise<Set<number>> {
+  const [unreleased, pendingStreams] = await Promise.all([
+    tenantDb
+      .selectFrom('pullRequests')
+      .select('number')
+      .where('repositoryId', '=', repositoryId)
+      .where('mergedAt', 'is not', null)
+      .where('releasedAt', 'is', null)
+      .execute(),
+    tenantDb
+      .selectFrom('pullRequestReleaseStreams')
+      .select('pullRequestNumber')
+      .where('repositoryId', '=', repositoryId)
+      .where('releasedAt', 'is', null)
+      .execute(),
+  ])
+  return new Set([
+    ...unreleased.map((r) => r.number),
+    ...pendingStreams.map((r) => r.pullRequestNumber),
+  ])
 }

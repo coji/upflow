@@ -6,11 +6,10 @@ import type { OrganizationId } from '~/app/types/organization'
 import { exportPulls } from '~/app/services/pr-analysis/export-spreadsheet.server'
 import { upsertAnalyzedData } from '~/app/services/pr-data/mutations.server'
 import { getPullRequestReport } from '~/app/services/pr-data/queries.server'
-import {
-  findDefaultReleaseStream,
-  type ReleaseStream,
-} from '~/app/services/release-streams.server'
+import type { ReleaseStreamConfig } from '~/app/services/github-sync/release-streams'
+import type { ReleaseStream } from '~/app/services/release-streams.server'
 import type {
+  AnalyzedPullRequestReleaseStreams,
   AnalyzedReview,
   AnalyzedReviewer,
 } from '~/app/services/github-sync/types'
@@ -23,6 +22,7 @@ interface AnalyzeResult {
   pulls: Selectable<TenantDB.PullRequests>[]
   reviews: AnalyzedReview[]
   reviewers: AnalyzedReviewer[]
+  releaseStreams: AnalyzedPullRequestReleaseStreams[]
   botUsers: string[]
 }
 
@@ -46,6 +46,29 @@ interface AnalyzeAndFinalizeOptions {
   filterPrNumbers?: Map<string, Set<number>>
   skipRepo?: (repoId: string) => boolean
   steps?: JobSteps
+}
+
+/** ストリームが無い repo は、組織設定から作った catch-all のストリーム 1 本で判定する */
+export function toReleaseStreamConfigs(
+  streams: readonly ReleaseStream[],
+  organizationSetting: OrganizationData['organizationSetting'],
+): ReleaseStreamConfig[] {
+  if (streams.length === 0) {
+    return [
+      {
+        id: null,
+        detectionMethod: organizationSetting.releaseDetectionMethod,
+        detectionKey: organizationSetting.releaseDetectionKey,
+        pathFilter: null,
+      },
+    ]
+  }
+  return streams.map((s) => ({
+    id: s.id,
+    detectionMethod: s.detectionMethod,
+    detectionKey: s.detectionKey,
+    pathFilter: s.pathFilter,
+  }))
 }
 
 function formatDurationMs(durationMs: number) {
@@ -102,6 +125,7 @@ export async function analyzeAndFinalizeSteps(
   const allPulls: Selectable<TenantDB.PullRequests>[] = []
   const allReviews: AnalyzedReview[] = []
   const allReviewers: AnalyzedReviewer[] = []
+  const allReleaseStreams: AnalyzedPullRequestReleaseStreams[] = []
   const allBotUsers = new Set<string>()
   const sqliteBusyEvents: SqliteBusyEvent[] = []
 
@@ -112,22 +136,22 @@ export async function analyzeAndFinalizeSteps(
     // durably はステップ名で完了済みの結果を引くため、名前は org 内で一意にする。
     // repo 名だけだと別 owner の同名 repo が先の repo の結果を返し、その repo の PR が
     // upsert されないまま processed 扱いになる。
+    // 出力の形を変えたら版を上げる (v2: releaseStreams を足した)。デプロイをまたいで再開した
+    // run が古い形のキャッシュを読むと、ストリームとの対応を空で上書きしてしまう。
     const repoLabel = `${repo.owner}/${repo.repo}`
-    const result = await step.run(`analyze:${repoLabel}`, async () => {
+    const result = await step.run(`analyze:v2:${repoLabel}`, async () => {
       return await runTimedStep(step, `analyze:${repoLabel}`, async () => {
         step.progress(i + 1, repoCount, `Analyzing ${repoLabel}...`)
 
-        const orgSetting = organization.organizationSetting
-        const stream = findDefaultReleaseStream(repo.releaseStreams)
         const prNumbers = filterPrNumbers?.get(repo.id)
         return await runAnalyzeInWorker<AnalyzeResult>(
           {
             organizationId: orgId,
             repositoryId: repo.id,
-            releaseDetectionMethod:
-              stream?.detectionMethod ?? orgSetting.releaseDetectionMethod,
-            releaseDetectionKey:
-              stream?.detectionKey ?? orgSetting.releaseDetectionKey,
+            releaseStreams: toReleaseStreamConfigs(
+              repo.releaseStreams,
+              organization.organizationSetting,
+            ),
             botLogins: organization.botLogins,
             filterPrNumbers: prNumbers ? [...prNumbers] : undefined,
           },
@@ -140,6 +164,7 @@ export async function analyzeAndFinalizeSteps(
     allPulls.push(...result.pulls)
     allReviews.push(...result.reviews)
     allReviewers.push(...result.reviewers)
+    allReleaseStreams.push(...result.releaseStreams)
     for (const login of result.botUsers) allBotUsers.add(login)
   }
 
@@ -151,6 +176,7 @@ export async function analyzeAndFinalizeSteps(
           pulls: allPulls,
           reviews: allReviews,
           reviewers: allReviewers,
+          releaseStreams: allReleaseStreams,
           botUsers: allBotUsers,
         })
       })

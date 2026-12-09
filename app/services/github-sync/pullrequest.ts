@@ -25,11 +25,13 @@ import type {
   ShapedTimelineItem,
 } from './model'
 import {
-  buildBranchReleaseLookup,
-  buildTagReleaseList,
-  findReleaseDateFromTags,
-} from './release-detect'
+  expandAnalysisTargets,
+  prepareReleaseStreams,
+  type ReleaseStreamConfig,
+  resolvePullRequestRelease,
+} from './release-streams'
 import type {
+  AnalyzedPullRequestReleaseStreams,
   AnalyzedReview,
   AnalyzedReviewer,
   PullRequestLoaders,
@@ -54,8 +56,7 @@ interface PrDates {
 interface BuildConfig {
   organizationId: OrganizationId
   repositoryId: string
-  releaseDetectionMethod: string
-  releaseDetectionKey: string
+  releaseStreams: ReleaseStreamConfig[]
   botLogins: Set<string>
 }
 
@@ -201,66 +202,30 @@ function buildPullRequestRow(
   }
 }
 
-function expandFilterForBranchRelease(
-  pullrequests: ShapedGitHubPullRequest[],
-  filterPrNumbers: Set<number> | undefined,
-  branchReleaseLookup: Map<number, string> | null,
-  releaseDetectionKey: string,
-) {
-  if (!filterPrNumbers || filterPrNumbers.size === 0 || !branchReleaseLookup) {
-    return filterPrNumbers
-  }
-
-  const releaseTimes = new Set<string>()
-  for (const pr of pullrequests) {
-    if (
-      filterPrNumbers.has(pr.number) &&
-      pr.targetBranch === releaseDetectionKey
-    ) {
-      const releasedAt = branchReleaseLookup.get(pr.number)
-      if (releasedAt) releaseTimes.add(releasedAt)
-    }
-  }
-  if (releaseTimes.size === 0) return filterPrNumbers
-
-  const expanded = new Set(filterPrNumbers)
-  for (const [prNumber, releasedAt] of branchReleaseLookup) {
-    if (releaseTimes.has(releasedAt)) expanded.add(prNumber)
-  }
-  return expanded
-}
-
 export const buildPullRequests = async (
   config: BuildConfig,
   pullrequests: ShapedGitHubPullRequest[],
   loaders: PullRequestLoaders,
   filterPrNumbers?: Set<number>,
+  pendingReleasePrNumbers: ReadonlySet<number> = new Set(),
 ) => {
-  let branchReleaseLookup: Map<number, string> | null = null
-  let tagReleaseList: { committedAt: string }[] | null = null
+  const releasePlan = await prepareReleaseStreams(
+    config.releaseStreams,
+    pullrequests,
+    loaders,
+  )
 
-  if (config.releaseDetectionMethod === 'branch') {
-    branchReleaseLookup = buildBranchReleaseLookup(
-      pullrequests,
-      config.releaseDetectionKey,
-    )
-  } else if (config.releaseDetectionMethod === 'tags') {
-    tagReleaseList = await buildTagReleaseList(
-      loaders,
-      config.releaseDetectionKey,
-    )
-  }
-
-  const analysisFilterPrNumbers = expandFilterForBranchRelease(
+  const analysisFilterPrNumbers = expandAnalysisTargets(
+    releasePlan,
     pullrequests,
     filterPrNumbers,
-    branchReleaseLookup,
-    config.releaseDetectionKey,
+    pendingReleasePrNumbers,
   )
 
   const pulls: Selectable<TenantDB.PullRequests>[] = []
   const reviews: AnalyzedReview[] = []
   const reviewers: AnalyzedReviewer[] = []
+  const releaseStreams: AnalyzedPullRequestReleaseStreams[] = []
   const botUsers = new Set<string>()
 
   let processed = 0
@@ -288,14 +253,8 @@ export const buildPullRequests = async (
 
       const dates = computeDates(pr, artifacts, config.botLogins)
 
-      let releasedAt: string | null = null
-      if (pr.mergedAt) {
-        if (branchReleaseLookup) {
-          releasedAt = branchReleaseLookup.get(pr.number) ?? null
-        } else if (tagReleaseList) {
-          releasedAt = findReleaseDateFromTags(pr.mergedAt, tagReleaseList)
-        }
-      }
+      const release = resolvePullRequestRelease(releasePlan, pr)
+      const releasedAt = release.releasedAt
 
       pulls.push(
         buildPullRequestRow(
@@ -307,6 +266,11 @@ export const buildPullRequests = async (
             config.botLogins.has((pr.author ?? '').toLowerCase()),
         ),
       )
+      releaseStreams.push({
+        repositoryId: config.repositoryId,
+        pullRequestNumber: pr.number,
+        streams: release.streams,
+      })
 
       for (const review of rawArtifacts.reviews) {
         if (!review.user || !review.submittedAt || review.state === 'PENDING')
@@ -346,5 +310,5 @@ export const buildPullRequests = async (
     }
   }
 
-  return { pulls, reviews, reviewers, botUsers }
+  return { pulls, reviews, reviewers, releaseStreams, botUsers }
 }

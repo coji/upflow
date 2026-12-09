@@ -48,9 +48,11 @@ const repo = (
   owner: string,
   name: string,
   releaseStreams: {
+    id: string
     name: string
     detectionMethod: 'branch' | 'tags'
     detectionKey: string
+    pathFilter: string | null
   }[] = [],
 ) => ({ id, owner, repo: name, releaseStreams }) as never
 
@@ -63,6 +65,7 @@ describe('analyzeAndFinalizeSteps', () => {
         pulls: [{ repositoryId, number: 1 }],
         reviews: [],
         reviewers: [],
+        releaseStreams: [],
         botUsers: [],
       }),
     )
@@ -89,8 +92,8 @@ describe('analyzeAndFinalizeSteps', () => {
     )
 
     expect(names.filter((n) => n.startsWith('analyze:'))).toEqual([
-      'analyze:owner-a/same-name',
-      'analyze:owner-b/same-name',
+      'analyze:v2:owner-a/same-name',
+      'analyze:v2:owner-b/same-name',
     ])
     expect(mocks.runAnalyzeInWorker).toHaveBeenCalledTimes(2)
     expect(pullCount).toBe(2)
@@ -109,6 +112,7 @@ describe('analyzeAndFinalizeSteps release detection', () => {
       pulls: [],
       reviews: [],
       reviewers: [],
+      releaseStreams: [],
       botUsers: [],
     })
   })
@@ -122,7 +126,7 @@ describe('analyzeAndFinalizeSteps release detection', () => {
     repositories,
   })
 
-  test('uses the default release stream of each repository', async () => {
+  test('passes every release stream of the repository to the analysis', async () => {
     const { step } = createStep()
 
     await analyzeAndFinalizeSteps(
@@ -130,8 +134,20 @@ describe('analyzeAndFinalizeSteps release detection', () => {
       'org-1' as OrganizationId,
       organization([
         repo('repo-a', 'owner', 'mono', [
-          { name: 'web', detectionMethod: 'branch', detectionKey: 'main' },
-          { name: 'default', detectionMethod: 'tags', detectionKey: '^api/' },
+          {
+            id: 's-api',
+            name: 'api',
+            detectionMethod: 'tags',
+            detectionKey: '^api/',
+            pathFilter: 'api/**',
+          },
+          {
+            id: 's-app',
+            name: 'app',
+            detectionMethod: 'tags',
+            detectionKey: '^release/app/',
+            pathFilter: 'app/**',
+          },
         ]),
       ]),
       null,
@@ -141,14 +157,26 @@ describe('analyzeAndFinalizeSteps release detection', () => {
     expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(
       expect.objectContaining({
         repositoryId: 'repo-a',
-        releaseDetectionMethod: 'tags',
-        releaseDetectionKey: '^api/',
+        releaseStreams: [
+          {
+            id: 's-api',
+            detectionMethod: 'tags',
+            detectionKey: '^api/',
+            pathFilter: 'api/**',
+          },
+          {
+            id: 's-app',
+            detectionMethod: 'tags',
+            detectionKey: '^release/app/',
+            pathFilter: 'app/**',
+          },
+        ],
       }),
       expect.anything(),
     )
   })
 
-  test('falls back to the organization setting when a repository has no stream', async () => {
+  test('falls back to a catch-all stream from the organization setting when a repository has no stream', async () => {
     const { step } = createStep()
 
     await analyzeAndFinalizeSteps(
@@ -161,8 +189,14 @@ describe('analyzeAndFinalizeSteps release detection', () => {
 
     expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(
       expect.objectContaining({
-        releaseDetectionMethod: 'branch',
-        releaseDetectionKey: 'production',
+        releaseStreams: [
+          {
+            id: null,
+            detectionMethod: 'branch',
+            detectionKey: 'production',
+            pathFilter: null,
+          },
+        ],
       }),
       expect.anything(),
     )

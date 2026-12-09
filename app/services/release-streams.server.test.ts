@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
-  findDefaultReleaseStream,
   getDefaultReleaseStream,
+  listPendingReleasePrNumbers,
   listReleaseStreamsByRepository,
   upsertDefaultReleaseStream,
 } from '~/app/services/release-streams.server'
@@ -37,19 +37,6 @@ async function seedRepository(orgId: OrganizationId, id: string) {
     })
     .execute()
 }
-
-describe('findDefaultReleaseStream', () => {
-  test('returns the stream named default', () => {
-    expect(
-      findDefaultReleaseStream([{ name: 'web' }, { name: 'default' }]),
-    ).toEqual({ name: 'default' })
-  })
-
-  test('returns null when there is no default stream', () => {
-    expect(findDefaultReleaseStream([{ name: 'web' }])).toBeNull()
-    expect(findDefaultReleaseStream([])).toBeNull()
-  })
-})
 
 describe('release stream queries and mutations', () => {
   let orgId: OrganizationId
@@ -143,5 +130,64 @@ describe('release stream queries and mutations', () => {
 
     expect(byRepo.get('repo-1')?.map((s) => s.id)).toEqual(['s2', 's1'])
     expect(byRepo.get('repo-2')?.map((s) => s.id)).toEqual(['s3'])
+  })
+
+  test('listPendingReleasePrNumbers returns merged PRs without a release and PRs with an unreleased stream', async () => {
+    await seedRepository(orgId, 'repo-1')
+    await seedRepository(orgId, 'repo-2')
+    const tenantDb = getTenantDb(orgId)
+    const pr = (
+      repositoryId: string,
+      number: number,
+      mergedAt: string | null,
+      releasedAt: string | null,
+    ) => ({
+      repo: repositoryId,
+      number,
+      sourceBranch: 'feature',
+      targetBranch: 'main',
+      state: mergedAt ? 'merged' : 'open',
+      author: 'alice',
+      title: `PR ${number}`,
+      url: `https://example.com/${number}`,
+      pullRequestCreatedAt: '2026-12-01T00:00:00Z',
+      mergedAt,
+      releasedAt,
+      repositoryId,
+    })
+    await tenantDb
+      .insertInto('pullRequests')
+      .values([
+        pr('repo-1', 1, '2026-12-01T10:00:00Z', null),
+        pr('repo-1', 2, '2026-12-01T10:00:00Z', '2026-12-01T19:00:00Z'),
+        pr('repo-1', 3, '2026-12-01T10:00:00Z', '2026-12-01T19:00:00Z'),
+        pr('repo-1', 4, null, null),
+        pr('repo-2', 5, '2026-12-01T10:00:00Z', null),
+      ] as never)
+      .execute()
+    await tenantDb
+      .insertInto('releaseStreams')
+      .values({
+        id: 's-app',
+        repositoryId: 'repo-1',
+        name: 'app',
+        detectionMethod: 'tags',
+        detectionKey: '^release/app/',
+        displayOrder: 0,
+      })
+      .execute()
+    await tenantDb
+      .insertInto('pullRequestReleaseStreams')
+      .values({
+        repositoryId: 'repo-1',
+        pullRequestNumber: 3,
+        releaseStreamId: 's-app',
+        releasedAt: null,
+      })
+      .execute()
+
+    expect(await listPendingReleasePrNumbers(tenantDb, 'repo-1')).toEqual(
+      new Set([1, 3]),
+    )
   })
 })

@@ -2,12 +2,12 @@ import path from 'node:path'
 import { Worker, type WorkerOptions } from 'node:worker_threads'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { logger } from '~/app/libs/logger'
+import type { ReleaseStreamConfig } from '~/app/services/github-sync/release-streams'
 
 interface AnalyzeWorkerInput {
   organizationId: string
   repositoryId: string
-  releaseDetectionMethod: string
-  releaseDetectionKey: string
+  releaseStreams: ReleaseStreamConfig[]
   botLogins: string[]
   filterPrNumbers?: number[]
 }

@@ -99,6 +99,13 @@ export interface PullRequestFeedbacks {
   updatedAt: Generated<string>;
 }
 
+export interface PullRequestReleaseStreams {
+  pullRequestNumber: number;
+  releasedAt: string | null;
+  releaseStreamId: string;
+  repositoryId: string;
+}
+
 export interface PullRequestReviewers {
   pullRequestNumber: number;
   repositoryId: string;
@@ -212,6 +219,7 @@ export interface DB {
   organizationSettings: OrganizationSettings;
   prTitleFilters: PrTitleFilters;
   pullRequestFeedbacks: PullRequestFeedbacks;
+  pullRequestReleaseStreams: PullRequestReleaseStreams;
   pullRequestReviewers: PullRequestReviewers;
   pullRequestReviews: PullRequestReviews;
   pullRequests: PullRequests;
