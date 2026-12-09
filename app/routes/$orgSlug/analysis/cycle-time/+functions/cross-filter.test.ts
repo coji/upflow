@@ -4,6 +4,7 @@ import {
   applyCrossFilter,
   EMPTY_CROSS_FILTER,
   isComparableToPrevious,
+  isCrossFilterOnlyChange,
   parseBasis,
   parseCrossFilter,
 } from './cross-filter'
@@ -126,6 +127,45 @@ describe('comparison and presence', () => {
     ).toBe(false)
     expect(
       isComparableToPrevious({ ...EMPTY_CROSS_FILTER, release: '2026-03-10' }),
+    ).toBe(false)
+  })
+})
+
+describe('isCrossFilterOnlyChange', () => {
+  const base = 'https://example.invalid/org/analysis/cycle-time'
+  const url = (search: string) => new URL(`${base}${search}`)
+
+  test('a revalidation with the same URL is not a cross-filter change', () => {
+    // the team switcher rewrites the cookie and calls revalidate() without
+    // changing the URL; the loader must run again
+    expect(isCrossFilterOnlyChange(url('?period=3'), url('?period=3'))).toBe(
+      false,
+    )
+    expect(isCrossFilterOnlyChange(url(''), url(''))).toBe(false)
+  })
+
+  test('only cross-filter params changed', () => {
+    expect(
+      isCrossFilterOnlyChange(url('?period=3'), url('?period=3&author=alpha')),
+    ).toBe(true)
+    expect(
+      isCrossFilterOnlyChange(url('?author=alpha&period=3'), url('?period=3')),
+    ).toBe(true)
+  })
+
+  test('a server-side param changed', () => {
+    expect(isCrossFilterOnlyChange(url('?period=3'), url('?period=6'))).toBe(
+      false,
+    )
+    expect(isCrossFilterOnlyChange(url(''), url('?team=team-1'))).toBe(false)
+  })
+
+  test('another page', () => {
+    expect(
+      isCrossFilterOnlyChange(
+        url('?period=3'),
+        new URL('https://example.invalid/org/analysis/reviews?period=3'),
+      ),
     ).toBe(false)
   })
 })

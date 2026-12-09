@@ -26,7 +26,7 @@ import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   loadHiddenPrSummary,
   loadPrFilterState,
-} from '~/app/libs/pr-title-filter.server'
+} from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,

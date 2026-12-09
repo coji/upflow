@@ -23,7 +23,7 @@ import {
   filterCacheKeySuffix,
   loadHiddenPrSummary,
   loadPrFilterState,
-} from '~/app/libs/pr-title-filter.server'
+} from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -53,9 +53,9 @@ import {
 } from './+functions/aggregate'
 import {
   applyCrossFilter,
-  CROSS_FILTER_KEYS,
   type CrossFilterKey,
   isComparableToPrevious,
+  isCrossFilterOnlyChange,
   parseBasis,
   parseCrossFilter,
 } from './+functions/cross-filter'
@@ -180,7 +180,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
 
 /**
  * 週・作成者・リリース日の絞り込みは読み込んだ行をブラウザで絞るだけなので、
- * それだけが変わったときはサーバーに取りに行かない。
+ * それだけが変わったときはサーバーに取りに行かない。URL が変わらない再読み込み
+ * (チーム切り替えは cookie を書き換えて revalidate する) は必ず取りに行く。
  */
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
@@ -189,16 +190,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
   defaultShouldRevalidate,
 }) => {
   if (formMethod && formMethod !== 'GET') return defaultShouldRevalidate
-  if (currentUrl.pathname !== nextUrl.pathname) return defaultShouldRevalidate
-  const withoutCrossFilter = (url: URL) => {
-    const params = new URLSearchParams(url.search)
-    for (const key of CROSS_FILTER_KEYS) params.delete(key)
-    params.sort()
-    return params.toString()
-  }
-  if (withoutCrossFilter(currentUrl) === withoutCrossFilter(nextUrl)) {
-    return false
-  }
+  if (isCrossFilterOnlyChange(currentUrl, nextUrl)) return false
   return defaultShouldRevalidate
 }
 

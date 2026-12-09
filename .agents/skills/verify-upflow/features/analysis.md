@@ -9,6 +9,7 @@ Analysis は 3 か月などの期間で PR の流れを分析するグラフ群�
 - `an-cycle-basis`: radio `Until merge` / `Until release`。release では URL に `basis=release`、Deploy の列と `By Release` の表 (ヒートマップと `All releases` の総計行) が出て、週はリリース日で区切る。旧 `/analysis/releases` はここに転送する
 - `an-cycle-metric`: `Median` / `Average` の切り替え
 - `an-cycle-filters`: repository と期間の combobox。URL に `repository=` と `period=` が入る (既定の 3 か月と All repositories のときは消える)
+- `an-cycle-team`: sidebar のチーム切り替えで、開いたままの Cycle Time の中身がそのチームの PR に入れ替わる。切り替えは cookie を書いて URL を変えずに再読み込みする (週・作成者・リリース日の絞り込みは再読み込みしないが、URL が同じ再読み込みは省かない)
 - `an-reviews`: Review Queue Trend、WIP Count vs Review Time、PR Size Distribution & Review Time
 - `an-reviews-period`: 期間の combobox (既定 3 か月、`All time` あり)
 - `an-inventory`: 滞留している PR の量の推移。期間 (既定 6 か月) と switch `Exclude bots` (既定 on)、`Unreviewed only` (既定 off)
@@ -36,6 +37,8 @@ Preconditions:
 - **Inventory。** sidebar の link `Inventory`。URL が `/analysis/inventory`、heading `Open PR Inventory` (level 1)、combobox に `6 months`、switch `Exclude bots` が checked。switch `Unreviewed only` を押すと URL に `unreviewedOnly=1` が入る。
 - **Feedbacks。** sidebar の link `Feedbacks`。URL が `/analysis/feedbacks`、heading `Feedbacks` (level 1)、説明文 `PR size corrections by team members`。seed には訂正が無いので cell `No feedbacks found.` と `0 feedbacks total.` が出る。
 - **証拠。** `cycle-time-3-months`、`cycle-time-average`、`cycle-time-1-month-frontend`、`cycle-time-author-filter`、`cycle-time-release-filtered`、`review-bottleneck`、`review-bottleneck-all-time`、`inventory`、`feedbacks`。
+
+チーム切り替えのシナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/cycle-time-team-switch.mjs`。メンバーも repository も無いチーム `Verify Empty` を作り、Cycle Time を開いたまま切り替えると URL は変わらず row `/^\S+ Alice Chen \d/` が消え、`All Teams` に戻すと出る。Preconditions: 上と同じに加えて `Verify Empty` という名前のチームが無い。証拠: `all-teams`、`empty-team`、`back-to-all-teams`、`db-team.json`。
 
 ## Gotchas
 

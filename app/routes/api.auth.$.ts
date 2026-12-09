@@ -1,4 +1,4 @@
-import { auth } from '~/app/libs/auth.server'
+import { auth } from '~/app/services/auth.server'
 import {
   clearHandoffCookie,
   runWithGithubHandoff,

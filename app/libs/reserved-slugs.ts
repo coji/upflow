@@ -10,3 +10,7 @@ export const RESERVED_SLUGS = new Set([
   'sign-up',
   'settings',
 ])
+
+export const isReservedSlug = (slug: string): boolean => {
+  return RESERVED_SLUGS.has(slug.toLowerCase())
+}

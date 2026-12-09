@@ -1,5 +1,5 @@
 import { href, redirect } from 'react-router'
-import { getFirstOrganization, getSession } from '~/app/libs/auth.server'
+import { getFirstOrganization, getSession } from '~/app/services/auth.server'
 import type { Route } from './+types/_index'
 
 export const loader = async ({ request }: Route.LoaderArgs) => {

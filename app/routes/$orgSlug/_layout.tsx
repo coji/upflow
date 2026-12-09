@@ -5,7 +5,7 @@ import { Header } from '~/app/components/layout/header'
 import { Main } from '~/app/components/layout/main'
 import { SidebarProvider } from '~/app/components/ui/sidebar'
 import { useBreadcrumbs } from '~/app/hooks/use-breadcrumbs'
-import { getUserOrganizations } from '~/app/libs/auth.server'
+import { getUserOrganizations } from '~/app/services/auth.server'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { cn } from '~/app/libs/utils'
 import {

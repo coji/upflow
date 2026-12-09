@@ -1,11 +1,11 @@
 import { href, redirect } from 'react-router'
-import { getSession } from '~/app/libs/auth.server'
+import { getSession } from '~/app/services/auth.server'
 import {
   consumeAuthorizedInstallStateDetailed,
   getAuthorizedInstallStateOrganization,
   InstallStateError,
   releaseConsumedInstallState,
-} from '~/app/libs/github-app-state.server'
+} from '~/app/services/github-app-state.server'
 import { db } from '~/app/services/db.server'
 import {
   completeGithubAppSetup,

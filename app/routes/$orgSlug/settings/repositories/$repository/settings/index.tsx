@@ -32,7 +32,7 @@ import {
   SelectValue,
   Stack,
 } from '~/app/components/ui'
-import { requireOrgAdmin } from '~/app/libs/auth.server'
+import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'

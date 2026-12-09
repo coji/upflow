@@ -1,5 +1,5 @@
 import type { AuthConfig } from '@coji/durably'
-import { getSession, getUserOrganizations } from '~/app/libs/auth.server'
+import { getSession, getUserOrganizations } from '~/app/services/auth.server'
 import { isOrgAdmin } from '~/app/libs/member-role'
 
 interface DurablyAuthContext {

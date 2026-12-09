@@ -1,4 +1,4 @@
-import { requireSuperAdmin } from '~/app/libs/auth.server'
+import { requireSuperAdmin } from '~/app/services/auth.server'
 import type { Route } from '../routes/admin/+types/_layout'
 
 // Runs for every loader/action under /admin, including single-fetch data

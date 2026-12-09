@@ -20,7 +20,7 @@ import {
   loadHiddenPrSummary,
   filterCacheKeySuffix,
   loadPrFilterState,
-} from '~/app/libs/pr-title-filter.server'
+} from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,

@@ -17,7 +17,7 @@ import {
   Label,
   Stack,
 } from '~/app/components/ui'
-import { requireSuperAdmin } from '~/app/libs/auth.server'
+import { requireSuperAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { createOrganization } from './+create/mutations.server'
 import type { Route } from './+types/create'
