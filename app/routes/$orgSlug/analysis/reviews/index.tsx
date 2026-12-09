@@ -45,17 +45,19 @@ import {
   getWipCycleRawData,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
+import { periodLabel } from '~/app/libs/period-label'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Review Bottleneck' }),
 }
 
 const PERIOD_OPTIONS = [
-  { value: '1', label: '1 month' },
-  { value: '3', label: '3 months' },
-  { value: '6', label: '6 months' },
-  { value: '12', label: '1 year' },
-  { value: 'all', label: 'All time' },
+  { value: '1', months: 1 },
+  { value: '3', months: 3 },
+  { value: '6', months: 6 },
+  { value: '12', months: 12 },
+  { value: 'all', months: 'all' },
 ] as const
 
 export const loader = async ({ context, url }: Route.LoaderArgs) => {
@@ -170,7 +172,7 @@ export function HydrateFallback() {
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Review Bottleneck</PageHeaderTitle>
-          <PageHeaderDescription>Loading...</PageHeaderDescription>
+          <PageHeaderDescription>{m.loading()}</PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>
     </Stack>
@@ -196,9 +198,7 @@ export default function ReviewsPage({
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Review Bottleneck</PageHeaderTitle>
-          <PageHeaderDescription>
-            Visualize where PR reviews are getting stuck and why.
-          </PageHeaderDescription>
+          <PageHeaderDescription>{m.rv_description()}</PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>
           <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
@@ -217,7 +217,7 @@ export default function ReviewsPage({
             <SelectContent>
               {PERIOD_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {periodLabel(opt.months)}
                 </SelectItem>
               ))}
             </SelectContent>

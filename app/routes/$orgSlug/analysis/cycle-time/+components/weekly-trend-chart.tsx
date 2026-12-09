@@ -30,7 +30,8 @@ import {
   type MetricMode,
   type WeeklyTrendPoint,
 } from '../+functions/aggregate'
-import { BASIS_COPY, STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+import { STAGE_COLOR_VAR, STAGE_LABEL, basisCopy } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 function buildChartConfig(basis: Basis) {
   return {
@@ -39,7 +40,7 @@ function buildChartConfig(basis: Basis) {
     review: { label: STAGE_LABEL.review, color: STAGE_COLOR_VAR.review },
     deploy: { label: STAGE_LABEL.deploy, color: STAGE_COLOR_VAR.deploy },
     prCount: {
-      label: `PRs ${BASIS_COPY[basis].eventPast.toLowerCase()}`,
+      label: basisCopy(basis).prCount,
       color: 'var(--color-foreground)',
     },
   } satisfies ChartConfig
@@ -60,17 +61,18 @@ export function WeeklyTrendChart({
   selectedWeek,
   onSelectWeek,
 }: WeeklyTrendChartProps) {
-  const titleSuffix = mode === 'median' ? 'median' : 'average'
+  const aggregate =
+    mode === 'median' ? m.aggregate_median() : m.aggregate_average()
   const chartConfig = buildChartConfig(basis)
   const stages = BASIS_STAGES[basis]
-  const eventPast = BASIS_COPY[basis].eventPast.toLowerCase()
+  const copy = basisCopy(basis)
 
   if (weeks.length === 0 || weeks.every((w) => w.prCount === 0)) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Weekly Cycle Time Trend</CardTitle>
-          <CardDescription>{BASIS_COPY[basis].none}</CardDescription>
+          <CardTitle>{m.ct_trend_title()}</CardTitle>
+          <CardDescription>{copy.none}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -89,12 +91,8 @@ export function WeeklyTrendChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Weekly Cycle Time Trend</CardTitle>
-        <CardDescription>
-          Stacked stage breakdown ({titleSuffix} days), by week {eventPast}. The
-          line shows the PR count (right axis). Click a week to filter every
-          panel.
-        </CardDescription>
+        <CardTitle>{m.ct_trend_title()}</CardTitle>
+        <CardDescription>{copy.trendDescription(aggregate)}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer

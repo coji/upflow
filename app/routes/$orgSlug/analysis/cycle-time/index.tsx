@@ -38,7 +38,7 @@ import { InsightsCard } from './+components/insights-card'
 import { KpiCards } from './+components/kpi-cards'
 import { PrTable } from './+components/pr-table'
 import { ReleaseTable } from './+components/release-table'
-import { BASIS_COPY } from './+components/stage-config'
+import { basisCopy } from './+components/stage-config'
 import { WeeklyTrendChart } from './+components/weekly-trend-chart'
 import {
   computeAuthorRows,
@@ -66,24 +66,19 @@ import {
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
+import { periodLabel } from '~/app/libs/period-label'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Cycle Time' }),
 }
 
 const PERIOD_OPTIONS = [
-  { value: '1', label: '1 month' },
-  { value: '3', label: '3 months' },
-  { value: '6', label: '6 months' },
-  { value: '12', label: '1 year' },
+  { value: '1', months: 1 },
+  { value: '3', months: 3 },
+  { value: '6', months: 6 },
+  { value: '12', months: 12 },
 ] as const
-
-const PERIOD_LABEL: Record<number, string> = {
-  1: '1 month',
-  3: '3 months',
-  6: '6 months',
-  12: '1 year',
-}
 
 const VALID_PERIODS = [1, 3, 6, 12] as const
 
@@ -232,9 +227,9 @@ export default function CycleTimePage({
     () => parseCrossFilter(searchParams, basis),
     [searchParams, basis],
   )
-  const copy = BASIS_COPY[basis]
+  const copy = basisCopy(basis)
 
-  const periodLabel = PERIOD_LABEL[periodMonths] ?? `${periodMonths} months`
+  const period = periodLabel(periodMonths)
 
   const setParams = (updates: Record<string, string | null>) => {
     setSearchParams(
@@ -335,7 +330,7 @@ export default function CycleTimePage({
     const week = filter.week
     chips.push({
       key: 'week',
-      kind: `Week ${copy.eventPast.toLowerCase()}`,
+      kind: copy.weekKind,
       value: `${formatDay(week)} – ${formatDay(dayjs(week).add(6, 'day').format('YYYY-MM-DD'))}`,
       onRemove: () => setFilter('week', null),
     })
@@ -343,7 +338,7 @@ export default function CycleTimePage({
   if (filter.release !== null) {
     chips.push({
       key: 'release',
-      kind: 'Release',
+      kind: m.ct_chip_release(),
       value: formatDay(filter.release),
       onRemove: () => setFilter('release', null),
     })
@@ -351,7 +346,7 @@ export default function CycleTimePage({
   if (filter.author !== null) {
     chips.push({
       key: 'author',
-      kind: 'Author',
+      kind: m.ct_chip_author(),
       value: authorName(filter.author),
       onRemove: () => setFilter('author', null),
     })
@@ -359,7 +354,7 @@ export default function CycleTimePage({
   if (repository) {
     chips.push({
       key: 'repository',
-      kind: 'Repository',
+      kind: m.ct_chip_repository(),
       value: `${repository.owner}/${repository.repo}`,
       onRemove: () => setParams({ repository: null }),
     })
@@ -371,7 +366,7 @@ export default function CycleTimePage({
         <PageHeaderHeading>
           <PageHeaderTitle>Cycle Time</PageHeaderTitle>
           <PageHeaderDescription>
-            {periodLabel} of PR cycle time ({copy.span}) and where it goes.
+            {m.ct_description({ period, span: copy.span })}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions className="flex flex-wrap">
@@ -383,10 +378,10 @@ export default function CycleTimePage({
             }
           >
             <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="All repositories" />
+              <SelectValue placeholder={m.ct_all_repositories()} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All repositories</SelectItem>
+              <SelectItem value="all">{m.ct_all_repositories()}</SelectItem>
               {repositories.map((r) => (
                 <SelectItem key={r.id} value={r.id}>
                   {r.owner}/{r.repo}
@@ -406,7 +401,7 @@ export default function CycleTimePage({
             <SelectContent>
               {PERIOD_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {periodLabel(opt.months)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -415,7 +410,7 @@ export default function CycleTimePage({
             type="single"
             variant="outline"
             size="sm"
-            aria-label="Measure cycle time until"
+            aria-label={m.ct_measure_until()}
             value={basis}
             onValueChange={(value) => {
               if (!value) return
@@ -425,22 +420,26 @@ export default function CycleTimePage({
               })
             }}
           >
-            <ToggleGroupItem value="merge">Until merge</ToggleGroupItem>
-            <ToggleGroupItem value="release">Until release</ToggleGroupItem>
+            <ToggleGroupItem value="merge">
+              {m.ct_until_merge()}
+            </ToggleGroupItem>
+            <ToggleGroupItem value="release">
+              {m.ct_until_release()}
+            </ToggleGroupItem>
           </ToggleGroup>
           <ToggleGroup
             type="single"
             variant="outline"
             size="sm"
-            aria-label="Aggregate by"
+            aria-label={m.ct_aggregate_by()}
             value={metricMode}
             onValueChange={(value) => {
               if (!value) return
               setParams({ metric: value === 'median' ? null : value })
             }}
           >
-            <ToggleGroupItem value="median">Median</ToggleGroupItem>
-            <ToggleGroupItem value="average">Average</ToggleGroupItem>
+            <ToggleGroupItem value="median">{m.ct_median()}</ToggleGroupItem>
+            <ToggleGroupItem value="average">{m.ct_average()}</ToggleGroupItem>
           </ToggleGroup>
         </PageHeaderActions>
       </PageHeader>
@@ -449,11 +448,7 @@ export default function CycleTimePage({
         chips={chips}
         shownCount={view.filtered.length}
         totalCount={currentRows.length}
-        hint={
-          basis === 'release'
-            ? 'Click a week, release date, author, or repository to filter every panel.'
-            : 'Click a week, author, or repository to filter every panel.'
-        }
+        hint={basis === 'release' ? m.ct_hint_release() : m.ct_hint_merge()}
         onClearAll={() =>
           setParams({
             week: null,
@@ -467,7 +462,9 @@ export default function CycleTimePage({
       <KpiCards
         kpi={view.kpi}
         mode={metricMode}
-        comparisonLabel={view.comparable ? `previous ${periodLabel}` : null}
+        comparisonLabel={
+          view.comparable ? m.ct_comparison_previous({ period }) : null
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

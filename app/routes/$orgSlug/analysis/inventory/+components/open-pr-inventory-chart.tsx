@@ -19,6 +19,7 @@ import dayjs from '~/app/libs/dayjs'
 import { AGE_THRESHOLDS } from '~/app/routes/$orgSlug/+components/pr-block'
 
 import type { OpenPRInventoryAggregation } from '../+functions/aggregate'
+import { m } from '~/app/paraglide/messages'
 
 const AGE_BUCKET_KEYS = [
   'daysUnder1',
@@ -50,10 +51,8 @@ export function OpenPRInventoryChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Open PR inventory</CardTitle>
-          <CardDescription>
-            No open pull requests match the selected filters for this period.
-          </CardDescription>
+          <CardTitle>{m.inv_chart_title()}</CardTitle>
+          <CardDescription>{m.inv_chart_none()}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -62,11 +61,8 @@ export function OpenPRInventoryChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Open PR inventory</CardTitle>
-        <CardDescription>
-          Stacked open PR counts by age (days open), measured at each week end
-          (or now for the current week). Shows where review backlog builds up.
-        </CardDescription>
+        <CardTitle>{m.inv_chart_title()}</CardTitle>
+        <CardDescription>{m.inv_chart_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -85,7 +81,12 @@ export function OpenPRInventoryChart({
                       | string
                       | undefined
                     return snapshotAt
-                      ? `Week ending ${dayjs.utc(snapshotAt).tz(timezone).format('YYYY-MM-DD')}`
+                      ? m.inv_week_ending({
+                          date: dayjs
+                            .utc(snapshotAt)
+                            .tz(timezone)
+                            .format('YYYY-MM-DD'),
+                        })
                       : ''
                   }}
                 />

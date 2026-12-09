@@ -34,11 +34,12 @@ import {
 } from '../+functions/aggregate'
 import { CompositionBar } from './composition-bar'
 import {
-  BASIS_COPY,
   STAGE_COLOR_VAR,
   STAGE_LABEL,
+  basisCopy,
   formatSignedPct,
 } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 interface ByAuthorTableProps {
   rows: AuthorRow[]
@@ -58,7 +59,7 @@ export function ByAuthorTable({
   selectedAuthor,
   onSelectAuthor,
 }: ByAuthorTableProps) {
-  const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stages = BASIS_STAGES[basis]
   const stageMax = Object.fromEntries(
     stages.map((stage) => [
@@ -69,35 +70,35 @@ export function ByAuthorTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>By Author</CardTitle>
-        <CardDescription>
-          Cycle time per author so you can spot who and which stage to follow up
-          with. Sorted by PR count. Darker cells mark the slower authors in each
-          stage. Click an author to filter every panel.
-        </CardDescription>
+        <CardTitle>{m.ct_by_author_title()}</CardTitle>
+        <CardDescription>{m.ct_by_author_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {BASIS_COPY[basis].none}
+            {basisCopy(basis).none}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Author</TableHead>
-                  <TableHead className="text-right">PRs</TableHead>
-                  <TableHead className="min-w-[160px]">Composition</TableHead>
+                  <TableHead>{m.ct_author()}</TableHead>
+                  <TableHead className="text-right">{m.ct_prs()}</TableHead>
+                  <TableHead className="min-w-[160px]">
+                    {m.ct_composition()}
+                  </TableHead>
                   {stages.map((stage) => (
                     <TableHead key={stage} className="text-right">
                       {STAGE_LABEL[stage]}
                     </TableHead>
                   ))}
                   <TableHead className="text-right">{totalLabel}</TableHead>
-                  <TableHead>Main driver</TableHead>
-                  <TableHead className="text-right">Review p75</TableHead>
-                  <TableHead className="text-right">vs prev</TableHead>
+                  <TableHead>{m.ct_main_driver()}</TableHead>
+                  <TableHead className="text-right">
+                    {m.ct_review_p75()}
+                  </TableHead>
+                  <TableHead className="text-right">{m.ct_vs_prev()}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -162,7 +163,9 @@ export function ByAuthorTable({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="font-medium">All authors</TableCell>
+                  <TableCell className="font-medium">
+                    {m.ct_all_authors()}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {totals.prCount}
                   </TableCell>

@@ -1,6 +1,7 @@
 import { formatDurationFromHours } from '~/app/libs/format-duration'
 import { getPRComplexity, type PRSizeLabel } from '~/app/libs/pr-classify'
 import { median } from '~/app/libs/stats'
+import { m } from '~/app/paraglide/messages'
 
 export interface WipRawRow {
   author: string
@@ -122,7 +123,11 @@ export function aggregateWipCycle(
   let insight: string | null = null
   if (lowMedian && highMedian && lowMedian > 0) {
     const ratio = (highMedian / lowMedian).toFixed(1)
-    insight = `Median review time: ${formatDurationFromHours(lowMedian)} at WIP 0-1 → ${formatDurationFromHours(highMedian)} at WIP 3+ (${ratio}x)`
+    insight = m.rv_wip_insight({
+      low: formatDurationFromHours(lowMedian),
+      high: formatDurationFromHours(highMedian),
+      ratio,
+    })
   }
 
   return { groups, insight }
@@ -222,7 +227,9 @@ export function aggregateWeeklyQueueTrend(
       recent4.reduce((s, w) => s + w.medianQueue, 0) / recent4.length
     const prevAvg = prev4.reduce((s, w) => s + w.medianQueue, 0) / prev4.length
     if (prevAvg > 0 && recentAvg > prevAvg * 1.2) {
-      insight = `The median review queue over the last 4 weeks is up ${((recentAvg / prevAvg) * 100 - 100).toFixed(0)}% from the 4 weeks before. Consider adding reviewers.`
+      insight = m.rv_queue_insight({
+        pct: ((recentAvg / prevAvg) * 100 - 100).toFixed(0),
+      })
     }
   }
 
@@ -299,7 +306,11 @@ export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
 
   let insight: string | null = null
   if (total > 0 && xsSMedian !== null) {
-    insight = `${xsSPct}% of PRs are XS/S (${xsS} PRs), with a median review time of ${formatDurationFromHours(xsSMedian)}. Auto-merging these would cut review load substantially.`
+    insight = m.rv_size_insight({
+      pct: xsSPct,
+      count: xsS,
+      median: formatDurationFromHours(xsSMedian),
+    })
   }
 
   return { countData, timeData, insight }

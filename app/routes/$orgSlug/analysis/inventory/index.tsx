@@ -37,16 +37,18 @@ import {
   getOpenPRInventoryRawData,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
+import { periodLabel } from '~/app/libs/period-label'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Inventory' }),
 }
 
 const PERIOD_OPTIONS = [
-  { value: '1', label: '1 month' },
-  { value: '3', label: '3 months' },
-  { value: '6', label: '6 months' },
-  { value: '12', label: '1 year' },
+  { value: '1', months: 1 },
+  { value: '3', months: 3 },
+  { value: '6', months: 6 },
+  { value: '12', months: 12 },
 ] as const
 
 const VALID_PERIODS = [1, 3, 6, 12] as const
@@ -155,7 +157,7 @@ export function HydrateFallback() {
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Open PR Inventory</PageHeaderTitle>
-          <PageHeaderDescription>Loading...</PageHeaderDescription>
+          <PageHeaderDescription>{m.loading()}</PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>
     </Stack>
@@ -179,10 +181,7 @@ export default function InventoryPage({
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Open PR Inventory</PageHeaderTitle>
-          <PageHeaderDescription>
-            Weekly snapshots of open PR backlog by age—see how review inventory
-            stacks up across time.
-          </PageHeaderDescription>
+          <PageHeaderDescription>{m.inv_description()}</PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions className="flex flex-wrap">
           <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
@@ -205,13 +204,13 @@ export default function InventoryPage({
             <SelectContent>
               {PERIOD_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {periodLabel(opt.months)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <HStack className="rounded-md border px-3 py-2">
-            <Label htmlFor="exclude-bots">Exclude bots</Label>
+            <Label htmlFor="exclude-bots">{m.inv_exclude_bots()}</Label>
             <Switch
               id="exclude-bots"
               checked={excludeBots}
@@ -228,7 +227,7 @@ export default function InventoryPage({
             />
           </HStack>
           <HStack className="rounded-md border px-3 py-2">
-            <Label htmlFor="unreviewed-only">Unreviewed only</Label>
+            <Label htmlFor="unreviewed-only">{m.inv_unreviewed_only()}</Label>
             <Switch
               id="unreviewed-only"
               checked={unreviewedOnly}

@@ -1,5 +1,6 @@
 import { ListFilterIcon, XIcon } from 'lucide-react'
 import { Button } from '~/app/components/ui/button'
+import { m } from '~/app/paraglide/messages'
 
 export interface FilterChip {
   key: string
@@ -30,7 +31,7 @@ export function FilterBar({
 }: FilterBarProps) {
   return (
     <section
-      aria-label="Filters"
+      aria-label={m.ct_filters()}
       className="flex min-h-8 flex-wrap items-center gap-2 text-sm"
     >
       <ListFilterIcon className="text-muted-foreground size-4" aria-hidden />
@@ -45,7 +46,10 @@ export function FilterBar({
               size="sm"
               className="h-7 gap-1.5 px-2"
               onClick={chip.onRemove}
-              aria-label={`Remove ${chip.kind.toLowerCase()} filter: ${chip.value}`}
+              aria-label={m.ct_remove_filter({
+                kind: chip.kind.toLowerCase(),
+                value: chip.value,
+              })}
             >
               <span className="text-muted-foreground">{chip.kind}</span>
               <span className="font-medium">{chip.value}</span>
@@ -59,14 +63,14 @@ export function FilterBar({
               className="h-7 px-2"
               onClick={onClearAll}
             >
-              Clear all
+              {m.ct_clear_all()}
             </Button>
           )}
           <span
             className="text-muted-foreground ml-auto tabular-nums"
             aria-live="polite"
           >
-            {shownCount} of {totalCount} PR{totalCount === 1 ? '' : 's'}
+            {m.ct_shown_of_total({ shown: shownCount, total: totalCount })}
           </span>
         </>
       )}

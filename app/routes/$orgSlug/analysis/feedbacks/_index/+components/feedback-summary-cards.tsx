@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '~/app/components/ui/card'
 import type { FeedbackSummary } from '../+functions/queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export function FeedbackSummaryCards({
   summary,
@@ -26,18 +27,20 @@ export function FeedbackSummaryCards({
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Total</CardTitle>
+          <CardTitle className="text-sm font-medium">{m.fb_total()}</CardTitle>
           <GitPullRequestIcon className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{summary.totalCount}</div>
-          <p className="text-muted-foreground text-xs">feedbacks</p>
+          <p className="text-muted-foreground text-xs">{m.fb_feedbacks()}</p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Direction</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            {m.fb_direction()}
+          </CardTitle>
           <RepeatIcon className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
@@ -58,13 +61,17 @@ export function FeedbackSummaryCards({
               <span className="text-muted-foreground text-sm">—</span>
             )}
           </div>
-          <p className="text-muted-foreground text-xs">upgrade / downgrade</p>
+          <p className="text-muted-foreground text-xs">
+            {m.fb_upgrade_downgrade()}
+          </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Top Pattern</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            {m.fb_top_pattern()}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
@@ -73,14 +80,16 @@ export function FeedbackSummaryCards({
               : '—'}
           </div>
           <p className="text-muted-foreground text-xs">
-            most frequent correction
+            {m.fb_most_frequent()}
           </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Top Repository</CardTitle>
+          <CardTitle className="text-sm font-medium">
+            {m.fb_top_repository()}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="truncate text-2xl font-bold">
@@ -88,7 +97,9 @@ export function FeedbackSummaryCards({
               ? `${summary.topRepositories[0].repo} (${summary.topRepositories[0].count})`
               : '—'}
           </div>
-          <p className="text-muted-foreground text-xs">most corrections</p>
+          <p className="text-muted-foreground text-xs">
+            {m.fb_most_corrections()}
+          </p>
         </CardContent>
       </Card>
     </div>

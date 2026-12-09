@@ -1,5 +1,6 @@
 import type { CycleStage, PrRow, StageRatio } from '../+functions/aggregate'
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 interface CompositionBarProps {
   composition: StageRatio[]
@@ -14,7 +15,7 @@ export function CompositionBar({ composition }: CompositionBarProps) {
     <div
       className="bg-muted/40 flex h-2 w-full overflow-hidden rounded"
       role="img"
-      aria-label="Stage composition"
+      aria-label={m.ct_composition_aria()}
     >
       {composition.map((c) => (
         <div

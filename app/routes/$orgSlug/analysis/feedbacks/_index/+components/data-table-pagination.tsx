@@ -4,6 +4,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from 'lucide-react'
+import { m } from '~/app/paraglide/messages'
 import { Button } from '~/app/components/ui/button'
 import {
   Select,
@@ -34,11 +35,13 @@ export function DataTablePagination({
   return (
     <div className="flex items-center justify-between overflow-auto px-2">
       <div className="text-muted-foreground hidden flex-1 text-sm sm:block">
-        {totalItems} feedback(s) total.
+        {m.fb_total_items({ count: totalItems })}
       </div>
       <div className="flex items-center sm:space-x-6 lg:space-x-8">
         <div className="flex items-center space-x-2">
-          <p className="hidden text-sm font-medium sm:block">Rows per page</p>
+          <p className="hidden text-sm font-medium sm:block">
+            {m.table_rows_per_page()}
+          </p>
           <Select
             defaultValue={`${pageSize}`}
             onValueChange={(value) => {
@@ -63,7 +66,7 @@ export function DataTablePagination({
           </Select>
         </div>
         <div className="flex w-25 items-center justify-center text-sm font-medium">
-          Page {currentPage} of {totalPages}
+          {m.table_page_of({ page: currentPage, total: totalPages })}
         </div>
         <div className="flex items-center space-x-2">
           <Button
@@ -73,7 +76,7 @@ export function DataTablePagination({
             onClick={() => updatePagination({ page: 1 })}
             disabled={currentPage === 1}
           >
-            <span className="sr-only">Go to first page</span>
+            <span className="sr-only">{m.table_first_page()}</span>
             <ChevronsLeftIcon className="h-4 w-4" />
           </Button>
           <Button
@@ -83,7 +86,7 @@ export function DataTablePagination({
             onClick={() => updatePagination({ page: currentPage - 1 })}
             disabled={currentPage === 1}
           >
-            <span className="sr-only">Go to previous page</span>
+            <span className="sr-only">{m.table_previous_page()}</span>
             <ChevronLeftIcon className="h-4 w-4" />
           </Button>
           <Button
@@ -93,7 +96,7 @@ export function DataTablePagination({
             onClick={() => updatePagination({ page: currentPage + 1 })}
             disabled={currentPage >= totalPages || totalPages <= 1}
           >
-            <span className="sr-only">Go to next page</span>
+            <span className="sr-only">{m.table_next_page()}</span>
             <ChevronRightIcon className="h-4 w-4" />
           </Button>
           <Button
@@ -103,7 +106,7 @@ export function DataTablePagination({
             onClick={() => updatePagination({ page: totalPages })}
             disabled={currentPage >= totalPages || totalPages <= 1}
           >
-            <span className="sr-only">Go to last page</span>
+            <span className="sr-only">{m.table_last_page()}</span>
             <ChevronsRightIcon className="h-4 w-4" />
           </Button>
         </div>

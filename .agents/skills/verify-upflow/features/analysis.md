@@ -34,7 +34,7 @@ Preconditions:
 - **リリース基準。** radio `Until release`。URL に `basis=release`、説明文が `... (first commit → release) ...`、`By Release` の表が出る。作者の chip は残る。表の最初の日付 (button) を押すと URL に `release=`、chip `Remove release filter: ...`、KPI に `No comparison while a week or release is selected`。`Clear all` で全部外れる。`/analysis/releases?period=1` は `basis=release&period=1` の Cycle Time に転送される。seed は 7 日ごとにリリースした想定で、直近 2 日以内にマージした PR は未リリース
 - **Review Bottleneck。** sidebar の link `Review Bottleneck`。heading `Review Bottleneck` (level 1)、`Review Queue Trend`、`WIP Count vs Review Time`、`PR Size Distribution & Review Time` が出る。期間の combobox で option `All time`。URL に `period=all` が入る。
 - **Inventory。** sidebar の link `Inventory`。URL が `/analysis/inventory`、heading `Open PR Inventory` (level 1)、combobox に `6 months`、switch `Exclude bots` が checked。switch `Unreviewed only` を押すと URL に `unreviewedOnly=1` が入る。
-- **Feedbacks。** sidebar の link `Feedbacks`。URL が `/analysis/feedbacks`、heading `Feedbacks` (level 1)、説明文 `PR size corrections by team members`。seed には訂正が無いので cell `No feedbacks found.` と `0 feedback(s) total.` が出る。
+- **Feedbacks。** sidebar の link `Feedbacks`。URL が `/analysis/feedbacks`、heading `Feedbacks` (level 1)、説明文 `PR size corrections by team members`。seed には訂正が無いので cell `No feedbacks found.` と `0 feedbacks total.` が出る。
 - **証拠。** `cycle-time-3-months`、`cycle-time-average`、`cycle-time-1-month-frontend`、`cycle-time-author-filter`、`cycle-time-release-filtered`、`review-bottleneck`、`review-bottleneck-all-time`、`inventory`、`feedbacks`。
 
 ## Gotchas

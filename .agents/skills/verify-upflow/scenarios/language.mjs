@@ -72,7 +72,23 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   ).toBeVisible()
   await capture('after-ja-merged-options')
   await page.keyboard.press('Escape')
-  await page.getByRole('link', { name: 'Review Stacks' }).click()
+
+  // Analysis: 各画面の見出しと期間の選択肢
+  await page.goto('/techtalk/analysis/cycle-time')
+  await expect(page.getByText('週ごとの Cycle Time')).toBeVisible()
+  await expect(page.getByText('作成者別')).toBeVisible()
+  await capture('after-ja-cycle-time')
+  await page.goto('/techtalk/analysis/reviews')
+  await expect(page.getByText('レビュー待ちの推移')).toBeVisible()
+  await capture('after-ja-reviews')
+  await page.goto('/techtalk/analysis/inventory')
+  await expect(page.getByText('オープンな PR の在庫')).toBeVisible()
+  await capture('after-ja-inventory')
+  await page.goto('/techtalk/analysis/feedbacks')
+  await expect(page.getByText('メンバーによる PR サイズの修正')).toBeVisible()
+  await capture('after-ja-feedbacks')
+
+  await page.goto('/techtalk/workload')
 
   // 直接開いても (SSR) 日本語
   await page.reload()

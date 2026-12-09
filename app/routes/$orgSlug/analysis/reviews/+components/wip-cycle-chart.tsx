@@ -25,12 +25,15 @@ import {
 import { getPRComplexity } from '~/app/libs/pr-classify'
 import type { WipAggregation, WipRawRow } from '../+functions/aggregate'
 import { PRDrillDownSheet } from './pr-drill-down-sheet'
+import { m } from '~/app/paraglide/messages'
 
 type WipLabeledRow = WipRawRow & { wipLabel: string }
 
 const chartConfig = {
   medianHours: {
-    label: 'Median Review Time (h)',
+    get label() {
+      return m.rv_median_review_hours()
+    },
     color: 'var(--color-chart-1)',
   },
 } satisfies ChartConfig
@@ -56,10 +59,8 @@ export function WipCycleChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>WIP Count vs Review Time</CardTitle>
-          <CardDescription>
-            No data available for the selected period.
-          </CardDescription>
+          <CardTitle>{m.rv_wip_title()}</CardTitle>
+          <CardDescription>{m.rv_no_data()}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -85,11 +86,8 @@ export function WipCycleChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>WIP Count vs Review Time</CardTitle>
-        <CardDescription>
-          Median review time by WIP count (how many other PRs the author had
-          open at the time). More WIP tends to mean longer review times.
-        </CardDescription>
+        <CardTitle>{m.rv_wip_title()}</CardTitle>
+        <CardDescription>{m.rv_wip_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer
@@ -143,8 +141,11 @@ export function WipCycleChart({
         onOpenChange={(open) => {
           if (!open) setSelectedLabel(null)
         }}
-        title={`${selectedLabel} PRs`}
-        description={`${selectedPRs.length} pull requests with ${selectedLabel} concurrent open PRs`}
+        title={m.rv_drill_wip_title({ label: selectedLabel ?? '' })}
+        description={m.rv_drill_wip_description({
+          count: selectedPRs.length,
+          label: selectedLabel ?? '',
+        })}
         prs={selectedPRs}
       />
     </Card>

@@ -17,6 +17,7 @@ import type {
   MetricMode,
 } from '../+functions/aggregate'
 import { STAGE_LABEL, formatSignedPct } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 interface KpiCardsProps {
   kpi: CycleTimeKpi
@@ -26,7 +27,7 @@ interface KpiCardsProps {
 }
 
 export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
-  const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const focusLabel = STAGE_LABEL[kpi.focusStage]
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -38,7 +39,7 @@ export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
         comparisonLabel={comparisonLabel}
       />
       <KpiCard
-        label="PRs"
+        label={m.ct_kpi_prs()}
         value={kpi.prCount.toString()}
         delta={kpi.prCountDelta}
         countMode
@@ -46,7 +47,9 @@ export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
       />
       <KpiCard
         label={
-          mode === 'median' ? `${focusLabel} (median)` : `${focusLabel} (avg)`
+          mode === 'median'
+            ? m.ct_kpi_focus_median({ stage: focusLabel })
+            : m.ct_kpi_focus_average({ stage: focusLabel })
         }
         value={formatDuration(kpi.focus)}
         delta={kpi.focusDelta}
@@ -83,12 +86,12 @@ function KpiCard({
       <CardContent>
         {comparisonLabel === null ? (
           <div className="text-muted-foreground text-xs">
-            No comparison while a week or release is selected
+            {m.ct_kpi_no_comparison()}
           </div>
         ) : (
           <>
             <div className="text-muted-foreground text-xs">
-              vs {comparisonLabel}
+              {m.ct_kpi_vs({ label: comparisonLabel })}
             </div>
             <DeltaBadge
               delta={delta}

@@ -14,6 +14,7 @@ import {
 import { formatPrIdentifier } from '~/app/libs/format-pr'
 import { parseRiskAreas } from '~/app/libs/pr-classify'
 import { HidePRsByTitleMenu } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
+import { m } from '~/app/paraglide/messages'
 
 export interface DrillDownPR {
   number: number
@@ -49,7 +50,8 @@ export function PRDrillDownSheet({
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>
-            {description ?? `${prs.length} pull requests`}
+            {description ??
+              m.rv_drill_default_description({ count: prs.length })}
           </SheetDescription>
         </SheetHeader>
         <div className="flex-1 overflow-y-auto px-6">
