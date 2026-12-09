@@ -1,4 +1,4 @@
-import { defineJob } from '@coji/durably'
+import { defineJob, type JobInput, type TriggerOptions } from '@coji/durably'
 import { z } from 'zod'
 import {
   getErrorMessage,
@@ -24,6 +24,7 @@ import {
 } from '~/batch/github/fetcher'
 import { fetchAndSavePr } from '~/batch/github/fetch-and-save-pr'
 import { createStore } from '~/batch/github/store'
+import type { createProcessJob } from './process.server'
 import { computeAdvancedScanWatermark } from './scan-watermark'
 
 async function repairMembershipForLink(
@@ -90,275 +91,293 @@ async function repairMembershipForLink(
   }
 }
 
-export const crawlJob = defineJob({
-  name: 'crawl',
-  input: z.object({
-    organizationId: z.string(),
-    refresh: z.boolean().default(false),
-    prNumbers: z.array(z.number()).optional(),
-    repositoryId: z.string().optional(),
-  }),
-  output: z.object({
-    fetchedRepos: z.number(),
-    pullCount: z.number(),
-    failedRepos: z
-      .array(z.object({ repoLabel: z.string(), error: z.string() }))
-      .default([]),
-  }),
-  run: async (step, input) => {
-    const orgId = input.organizationId as OrganizationId
+export interface CrawlJobDeps {
+  triggerProcess: (
+    input: JobInput<ReturnType<typeof createProcessJob>>,
+    options: TriggerOptions,
+  ) => Promise<unknown>
+}
 
-    if (input.prNumbers?.length && !input.repositoryId) {
-      throw new Error('repositoryId is required when prNumbers is set')
-    }
+export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
+  defineJob({
+    name: 'crawl',
+    input: z.object({
+      organizationId: z.string(),
+      refresh: z.boolean().default(false),
+      prNumbers: z.array(z.number()).optional(),
+      repositoryId: z.string().optional(),
+    }),
+    output: z.object({
+      fetchedRepos: z.number(),
+      pullCount: z.number(),
+      failedRepos: z
+        .array(z.object({ repoLabel: z.string(), error: z.string() }))
+        .default([]),
+    }),
+    run: async (step, input) => {
+      const orgId = input.organizationId as OrganizationId
 
-    const fullOrg = await getOrganization(orgId)
-
-    const organization = await step.run('load-organization', () => {
-      if (!fullOrg.organizationSetting) {
-        throw new Error('No organization setting configured')
+      if (input.prNumbers?.length && !input.repositoryId) {
+        throw new Error('repositoryId is required when prNumbers is set')
       }
-      if (!fullOrg.integration) {
-        throw new Error('No integration configured')
-      }
-      if (
-        fullOrg.integration.method === 'github_app' &&
-        fullOrg.githubAppLinks.filter((l) => !l.suspendedAt).length === 0
-      ) {
-        throw new Error('GitHub App is not connected')
-      }
-      if (
-        fullOrg.integration.method === 'token' &&
-        !fullOrg.integration.privateToken
-      ) {
-        throw new Error('No auth configured')
-      }
-      return {
-        organizationSetting: fullOrg.organizationSetting,
-        botLogins: fullOrg.botLogins,
-        repositories: fullOrg.repositories,
-      }
-    })
 
-    if (fullOrg.integration?.method === 'github_app') {
-      const uninitialized = fullOrg.githubAppLinks.filter(
-        (l) => l.membershipInitializedAt === null,
-      )
-      for (const link of uninitialized) {
-        await step.run(`repair-membership:${link.installationId}`, async () => {
-          await repairMembershipForLink(orgId, link.installationId)
-        })
-      }
-    }
+      const fullOrg = await getOrganization(orgId)
 
-    const updatedPrNumbers = new Map<string, Set<number>>()
-    const failedRepos: Array<{ repoLabel: string; error: string }> = []
-
-    const FETCH_ALL_SENTINEL = '2000-01-01T00:00:00Z'
-
-    const targetRepos = input.repositoryId
-      ? organization.repositories.filter((r) => r.id === input.repositoryId)
-      : organization.repositories
-    if (input.repositoryId && targetRepos.length === 0) {
-      step.log.warn(
-        `repositoryId ${input.repositoryId} does not match any organization repository; skipping crawl`,
-      )
-      return { fetchedRepos: 0, pullCount: 0, failedRepos: [] }
-    }
-    const repoCount = targetRepos.length
-
-    for (let i = 0; i < targetRepos.length; i++) {
-      const repo = targetRepos[i]
-      const repoLabel = `${repo.owner}/${repo.repo}`
-
-      try {
-        const octokit = resolveOctokitForRepository({
-          integration: fullOrg.integration,
-          githubAppLinks: fullOrg.githubAppLinks,
-          repository: repo,
-        })
-        const store = createStore({
-          organizationId: orgId,
-          repositoryId: repo.id,
-        })
-        const fetcher = createFetcher({
-          owner: repo.owner,
-          repo: repo.repo,
-          octokit,
-        })
-
-        if (repo.releaseDetectionMethod === 'tags') {
-          const result = await step.run(`fetch-tags:${repoLabel}`, async () => {
-            step.progress(i + 1, repoCount, `Fetching tags: ${repoLabel}...`)
-            try {
-              const allTags = await fetcher.tags()
-              await store.saveTags(allTags)
-              return { tagCount: allTags.length, missingMessage: null }
-            } catch (e) {
-              if (e instanceof GraphQLResourceMissingError) {
-                return { tagCount: 0, missingMessage: e.message }
-              }
-              throw e
-            }
-          })
-          if (result.missingMessage !== null) {
-            throw new GraphQLResourceMissingError(result.missingMessage)
-          }
+      const organization = await step.run('load-organization', () => {
+        if (!fullOrg.organizationSetting) {
+          throw new Error('No organization setting configured')
         }
-
-        const scanWatermark = input.refresh
-          ? FETCH_ALL_SENTINEL
-          : (repo.scanWatermark ?? FETCH_ALL_SENTINEL)
-
-        const prNumberSet = input.prNumbers ? new Set(input.prNumbers) : null
-        let prsToFetch: Array<{ number: number; updatedAt?: string }>
-        let listStartedAt: string | null = null
-        let listComplete = false
-        if (prNumberSet) {
-          prsToFetch = input.prNumbers?.map((n) => ({ number: n })) ?? []
-        } else {
-          const result = await step.run(`fetch-prs:${repoLabel}`, async () => {
-            step.progress(i + 1, repoCount, `Fetching PR list: ${repoLabel}...`)
-            const stopBefore =
-              input.refresh || scanWatermark === FETCH_ALL_SENTINEL
-                ? undefined
-                : scanWatermark
-            const startedAt = new Date().toISOString()
-            try {
-              const list = await fetcher.pullrequestList(stopBefore)
-              return {
-                prs: list.prs,
-                listComplete: list.complete,
-                listStartedAt: startedAt,
-                missingMessage: null as string | null,
-              }
-            } catch (e) {
-              if (e instanceof GraphQLResourceMissingError) {
-                return {
-                  prs: [] as Array<{ number: number; updatedAt: string }>,
-                  listComplete: false,
-                  listStartedAt: startedAt,
-                  missingMessage: e.message,
-                }
-              }
-              throw e
-            }
-          })
-          if (result.missingMessage !== null) {
-            throw new GraphQLResourceMissingError(result.missingMessage)
-          }
-          prsToFetch = result.prs
-          listStartedAt = result.listStartedAt ?? null
-          listComplete = result.listComplete ?? false
+        if (!fullOrg.integration) {
+          throw new Error('No integration configured')
         }
+        if (
+          fullOrg.integration.method === 'github_app' &&
+          fullOrg.githubAppLinks.filter((l) => !l.suspendedAt).length === 0
+        ) {
+          throw new Error('GitHub App is not connected')
+        }
+        if (
+          fullOrg.integration.method === 'token' &&
+          !fullOrg.integration.privateToken
+        ) {
+          throw new Error('No auth configured')
+        }
+        return {
+          organizationSetting: fullOrg.organizationSetting,
+          botLogins: fullOrg.botLogins,
+          repositories: fullOrg.repositories,
+        }
+      })
 
-        const repoUpdated = new Set<number>()
-        for (let j = 0; j < prsToFetch.length; j++) {
-          const pr = prsToFetch[j]
-          const saved = await step.run(
-            `fetch-pr:${repoLabel}:#${pr.number}`,
+      if (fullOrg.integration?.method === 'github_app') {
+        const uninitialized = fullOrg.githubAppLinks.filter(
+          (l) => l.membershipInitializedAt === null,
+        )
+        for (const link of uninitialized) {
+          await step.run(
+            `repair-membership:${link.installationId}`,
             async () => {
-              step.progress(
-                j + 1,
-                prsToFetch.length,
-                `Fetching ${repoLabel}#${pr.number} (${j + 1}/${prsToFetch.length})...`,
-              )
-              try {
-                if (await fetchAndSavePr(fetcher, store, pr.number)) {
-                  return { saved: true as const, number: pr.number }
-                }
-                step.log.warn(
-                  `${repoLabel}#${pr.number} was saved by another fetch while this one read it; not saved, the next sweep lists it again`,
-                )
-                return { saved: false as const, number: pr.number }
-              } catch (e) {
-                step.log.warn(
-                  `Failed to fetch ${repoLabel}#${pr.number}: ${getErrorMessageForLog(e)}`,
-                )
-                return { saved: false as const, number: pr.number }
-              }
+              await repairMembershipForLink(orgId, link.installationId)
             },
           )
-          if (saved.saved) {
-            repoUpdated.add(saved.number)
-          }
         }
+      }
 
-        if (repoUpdated.size > 0) {
-          updatedPrNumbers.set(repo.id, repoUpdated)
-        }
+      const updatedPrNumbers = new Map<string, Set<number>>()
+      const failedRepos: Array<{ repoLabel: string; error: string }> = []
 
-        const nextWatermark = computeAdvancedScanWatermark({
-          isTargetedFetch: prNumberSet !== null,
-          prsToFetch,
-          savedPrNumbers: repoUpdated,
-          listStartedAt,
-          listComplete,
-        })
-        if (nextWatermark !== null) {
-          await step.run(`advance-scan-watermark:${repoLabel}`, async () => {
-            await store.setScanWatermark(nextWatermark)
+      const FETCH_ALL_SENTINEL = '2000-01-01T00:00:00Z'
+
+      const targetRepos = input.repositoryId
+        ? organization.repositories.filter((r) => r.id === input.repositoryId)
+        : organization.repositories
+      if (input.repositoryId && targetRepos.length === 0) {
+        step.log.warn(
+          `repositoryId ${input.repositoryId} does not match any organization repository; skipping crawl`,
+        )
+        return { fetchedRepos: 0, pullCount: 0, failedRepos: [] }
+      }
+      const repoCount = targetRepos.length
+
+      for (let i = 0; i < targetRepos.length; i++) {
+        const repo = targetRepos[i]
+        const repoLabel = `${repo.owner}/${repo.repo}`
+
+        try {
+          const octokit = resolveOctokitForRepository({
+            integration: fullOrg.integration,
+            githubAppLinks: fullOrg.githubAppLinks,
+            repository: repo,
           })
+          const store = createStore({
+            organizationId: orgId,
+            repositoryId: repo.id,
+          })
+          const fetcher = createFetcher({
+            owner: repo.owner,
+            repo: repo.repo,
+            octokit,
+          })
+
+          if (repo.releaseDetectionMethod === 'tags') {
+            const result = await step.run(
+              `fetch-tags:${repoLabel}`,
+              async () => {
+                step.progress(
+                  i + 1,
+                  repoCount,
+                  `Fetching tags: ${repoLabel}...`,
+                )
+                try {
+                  const allTags = await fetcher.tags()
+                  await store.saveTags(allTags)
+                  return { tagCount: allTags.length, missingMessage: null }
+                } catch (e) {
+                  if (e instanceof GraphQLResourceMissingError) {
+                    return { tagCount: 0, missingMessage: e.message }
+                  }
+                  throw e
+                }
+              },
+            )
+            if (result.missingMessage !== null) {
+              throw new GraphQLResourceMissingError(result.missingMessage)
+            }
+          }
+
+          const scanWatermark = input.refresh
+            ? FETCH_ALL_SENTINEL
+            : (repo.scanWatermark ?? FETCH_ALL_SENTINEL)
+
+          const prNumberSet = input.prNumbers ? new Set(input.prNumbers) : null
+          let prsToFetch: Array<{ number: number; updatedAt?: string }>
+          let listStartedAt: string | null = null
+          let listComplete = false
+          if (prNumberSet) {
+            prsToFetch = input.prNumbers?.map((n) => ({ number: n })) ?? []
+          } else {
+            const result = await step.run(
+              `fetch-prs:${repoLabel}`,
+              async () => {
+                step.progress(
+                  i + 1,
+                  repoCount,
+                  `Fetching PR list: ${repoLabel}...`,
+                )
+                const stopBefore =
+                  input.refresh || scanWatermark === FETCH_ALL_SENTINEL
+                    ? undefined
+                    : scanWatermark
+                const startedAt = new Date().toISOString()
+                try {
+                  const list = await fetcher.pullrequestList(stopBefore)
+                  return {
+                    prs: list.prs,
+                    listComplete: list.complete,
+                    listStartedAt: startedAt,
+                    missingMessage: null as string | null,
+                  }
+                } catch (e) {
+                  if (e instanceof GraphQLResourceMissingError) {
+                    return {
+                      prs: [] as Array<{ number: number; updatedAt: string }>,
+                      listComplete: false,
+                      listStartedAt: startedAt,
+                      missingMessage: e.message,
+                    }
+                  }
+                  throw e
+                }
+              },
+            )
+            if (result.missingMessage !== null) {
+              throw new GraphQLResourceMissingError(result.missingMessage)
+            }
+            prsToFetch = result.prs
+            listStartedAt = result.listStartedAt ?? null
+            listComplete = result.listComplete ?? false
+          }
+
+          const repoUpdated = new Set<number>()
+          for (let j = 0; j < prsToFetch.length; j++) {
+            const pr = prsToFetch[j]
+            const saved = await step.run(
+              `fetch-pr:${repoLabel}:#${pr.number}`,
+              async () => {
+                step.progress(
+                  j + 1,
+                  prsToFetch.length,
+                  `Fetching ${repoLabel}#${pr.number} (${j + 1}/${prsToFetch.length})...`,
+                )
+                try {
+                  if (await fetchAndSavePr(fetcher, store, pr.number)) {
+                    return { saved: true as const, number: pr.number }
+                  }
+                  step.log.warn(
+                    `${repoLabel}#${pr.number} was saved by another fetch while this one read it; not saved, the next sweep lists it again`,
+                  )
+                  return { saved: false as const, number: pr.number }
+                } catch (e) {
+                  step.log.warn(
+                    `Failed to fetch ${repoLabel}#${pr.number}: ${getErrorMessageForLog(e)}`,
+                  )
+                  return { saved: false as const, number: pr.number }
+                }
+              },
+            )
+            if (saved.saved) {
+              repoUpdated.add(saved.number)
+            }
+          }
+
+          if (repoUpdated.size > 0) {
+            updatedPrNumbers.set(repo.id, repoUpdated)
+          }
+
+          const nextWatermark = computeAdvancedScanWatermark({
+            isTargetedFetch: prNumberSet !== null,
+            prsToFetch,
+            savedPrNumbers: repoUpdated,
+            listStartedAt,
+            listComplete,
+          })
+          if (nextWatermark !== null) {
+            await step.run(`advance-scan-watermark:${repoLabel}`, async () => {
+              await store.setScanWatermark(nextWatermark)
+            })
+          }
+        } catch (e) {
+          const message = getErrorMessageForLog(e)
+          step.log.error(
+            `Failed to crawl ${repoLabel}, skipping remaining steps for this repo: ${message}`,
+          )
+          failedRepos.push({ repoLabel, error: message })
         }
-      } catch (e) {
-        const message = getErrorMessageForLog(e)
-        step.log.error(
-          `Failed to crawl ${repoLabel}, skipping remaining steps for this repo: ${message}`,
-        )
-        failedRepos.push({ repoLabel, error: message })
       }
-    }
 
-    if (!input.refresh && !input.prNumbers && updatedPrNumbers.size === 0) {
-      step.log.info('No updated PRs.')
-      await step.run('finalize', () => {
-        clearOrgCache(orgId)
-      })
-    }
-
-    if (input.prNumbers && updatedPrNumbers.size === 0) {
-      step.log.warn(
-        `No PRs matched or fetched for requested numbers: ${input.prNumbers.join(', ')}`,
-      )
-    }
-
-    let pullCount = 0
-    for (const set of updatedPrNumbers.values()) {
-      pullCount += set.size
-    }
-
-    await step.run('trigger-process', async () => {
-      const { durably } = await import('~/app/services/durably.server')
-      const processOpts = {
-        concurrencyKey: processConcurrencyKey(orgId),
-        labels: { organizationId: orgId },
-        coalesce: 'queue' as const,
-      }
-      if (
-        shouldTriggerFullOrgProcessJob({
-          refresh: input.refresh,
-          repositoryId: input.repositoryId,
-          prNumbers: input.prNumbers,
+      if (!input.refresh && !input.prNumbers && updatedPrNumbers.size === 0) {
+        step.log.info('No updated PRs.')
+        await step.run('finalize', () => {
+          clearOrgCache(orgId)
         })
-      ) {
-        await durably.jobs.process.trigger(
-          { organizationId: orgId },
-          processOpts,
-        )
-      } else {
-        const scopes = [...updatedPrNumbers.entries()].map(
-          ([repositoryId, set]) => ({
-            repositoryId,
-            prNumbers: [...set],
-          }),
-        )
-        await durably.jobs.process.trigger(
-          { organizationId: orgId, scopes },
-          processOpts,
+      }
+
+      if (input.prNumbers && updatedPrNumbers.size === 0) {
+        step.log.warn(
+          `No PRs matched or fetched for requested numbers: ${input.prNumbers.join(', ')}`,
         )
       }
-    })
 
-    return { fetchedRepos: repoCount, pullCount, failedRepos }
-  },
-})
+      let pullCount = 0
+      for (const set of updatedPrNumbers.values()) {
+        pullCount += set.size
+      }
+
+      await step.run('trigger-process', async () => {
+        const processOpts = {
+          concurrencyKey: processConcurrencyKey(orgId),
+          labels: { organizationId: orgId },
+          coalesce: 'queue' as const,
+        }
+        if (
+          shouldTriggerFullOrgProcessJob({
+            refresh: input.refresh,
+            repositoryId: input.repositoryId,
+            prNumbers: input.prNumbers,
+          })
+        ) {
+          await triggerProcess({ organizationId: orgId }, processOpts)
+        } else {
+          const scopes = [...updatedPrNumbers.entries()].map(
+            ([repositoryId, set]) => ({
+              repositoryId,
+              prNumbers: [...set],
+            }),
+          )
+          await triggerProcess({ organizationId: orgId, scopes }, processOpts)
+        }
+      })
+
+      return { fetchedRepos: repoCount, pullCount, failedRepos }
+    },
+  })

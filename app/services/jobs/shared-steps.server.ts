@@ -1,4 +1,4 @@
-import type { StepContext } from '@coji/durably'
+import type { JobInput, StepContext, TriggerOptions } from '@coji/durably'
 import type { Selectable } from 'kysely'
 import { clearOrgCache } from '~/app/services/cache.server'
 import type { TenantDB } from '~/app/services/tenant-db.server'
@@ -7,6 +7,7 @@ import { exportPulls } from '~/batch/bizlogic/export-spreadsheet'
 import { getPullRequestReport, upsertAnalyzedData } from '~/batch/db'
 import type { AnalyzedReview, AnalyzedReviewer } from '~/batch/github/types'
 
+import type { classifyJob } from './classify.server'
 import type { SqliteBusyEvent } from './run-in-worker'
 import { runAnalyzeInWorker } from './run-in-worker'
 
@@ -175,14 +176,19 @@ export async function analyzeAndFinalizeSteps(
   return { pullCount: allPulls.length }
 }
 
+export type TriggerClassify = (
+  input: JobInput<typeof classifyJob>,
+  options: TriggerOptions,
+) => Promise<unknown>
+
 export async function triggerClassifyStep(
   step: StepContext,
   orgId: OrganizationId,
+  triggerClassify: TriggerClassify,
 ) {
   await step.run('trigger-classify', async () => {
     try {
-      const { durably } = await import('~/app/services/durably.server')
-      await durably.jobs.classify.trigger(
+      await triggerClassify(
         { organizationId: orgId, force: false },
         {
           concurrencyKey: `classify:${orgId}`,

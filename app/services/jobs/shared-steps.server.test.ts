@@ -21,7 +21,8 @@ vi.mock('~/app/services/cache.server', () => ({
   clearOrgCache: vi.fn(),
 }))
 
-const { analyzeAndFinalizeSteps } = await import('./shared-steps.server')
+const { analyzeAndFinalizeSteps, triggerClassifyStep } =
+  await import('./shared-steps.server')
 
 function createStep() {
   const completed = new Map<string, unknown>()
@@ -87,5 +88,37 @@ describe('analyzeAndFinalizeSteps', () => {
       (p: { repositoryId: string }) => p.repositoryId,
     )
     expect(upserted).toEqual(['repo-a', 'repo-b'])
+  })
+})
+
+describe('triggerClassifyStep', () => {
+  const orgId = 'org-1' as OrganizationId
+
+  test('triggers classify for the org with a per-org concurrency key', async () => {
+    const { step, names } = createStep()
+    const triggerClassify = vi.fn().mockResolvedValue(undefined)
+
+    await triggerClassifyStep(step, orgId, triggerClassify)
+
+    expect(names).toEqual(['trigger-classify'])
+    expect(triggerClassify).toHaveBeenCalledWith(
+      { organizationId: orgId, force: false },
+      {
+        concurrencyKey: `classify:${orgId}`,
+        labels: { organizationId: orgId },
+      },
+    )
+  })
+
+  test('a failed trigger is logged and does not fail the step', async () => {
+    const { step } = createStep()
+    const warn = vi.fn()
+    step.log.warn = warn
+    const triggerClassify = vi.fn().mockRejectedValue(new Error('boom'))
+
+    await expect(
+      triggerClassifyStep(step, orgId, triggerClassify),
+    ).resolves.toBeUndefined()
+    expect(warn).toHaveBeenCalledWith('Failed to trigger classify: boom')
   })
 })

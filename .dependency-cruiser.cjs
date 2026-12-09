@@ -64,13 +64,12 @@ module.exports = {
         'import の循環を禁止する。循環があると、どちらか一方だけを読んでも ' +
         '意味が閉じず、変更の影響範囲も読めなくなる。型だけの import ' +
         '(フォームが同じページの `typeof action` を参照する React Router の定石など) ' +
-        'は実行時に消えるので対象外。動的 import は durably.server.ts と ' +
-        'jobs/* の既知の循環 (後続ジョブの起動) を通すため対象外にしている。',
+        'は実行時に消えるので対象外。',
       from: {},
       to: {
         circular: true,
         viaOnly: {
-          dependencyTypesNot: ['type-only', 'type-import', 'dynamic-import'],
+          dependencyTypesNot: ['type-only', 'type-import'],
         },
       },
     },
