@@ -36,6 +36,7 @@ function makeRow(overrides: Partial<ExportRow> = {}): ExportRow {
     author_is_active: 1,
     author_is_bot: 0,
     team_name: 'Backend',
+    team_source: 'repository',
     reviewers: JSON.stringify([
       {
         login: 'bob',
@@ -129,6 +130,7 @@ describe('writeParquetFile', () => {
         author_is_bot: null,
         closed_at: null,
         team_name: null,
+        team_source: null,
       }),
     ]
 

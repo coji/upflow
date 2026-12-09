@@ -35,7 +35,9 @@ Each row represents **one pull request**. Reviewer information is nested as a JS
 | `corrected_complexity`    | string?     | Manually corrected complexity (overrides AI)                                                                |
 | `author_display_name`     | string?     | Author's display name in the organization                                                                   |
 | `author_is_active`        | boolean?    | Whether the author is marked as active                                                                      |
-| `team_name`               | string?     | Team the repository belongs to                                                                              |
+| `author_is_bot`           | boolean?    | Whether the author is a bot account                                                                         |
+| `team_name`               | string?     | Teams the PR belongs to, comma-separated in team display order (see Team Assignment)                        |
+| `team_source`             | string?     | How the teams were decided: `membership` or `repository` (null when the PR has no team)                     |
 | `reviewers`               | JSON string | Array of reviewer objects (see below)                                                                       |
 
 ### Optional Raw Data Columns (opt-in)
@@ -56,6 +58,7 @@ Each element in the `reviewers` JSON array:
 {
   "login": "github-username",
   "display_name": "Display Name",
+  "is_bot": 0,
   "requested_at": "2024-01-15T10:00:00Z",
   "reviewed_at": "2024-01-15T14:30:00Z",
   "state": "APPROVED"
@@ -63,6 +66,10 @@ Each element in the `reviewers` JSON array:
 ```
 
 - `state`: One of `APPROVED`, `CHANGES_REQUESTED`, `COMMENTED`, `DISMISSED`
+
+## Team Assignment
+
+A PR belongs to the teams where its author is an active `leader` or `member` when the PR was created (`pull_request_created_at`). Such PRs have `team_source = 'membership'`, and an author in several teams puts the PR in each of them. When the author has no such membership, the PR belongs to its repository's team and has `team_source = 'repository'`. Observers never decide a PR's team. The same rule decides which PRs a team filter shows in Upflow.
 
 ## Cycle Time Calculation
 

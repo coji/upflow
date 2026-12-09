@@ -7,7 +7,12 @@ import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import type { TeamMemberships } from '~/app/services/tenant-type'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { prInTeam, type TeamScopeAt } from './team-scope.server'
+import {
+  prInTeam,
+  prTeamNames,
+  prTeamSource,
+  type TeamScopeAt,
+} from './team-scope.server'
 
 const testDir = path.join(tmpdir(), `team-scope-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
@@ -281,6 +286,108 @@ describe('prInTeam', () => {
     expect(await prsInTeam(TEAM_B, { now: '2026-12-09T00:00:00Z' })).toEqual([])
     expect(await prsInTeam(TEAM_B, { now: '2026-11-25T00:00:00Z' })).toEqual([
       pr,
+    ])
+  })
+})
+
+async function teamsOfPrs(at: TeamScopeAt = 'prCreatedAt') {
+  return await getTenantDb(orgId)
+    .selectFrom('pullRequests')
+    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
+    .select((eb) => [
+      'pullRequests.number',
+      prTeamNames(at)(eb).as('teamNames'),
+      prTeamSource(at)(eb).as('teamSource'),
+    ])
+    .orderBy('pullRequests.number')
+    .execute()
+}
+
+describe('prTeamNames and prTeamSource', () => {
+  test('agree with prInTeam on every PR, at creation and now', async () => {
+    await addMembership(TEAM_A, 'alice', 'member')
+    await addMembership(TEAM_A, 'dave', 'observer')
+    await addMembership(TEAM_A, 'erin', 'member')
+    await addMembership(TEAM_B, 'erin', 'leader')
+    await addMembership(TEAM_A, 'grace', 'member', {
+      effectiveFrom: '2026-12-01T00:00:00Z',
+    })
+    await addMembership(TEAM_A, 'ivan', 'member', {
+      effectiveTo: '2026-12-01T00:00:00Z',
+    })
+    await addMembership(TEAM_B, 'ivan', 'member', {
+      effectiveFrom: '2026-12-01T00:00:00Z',
+    })
+    for (const repo of [REPO_A, REPO_B, REPO_UNASSIGNED]) {
+      for (const author of ['alice', 'carol', 'dave', 'erin', 'ivan']) {
+        await addPr(repo, author)
+      }
+      await addPr(repo, 'grace', '2026-11-30T00:00:00Z')
+      await addPr(repo, 'ivan', '2026-11-20T00:00:00Z')
+    }
+
+    const teamName: Record<string, string> = {
+      [TEAM_A]: 'Team A',
+      [TEAM_B]: 'Team B',
+    }
+    for (const at of [
+      'prCreatedAt',
+      { now: '2026-11-25T00:00:00Z' },
+    ] satisfies TeamScopeAt[]) {
+      const expected = new Map<number, string[]>()
+      for (const teamId of [TEAM_A, TEAM_B]) {
+        for (const pr of await prsInTeam(teamId, at)) {
+          expected.set(pr, [...(expected.get(pr) ?? []), teamName[teamId]])
+        }
+      }
+      for (const row of await teamsOfPrs(at)) {
+        const names = expected.get(row.number)
+        expect(row.teamNames, `PR ${row.number}`).toBe(
+          names ? names.join(', ') : null,
+        )
+        expect(row.teamSource === null, `PR ${row.number}`).toBe(!names)
+      }
+    }
+  })
+
+  test('report the source of the teams', async () => {
+    await addMembership(TEAM_A, 'alice', 'member')
+    await addMembership(TEAM_A, 'dave', 'observer')
+    const member = await addPr(REPO_B, 'alice')
+    const observer = await addPr(REPO_B, 'dave')
+    const unlistedOnUnassigned = await addPr(REPO_UNASSIGNED, 'carol')
+
+    expect(await teamsOfPrs()).toEqual([
+      { number: member, teamNames: 'Team A', teamSource: 'membership' },
+      { number: observer, teamNames: 'Team B', teamSource: 'repository' },
+      { number: unlistedOnUnassigned, teamNames: null, teamSource: null },
+    ])
+  })
+
+  test('list several teams in display order, then by name', async () => {
+    await getTenantDb(orgId)
+      .insertInto('teams')
+      .values([
+        { id: 'team-c', name: 'Team C', displayOrder: 0 },
+        { id: 'team-0', name: 'Zero', displayOrder: 0 },
+      ])
+      .execute()
+    await getTenantDb(orgId)
+      .updateTable('teams')
+      .set({ displayOrder: 1 })
+      .where('id', 'in', [TEAM_A, TEAM_B])
+      .execute()
+    for (const teamId of [TEAM_B, 'team-0', TEAM_A, 'team-c']) {
+      await addMembership(teamId, 'erin', 'member')
+    }
+    const pr = await addPr(REPO_A, 'erin')
+
+    expect(await teamsOfPrs()).toEqual([
+      {
+        number: pr,
+        teamNames: 'Team C, Zero, Team A, Team B',
+        teamSource: 'membership',
+      },
     ])
   })
 })
