@@ -11,6 +11,8 @@ export interface PullRequestLoaders {
   reviews: (number: number) => Promise<ShapedGitHubReview[]>
   discussions: (number: number) => Promise<ShapedGitHubReviewComment[]>
   tags: () => Promise<ShapedGitHubTag[]>
+  /** 保存済みのタグ間のコミット。キーは tagRangeKey(base, head)、値 null は大きすぎて取らなかった範囲 */
+  tagRanges: () => Promise<Map<string, string[] | null>>
   timelineItems: (number: number) => Promise<ShapedTimelineItem[]>
 }
 

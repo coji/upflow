@@ -4,7 +4,10 @@ import type { ShapedGitHubPullRequest } from '../model'
 import {
   buildBranchReleaseLookup,
   buildTagReleaseList,
+  buildTagReleaseResolver,
   findReleaseDateFromTags,
+  listTagRanges,
+  tagRangeKey,
 } from '../release-detect'
 
 const basePr: ShapedGitHubPullRequest = {
@@ -290,5 +293,78 @@ describe('findReleaseDateFromTags', () => {
 
   test('空のタグリストでは null を返す', () => {
     expect(findReleaseDateFromTags('2024-01-01T00:00:00Z', [])).toBeNull()
+  })
+})
+
+describe('listTagRanges', () => {
+  test('pairs neighbouring tags and skips tags on the same commit', () => {
+    expect(
+      listTagRanges([
+        { name: 'v1', sha: 'a', committedAt: '2026-12-01T00:00:00Z' },
+        { name: 'v1-retag', sha: 'a', committedAt: '2026-12-01T00:00:00Z' },
+        { name: 'v2', sha: 'b', committedAt: '2026-12-02T00:00:00Z' },
+        { name: 'v3', sha: 'c', committedAt: '2026-12-03T00:00:00Z' },
+      ]),
+    ).toEqual([
+      { base: 'a', head: 'b' },
+      { base: 'b', head: 'c' },
+    ])
+  })
+})
+
+describe('buildTagReleaseResolver', () => {
+  // main: m1 (12/01) → branch release/1.0 cut → m2 (12/02) → branch release/1.1 cut → m3 (12/05)
+  // release/1.0: fix r1 (cherry-pick, 12/03), tag 1.0+2 (12/03)
+  // release/1.1: tag 1.1+1 (12/04)
+  const tags = [
+    { name: 'app/1.0+1', sha: 't10a', committedAt: '2026-12-01T12:00:00Z' },
+    { name: 'app/1.0+2', sha: 't10b', committedAt: '2026-12-03T12:00:00Z' },
+    { name: 'app/1.1+1', sha: 't11a', committedAt: '2026-12-04T12:00:00Z' },
+  ]
+  const ranges = new Map<string, string[] | null>([
+    [tagRangeKey('t10a', 't10b'), ['r1', 't10b']],
+    [tagRangeKey('t10b', 't11a'), ['m2', 't11a']],
+  ])
+  const resolve = buildTagReleaseResolver(tags, ranges)
+  const merged = (mergeCommitSha: string | null, mergedAt: string | null) => ({
+    mergeCommitSha,
+    mergedAt,
+  })
+
+  test('a main PR merged after the release branch was cut ships with the next version', () => {
+    expect(resolve(merged('m2', '2026-12-02T00:00:00Z'))).toBe(
+      '2026-12-04T12:00:00Z',
+    )
+  })
+
+  test('a fix merged into the release branch ships with the tag that contains it', () => {
+    expect(resolve(merged('r1', '2026-12-03T00:00:00Z'))).toBe(
+      '2026-12-03T12:00:00Z',
+    )
+  })
+
+  test('falls back to time for the first tag, whose range is unknown', () => {
+    expect(resolve(merged('m1', '2026-12-01T00:00:00Z'))).toBe(
+      '2026-12-01T12:00:00Z',
+    )
+  })
+
+  test('a PR not contained in any known range after its merge is not released yet', () => {
+    expect(resolve(merged('m3', '2026-12-05T00:00:00Z'))).toBeNull()
+  })
+
+  test('falls back to time for tags whose range is unknown or too large', () => {
+    const partial = buildTagReleaseResolver(
+      tags,
+      new Map<string, string[] | null>([[tagRangeKey('t10a', 't10b'), null]]),
+    )
+    expect(partial(merged('m2', '2026-12-02T00:00:00Z'))).toBe(
+      '2026-12-03T12:00:00Z',
+    )
+  })
+
+  test('uses time when the PR has no merge commit, and null when not merged', () => {
+    expect(resolve(merged(null, '2026-12-02T00:00:00Z'))).toBeNull()
+    expect(resolve(merged('m2', null))).toBeNull()
   })
 })

@@ -9,6 +9,7 @@ import type {
   ShapedGitHubTag,
   ShapedTimelineItem,
 } from './model'
+import { tagRangeKey } from './release-detect'
 
 interface createStoreProps {
   organizationId: OrganizationId
@@ -135,6 +136,30 @@ export const createStore = ({
         oc.columns(['repositoryId']).doUpdateSet((eb) => ({
           tags: eb.ref('excluded.tags'),
         })),
+      )
+      .execute()
+  }
+
+  const saveTagRange = async (range: {
+    base: string
+    head: string
+    commitShas: string[] | null
+  }) => {
+    await db
+      .insertInto('githubRawTagRanges')
+      .values({
+        repositoryId,
+        baseSha: range.base,
+        headSha: range.head,
+        commitShas: range.commitShas ? JSON.stringify(range.commitShas) : null,
+      })
+      .onConflict((oc) =>
+        oc
+          .columns(['repositoryId', 'baseSha', 'headSha'])
+          .doUpdateSet((eb) => ({
+            commitShas: eb.ref('excluded.commitShas'),
+            fetchedAt: eb.ref('excluded.fetchedAt'),
+          })),
       )
       .execute()
   }
@@ -276,6 +301,20 @@ export const createStore = ({
     return row ? (row.tags as ShapedGitHubTag[]) : []
   }
 
+  const tagRanges = async (): Promise<Map<string, string[] | null>> => {
+    const rows = await db
+      .selectFrom('githubRawTagRanges')
+      .select(['baseSha', 'headSha', 'commitShas'])
+      .where('repositoryId', '=', repositoryId)
+      .execute()
+    return new Map(
+      rows.map((r) => [
+        tagRangeKey(r.baseSha, r.headSha),
+        (r.commitShas as string[] | null) ?? null,
+      ]),
+    )
+  }
+
   const getScanWatermark = async (): Promise<string | null> => {
     const row = await db
       .selectFrom('repositories')
@@ -299,6 +338,7 @@ export const createStore = ({
     savePrData,
     updatePrMetadata,
     saveTags,
+    saveTagRange,
     preloadAll,
     getScanWatermark,
     setScanWatermark,
@@ -308,6 +348,7 @@ export const createStore = ({
       reviews,
       pullrequests,
       tags,
+      tagRanges,
       timelineItems,
     },
   }

@@ -220,6 +220,7 @@ const mockLoaders: PullRequestLoaders = {
   reviews: async (n) => reviewsMap[n] ?? [],
   discussions: async (n) => discussionsMap[n] ?? [],
   tags: async () => [],
+  tagRanges: async () => new Map(),
   timelineItems: async (n) => timelineItemsMap[n] ?? [],
 }
 

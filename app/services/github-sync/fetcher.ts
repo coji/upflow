@@ -1056,6 +1056,13 @@ interface createFetcherProps {
   octokit: Octokit
 }
 const REQUEST_TIMEOUT_MS = 30_000
+const COMPARE_MAX_COMMITS = 5000
+
+/** compare API のうち、取り直しても結果が変わらない失敗 (コミットが無い、共通の祖先が無い) */
+export function isPermanentCompareError(e: unknown): boolean {
+  const status = (e as { status?: unknown } | null)?.status
+  return status === 404 || status === 422
+}
 
 export function shapeTagNode(node: {
   name: string
@@ -1457,6 +1464,32 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     return allFiles
   }
 
+  /**
+   * base から head までに入ったコミット (git log base..head)。
+   * maxCommits を超える範囲は null を返す (呼び出し側で「大きすぎて判定に使わない」扱いにする)。
+   */
+  const compareCommits = async (
+    base: string,
+    head: string,
+    maxCommits = COMPARE_MAX_COMMITS,
+  ): Promise<string[] | null> => {
+    const shas: string[] = []
+    for (let page = 1; ; page++) {
+      const { data } = await octokit.rest.repos.compareCommitsWithBasehead({
+        owner,
+        repo,
+        basehead: `${base}...${head}`,
+        per_page: 100,
+        page,
+      })
+      if (data.total_commits > maxCommits) return null
+      for (const c of data.commits) shas.push(c.sha)
+      if (data.commits.length < 100 || shas.length >= data.total_commits) {
+        return shas
+      }
+    }
+  }
+
   return {
     pullrequests,
     pullrequestList,
@@ -1468,5 +1501,6 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     timelineItems,
     files,
     tags,
+    compareCommits,
   }
 }

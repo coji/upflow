@@ -21,9 +21,11 @@ import { getOrganization } from '~/app/services/pr-data/queries.server'
 import {
   createFetcher,
   GraphQLResourceMissingError,
+  isPermanentCompareError,
 } from '~/app/services/github-sync/fetcher'
 import { fetchAndSavePr } from '~/app/services/github-sync/fetch-and-save-pr'
 import { createStore } from '~/app/services/github-sync/store.server'
+import { listMissingTagRanges } from '~/app/services/github-sync/release-streams'
 import type { createProcessJob } from './process.server'
 import { computeAdvancedScanWatermark } from './scan-watermark'
 
@@ -169,6 +171,8 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
       const failedRepos: Array<{ repoLabel: string; error: string }> = []
 
       const FETCH_ALL_SENTINEL = '2000-01-01T00:00:00Z'
+      // 1 回の crawl で取るタグ間の範囲の上限。初回の埋め戻しを数回の crawl に分け、API を使いすぎない
+      const TAG_RANGE_FETCH_LIMIT = 30
 
       const targetRepos = input.repositoryId
         ? organization.repositories.filter((r) => r.id === input.repositoryId)
@@ -225,6 +229,45 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
             if (result.missingMessage !== null) {
               throw new GraphQLResourceMissingError(result.missingMessage)
             }
+
+            await step.run(`fetch-tag-ranges:${repoLabel}`, async () => {
+              const missing = await listMissingTagRanges(
+                repo.releaseStreams,
+                await store.loader.tags(),
+                new Set((await store.loader.tagRanges()).keys()),
+              )
+              const targets = missing.slice(0, TAG_RANGE_FETCH_LIMIT)
+              for (let k = 0; k < targets.length; k++) {
+                const { base, head } = targets[k]
+                step.progress(
+                  k + 1,
+                  targets.length,
+                  `Fetching tag ranges: ${repoLabel} (${k + 1}/${targets.length})...`,
+                )
+                try {
+                  const commitShas = await fetcher.compareCommits(base, head)
+                  await store.saveTagRange({ base, head, commitShas })
+                } catch (e) {
+                  if (isPermanentCompareError(e)) {
+                    // 消えたコミットや共通の祖先が無い範囲は何度取っても同じなので、判定に使わない印を残す
+                    await store.saveTagRange({ base, head, commitShas: null })
+                  } else {
+                    step.log.warn(
+                      `${repoLabel}: failed to compare ${base}...${head}, retrying next crawl: ${getErrorMessageForLog(e)}`,
+                    )
+                  }
+                }
+              }
+              if (missing.length > targets.length) {
+                step.log.info(
+                  `${repoLabel}: ${missing.length - targets.length} tag ranges left for the next crawl`,
+                )
+              }
+              return {
+                fetched: targets.length,
+                remaining: missing.length - targets.length,
+              }
+            })
           }
 
           const scanWatermark = input.refresh
