@@ -168,23 +168,36 @@ export const createColumns = (
     ),
   },
   {
-    accessorKey: 'releaseDetectionMethod',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title={m.repos_col_method()} />
-    ),
-    cell: ({ row }) => (
-      <Badge variant="outline">
-        {releaseMethodLabel(row.getValue('releaseDetectionMethod'))}
-      </Badge>
-    ),
-    enableSorting: false,
-  },
-  {
-    accessorKey: 'releaseDetectionKey',
-    header: () => m.repos_col_key(),
-    cell: ({ row }) => (
-      <code className="text-sm">{row.getValue('releaseDetectionKey')}</code>
-    ),
+    id: 'releaseStreams',
+    header: () => m.repos_col_release_streams(),
+    cell: ({ row }) => {
+      const {
+        releaseDetectionMethod,
+        releaseDetectionKey,
+        releaseStreamCount,
+      } = row.original
+      if (!releaseDetectionMethod) {
+        return (
+          <span className="text-muted-foreground text-sm">
+            {m.repos_release_streams_none()}
+          </span>
+        )
+      }
+      const extra = Number(releaseStreamCount ?? 0) - 1
+      return (
+        <span className="inline-flex items-center gap-2">
+          <Badge variant="outline">
+            {releaseMethodLabel(releaseDetectionMethod)}
+          </Badge>
+          <code className="text-sm">{releaseDetectionKey}</code>
+          {extra > 0 && (
+            <Badge variant="secondary">
+              {m.repos_release_streams_more({ count: extra })}
+            </Badge>
+          )}
+        </span>
+      )
+    },
     enableSorting: false,
   },
   {

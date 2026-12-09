@@ -33,6 +33,7 @@ H1 のあとに 1 段落でユーザーに見える振る舞いを書き、H2 �
 - [Analysis](./analysis.md): Cycle Time、Review Bottleneck、Inventory、Feedbacks のグラフと期間・repository の切り替え
 - [PR Filters](./pr-filters.md): タイトル・ブランチのパターンで PR を全画面から隠す (追加、無効化、削除)
 - [Teams](./teams.md): チームの追加、その場編集、削除、メンバーの追加・役割の変更・外す、GitHub Users の `Teams` 列
+- [Release streams](./release-streams.md): repository の中のリリースの流れの追加・試し・編集・削除と、Repositories の一覧の `Release streams` 列
 - [Language](./language.md): 組織の言語で画面の言語が変わる。組織の外はブラウザの言語に従う
 
-まだ地図に無い画面: Settings の General / Integration / Members / Repositories (追加は GitHub が要る) / GitHub Users (`Teams` 列は Teams にある) / PR Types / Export / Data Management / Danger Zone、`/admin` (org の一覧と作成)、PR ごとの画面 (`/techtalk/settings/repositories/<id>/<number>`)。
+まだ地図に無い画面: Settings の General / Integration / Members / Repositories (追加は GitHub が要る。Release streams は地図にある) / GitHub Users (`Teams` 列は Teams にある) / PR Types / Export / Data Management / Danger Zone、`/admin` (org の一覧と作成)、PR ごとの画面 (`/techtalk/settings/repositories/<id>/<number>`)。

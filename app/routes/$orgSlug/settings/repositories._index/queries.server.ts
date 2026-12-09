@@ -1,6 +1,5 @@
 import { sql, type SqlBool } from 'kysely'
 import { calcPagination, escapeLike } from '~/app/libs/db-utils'
-import { DEFAULT_RELEASE_STREAM_NAME } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -27,17 +26,30 @@ export const listFilteredRepositories = async ({
   let query = tenantDb
     .selectFrom('repositories')
     .leftJoin('teams', 'repositories.teamId', 'teams.id')
-    .leftJoin('releaseStreams', (join) =>
-      join
-        .onRef('releaseStreams.repositoryId', '=', 'repositories.id')
-        .on('releaseStreams.name', '=', DEFAULT_RELEASE_STREAM_NAME),
-    )
     .selectAll('repositories')
-    .select([
-      'teams.name as teamName',
-      'releaseStreams.detectionMethod as releaseDetectionMethod',
-      'releaseStreams.detectionKey as releaseDetectionKey',
-    ])
+    .select((eb) => {
+      // The list shows the first stream in display order and how many there are.
+      const firstStream = eb
+        .selectFrom('releaseStreams')
+        .whereRef('releaseStreams.repositoryId', '=', 'repositories.id')
+        .orderBy('releaseStreams.displayOrder')
+        .orderBy('releaseStreams.name')
+        .limit(1)
+      return [
+        'teams.name as teamName',
+        firstStream
+          .select('releaseStreams.detectionMethod')
+          .as('releaseDetectionMethod'),
+        firstStream
+          .select('releaseStreams.detectionKey')
+          .as('releaseDetectionKey'),
+        eb
+          .selectFrom('releaseStreams')
+          .whereRef('releaseStreams.repositoryId', '=', 'repositories.id')
+          .select((sub) => sub.fn.countAll<number>().as('count'))
+          .as('releaseStreamCount'),
+      ]
+    })
 
   if (repo) {
     const pattern = `%${escapeLike(repo)}%`
@@ -75,7 +87,6 @@ export const listFilteredRepositories = async ({
     repo: 'repositories.repo',
     owner: 'repositories.owner',
     teamName: 'teams.name',
-    releaseDetectionMethod: 'releaseStreams.detectionMethod',
     createdAt: 'repositories.createdAt',
   }
   const safeSortBy = sortFieldMap[sortBy ?? ''] ?? sortFieldMap.createdAt

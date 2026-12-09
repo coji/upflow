@@ -260,7 +260,7 @@ describe('buildTagReleaseList', () => {
 
     expect(result).toEqual([])
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Tag regex pattern too long'),
+      expect.stringContaining('Invalid tag regex pattern'),
     )
     errorSpy.mockRestore()
   })

@@ -120,20 +120,32 @@ export async function buildTagReleaseList(
   loaders: Pick<PullRequestLoaders, 'tags'>,
   tagCondition: string,
 ): Promise<ShapedGitHubTag[]> {
-  if (tagCondition.length > 200) {
-    logger.error(`Tag regex pattern too long (${tagCondition.length} chars)`)
-    return []
-  }
-
-  let tagRegexp: RegExp
-  try {
-    tagRegexp = new RegExp(tagCondition)
-  } catch {
+  const tagRegexp = compileTagPattern(tagCondition)
+  if (!tagRegexp) {
     logger.error(`Invalid tag regex pattern: ${tagCondition}`)
     return []
   }
-
   return filterTags(await loaders.tags(), tagRegexp)
+}
+
+export const TAG_PATTERN_MAX_LENGTH = 200
+
+/** タグ名の正規表現。長すぎるか書き方が誤っていれば null */
+export function compileTagPattern(pattern: string): RegExp | null {
+  if (pattern.length > TAG_PATTERN_MAX_LENGTH) return null
+  try {
+    return new RegExp(pattern)
+  } catch {
+    return null
+  }
+}
+
+export function filterTagsByPattern(
+  allTags: readonly ShapedGitHubTag[],
+  pattern: string,
+): ShapedGitHubTag[] {
+  const tagRegexp = compileTagPattern(pattern)
+  return tagRegexp ? filterTags(allTags, tagRegexp) : []
 }
 
 function filterTags(allTags: readonly ShapedGitHubTag[], tagRegexp: RegExp) {
