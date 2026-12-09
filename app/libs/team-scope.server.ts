@@ -1,4 +1,4 @@
-import type { ExpressionBuilder } from 'kysely'
+import type { Expression, ExpressionBuilder } from 'kysely'
 import type * as TenantDB from '~/app/services/tenant-type'
 
 /**
@@ -9,6 +9,24 @@ import type * as TenantDB from '~/app/services/tenant-type'
  */
 export type TeamScopeAt = 'prCreatedAt' | { now: string }
 
+/**
+ * A membership is active at `t` when `effectiveFrom <= t < effectiveTo`, with
+ * NULL meaning unbounded on that side.
+ */
+export function membershipActiveAt(t: Expression<string>) {
+  return (eb: ExpressionBuilder<TenantDB.DB, 'teamMemberships'>) =>
+    eb.and([
+      eb.or([
+        eb('teamMemberships.effectiveFrom', 'is', null),
+        eb('teamMemberships.effectiveFrom', '<=', t),
+      ]),
+      eb.or([
+        eb('teamMemberships.effectiveTo', 'is', null),
+        eb('teamMemberships.effectiveTo', '>', t),
+      ]),
+    ])
+}
+
 const PR_ASSIGNING_ROLES: readonly TenantDB.TeamMemberships['role'][] = [
   'leader',
   'member',
@@ -18,8 +36,7 @@ const PR_ASSIGNING_ROLES: readonly TenantDB.TeamMemberships['role'][] = [
  * A PR belongs to team T at time t when its author has an active leader or
  * member membership in T at t, or, if the author has no such membership in
  * any team at t, when its repository is assigned to T. Observers never pull
- * a PR into a team. A membership is active at t when
- * `effectiveFrom <= t < effectiveTo`, with NULL meaning unbounded.
+ * a PR into a team. Active is defined by `membershipActiveAt`.
  *
  * With no team selected (`teamId` null) every PR passes. The query must join
  * `pullRequests` and `repositories`.
@@ -42,18 +59,7 @@ export function prInTeam(teamId: string | null | undefined, at: TeamScopeAt) {
         // login is the left operand so its COLLATE NOCASE (and its index) applies
         .whereRef('teamMemberships.login', '=', 'pullRequests.author')
         .where('teamMemberships.role', 'in', [...PR_ASSIGNING_ROLES])
-        .where((sub) =>
-          sub.or([
-            sub('teamMemberships.effectiveFrom', 'is', null),
-            sub('teamMemberships.effectiveFrom', '<=', t),
-          ]),
-        )
-        .where((sub) =>
-          sub.or([
-            sub('teamMemberships.effectiveTo', 'is', null),
-            sub('teamMemberships.effectiveTo', '>', t),
-          ]),
-        )
+        .where(membershipActiveAt(t))
 
     return eb.or([
       eb.exists(
