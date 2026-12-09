@@ -5,7 +5,7 @@ Analysis は 3 か月などの期間で PR の流れを分析するグラフ群�
 ## Sub-features
 
 - `an-cycle-time`: 週ごとの積み上げグラフ、段階の割合、Insights、作者ごとの表 (段階ごとの値をヒートマップで塗り、最後に `All authors` の総計行)、`Pull Requests` の全件一覧 (列見出しで並べ替え、20 件ずつ)
-- `an-cycle-crossfilter`: グラフの週、作者の名前 (作者の表と PR 一覧)、PR 一覧のリポジトリ、`By Release` の日付を押すと、URL に `week=` / `author=` / `repository=` / `release=` が入り、上の chip (`Remove <kind> filter: <値>`) と `N of M PRs` が出て全パネルが絞られる。押したパネル自体は絞らずに選択を強調する。週かリリース日で絞っている間は前期間との比較を出さない。chip の × か `Clear all` で外す
+- `an-cycle-crossfilter`: グラフの週、作者の名前 (作者の表と PR 一覧)、PR 一覧のリポジトリ、`By Release` の日付を押すと、URL に `week=` / `author=` / `repository=` / `release=` が入り、上の chip (`Remove <kind> filter: <値>`) と `N of M PRs` が出て全パネルが絞られる。押したパネル自体は絞らずに選択を強調する。週かリリース日で絞っている間は前期間との比較を出さない。chip の × か、chip が 2 つ以上あるときに出る `Clear all` で外す
 - `an-cycle-basis`: radio `Until merge` / `Until release`。release では URL に `basis=release`、Deploy の列と `By Release` の表 (ヒートマップと `All releases` の総計行) が出て、週はリリース日で区切る。旧 `/analysis/releases` はここに転送する
 - `an-cycle-metric`: `Median` / `Average` の切り替え
 - `an-cycle-filters`: repository と期間の combobox。URL に `repository=` と `period=` が入る (既定の 3 か月と All repositories のときは消える)
@@ -38,7 +38,7 @@ Preconditions:
 - **Feedbacks。** sidebar の link `Feedbacks`。URL が `/analysis/feedbacks`、heading `Feedbacks` (level 1)、説明文 `PR size corrections by team members`。seed には訂正が無いので cell `No feedbacks found.` と `0 feedbacks total.` が出る。
 - **証拠。** `cycle-time-3-months`、`cycle-time-average`、`cycle-time-1-month-frontend`、`cycle-time-author-filter`、`cycle-time-release-filtered`、`review-bottleneck`、`review-bottleneck-all-time`、`inventory`、`feedbacks`。
 
-チーム切り替えのシナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/cycle-time-team-switch.mjs`。メンバーも repository も無いチーム `Verify Empty` を作り、Cycle Time を開いたまま切り替えると URL は変わらず row `/^\S+ Alice Chen \d/` が消え、`All Teams` に戻すと出る。Preconditions: 上と同じに加えて `Verify Empty` という名前のチームが無い。証拠: `all-teams`、`empty-team`、`back-to-all-teams`、`db-team.json`。
+チーム切り替えのシナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/cycle-time-team-switch.mjs`。メンバーも repository も無いチーム `Verify Empty` を作り、Cycle Time を開いたまま切り替えると URL は変わらず row `/^\S+ Alice Chen \d/` が消え、`All Teams` に戻すと出る。最後に Settings → Teams から `Verify Empty` を消して seed の状態に戻す。Preconditions: 上と同じに加えて `Verify Empty` という名前のチームが無い。証拠: `all-teams`、`empty-team`、`back-to-all-teams`、`db-team.json`。
 
 ## Gotchas
 
@@ -46,7 +46,7 @@ Preconditions:
 - グラフの軸の日付はブラウザの locale (`ja-JP`) で出る (`8月 31` など)
 - sidebar の link を押した直後は前の画面の heading が残っている。level 1 の heading だけで待つと前の画面で通ってしまうので、URL と heading の名前の両方で待つ
 - 期間・repository の combobox には accessible name が無い。`getByRole('combobox').filter({ hasText: '3 months' })` のように表示中の値で選ぶ。option は portal に出る role `option`
-- 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Merged PRs` の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
+- 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Pull Requests` の表の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
 - recharts の棒は描画時に伸びるアニメーションがある。フルページの screenshot は viewport を変えてアニメーションを最初からやり直させるので、棒が 0 の高さで写ることがある。グラフを見たいときは待ってから viewport の screenshot を撮る
 - グラフの週は recharts の tooltip の位置で決まる。`mouse.click` だけでは週が決まらないので、先に `mouse.move` でホバーする。`.recharts-surface` は凡例のアイコンにも付くので、グラフの位置は `.recharts-wrapper` で取る
 - 絞り込みの chip の日付は `MMM D` をブラウザの locale で出す (`11月 24` など)

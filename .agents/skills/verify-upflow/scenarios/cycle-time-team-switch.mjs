@@ -43,4 +43,13 @@ export default async ({ page, expect, capture, sql, record }) => {
   await page.getByRole('option', { name: 'All Teams' }).click()
   await expect(aliceRow).toBeVisible()
   await capture('back-to-all-teams')
+
+  // 後片付け: 作ったチームを消して、次の journey (teams.mjs など) の前提に戻す
+  await page.goto('/techtalk/settings/teams')
+  const teamRow = page.getByRole('row', { name: /Verify Empty/ })
+  await teamRow.getByRole('button').last().click()
+  const dialog = page.getByRole('alertdialog', { name: 'Delete Team' })
+  await dialog.getByRole('button', { name: 'Delete' }).click()
+  await expect(teamRow).toHaveCount(0)
+  await expect.poll(() => teamRows()).toEqual([])
 }
