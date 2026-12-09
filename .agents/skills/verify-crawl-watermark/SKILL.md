@@ -1,6 +1,6 @@
 ---
 name: verify-crawl-watermark
-description: crawl ジョブの scan watermark と githubRawData への保存を TLA+ でモデル検査する。crawl.server.ts、scan-watermark.ts、fetcher.ts の pullrequestList / paginateGraphQLWithStatus、store.ts の getFetchedAt / savePrData / setScanWatermark、fetch-and-save-pr.ts、crawl を trigger する箇所 (webhook、job-scheduler、repositories.add)、PR 画面の refresh、concurrency key、durably の設定や coalesce を変えたとき、または「PR の更新が取り込まれない」「ダッシュボードの PR が古いまま」を調べるときに使う。
+description: crawl ジョブの scan watermark と githubRawData への保存を TLA+ でモデル検査する。crawl.server.ts、scan-watermark.ts、fetcher.ts の pullrequestList / paginateGraphQLWithStatus、store.server.ts の getFetchedAt / savePrData / setScanWatermark、fetch-and-save-pr.ts、crawl を trigger する箇所 (webhook、job-scheduler、repositories.add)、PR 画面の refresh、concurrency key、durably の設定や coalesce を変えたとき、または「PR の更新が取り込まれない」「ダッシュボードの PR が古いまま」を調べるときに使う。
 ---
 
 # crawl の scan watermark を検査する
@@ -19,7 +19,7 @@ description: crawl ジョブの scan watermark と githubRawData への保存を
 
 | ファイル                                                                                      | モデルの中で対応するもの                                                                                                                                                                                                                                   |
 | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/services/jobs/crawl.server.ts` (`crawlJob`)                                              | `CrawlStarts` から `CrawlEnds` までの各手順。`fetch-prs` の step で取る `listStartedAt` は `PrListFetched` の `ls`、`listComplete` は `full`。`repoUpdated` に入れる条件は `PrSaved` の `saved`、`computeAdvancedScanWatermark` の呼び方は `WatermarkStep` |
+| `app/services/jobs/crawl.server.ts` (`createCrawlJob`)                                        | `CrawlStarts` から `CrawlEnds` までの各手順。`fetch-prs` の step で取る `listStartedAt` は `PrListFetched` の `ls`、`listComplete` は `full`。`repoUpdated` に入れる条件は `PrSaved` の `saved`、`computeAdvancedScanWatermark` の呼び方は `WatermarkStep` |
 | `app/services/jobs/scan-watermark.ts` (`computeAdvancedScanWatermark`)                        | `WatermarkStep` の `NewWatermark`、切り替え `AdvanceNeedsAllSaved` / `AdvanceNeedsFullList` / `TargetedNeverAdvances` / `CapAtListTime`、環境 `ClockAhead`                                                                                                 |
 | `app/services/github-sync/fetcher.ts` (`pullrequestList`, `paginateGraphQLWithStatus`)        | `PrListFetched` (`complete` は `full`)、切り替え `StopInclusive`、環境 `PartialListing`                                                                                                                                                                    |
 | `app/services/github-sync/store.server.ts` (`getFetchedAt`, `savePrData`, `setScanWatermark`) | `PrFetchBegins` の `tok`、`PrSaved`、切り替え `SaveRule`、`WatermarkStep` の上書き                                                                                                                                                                         |
@@ -100,6 +100,7 @@ verification/crawl-watermark/check.sh --accept   # 全モデルを回し、今�
 3. 規則を変えてよいのは、約束そのものが変わったときだけ。そのときは「何を確かめているか」も書き直す。
 4. `check.sh` を回し、`mutant-*` がまだ失敗することを見る。壊した版が通るなら、その検査は何も確かめていない。
 5. モデルが今のコードを表していると確かめられたら、`check.sh --accept` を回す。`SYNC_HASH` と `SYNC_COMMIT` が書き換わる。下の「同期の記録」のコミットも同じ値にする。確かめずに `--accept` しない。
+   `SYNC_COMMIT` には今の `HEAD` が入る。PR はスカッシュでマージされ、ブランチのコミットは main に残らないので、対象ファイルを変えていないなら、自分のコミットを積む前 (main のコミットの上) で `--accept` する。対象ファイルを変えた PR では、ブランチのコミットが記録され、マージのあとは辿れなくなる。そのとき `check.sh` は `check.sh` を最後に変えたコミットとの差分を出す。
 
 ## 範囲と前提
 
@@ -113,7 +114,7 @@ verification/crawl-watermark/check.sh --accept   # 全モデルを回し、今�
 - サーバーの時計は GitHub の時計より `SCAN_WATERMARK_CLOCK_MARGIN_MS` (5 分) 以上進んでいない。モデルの 1 秒がこの余裕を表す。外すと `assumption-clock-ahead` のとおり同じ秒の更新を失う。
 - GitHub が一覧の一部を返さないのは、PR の更新が止まる前だけにしている。止まったあとも欠け続けると、モデルの crawl が終わらないため。実際に欠け続けると、watermark はそのリポジトリで進まず、毎時の crawl が古い watermark から一覧し直す (取得は増えるが PR は失わない)。
 - PR 一覧は一度に読む。ページの間に PR が更新されて順位が変わる場合は扱わない (その PR の新しい `updatedAt` は一覧のどれよりも新しいので、次の crawl が拾う)。
-- PR の詳細 6 種類は同じ時点の内容として読む (`PrDetailsRead` は 1 手順)。今の保存の条件は、6 つの取得がどれも行の `fetchedAt` を読んだあとに始まることだけに頼るので、これで足りる。読み終えた時刻で順番を決める書き方が足りないこと (6 つの取得が相手の取得と入り混じる) は、このモデルでは示せない。`store.ts` の `savePrData` のコメントに理由を書いた。
+- PR の詳細 6 種類は同じ時点の内容として読む (`PrDetailsRead` は 1 手順)。今の保存の条件は、6 つの取得がどれも行の `fetchedAt` を読んだあとに始まることだけに頼るので、これで足りる。読み終えた時刻で順番を決める書き方が足りないこと (6 つの取得が相手の取得と入り混じる) は、このモデルでは示せない。理由: 同じ PR の 2 つの取得が重なると、6 つの読み取りが相手の読み取りと入り混じるので、読む前に取った時刻でも読み終えた時刻でも、どちらが新しい内容を読んだかは決まらない。読む前に見た行の上にだけ保存すれば、相手が保存したあとに読み始めた取得は、相手より古い内容を読んでいない。
 - GitHub は、ある時点より後に始めた読み取りに、その時点より古い内容を返さない。
 - webhook は必ず届く。GitHub が webhook を落とす場合は扱わない。そのときは定期 crawl だけが頼りで、その PR の `updatedAt` が watermark より新しければ拾える。
 - PR を処理する順番は自由にしている (コードは `updatedAt` の新しい順)。
@@ -136,7 +137,7 @@ verification/crawl-watermark/check.sh --accept   # 全モデルを回し、今�
 
 ## 同期の記録
 
-- 同期コミット: `ab4ca215` (`check.sh` の `SYNC_COMMIT`)。対象ファイルの中身の hash は `check.sh` の `SYNC_HASH`。
+- 同期コミット: `cd31ed56` (`check.sh` の `SYNC_COMMIT`)。対象ファイルの中身の hash は `check.sh` の `SYNC_HASH`。
 - 対象ファイル: 上の表のファイル (`check.sh` の `COVERED`)。
 
 `SYNC_HASH` と `SYNC_COMMIT` を進めてよいのは、「コードが変わったとき」の手順でモデルが今のコードを表していると確かめたあとだけ。
