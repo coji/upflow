@@ -26,6 +26,7 @@ import {
   getOpenPullRequestReviews,
   getOpenPullRequests,
   getPendingReviewAssignments,
+  getTeamPeople,
 } from './+functions/stacks.server'
 import type { Route } from './+types/index'
 import { m } from '~/app/paraglide/messages'
@@ -53,7 +54,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const cacheKey = `workload:${teamId ?? 'all'}:${filterCacheKeySuffix(filter)}:hd=${hideDrafts ? '1' : '0'}`
   const SIXTY_SECONDS = 60 * 1000
 
-  const [[openPRs, pendingReviews, reviewHistory], hiddenPrs] =
+  const [[openPRs, pendingReviews, reviewHistory, teamPeople], hiddenPrs] =
     await Promise.all([
       getOrgCachedData(
         organization.id,
@@ -84,6 +85,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
               hideDrafts,
               filter.prTypes,
             ),
+            getTeamPeople(organization.id, teamId, now),
           ]),
         SIXTY_SECONDS,
       ),
@@ -99,6 +101,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     openPRs,
     pendingReviews,
     reviewHistory,
+    teamPeople,
     personalLimit,
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
@@ -112,6 +115,7 @@ export const clientLoader = async ({
     openPRs,
     pendingReviews,
     reviewHistory,
+    teamPeople,
     personalLimit,
     hiddenPrs,
     isAdmin,
@@ -122,6 +126,7 @@ export const clientLoader = async ({
       openPRs,
       pendingReviews,
       reviewHistory,
+      teamPeople,
       personalLimit,
     }),
     hiddenPrs,

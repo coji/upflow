@@ -46,7 +46,7 @@ Preconditions: 上と同じに加えて `team_memberships` が空、組織の言
 - **役割の変更。** combobox `Alice Chen の役割` → option `リーダー`。DB の alice は 2 行 (member が今の時刻で閉じ、leader がその時刻から始まる)。
 - **外す。** button `Bob Smith をチームから外す` → alertdialog `チームから外す`、label `終了日` の値が今日 → button `外す`。row が消え、DB の bob の `effective_to` が今日 0 時 (開始と同じなので一度も効かなかった扱い)。Escape で sheet を閉じると button `1 人`。
 - **別の画面 1。** sidebar の link `/GitHub ユーザー$/`。columnheader `チーム`、row `alice` に `Verify Platform (リーダー)`、row `bob` には無い。
-- **別の画面 2。** `/techtalk/workload?team=<team id>`。作成した PR に `techtalk/frontend#101` と `techtalk/backend#106` (alice) があり、`techtalk/backend#102` (bob) は無い。どの repository にもチームが無くても、作成者の所属で入る。
+- **別の画面 2。** `/techtalk/workload?team=<team id>`。作成した PR に `techtalk/frontend#101` と `techtalk/backend#106` (alice) があり、`techtalk/backend#102` (bob) は無い。どの repository にもチームが無くても、作成者の所属で入る。#102 は alice が受けているレビュー依頼としてレビュー待ちの列にだけ出て、button 名の末尾が `、他チームの PR` になる。
 - **後片付け。** チームを削除 (所属も消える) し、言語を `English` に戻す。
 - **証拠。** `team-added`、`members-empty`、`picker-in-team`、`role-changed`、`remove-confirm`、`member-removed`、`github-users-teams`、`review-stacks-team`、`db-after-add.json`、`db-after-role-change.json`、`db-after-remove.json`。
 

@@ -36,6 +36,7 @@ function makeData(): TeamStacksData {
   return {
     authorStacks: [{ login: 'alice', displayName: 'Alice', prs: [{ ...pr }] }],
     reviewerStacks: [{ login: 'bob', displayName: 'Bob', prs: [{ ...pr }] }],
+    outsideReviewerStacks: [],
     unassignedPRs: [],
     approvedAwaitingMergePRs: [],
     changesPendingPRs: [],
@@ -120,5 +121,83 @@ describe('TeamStacksChart', () => {
     scrollBySpy.mockRestore()
     rectSpy.mockRestore()
     rafSpy.mockRestore()
+  })
+
+  test("draws the limit line against a team person's total, other teams' PRs included, and none for outside reviewers", () => {
+    const base = makeData()
+    const pr = base.authorStacks[0].prs[0]
+    const otherTeamPR = (number: number) => ({
+      ...pr,
+      number,
+      otherTeamNames: ['Team B'],
+    })
+    renderChart({
+      ...base,
+      authorStacks: [],
+      reviewerStacks: [
+        {
+          login: 'carol',
+          displayName: 'Carol',
+          role: 'leader',
+          prs: [{ ...pr }, otherTeamPR(2), otherTeamPR(3)],
+        },
+      ],
+      outsideReviewerStacks: [
+        {
+          login: 'dave',
+          displayName: 'Dave',
+          otherTeamCount: 4,
+          prs: [
+            { ...pr, number: 4 },
+            { ...pr, number: 5 },
+            { ...pr, number: 6 },
+          ],
+        },
+      ],
+      personalLimit: 2,
+    })
+
+    const limitLines = screen.getAllByRole('separator', { name: 'Limit' })
+    expect(limitLines).toHaveLength(1)
+    const carolRow = screen.getByRole('link', { name: /Carol/ }).parentElement
+    expect(carolRow?.contains(limitLines[0])).toBe(true)
+    expect(screen.getByText('Leader')).toBeTruthy()
+  })
+
+  test("marks a team person's PR from another team and lists outside reviewers with their other-team count", () => {
+    const base = makeData()
+    const pr = base.authorStacks[0].prs[0]
+    renderChart({
+      ...base,
+      reviewerStacks: [
+        {
+          login: 'bob',
+          displayName: 'Bob',
+          prs: [
+            { ...pr, number: 2, otherTeamNames: ['Team B', 'Team C'] },
+            { ...pr, number: 3, otherTeamNames: [] },
+          ],
+        },
+      ],
+      outsideReviewerStacks: [
+        { login: 'dave', displayName: 'Dave', otherTeamCount: 3, prs: [pr] },
+      ],
+    })
+
+    expect(
+      screen.getByRole('button', {
+        name: "acme/widget#2 (In review), Other team's PR (Team B, Team C)",
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', {
+        name: "acme/widget#3 (In review), Other team's PR",
+      }),
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('heading', { name: 'Outside reviewers' }),
+    ).toBeTruthy()
+    const daveRow = screen.getByRole('link', { name: /Dave/ }).parentElement
+    expect(daveRow?.textContent).toContain('+3 on other teams')
   })
 })

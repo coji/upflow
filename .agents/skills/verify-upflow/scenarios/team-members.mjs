@@ -220,7 +220,8 @@ export default async ({
   await hiPage?.context().close()
 
   // Review Stacks をこのチームで絞ると、どのリポジトリにもチームが無くても
-  // リーダーの alice が書いた PR (#101, #106) だけが作成した PR に入る
+  // リーダーの alice が書いた PR (#101, #106) だけが作成した PR に入る。
+  // bob の #102 は alice が受けているレビュー依頼として、他チームの印付きで 1 回だけ出る
   const [{ id: teamId }] = sql(
     'tenant',
     'select id from teams where name = ?',
@@ -236,7 +237,12 @@ export default async ({
   ).toBeVisible()
   await expect(
     page.getByRole('button', { name: /^techtalk\/backend#102 / }),
-  ).toHaveCount(0)
+  ).toHaveCount(1)
+  await expect(
+    page.getByRole('button', {
+      name: 'techtalk/backend#102 (レビュー中)、他チームの PR',
+    }),
+  ).toBeVisible()
   await capture('review-stacks-team')
 
   // 後片付け: チームを消す (所属も消える) と、言語を英語に戻す

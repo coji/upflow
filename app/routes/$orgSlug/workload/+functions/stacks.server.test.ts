@@ -12,6 +12,7 @@ import {
   countOpenPullRequests,
   getOpenPullRequests,
   getPendingReviewAssignments,
+  getTeamPeople,
 } from './stacks.server'
 
 const testDir = path.join(tmpdir(), `stacks-server-test-${Date.now()}`)
@@ -276,11 +277,34 @@ describe('Review Stacks team scope', () => {
     expect(numbers(await getOpenPullRequests(orgId, 'team-b', NOW))).toEqual([
       1,
     ])
-    expect(
-      numbers(await getPendingReviewAssignments(orgId, 'team-b', NOW)),
-    ).toEqual([1])
     expect(numbers(await getOpenPullRequests(orgId, null, NOW))).toEqual([
       1, 2, 3,
+    ])
+  })
+
+  const pendingTags = async (teamId: string | null) =>
+    (await getPendingReviewAssignments(orgId, teamId, NOW))
+      .map((r) => [r.number, r.prInSelectedTeam, r.prTeamNames])
+      .sort(([a], [b]) => Number(a) - Number(b))
+
+  test("returns review requests on every team's PRs, marking the selected team's and naming each PR's teams", async () => {
+    expect(await pendingTags('team-b')).toEqual([
+      [1, true, ['Team B']],
+      [2, false, ['Team A']],
+      [3, false, ['Team A']],
+    ])
+    expect(await pendingTags('team-a')).toEqual([
+      [1, false, ['Team B']],
+      [2, true, ['Team A']],
+      [3, true, ['Team A']],
+    ])
+  })
+
+  test('with no team selected every request is in scope and no team names are looked up', async () => {
+    expect(await pendingTags(null)).toEqual([
+      [1, true, []],
+      [2, true, []],
+      [3, true, []],
     ])
   })
 
@@ -292,5 +316,34 @@ describe('Review Stacks team scope', () => {
     expect(numbers(await getOpenPullRequests(orgId, 'team-b', later))).toEqual([
       1, 3,
     ])
+  })
+
+  test("the team's people are its active memberships at now, observers included", async () => {
+    await getTenantDb(orgId)
+      .insertInto('teamMemberships')
+      .values([
+        { id: 'm-3', teamId: 'team-b', login: 'olive', role: 'observer' },
+        {
+          id: 'm-4',
+          teamId: 'team-b',
+          login: 'erin',
+          role: 'leader',
+          effectiveTo: '2026-03-01T00:00:00Z',
+        },
+      ])
+      .execute()
+    const people = async (teamId: string | null, now = NOW) =>
+      (await getTeamPeople(orgId, teamId, now))
+        .map((p) => `${p.login}:${p.role}`)
+        .sort()
+
+    expect(await people('team-b')).toEqual(['alice:member', 'olive:observer'])
+    expect(await people('team-b', '2026-04-02T00:00:00Z')).toEqual([
+      'alice:member',
+      'carol:member',
+      'olive:observer',
+    ])
+    expect(await people('team-a')).toEqual([])
+    expect(await people(null)).toEqual([])
   })
 })

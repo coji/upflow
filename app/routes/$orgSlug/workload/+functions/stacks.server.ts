@@ -1,3 +1,5 @@
+import { sql } from 'kysely'
+import { jsonArrayFrom } from 'kysely/helpers/sqlite'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import type { PrType } from '~/app/libs/pr-type'
 import {
@@ -9,7 +11,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
+import { membershipActiveAt, prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -79,6 +81,32 @@ export const countOpenPullRequests = async (
     .executeTakeFirstOrThrow()
 }
 
+/**
+ * The selected team's people at `now`: everyone with an active membership in
+ * the team, whatever the role. A login appears once per active membership.
+ * Empty with no team selected.
+ */
+export const getTeamPeople = async (
+  organizationId: OrganizationId,
+  teamId: string | null | undefined,
+  now: string,
+) => {
+  if (teamId == null) return []
+  return await getTenantDb(organizationId)
+    .selectFrom('teamMemberships')
+    .where('teamMemberships.teamId', '=', teamId)
+    .where(membershipActiveAt(sql.val(now)))
+    .select(['teamMemberships.login', 'teamMemberships.role'])
+    .execute()
+}
+
+/**
+ * Pending review requests on every open PR the filters keep, whichever team
+ * the PR belongs to, so the selected team's people show their whole load.
+ * `prInSelectedTeam` tells whether the PR is the selected team's (always true
+ * with no team selected). With a team selected, `prTeamNames` lists the teams
+ * the PR belongs to now (empty when none).
+ */
 export const getPendingReviewAssignments = async (
   organizationId: OrganizationId,
   teamId: string | null | undefined,
@@ -88,7 +116,7 @@ export const getPendingReviewAssignments = async (
   prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
 ) => {
   const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
+  const rows = await tenantDb
     .selectFrom('pullRequestReviewers')
     .innerJoin('pullRequests', (join) =>
       join
@@ -118,8 +146,7 @@ export const getPendingReviewAssignments = async (
     .where(filterPrTypes(prTypes))
     .where(excludePrTitleFilters(normalizedPatterns))
     .$if(hideDrafts, (qb) => qb.where('pullRequests.isDraft', '=', 0))
-    .where(prInTeam(teamId, { now }))
-    .select([
+    .select((eb) => [
       'pullRequestReviewers.reviewer',
       'pullRequests.number',
       'pullRequests.repositoryId',
@@ -131,8 +158,27 @@ export const getPendingReviewAssignments = async (
       'pullRequests.complexity',
       'pullRequests.isDraft',
       'companyGithubUsers.displayName as reviewerDisplayName',
+      prInTeam(teamId, { now })(eb).as('prInSelectedTeam'),
     ])
+    .$if(teamId != null, (qb) =>
+      qb.select((eb) =>
+        jsonArrayFrom(
+          eb
+            .selectFrom('teams')
+            .select('teams.name')
+            .where((teb) => prInTeam(teb.ref('teams.id'), { now })(teb))
+            .orderBy('teams.displayOrder')
+            .orderBy('teams.name'),
+        ).as('prTeams'),
+      ),
+    )
     .execute()
+
+  return rows.map(({ prInSelectedTeam, prTeams, ...row }) => ({
+    ...row,
+    prInSelectedTeam: Boolean(prInSelectedTeam),
+    prTeamNames: prTeams?.map((t) => t.name) ?? [],
+  }))
 }
 
 /**

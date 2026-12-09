@@ -38,10 +38,14 @@ const PR_ASSIGNING_ROLES: readonly TenantDB.TeamMemberships['role'][] = [
  * any team at t, when its repository is assigned to T. Observers never pull
  * a PR into a team. Active is defined by `membershipActiveAt`.
  *
- * With no team selected (`teamId` null) every PR passes. The query must join
- * `pullRequests` and `repositories`.
+ * With no team selected (`teamId` null) every PR passes. `teamId` may also be
+ * a column such as `teams.id`, to list every team a PR belongs to. The query
+ * must join `pullRequests` and `repositories`.
  */
-export function prInTeam(teamId: string | null | undefined, at: TeamScopeAt) {
+export function prInTeam(
+  teamId: string | Expression<string> | null | undefined,
+  at: TeamScopeAt,
+) {
   return (
     eb: ExpressionBuilder<TenantDB.DB, 'pullRequests' | 'repositories'>,
   ) => {

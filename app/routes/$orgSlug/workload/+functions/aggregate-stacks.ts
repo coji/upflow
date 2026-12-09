@@ -4,6 +4,7 @@ import {
   type PRReviewStatus,
   type SubmittedReviewRow,
 } from '~/app/libs/review-status'
+import { TEAM_ROLES, type TeamRole } from '~/app/libs/team-roles'
 
 export interface StackPR {
   number: number
@@ -17,6 +18,11 @@ export interface StackPR {
   complexity: string | null
   reviewStatus?: PRReviewStatus
   isDraft: boolean
+  /**
+   * Set on a team person's review request from a PR that is not the selected
+   * team's: the teams the PR belongs to now, empty when it belongs to none.
+   */
+  otherTeamNames?: string[]
 }
 
 export interface PersonStack {
@@ -25,9 +31,29 @@ export interface PersonStack {
   prs: StackPR[]
 }
 
+export interface ReviewerStack extends PersonStack {
+  /** The person's role in the selected team, when the team has people */
+  role?: TeamRole
+}
+
+export interface OutsideReviewerStack extends PersonStack {
+  /** Pending requests the person has on PRs outside the selected team */
+  otherTeamCount: number
+}
+
 export interface TeamStacksData {
   authorStacks: PersonStack[]
-  reviewerStacks: PersonStack[]
+  /**
+   * Reviewers whose whole pending load is shown and held to `personalLimit`:
+   * the selected team's people, or, with no team or a team with no people,
+   * everyone with a request on the shown PRs.
+   */
+  reviewerStacks: ReviewerStack[]
+  /**
+   * People outside the selected team with requests on its PRs. Only those PRs
+   * are listed. Empty unless the selected team has people.
+   */
+  outsideReviewerStacks: OutsideReviewerStack[]
   unassignedPRs: StackPR[]
   approvedAwaitingMergePRs: StackPR[]
   changesPendingPRs: StackPR[]
@@ -59,6 +85,15 @@ interface PendingReviewRow {
   pullRequestCreatedAt: string
   complexity: string | null
   isDraft: number
+  /** Whether the PR is the selected team's; always true with no team selected */
+  prInSelectedTeam: boolean
+  /** The teams the PR belongs to now; read only for a team person's request */
+  prTeamNames: string[]
+}
+
+interface TeamPerson {
+  login: string
+  role: TeamRole
 }
 
 export const DEFAULT_PERSONAL_LIMIT = 2
@@ -67,6 +102,41 @@ export interface AggregateTeamStacksInput {
   pendingReviews: PendingReviewRow[]
   reviewHistory?: SubmittedReviewRow[]
   personalLimit?: number
+  /**
+   * The selected team's people now. When non-empty, the reviewers split into
+   * the team's people (all their requests) and outside reviewers (only the
+   * team's PRs); otherwise only requests on the team's PRs are stacked.
+   */
+  teamPeople?: readonly TeamPerson[]
+}
+
+/** Each login's strongest role, keyed case-insensitively like GitHub logins */
+function roleByLogin(teamPeople: readonly TeamPerson[]) {
+  const roles = new Map<string, TeamRole>()
+  for (const { login, role } of teamPeople) {
+    const key = login.toLowerCase()
+    const current = roles.get(key)
+    if (!current || TEAM_ROLES.indexOf(role) < TEAM_ROLES.indexOf(current)) {
+      roles.set(key, role)
+    }
+  }
+  return roles
+}
+
+const byPRCountDesc = (a: PersonStack, b: PersonStack) =>
+  b.prs.length - a.prs.length
+
+function stackOf<S extends PersonStack>(
+  stacks: Map<string, S>,
+  login: string,
+  create: () => S,
+): S {
+  let stack = stacks.get(login)
+  if (!stack) {
+    stack = create()
+    stacks.set(login, stack)
+  }
+  return stack
 }
 
 export function aggregateTeamStacks({
@@ -74,6 +144,7 @@ export function aggregateTeamStacks({
   pendingReviews,
   reviewHistory = [],
   personalLimit = DEFAULT_PERSONAL_LIMIT,
+  teamPeople = [],
 }: AggregateTeamStacksInput): TeamStacksData {
   const reviewerStatesByPR = buildPRReviewerStatesMap(
     reviewHistory,
@@ -118,16 +189,11 @@ export function aggregateTeamStacks({
       isDraft: pr.isDraft === 1,
     }
 
-    let stack = authorMap.get(pr.author)
-    if (!stack) {
-      stack = {
-        login: pr.author,
-        displayName: pr.authorDisplayName ?? pr.author,
-        prs: [],
-      }
-      authorMap.set(pr.author, stack)
-    }
-    stack.prs.push(stackPR)
+    stackOf(authorMap, pr.author, () => ({
+      login: pr.author,
+      displayName: pr.authorDisplayName ?? pr.author,
+      prs: [],
+    })).prs.push(stackPR)
 
     if (!hasPendingReviewer) {
       if (reviewStatus === 'approved-awaiting-merge') {
@@ -139,11 +205,12 @@ export function aggregateTeamStacks({
       }
     }
   }
-  const authorStacks = [...authorMap.values()].sort(
-    (a, b) => b.prs.length - a.prs.length,
-  )
+  const authorStacks = [...authorMap.values()].sort(byPRCountDesc)
 
-  const reviewerMap = new Map<string, PersonStack>()
+  const roles = roleByLogin(teamPeople)
+  const splitByTeam = roles.size > 0
+  const reviewerMap = new Map<string, ReviewerStack>()
+  const outsideMap = new Map<string, OutsideReviewerStack>()
   const seenPRs = new Map<string, Set<string>>()
   for (const row of pendingReviews) {
     const prKey = `${row.repositoryId}:${row.number}`
@@ -155,16 +222,7 @@ export function aggregateTeamStacks({
     if (seen.has(prKey)) continue
     seen.add(prKey)
 
-    let stack = reviewerMap.get(row.reviewer)
-    if (!stack) {
-      stack = {
-        login: row.reviewer,
-        displayName: row.reviewerDisplayName ?? row.reviewer,
-        prs: [],
-      }
-      reviewerMap.set(row.reviewer, stack)
-    }
-    stack.prs.push({
+    const stackPR: StackPR = {
       number: row.number,
       repositoryId: row.repositoryId,
       repo: row.repo,
@@ -176,15 +234,54 @@ export function aggregateTeamStacks({
       complexity: row.complexity,
       reviewStatus: 'in-review',
       isDraft: row.isDraft === 1,
-    })
+    }
+    const person = {
+      login: row.reviewer,
+      displayName: row.reviewerDisplayName ?? row.reviewer,
+    }
+
+    if (!splitByTeam) {
+      if (row.prInSelectedTeam) {
+        stackOf(reviewerMap, row.reviewer, () => ({
+          ...person,
+          prs: [],
+        })).prs.push(stackPR)
+      }
+      continue
+    }
+    const role = roles.get(row.reviewer.toLowerCase())
+    if (role) {
+      stackOf(reviewerMap, row.reviewer, () => ({
+        ...person,
+        role,
+        prs: [],
+      })).prs.push(
+        row.prInSelectedTeam
+          ? stackPR
+          : { ...stackPR, otherTeamNames: row.prTeamNames },
+      )
+    } else {
+      const stack = stackOf(outsideMap, row.reviewer, () => ({
+        ...person,
+        otherTeamCount: 0,
+        prs: [],
+      }))
+      if (row.prInSelectedTeam) {
+        stack.prs.push(stackPR)
+      } else {
+        stack.otherTeamCount++
+      }
+    }
   }
-  const reviewerStacks = [...reviewerMap.values()].sort(
-    (a, b) => b.prs.length - a.prs.length,
-  )
+  const reviewerStacks = [...reviewerMap.values()].sort(byPRCountDesc)
+  const outsideReviewerStacks = [...outsideMap.values()]
+    .filter((stack) => stack.prs.length > 0)
+    .sort(byPRCountDesc)
 
   return {
     authorStacks,
     reviewerStacks,
+    outsideReviewerStacks,
     unassignedPRs,
     approvedAwaitingMergePRs,
     changesPendingPRs,
