@@ -1,4 +1,5 @@
 import { db } from '~/app/services/db.server'
+import { prTeamNames } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -29,6 +30,7 @@ export const getPullRequestReport = async (organizationId: OrganizationId) => {
       'pullRequests.releasedAt',
       'pullRequests.updatedAt',
     ])
+    .select((eb) => prTeamNames('prCreatedAt')(eb).as('team'))
     .execute()
 }
 

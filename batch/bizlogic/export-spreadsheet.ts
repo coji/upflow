@@ -29,6 +29,7 @@ interface ExportPullRequest {
   mergedAt: string | null
   releasedAt: string | null
   updatedAt: string | null
+  team: string | null
 }
 
 export async function exportPulls(
@@ -61,6 +62,7 @@ export async function exportPulls(
     'mergedAt',
     'releasedAt',
     'updatedAt',
+    'team',
   ].join('\t')
 
   const data = [
@@ -86,6 +88,7 @@ export async function exportPulls(
         mergedAt: timeFormatTz(pr.mergedAt, tz),
         releasedAt: timeFormatTz(pr.releasedAt, tz),
         updatedAt: timeFormatTz(pr.updatedAt, tz),
+        team: pr.team ?? '',
       }).join('\t')
     }),
   ].join('\n')
