@@ -9,6 +9,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -41,9 +42,7 @@ export const getOpenPRInventoryRawData = (
         eb('pullRequests.closedAt', '>=', sinceDate),
       ]),
     )
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .$if(excludeBotAuthors, (qb) =>
       qb
         .leftJoin('companyGithubUsers', (join) =>
@@ -93,9 +92,7 @@ export const countOpenPRInventory = async (
         eb('pullRequests.closedAt', '>=', sinceDate),
       ]),
     )
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .$if(excludeBotAuthors, (qb) =>
       qb
         .leftJoin('companyGithubUsers', (join) =>

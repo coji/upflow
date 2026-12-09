@@ -9,12 +9,14 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
 export const getOpenPullRequests = async (
   organizationId: OrganizationId,
-  teamId?: string | null,
+  teamId: string | null | undefined,
+  now: string,
   normalizedPatterns: readonly PrFilterPattern[] = [],
   hideDrafts = false,
   prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
@@ -32,9 +34,7 @@ export const getOpenPullRequests = async (
     )
     .where('pullRequests.mergedAt', 'is', null)
     .where('pullRequests.closedAt', 'is', null)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, { now }))
     .where(excludeBots)
     .where(filterPrTypes(prTypes))
     .where(excludePrTitleFilters(normalizedPatterns))
@@ -57,6 +57,7 @@ export const getOpenPullRequests = async (
 export const countOpenPullRequests = async (
   organizationId: OrganizationId,
   teamId: string | null | undefined,
+  now: string,
   breakdown: HiddenPrBreakdownInput,
 ): Promise<HiddenPrBreakdownRow> => {
   const tenantDb = getTenantDb(organizationId)
@@ -72,9 +73,7 @@ export const countOpenPullRequests = async (
     )
     .where('pullRequests.mergedAt', 'is', null)
     .where('pullRequests.closedAt', 'is', null)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, { now }))
     .where(excludeBots)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
@@ -82,7 +81,8 @@ export const countOpenPullRequests = async (
 
 export const getPendingReviewAssignments = async (
   organizationId: OrganizationId,
-  teamId?: string | null,
+  teamId: string | null | undefined,
+  now: string,
   normalizedPatterns: readonly PrFilterPattern[] = [],
   hideDrafts = false,
   prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
@@ -118,9 +118,7 @@ export const getPendingReviewAssignments = async (
     .where(filterPrTypes(prTypes))
     .where(excludePrTitleFilters(normalizedPatterns))
     .$if(hideDrafts, (qb) => qb.where('pullRequests.isDraft', '=', 0))
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, { now }))
     .select([
       'pullRequestReviewers.reviewer',
       'pullRequests.number',
@@ -143,7 +141,8 @@ export const getPendingReviewAssignments = async (
  */
 export const getOpenPullRequestReviews = async (
   organizationId: OrganizationId,
-  teamId?: string | null,
+  teamId: string | null | undefined,
+  now: string,
   normalizedPatterns: readonly PrFilterPattern[] = [],
   hideDrafts = false,
   prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
@@ -174,9 +173,7 @@ export const getOpenPullRequestReviews = async (
     )
     .where('pullRequests.mergedAt', 'is', null)
     .where('pullRequests.closedAt', 'is', null)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, { now }))
     .where(excludeBots)
     .where(filterPrTypes(prTypes))
     .where(excludePrTitleFilters(normalizedPatterns))

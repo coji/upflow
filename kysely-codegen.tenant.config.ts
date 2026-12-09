@@ -13,6 +13,7 @@ export default defineConfig({
       'pull_request_reviews.state':
         '"APPROVED" | "CHANGES_REQUESTED" | "COMMENTED" | "DISMISSED"',
       'repositories.provider': '"github"',
+      'team_memberships.role': '"leader" | "member" | "observer"',
       'organization_settings.language': 'Generated<"en" | "ja">',
       'organization_settings.release_detection_method':
         'Generated<"branch" | "tags">',

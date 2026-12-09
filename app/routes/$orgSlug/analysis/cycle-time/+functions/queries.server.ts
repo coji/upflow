@@ -9,6 +9,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import type { Basis, CycleTimeRawRow } from './aggregate'
@@ -49,9 +50,7 @@ const cycleTimeBase = ({
     .$if(untilDate !== null, (qb) =>
       qb.where(eventColumn, '<', untilDate as string),
     )
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .$if(repositoryId != null, (qb) =>
       qb.where('pullRequests.repositoryId', '=', repositoryId as string),
     )
@@ -104,14 +103,46 @@ export interface CycleTimeRepositoryOption {
   repo: string
 }
 
+const REPOSITORY_OPTION_COLUMNS = [
+  'repositories.id',
+  'repositories.owner',
+  'repositories.repo',
+] as const
+
+/**
+ * With a team selected: the repositories assigned to the team, plus every
+ * repository holding a PR that belongs to the team, so a repository shared
+ * by several teams is offered under each of them.
+ */
 export const listCycleTimeRepositories = async (
   organizationId: OrganizationId,
   teamId?: string | null,
-): Promise<CycleTimeRepositoryOption[]> =>
-  await getTenantDb(organizationId)
+): Promise<CycleTimeRepositoryOption[]> => {
+  const tenantDb = getTenantDb(organizationId)
+  if (teamId == null) {
+    return await tenantDb
+      .selectFrom('repositories')
+      .select(REPOSITORY_OPTION_COLUMNS)
+      .orderBy('owner')
+      .orderBy('repo')
+      .execute()
+  }
+  return await tenantDb
     .selectFrom('repositories')
-    .$if(teamId != null, (qb) => qb.where('teamId', '=', teamId as string))
-    .select(['id', 'owner', 'repo'])
+    .where('repositories.teamId', '=', teamId)
+    .select(REPOSITORY_OPTION_COLUMNS)
+    .union(
+      tenantDb
+        .selectFrom('pullRequests')
+        .innerJoin(
+          'repositories',
+          'pullRequests.repositoryId',
+          'repositories.id',
+        )
+        .where(prInTeam(teamId, 'prCreatedAt'))
+        .select(REPOSITORY_OPTION_COLUMNS),
+    )
     .orderBy('owner')
     .orderBy('repo')
     .execute()
+}
