@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from '~/app/components/ui/select'
 import { cn } from '~/app/libs/utils'
+import { m } from '~/app/paraglide/messages'
 
 interface SidebarNavProps extends React.HTMLAttributes<HTMLElement> {
   items: {
@@ -45,7 +46,7 @@ export default function SidebarNav({
       <div className="p-1 md:hidden">
         <Select value={activeHref} onValueChange={navigate}>
           <SelectTrigger className="h-12 sm:w-48">
-            <SelectValue placeholder="Settings" />
+            <SelectValue placeholder={m.settings_title()} />
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (

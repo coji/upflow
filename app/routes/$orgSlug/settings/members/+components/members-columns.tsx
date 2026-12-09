@@ -6,6 +6,13 @@ import dayjs from '~/app/libs/dayjs'
 import type { MemberRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { MemberRowActions } from './member-row-actions'
+import { m } from '~/app/paraglide/messages'
+
+const ROLE_LABELS: Record<string, () => string> = {
+  owner: m.role_owner,
+  admin: m.role_admin,
+  member: m.role_member,
+}
 
 export function createColumns(
   timezone: string,
@@ -14,7 +21,7 @@ export function createColumns(
     {
       accessorKey: 'name',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Name" />
+        <DataTableColumnHeader column={column} title={m.members_col_name()} />
       ),
       cell: ({ row }) => {
         const name = row.getValue<string>('name')
@@ -39,7 +46,7 @@ export function createColumns(
     {
       accessorKey: 'email',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Email" />
+        <DataTableColumnHeader column={column} title={m.members_col_email()} />
       ),
       cell: ({ row }) => (
         <div className="text-nowrap">{row.getValue('email')}</div>
@@ -48,16 +55,13 @@ export function createColumns(
     {
       accessorKey: 'role',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Role" />
+        <DataTableColumnHeader column={column} title={m.members_role()} />
       ),
       cell: ({ row }) => {
         const role = row.getValue<string>('role')
         return (
-          <Badge
-            variant={role === 'owner' ? 'default' : 'secondary'}
-            className="capitalize"
-          >
-            {role}
+          <Badge variant={role === 'owner' ? 'default' : 'secondary'}>
+            {ROLE_LABELS[role]?.() ?? role}
           </Badge>
         )
       },
@@ -66,7 +70,7 @@ export function createColumns(
     {
       accessorKey: 'createdAt',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Joined" />
+        <DataTableColumnHeader column={column} title={m.members_col_joined()} />
       ),
       cell: ({ row }) => (
         <div className="text-muted-foreground text-nowrap">

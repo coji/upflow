@@ -36,10 +36,11 @@ import {
 import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
 import { listPrTitleFiltersWithUsers } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'PR Filters',
+    label: m.settings_nav_pr_filters(),
     to: href('/:orgSlug/settings/pr-filters', { orgSlug: params.orgSlug }),
   }),
 }
@@ -108,7 +109,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Filter added' },
+        { message: m.pr_filters_added() },
       )
     })
     .with({ intent: 'toggle' }, async ({ id, isEnabled }) => {
@@ -130,7 +131,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Filter updated' },
+        { message: m.pr_filters_updated() },
       )
     })
     .with({ intent: 'confirm-delete' }, () => {
@@ -153,7 +154,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Filter deleted' },
+        { message: m.pr_filters_deleted() },
       )
     })
     .exhaustive()
@@ -170,20 +171,22 @@ function AddFilterForm() {
       <HStack>
         <NativeSelect
           name="target"
-          aria-label="Match against"
+          aria-label={m.pr_filters_match_against()}
           value={target}
           onChange={(e) => setTarget(e.target.value as PrFilterTarget)}
         >
           {PR_FILTER_TARGETS.map((t) => (
             <NativeSelectOption key={t} value={t}>
-              {PR_FILTER_TARGET_LABELS[t]}
+              {PR_FILTER_TARGET_LABELS[t]()}
             </NativeSelectOption>
           ))}
         </NativeSelect>
         <Input
           name="pattern"
           placeholder={
-            target === 'branch' ? 'e.g. release/' : 'e.g. [DO NOT MERGE]'
+            target === 'branch'
+              ? m.pr_filters_branch_placeholder()
+              : m.pr_filter_sheet_pattern_placeholder()
           }
           value={pattern}
           onChange={(e) => setPattern(e.target.value)}
@@ -199,7 +202,7 @@ function AddFilterForm() {
           disabled={pattern.trim().length < 2}
         >
           <PlusIcon size={16} />
-          Add
+          {m.common_add()}
         </Button>
       </HStack>
     </fetcher.Form>
@@ -225,7 +228,7 @@ function FilterRow({
   return (
     <TableRow>
       <TableCell className="text-sm">
-        {PR_FILTER_TARGET_LABELS[filter.target]}
+        {PR_FILTER_TARGET_LABELS[filter.target]()}
       </TableCell>
       <TableCell className="font-mono text-sm">{filter.pattern}</TableCell>
       <TableCell>
@@ -242,7 +245,7 @@ function FilterRow({
         />
       </TableCell>
       <TableCell className="text-muted-foreground text-xs">
-        {filter.updatedByName ?? '(deleted user)'}
+        {filter.updatedByName ?? m.pr_filters_deleted_user()}
       </TableCell>
       <TableCell>
         <Button
@@ -259,9 +262,9 @@ function FilterRow({
           <TrashIcon size={14} />
         </Button>
         <ConfirmDialog
-          title="Delete filter"
-          desc={`Are you sure you want to delete the filter "${filter.pattern}"?`}
-          confirmText="Delete"
+          title={m.pr_filters_delete_title()}
+          desc={m.pr_filters_delete_confirm({ pattern: filter.pattern })}
+          confirmText={m.common_delete()}
           destructive
           fetcher={deleteFetcher}
         >
@@ -278,8 +281,8 @@ export default function PrFiltersPage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
-      title="PR Filters"
-      desc="Hide PRs whose title or source branch contains any of the patterns below. Case-insensitive substring match. Applies to all dashboard views (Review Stacks, throughput, analysis)."
+      title={m.settings_nav_pr_filters()}
+      desc={m.pr_filters_description()}
     >
       <Stack gap="4">
         <AddFilterForm />
@@ -288,10 +291,16 @@ export default function PrFiltersPage({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-24">Match</TableHead>
-                <TableHead>Pattern</TableHead>
-                <TableHead className="w-24">Enabled</TableHead>
-                <TableHead className="w-40">Last edited by</TableHead>
+                <TableHead className="w-24">
+                  {m.pr_filters_col_match()}
+                </TableHead>
+                <TableHead>{m.pr_filter_sheet_pattern()}</TableHead>
+                <TableHead className="w-24">
+                  {m.pr_filters_col_enabled()}
+                </TableHead>
+                <TableHead className="w-40">
+                  {m.pr_filters_col_last_edited_by()}
+                </TableHead>
                 <TableHead className="w-20" />
               </TableRow>
             </TableHeader>
@@ -303,7 +312,7 @@ export default function PrFiltersPage({
               ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="h-24 text-center">
-                    No filters yet.
+                    {m.pr_filters_none()}
                   </TableCell>
                 </TableRow>
               )}

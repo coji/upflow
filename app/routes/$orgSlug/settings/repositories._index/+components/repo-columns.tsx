@@ -22,6 +22,14 @@ import type { TeamRow } from '~/app/services/team-queries.server'
 import type { RepositoryRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { RepoRowActions } from './repo-row-actions'
+import { m } from '~/app/paraglide/messages'
+
+const releaseMethodLabel = (method: string) =>
+  method === 'branch'
+    ? m.common_branch()
+    : method === 'tags'
+      ? m.common_tags()
+      : method
 
 function NeedsReconnectionBadge({ repositoryId }: { repositoryId: string }) {
   const fetcher = useFetcher()
@@ -32,14 +40,10 @@ function NeedsReconnectionBadge({ repositoryId }: { repositoryId: string }) {
         <TooltipTrigger asChild>
           <Badge variant="destructive" className="gap-1">
             <AlertTriangleIcon className="h-3 w-3" />
-            Needs reconnection
+            {m.repos_needs_reconnection()}
           </Badge>
         </TooltipTrigger>
-        <TooltipContent>
-          The GitHub App installation that owned this repository was removed.
-          Click Reassign to try another active installation, or reinstall the
-          GitHub App.
-        </TooltipContent>
+        <TooltipContent>{m.repos_needs_reconnection_tooltip()}</TooltipContent>
       </Tooltip>
       <fetcher.Form method="post">
         <input type="hidden" name="intent" value="reassignBroken" />
@@ -50,7 +54,7 @@ function NeedsReconnectionBadge({ repositoryId }: { repositoryId: string }) {
           variant="outline"
           loading={isReassigning}
         >
-          Reassign
+          {m.repos_reassign()}
         </Button>
       </fetcher.Form>
     </span>
@@ -80,10 +84,10 @@ function TeamSelect({
       }}
     >
       <SelectTrigger className="h-8 w-36">
-        <SelectValue placeholder="Unassigned" />
+        <SelectValue placeholder={m.review_status_unassigned()} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="__none__">Unassigned</SelectItem>
+        <SelectItem value="__none__">{m.review_status_unassigned()}</SelectItem>
         {teams.map((team) => (
           <SelectItem key={team.id} value={team.id}>
             {team.name}
@@ -108,14 +112,16 @@ export const createColumns = (
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
+        aria-label={m.repos_select_all()}
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label={`Select ${row.original.owner}/${row.original.repo}`}
+        aria-label={m.repos_select_row({
+          name: `${row.original.owner}/${row.original.repo}`,
+        })}
       />
     ),
     enableSorting: false,
@@ -125,7 +131,7 @@ export const createColumns = (
     id: 'repo',
     accessorFn: (row) => `${row.owner}/${row.repo}`,
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Repository" />
+      <DataTableColumnHeader column={column} title={m.repos_col_repository()} />
     ),
     cell: ({ row }) => {
       const { id, owner, repo, provider } = row.original
@@ -151,7 +157,7 @@ export const createColumns = (
   {
     accessorKey: 'teamName',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Team" />
+      <DataTableColumnHeader column={column} title={m.repos_col_team()} />
     ),
     cell: ({ row }) => (
       <TeamSelect
@@ -164,18 +170,18 @@ export const createColumns = (
   {
     accessorKey: 'releaseDetectionMethod',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Method" />
+      <DataTableColumnHeader column={column} title={m.repos_col_method()} />
     ),
     cell: ({ row }) => (
-      <Badge variant="outline" className="capitalize">
-        {row.getValue('releaseDetectionMethod')}
+      <Badge variant="outline">
+        {releaseMethodLabel(row.getValue('releaseDetectionMethod'))}
       </Badge>
     ),
     enableSorting: false,
   },
   {
     accessorKey: 'releaseDetectionKey',
-    header: 'Key',
+    header: () => m.repos_col_key(),
     cell: ({ row }) => (
       <code className="text-sm">{row.getValue('releaseDetectionKey')}</code>
     ),

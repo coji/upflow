@@ -13,6 +13,7 @@ import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import type { Route } from './+types/index'
 import { listPullRequests } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const { organization } = context.get(orgContext)
@@ -31,18 +32,18 @@ export default function RepositoryPullsIndexPage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
-      title="Pull Requests"
-      desc="Pull requests tracked for this repository."
+      title={m.repos_pull_requests()}
+      desc={m.repo_pulls_description()}
       fullWidth
     >
       <div className="rounded-lg border shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>number</TableHead>
-              <TableHead>state</TableHead>
-              <TableHead>author</TableHead>
-              <TableHead>title</TableHead>
+              <TableHead>{m.repo_col_number()}</TableHead>
+              <TableHead>{m.repo_col_state()}</TableHead>
+              <TableHead>{m.col_author()}</TableHead>
+              <TableHead>{m.col_title()}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

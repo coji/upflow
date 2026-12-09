@@ -27,6 +27,7 @@ import {
   getPullRequestReviews,
   getRepository,
 } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (
@@ -149,8 +150,7 @@ export const action = async ({
         return {
           intent: 'refresh' as const,
           success: false as const,
-          message:
-            'Not saved: another fetch saved this PR at the same time. Refresh again.',
+          message: m.pull_not_saved(),
         }
       }
 
@@ -245,9 +245,9 @@ const ComparisonSection = ({
           <>
             <Badge variant="secondary">GitHub: {githubItems.length}</Badge>
             {hasDiff ? (
-              <Badge variant="destructive">Differs</Badge>
+              <Badge variant="destructive">{m.pull_differs()}</Badge>
             ) : (
-              <Badge variant="outline">Matches</Badge>
+              <Badge variant="outline">{m.pull_matches()}</Badge>
             )}
           </>
         )}
@@ -263,7 +263,7 @@ const ComparisonSection = ({
 
       <details>
         <summary className="text-muted-foreground cursor-pointer text-sm">
-          DB data (JSON)
+          {m.pull_db_json()}
         </summary>
         <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
           {JSON.stringify(storeItems, null, 2)}
@@ -273,7 +273,7 @@ const ComparisonSection = ({
       {githubItems !== undefined && (
         <details>
           <summary className="text-muted-foreground cursor-pointer text-sm">
-            GitHub data (JSON)
+            {m.pull_github_json()}
           </summary>
           <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
             {JSON.stringify(githubItems, null, 2)}
@@ -315,10 +315,10 @@ const RepositoryPullsIndexPage = ({
   return (
     <Stack gap="6">
       <div className="space-y-1">
-        <Heading>Pull Request Details</Heading>
+        <Heading>{m.pull_details()}</Heading>
         <details>
           <summary className="text-muted-foreground cursor-pointer text-sm">
-            Raw PR data (JSON)
+            {m.pull_raw_json()}
           </summary>
           <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
             {JSON.stringify(pull, null, 2)}
@@ -330,7 +330,7 @@ const RepositoryPullsIndexPage = ({
         <compareFetcher.Form method="post">
           <input type="hidden" name="intent" value="compare" />
           <Button type="submit" disabled={isComparing || isRefreshing}>
-            {isComparing ? 'Fetching from GitHub...' : 'Compare with GitHub'}
+            {isComparing ? m.pull_fetching() : m.pull_compare()}
           </Button>
         </compareFetcher.Form>
 
@@ -341,12 +341,12 @@ const RepositoryPullsIndexPage = ({
             variant="secondary"
             disabled={isComparing || isRefreshing}
           >
-            {isRefreshing ? 'Refreshing...' : 'Refresh (Re-fetch & Save)'}
+            {isRefreshing ? m.pull_refreshing() : m.pull_refresh()}
           </Button>
         </refreshFetcher.Form>
 
         {refreshData?.success === true && (
-          <Badge variant="default">Refreshed</Badge>
+          <Badge variant="default">{m.pull_refreshed()}</Badge>
         )}
         {refreshData?.success === false && (
           <p className="text-destructive text-sm">{refreshData.message}</p>
@@ -354,7 +354,7 @@ const RepositoryPullsIndexPage = ({
       </HStack>
 
       <Stack gap="4">
-        <Heading>Raw Data (githubRawData)</Heading>
+        <Heading>{m.pull_raw_data()}</Heading>
         <ComparisonSection
           title="Commits"
           storeItems={storeData.commits}
@@ -378,7 +378,7 @@ const RepositoryPullsIndexPage = ({
       </Stack>
 
       <Stack gap="4">
-        <Heading>Processed Data</Heading>
+        <Heading>{m.pull_processed()}</Heading>
         <div className="space-y-2">
           <HStack>
             <Heading>Pull Request Reviews</Heading>

@@ -9,10 +9,11 @@ import { upsertExportSetting } from './+functions/mutations.server'
 import { getExportSettingForDisplay } from './+functions/queries.server'
 import { exportSettingsSchema as schema } from './+schema'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Export',
+    label: m.settings_nav_export(),
     to: href('/:orgSlug/settings/export', { orgSlug: params.orgSlug }),
   }),
 }
@@ -58,7 +59,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       lastResult: submission.reply(),
     },
     {
-      message: 'Update export settings successfully',
+      message: m.export_updated(),
     },
   )
 }
@@ -68,8 +69,8 @@ export default function ExportSettingsPage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
-      title="Export"
-      desc="Configure Google Sheets export settings."
+      title={m.settings_nav_export()}
+      desc={m.export_description()}
     >
       <ExportSettings exportSetting={exportSetting} />
     </ContentSection>

@@ -22,10 +22,11 @@ import { orgAdminMiddleware } from '~/app/middleware/org-admin'
 import type { RouteHandle } from '~/app/routes/$orgSlug/_layout'
 import SidebarNav from './+components/sidebar-nav'
 import type { Route } from './+types/_layout'
+import { m } from '~/app/paraglide/messages'
 
 export const handle: RouteHandle = {
   breadcrumb: (_data: unknown, params?: Record<string, string>) => ({
-    label: 'Settings',
+    label: m.settings_title(),
     to: href('/:orgSlug/settings', { orgSlug: params?.orgSlug ?? '' }),
   }),
 }
@@ -41,32 +42,32 @@ export default function SettingsLayout({
 }: Route.ComponentProps) {
   const sidebarNavItems = [
     {
-      title: 'General',
+      title: m.settings_nav_general(),
       icon: <SettingsIcon size={18} />,
       href: href('/:orgSlug/settings', { orgSlug }),
     },
     {
-      title: 'Integration',
+      title: m.settings_nav_integration(),
       icon: <PlugIcon size={18} />,
       href: href('/:orgSlug/settings/integration', { orgSlug }),
     },
     {
-      title: 'Members',
+      title: m.settings_nav_members(),
       icon: <UsersIcon size={18} />,
       href: href('/:orgSlug/settings/members', { orgSlug }),
     },
     {
-      title: 'Repositories',
+      title: m.settings_nav_repositories(),
       icon: <GitPullRequestIcon size={18} />,
       href: href('/:orgSlug/settings/repositories', { orgSlug }),
     },
     {
-      title: 'Teams',
+      title: m.settings_nav_teams(),
       icon: <GroupIcon size={18} />,
       href: href('/:orgSlug/settings/teams', { orgSlug }),
     },
     {
-      title: 'GitHub Users',
+      title: m.settings_nav_github_users(),
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -83,27 +84,27 @@ export default function SettingsLayout({
       href: href('/:orgSlug/settings/github-users', { orgSlug }),
     },
     {
-      title: 'PR Filters',
+      title: m.settings_nav_pr_filters(),
       icon: <FilterIcon size={18} />,
       href: href('/:orgSlug/settings/pr-filters', { orgSlug }),
     },
     {
-      title: 'PR Types',
+      title: m.settings_nav_pr_types(),
       icon: <TagsIcon size={18} />,
       href: href('/:orgSlug/settings/pr-types', { orgSlug }),
     },
     {
-      title: 'Export',
+      title: m.settings_nav_export(),
       icon: <FileSpreadsheetIcon size={18} />,
       href: href('/:orgSlug/settings/export', { orgSlug }),
     },
     {
-      title: 'Data Management',
+      title: m.settings_nav_data_management(),
       icon: <DatabaseIcon size={18} />,
       href: href('/:orgSlug/settings/data-management', { orgSlug }),
     },
     {
-      title: 'Danger Zone',
+      title: m.settings_nav_danger_zone(),
       icon: <AlertTriangleIcon size={18} />,
       href: href('/:orgSlug/settings/danger', { orgSlug }),
     },
@@ -113,9 +114,9 @@ export default function SettingsLayout({
     <>
       <PageHeader>
         <PageHeaderHeading>
-          <PageHeaderTitle>Settings</PageHeaderTitle>
+          <PageHeaderTitle>{m.settings_title()}</PageHeaderTitle>
           <PageHeaderDescription>
-            Manage your organization settings and preferences.
+            {m.settings_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>

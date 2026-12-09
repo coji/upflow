@@ -43,8 +43,9 @@ import {
   updateRepository,
 } from './+functions/mutations.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
-export const handle = { breadcrumb: () => ({ label: 'Edit' }) }
+export const handle = { breadcrumb: () => ({ label: m.repo_edit() }) }
 
 const githubSchema = z.object({
   provider: z.literal('github'),
@@ -194,32 +195,32 @@ const GithubRepositoryForm = ({
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={owner.id}>Owner</Label>
+          <Label htmlFor={owner.id}>{m.repo_owner()}</Label>
           <Input {...getInputProps(owner, { type: 'text' })} />
           <div className="text-destructive">{owner.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={repo.id}>Repo</Label>
+          <Label htmlFor={repo.id}>{m.repo_repo()}</Label>
           <Input {...getInputProps(repo, { type: 'text' })} />
           <div className="text-destructive">{repo.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
           <Label htmlFor={releaseDetectionMethod.id}>
-            Release Detection Method
+            {m.general_release_method()}
           </Label>
           <Select
             name={releaseDetectionMethod.name}
             defaultValue={releaseDetectionMethod.initialValue}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a method" />
+              <SelectValue placeholder={m.general_select_method()} />
             </SelectTrigger>
             <SelectContent {...getSelectProps(releaseDetectionMethod)}>
               <SelectGroup>
-                <SelectItem value="branch">Branch</SelectItem>
-                <SelectItem value="tags">Tags</SelectItem>
+                <SelectItem value="branch">{m.common_branch()}</SelectItem>
+                <SelectItem value="tags">{m.common_tags()}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -229,7 +230,9 @@ const GithubRepositoryForm = ({
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={releaseDetectionKey.id}>Release Detection Key</Label>
+          <Label htmlFor={releaseDetectionKey.id}>
+            {m.general_release_key()}
+          </Label>
           <Input {...getInputProps(releaseDetectionKey, { type: 'text' })} />
           <div className="text-destructive">{releaseDetectionKey.errors}</div>
         </fieldset>
@@ -239,7 +242,7 @@ const GithubRepositoryForm = ({
         )}
         <Stack direction="row">
           <Button type="submit" loading={isSubmitting}>
-            Update
+            {m.common_update()}
           </Button>
           <Button asChild variant="ghost">
             <Link
@@ -247,7 +250,7 @@ const GithubRepositoryForm = ({
                 orgSlug: organization.slug,
               })}
             >
-              Cancel
+              {m.common_cancel()}
             </Link>
           </Button>
         </Stack>
@@ -265,8 +268,8 @@ function DangerZone({
 
   return (
     <ContentSection
-      title="Danger Zone"
-      desc="Irreversible actions for this repository."
+      title={m.settings_nav_danger_zone()}
+      desc={m.repo_danger_description()}
     >
       <Button
         variant="destructive"
@@ -274,12 +277,14 @@ function DangerZone({
           deleteFetcher.submit({ intent: 'confirm-delete' }, { method: 'post' })
         }}
       >
-        Delete Repository
+        {m.repo_delete()}
       </Button>
       <ConfirmDialog
-        title="Delete Repository"
-        desc={`Are you sure you want to delete ${repository.owner}/${repository.repo}? This action cannot be undone.`}
-        confirmText="Delete"
+        title={m.repo_delete()}
+        desc={m.repo_delete_confirm({
+          name: `${repository.owner}/${repository.repo}`,
+        })}
+        confirmText={m.common_delete()}
         destructive
         fetcher={deleteFetcher}
       >
@@ -304,8 +309,8 @@ export default function EditRepositoryPage({
   return (
     <Stack gap="6">
       <ContentSection
-        title="Edit Repository"
-        desc="Update repository settings."
+        title={m.repo_edit_title()}
+        desc={m.repo_edit_description()}
       >
         {form}
       </ContentSection>

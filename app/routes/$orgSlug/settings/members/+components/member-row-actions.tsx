@@ -34,6 +34,7 @@ import { isOrgOwner, type MemberRole } from '~/app/libs/member-role'
 import type { action } from '../index'
 import { changeRoleSchema } from '../+schema'
 import type { MemberRow } from '../queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export function MemberRowActions({
   row,
@@ -56,19 +57,19 @@ export function MemberRowActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
-            <span className="sr-only">Open menu</span>
+            <span className="sr-only">{m.common_open_menu()}</span>
             <MoreHorizontalIcon className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => setRoleOpen(true)}
             disabled={!canManage}
           >
             <UserCogIcon className="mr-2 h-4 w-4" />
-            Change Role {isSelf && '(You)'}
+            {m.members_change_role()} {isSelf && m.members_you()}
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => {
@@ -81,15 +82,15 @@ export function MemberRowActions({
             disabled={!canManage}
           >
             <TrashIcon className="mr-2 h-4 w-4" />
-            Remove {isSelf && '(You)'}
+            {m.common_remove()} {isSelf && m.members_you()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <ConfirmDialog
-        title="Remove Member"
-        desc={`Are you sure you want to remove ${member.name} from this organization?`}
-        confirmText="Remove"
+        title={m.members_remove_title()}
+        desc={m.members_remove_confirm({ name: member.name })}
+        confirmText={m.common_remove()}
         destructive
         fetcher={deleteFetcher}
       >
@@ -149,9 +150,11 @@ function ChangeRoleDialog({
           className="grid gap-4"
         >
           <DialogHeader>
-            <DialogTitle>Change Role</DialogTitle>
+            <DialogTitle>{m.members_change_role()}</DialogTitle>
             <DialogDescription asChild>
-              <div>{`Change the role of ${member.name}.`}</div>
+              <div>
+                {m.members_change_role_description({ name: member.name })}
+              </div>
             </DialogDescription>
           </DialogHeader>
           {form.errors && form.errors.length > 0 && (
@@ -174,9 +177,11 @@ function ChangeRoleDialog({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {canGrantOwner && <SelectItem value="owner">Owner</SelectItem>}
-              <SelectItem value="admin">Admin</SelectItem>
-              <SelectItem value="member">Member</SelectItem>
+              {canGrantOwner && (
+                <SelectItem value="owner">{m.role_owner()}</SelectItem>
+              )}
+              <SelectItem value="admin">{m.role_admin()}</SelectItem>
+              <SelectItem value="member">{m.role_member()}</SelectItem>
             </SelectContent>
           </Select>
           <DialogFooter>
@@ -186,10 +191,10 @@ function ChangeRoleDialog({
               disabled={isSubmitting}
               onClick={() => onOpenChange(false)}
             >
-              Cancel
+              {m.common_cancel()}
             </Button>
             <Button type="submit" loading={isSubmitting}>
-              Save
+              {m.common_save()}
             </Button>
           </DialogFooter>
         </fetcher.Form>

@@ -28,7 +28,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
 
   // 保存後: 同じ画面のラベルとサイドバーが日本語に変わる
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
-  await expect(page.getByRole('link', { name: '設定' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
   await expect(page.getByText('言語', { exact: true })).toBeVisible()
   await capture('after-ja-settings')
   record('after-ja', await language())
@@ -88,18 +88,39 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText('メンバーによる PR サイズの修正')).toBeVisible()
   await capture('after-ja-feedbacks')
 
+  // Settings: 各画面の説明文、表、ページ送り
+  await page.goto('/techtalk/settings/members')
+  await expect(
+    page.getByText('組織のメンバーと役割を管理します。'),
+  ).toBeVisible()
+  await expect(page.getByText('1 ページの行数')).toBeVisible()
+  await capture('after-ja-settings-members')
+  await page.goto('/techtalk/settings/repositories')
+  await expect(page.getByText(/^全 \d+ 件のリポジトリ。$/)).toBeVisible()
+  await capture('after-ja-settings-repositories')
+  await page.goto('/techtalk/settings/teams')
+  await expect(
+    page.getByRole('cell', { name: '並び順' }).or(page.getByText('並び順')),
+  ).toBeVisible()
+  await page.goto('/techtalk/settings/pr-filters')
+  await expect(page.getByText('最終更新者')).toBeVisible()
+  await page.goto('/techtalk/settings/data-management')
+  await expect(page.getByText('ジョブの履歴')).toBeVisible()
+  await capture('after-ja-settings-data')
+
   await page.goto('/techtalk/workload')
 
   // 直接開いても (SSR) 日本語
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
-  await expect(page.getByRole('link', { name: '設定' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
 
   // 英語に戻す
-  await page.getByRole('link', { name: '設定' }).click()
+  await page.getByRole('link', { name: '設定' }).first().click()
   await languageSelect(page, '言語').click()
   await page.getByRole('option', { name: 'English' }).click()
-  await page.getByRole('button', { name: /save|update/i }).click()
+  // 画面は日本語なので、保存ボタンも日本語の名前で押す
+  await page.getByRole('button', { name: '更新' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   // breadcrumb にも "Settings" があるので sidebar の 1 つ目を見る
   await expect(

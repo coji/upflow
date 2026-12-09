@@ -33,6 +33,7 @@ import {
 } from '~/app/libs/github-account'
 import type { action } from '~/app/routes/$orgSlug/settings/integration/index'
 import { INTENTS, integrationSettingsSchema as schema } from '../+schema'
+import { m } from '~/app/paraglide/messages'
 
 export type GithubAppLinkSummary = {
   installationId: number
@@ -58,9 +59,9 @@ function InstallationCard({ link }: { link: GithubAppLinkSummary }) {
   const accountKind = getAccountKind(link)
   const kindPrefix =
     accountKind === 'personal'
-      ? 'Personal account '
+      ? m.int_personal_account()
       : accountKind === 'organization'
-        ? 'Organization '
+        ? m.int_organization()
         : ''
   const isSuspended = link.suspendedAt !== null
   const needsRepair = link.membershipInitializedAt === null
@@ -74,31 +75,27 @@ function InstallationCard({ link }: { link: GithubAppLinkSummary }) {
           {link.appRepositorySelection === 'selected' ? (
             <span className="text-muted-foreground">
               {' '}
-              (selected repositories only)
+              {m.int_selected_only()}
             </span>
           ) : null}
         </p>
         <p className="text-muted-foreground text-xs">
-          Installation #{link.installationId}
+          {m.int_installation({ id: String(link.installationId) })}
         </p>
       </div>
 
       {isSuspended && (
         <Alert variant="destructive">
-          <AlertTitle>Suspended</AlertTitle>
-          <AlertDescription>
-            GitHub has suspended this installation. Unsuspend it in GitHub to
-            resume syncing.
-          </AlertDescription>
+          <AlertTitle>{m.int_suspended()}</AlertTitle>
+          <AlertDescription>{m.int_suspended_description()}</AlertDescription>
         </Alert>
       )}
 
       {needsRepair && (
         <Alert>
-          <AlertTitle>Initializing membership</AlertTitle>
+          <AlertTitle>{m.int_initializing()}</AlertTitle>
           <AlertDescription>
-            Repository visibility is being initialized. The next crawl will
-            complete this automatically.
+            {m.int_initializing_description()}
           </AlertDescription>
         </Alert>
       )}
@@ -108,7 +105,7 @@ function InstallationCard({ link }: { link: GithubAppLinkSummary }) {
           <Button variant="outline" size="sm" asChild>
             <ExternalLink href={settingsUrl}>
               <ExternalLinkIcon className="mr-1 h-4 w-4" />
-              GitHub App settings
+              {m.int_app_settings()}
             </ExternalLink>
           </Button>
         )}
@@ -126,14 +123,17 @@ function InstallationCard({ link }: { link: GithubAppLinkSummary }) {
             )
           }}
         >
-          Disconnect
+          {m.int_disconnect()}
         </Button>
       </HStack>
 
       <ConfirmDialog
-        title="Disconnect GitHub App installation"
-        desc={`Disconnect installation #${link.installationId} (${link.githubOrg}). Repositories tied to it will be reassigned to another active installation if available, or marked as needing manual reassignment.`}
-        confirmText="Disconnect"
+        title={m.int_disconnect_title()}
+        desc={m.int_disconnect_confirm({
+          id: String(link.installationId),
+          org: link.githubOrg,
+        })}
+        confirmText={m.int_disconnect()}
         destructive
         fetcher={disconnectFetcher}
       >
@@ -174,11 +174,11 @@ function GitHubAppSection({
     }
     void navigator.clipboard.writeText(d.installUrl).then(
       () => {
-        toast.success('Install URL copied to clipboard')
+        toast.success(m.int_copied())
         copyFetcher.reset()
       },
       () => {
-        toast.error('Could not copy the install URL. Please try again.')
+        toast.error(m.int_copy_failed())
         copyFetcher.reset()
       },
     )
@@ -188,10 +188,7 @@ function GitHubAppSection({
   const needsReconnect = integration?.method === 'github_app' && !hasAnyLink
 
   const tokenNote = !integration?.hasToken ? (
-    <p className="text-muted-foreground text-xs">
-      ※ No personal access token is stored. After disconnecting all GitHub Apps,
-      you will need to enter a token in the Integration settings.
-    </p>
+    <p className="text-muted-foreground text-xs">{m.int_no_token_note()}</p>
   ) : null
 
   return (
@@ -199,7 +196,7 @@ function GitHubAppSection({
       <div className="space-y-1">
         <Label>GitHub App</Label>
         <p className="text-muted-foreground text-sm">
-          Connect one or more GitHub accounts via the Upflow GitHub App.
+          {m.int_app_description()}
         </p>
       </div>
 
@@ -216,7 +213,7 @@ function GitHubAppSection({
                 value={INTENTS.installGithubApp}
               />
               <Button type="submit" size="sm" variant="outline">
-                Add another GitHub account
+                {m.int_add_account()}
               </Button>
             </Form>
             <Button
@@ -231,7 +228,7 @@ function GitHubAppSection({
                 )
               }}
             >
-              Copy install URL
+              {m.int_copy_url()}
             </Button>
           </HStack>
           {tokenNote}
@@ -241,11 +238,8 @@ function GitHubAppSection({
       {needsReconnect && (
         <Stack gap="2">
           <Alert>
-            <AlertTitle>Reconnection required</AlertTitle>
-            <AlertDescription>
-              All GitHub App installations have been removed. Reinstall the app
-              or switch back to a personal access token.
-            </AlertDescription>
+            <AlertTitle>{m.int_reconnect_required()}</AlertTitle>
+            <AlertDescription>{m.int_reconnect_description()}</AlertDescription>
           </Alert>
           <HStack className="flex-wrap">
             <Form method="POST">
@@ -255,7 +249,7 @@ function GitHubAppSection({
                 value={INTENTS.installGithubApp}
               />
               <Button type="submit" size="sm">
-                Reinstall GitHub App
+                {m.int_reinstall()}
               </Button>
             </Form>
             <Button
@@ -270,7 +264,7 @@ function GitHubAppSection({
                 )
               }}
             >
-              Copy install URL
+              {m.int_copy_url()}
             </Button>
             <Button
               type="button"
@@ -283,14 +277,14 @@ function GitHubAppSection({
                 )
               }}
             >
-              Revert to token
+              {m.int_revert()}
             </Button>
           </HStack>
           {tokenNote}
           <ConfirmDialog
-            title="Revert to personal access token"
-            desc="Disconnect the GitHub App flow and use a PAT again. You can reinstall the app later from this page."
-            confirmText="Revert to token"
+            title={m.int_revert_title()}
+            desc={m.int_revert_confirm()}
+            confirmText={m.int_revert()}
             destructive
             fetcher={revertFetcher}
           >
@@ -309,7 +303,7 @@ function GitHubAppSection({
                 value={INTENTS.installGithubApp}
               />
               <Button type="submit" size="sm">
-                Install GitHub App
+                {m.int_install()}
               </Button>
             </Form>
             <Button
@@ -324,7 +318,7 @@ function GitHubAppSection({
                 )
               }}
             >
-              Copy install URL
+              {m.int_copy_url()}
             </Button>
           </HStack>
         </Stack>
@@ -379,7 +373,7 @@ export const IntegrationSettings = ({
           />
           <Stack>
             <fieldset className="space-y-1">
-              <Label htmlFor={provider.id}>Provider</Label>
+              <Label htmlFor={provider.id}>{m.int_provider()}</Label>
               <RadioGroup {...getInputProps(provider, { type: 'text' })}>
                 <HStack>
                   <RadioGroupItem id="github" value="github" />
@@ -398,11 +392,11 @@ export const IntegrationSettings = ({
               <input type="hidden" name="method" value="github_app" />
             ) : (
               <fieldset className="space-y-1">
-                <Label htmlFor={method.id}>Method</Label>
+                <Label htmlFor={method.id}>{m.int_method()}</Label>
                 <RadioGroup {...getInputProps(method, { type: 'text' })}>
                   <HStack>
                     <RadioGroupItem id="token" value="token" />
-                    <Label htmlFor="token">Personal access token</Label>
+                    <Label htmlFor="token">{m.int_pat()}</Label>
                   </HStack>
                 </RadioGroup>
                 <div className="text-destructive">{method.errors}</div>
@@ -410,13 +404,11 @@ export const IntegrationSettings = ({
             )}
 
             <fieldset className="space-y-1">
-              <Label htmlFor={privateToken.id}>Private Token</Label>
+              <Label htmlFor={privateToken.id}>{m.int_private_token()}</Label>
               <Textarea
                 {...getTextareaProps(privateToken)}
                 placeholder={
-                  integration?.hasToken
-                    ? 'Token is set. Enter a new value to update.'
-                    : undefined
+                  integration?.hasToken ? m.int_token_set() : undefined
                 }
               />
               <div className="text-destructive">{privateToken.errors}</div>
@@ -424,14 +416,14 @@ export const IntegrationSettings = ({
 
             {form.errors && (
               <Alert variant="destructive">
-                <AlertTitle>System Error</AlertTitle>
+                <AlertTitle>{m.common_system_error()}</AlertTitle>
                 <AlertDescription>{form.errors}</AlertDescription>
               </Alert>
             )}
 
             <div>
               <Button type="submit" loading={isSubmitting}>
-                Update
+                {m.common_update()}
               </Button>
             </div>
           </Stack>

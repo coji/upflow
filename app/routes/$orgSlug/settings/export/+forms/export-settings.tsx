@@ -18,6 +18,7 @@ import {
 } from '~/app/components/ui'
 import type { action } from '~/app/routes/$orgSlug/settings/export/index'
 import { INTENTS, exportSettingsSchema as schema } from '../+schema'
+import { m } from '~/app/paraglide/messages'
 
 interface ExportSettingsProps {
   exportSetting?: {
@@ -49,24 +50,24 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
     <Form method="POST" {...getFormProps(form)}>
       <Stack>
         <fieldset className="space-y-1">
-          <Label htmlFor={sheetId.id}>Sheet Id</Label>
+          <Label htmlFor={sheetId.id}>{m.export_sheet_id()}</Label>
           <Input {...getInputProps(sheetId, { type: 'text' })} />
           <div className="text-destructive">{sheetId.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={clientEmail.id}>Client Email</Label>
+          <Label htmlFor={clientEmail.id}>{m.export_client_email()}</Label>
           <Input {...getInputProps(clientEmail, { type: 'text' })} />
           <div className="text-destructive">{clientEmail.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={privateKey.id}>Private Key</Label>
+          <Label htmlFor={privateKey.id}>{m.export_private_key()}</Label>
           <Textarea
             {...getTextareaProps(privateKey)}
             placeholder={
               exportSetting?.hasPrivateKey
-                ? 'Private key is set. Enter a new value to update.'
+                ? m.export_private_key_set()
                 : undefined
             }
           />
@@ -75,7 +76,7 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
 
         {form.errors && (
           <Alert variant="destructive">
-            <AlertTitle>System Error</AlertTitle>
+            <AlertTitle>{m.common_system_error()}</AlertTitle>
             <AlertDescription>{form.errors}</AlertDescription>
           </Alert>
         )}
@@ -87,7 +88,7 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
             value={INTENTS.exportSettings}
             loading={isSubmitting}
           >
-            Update
+            {m.common_update()}
           </Button>
         </div>
       </Stack>

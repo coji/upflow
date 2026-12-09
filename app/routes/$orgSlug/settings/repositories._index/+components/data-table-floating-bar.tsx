@@ -14,6 +14,7 @@ import { Button } from '~/app/components/ui/button'
 import { Separator } from '~/app/components/ui/separator'
 import type { TeamRow } from '~/app/services/team-queries.server'
 import type { RepositoryRow } from '../queries.server'
+import { m } from '~/app/paraglide/messages'
 
 interface DataTableFloatingBarProps {
   table: Table<AppTableFeatures, RepositoryRow>
@@ -54,7 +55,7 @@ export function DataTableFloatingBar({
     <div className="fixed inset-x-0 bottom-6 z-50 mx-4 flex justify-center sm:mx-auto sm:max-w-md">
       <div className="bg-background flex w-full items-center gap-2 rounded-lg border px-3 py-2 shadow-lg">
         <span className="text-muted-foreground min-w-0 flex-1 text-sm font-medium whitespace-nowrap">
-          {selectedCount} selected
+          {m.repos_selected({ count: selectedCount })}
         </span>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -63,11 +64,13 @@ export function DataTableFloatingBar({
               {isSubmitting ? (
                 <LoaderIcon className="h-4 w-4 animate-spin" />
               ) : (
-                <SelectValue placeholder="Set Team" />
+                <SelectValue placeholder={m.repos_set_team()} />
               )}
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="__none__">Unassigned</SelectItem>
+              <SelectItem value="__none__">
+                {m.review_status_unassigned()}
+              </SelectItem>
               {teams.map((team) => (
                 <SelectItem key={team.id} value={team.id}>
                   {team.name}
@@ -85,7 +88,7 @@ export function DataTableFloatingBar({
             disabled={isSubmitting}
           >
             <XIcon className="h-4 w-4" />
-            Deselect
+            {m.repos_deselect()}
           </Button>
         </div>
       </div>

@@ -17,10 +17,11 @@ import {
   listSignalConflictPullRequests,
 } from './queries.server'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'PR Types',
+    label: m.settings_nav_pr_types(),
     to: href('/:orgSlug/settings/pr-types', { orgSlug: params.orgSlug }),
   }),
 }
@@ -43,44 +44,46 @@ export default function PrTypesSettingsPage({
 
   return (
     <ContentSection
-      title="PR Types"
-      desc="Pull requests are classified by title, branch and author. Dashboards count only normal PRs unless other types are included from the PR types menu."
+      title={m.settings_nav_pr_types()}
+      desc={m.pr_types_description()}
       fullWidth
     >
       <Stack gap="6">
         <div className="flex flex-wrap gap-2">
           {PR_TYPES.map((type) => (
             <Badge key={type} variant="outline">
-              {PR_TYPE_LABELS[type]}:{' '}
+              {PR_TYPE_LABELS[type]()}:{' '}
               {countOf(type).toLocaleString(getLocale())}
             </Badge>
           ))}
           {unclassified > 0 && (
             <Badge variant="secondary">
-              Not classified yet: {unclassified.toLocaleString(getLocale())}
+              {m.pr_types_not_classified_yet({
+                count: unclassified.toLocaleString(getLocale()),
+              })}
             </Badge>
           )}
         </div>
 
         <div className="space-y-1">
-          <h4 className="font-medium">Naming conflicts</h4>
+          <h4 className="font-medium">{m.pr_types_conflicts_title()}</h4>
           <p className="text-muted-foreground text-sm">
-            The title and the branch point to different types (for example, a
-            release title on a feature branch). The PR is still classified, but
-            its naming does not follow the usual conventions.
+            {m.pr_types_conflicts_description()}
           </p>
         </div>
 
         {conflicts.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No conflicts.</p>
+          <p className="text-muted-foreground text-sm">
+            {m.pr_types_no_conflicts()}
+          </p>
         ) : (
           <div className="rounded-md border">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Pull request</TableHead>
-                  <TableHead>Branch</TableHead>
-                  <TableHead>Classified as</TableHead>
+                  <TableHead>{m.pr_types_col_pr()}</TableHead>
+                  <TableHead>{m.common_branch()}</TableHead>
+                  <TableHead>{m.pr_types_col_classified_as()}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -104,8 +107,8 @@ export default function PrTypesSettingsPage({
                     </TableCell>
                     <TableCell>
                       {pr.prType
-                        ? PR_TYPE_LABELS[pr.prType as PrType]
-                        : 'Not classified'}
+                        ? PR_TYPE_LABELS[pr.prType as PrType]()
+                        : m.pr_types_not_classified()}
                     </TableCell>
                   </TableRow>
                 ))}

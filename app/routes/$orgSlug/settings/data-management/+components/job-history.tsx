@@ -9,6 +9,7 @@ import {
 import { Progress } from '~/app/components/ui/progress'
 import dayjs from '~/app/libs/dayjs'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 type Run = TypedClientRun<
   Record<string, unknown>,
@@ -26,6 +27,15 @@ const jobNameColors: Record<string, string> = {
   backfill: 'bg-emerald-100 text-emerald-800',
 }
 
+const RUN_STATUS_LABEL: Partial<Record<RunStatus, () => string>> = {
+  pending: m.job_status_pending,
+  leased: m.job_status_leased,
+  waiting: m.job_status_waiting,
+  completed: m.job_status_completed,
+  failed: m.job_status_failed,
+  cancelled: m.job_status_cancelled,
+}
+
 function StatusBadge({ status }: { status: RunStatus }) {
   const variant =
     {
@@ -37,7 +47,9 @@ function StatusBadge({ status }: { status: RunStatus }) {
       cancelled: 'outline' as const,
     }[status] ?? ('outline' as const)
 
-  return <Badge variant={variant}>{status}</Badge>
+  return (
+    <Badge variant={variant}>{RUN_STATUS_LABEL[status]?.() ?? status}</Badge>
+  )
 }
 
 function RunItem({
@@ -77,7 +89,7 @@ function RunItem({
               onClick={() => onCancel(run.id)}
               disabled={isActing}
             >
-              Cancel
+              {m.common_cancel()}
             </Button>
           )}
           {canRetrigger && (
@@ -88,7 +100,7 @@ function RunItem({
               onClick={() => onRetrigger(run.id)}
               disabled={isActing}
             >
-              Retry
+              {m.job_retry()}
             </Button>
           )}
         </div>
@@ -97,7 +109,7 @@ function RunItem({
       {isRunning && run.progress && (
         <div className="space-y-1">
           <p className="text-muted-foreground text-xs">
-            {run.progress.message ?? 'Processing...'}
+            {run.progress.message ?? m.job_processing()}
           </p>
           {run.progress.current != null &&
             run.progress.total != null &&
@@ -114,7 +126,9 @@ function RunItem({
         <p className="text-muted-foreground text-xs">
           {(() => {
             const pullCount = (run.output as { pullCount?: number }).pullCount
-            return pullCount != null ? `${pullCount} PRs updated` : 'Done'
+            return pullCount != null
+              ? m.job_prs_updated({ count: pullCount })
+              : m.job_done()
           })()}
         </p>
       )}
@@ -152,9 +166,9 @@ export function JobHistory({
   return (
     <Stack>
       <div className="space-y-1">
-        <p className="text-sm font-medium">Job History</p>
+        <p className="text-sm font-medium">{m.job_history_title()}</p>
         <p className="text-muted-foreground text-xs">
-          Recent job executions for this organization.
+          {m.job_history_description()}
         </p>
       </div>
 
@@ -165,9 +179,9 @@ export function JobHistory({
       )}
 
       {isLoading && runs.length === 0 ? (
-        <p className="text-muted-foreground text-xs">Loading...</p>
+        <p className="text-muted-foreground text-xs">{m.common_loading()}</p>
       ) : runs.length === 0 ? (
-        <p className="text-muted-foreground text-xs">No job history yet.</p>
+        <p className="text-muted-foreground text-xs">{m.job_history_none()}</p>
       ) : (
         <Stack gap="2">
           {runs.map((run) => (
@@ -190,16 +204,18 @@ export function JobHistory({
             onClick={onPrevPage}
             disabled={page === 0}
           >
-            Prev
+            {m.common_prev()}
           </Button>
-          <span className="text-muted-foreground text-xs">Page {page + 1}</span>
+          <span className="text-muted-foreground text-xs">
+            {m.common_page({ page: page + 1 })}
+          </span>
           <Button
             variant="outline"
             size="sm"
             onClick={onNextPage}
             disabled={!hasMore}
           >
-            Next
+            {m.common_next()}
           </Button>
         </div>
       )}

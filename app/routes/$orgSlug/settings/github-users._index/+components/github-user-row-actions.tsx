@@ -18,6 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '~/app/components/ui/dropdown-menu'
 import type { GithubUserRow } from '../queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export function GithubUserRowActions({
   row,
@@ -43,12 +44,12 @@ export function GithubUserRowActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
-            <span className="sr-only">Open menu</span>
+            <span className="sr-only">{m.common_open_menu()}</span>
             <MoreHorizontalIcon className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {user.isActive ? (
             <DropdownMenuItem
@@ -65,12 +66,12 @@ export function GithubUserRowActions({
               disabled={isSelf}
             >
               <LogOutIcon className="mr-2 h-4 w-4" />
-              Revoke Login {isSelf && '(You)'}
+              {m.gh_users_revoke_login()} {isSelf && m.members_you()}
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onClick={handleAllowLogin}>
               <LogInIcon className="mr-2 h-4 w-4" />
-              Allow Login
+              {m.gh_users_allow_login()}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
@@ -85,15 +86,15 @@ export function GithubUserRowActions({
             disabled={isSelf}
           >
             <TrashIcon className="mr-2 h-4 w-4" />
-            Delete {isSelf && '(You)'}
+            {m.common_delete()} {isSelf && m.members_you()}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
       <ConfirmDialog
-        title="Revoke Login"
-        desc={`Are you sure you want to revoke login for ${user.login}? They will be logged out immediately and won't be able to log in again until re-allowed.`}
-        confirmText="Revoke"
+        title={m.gh_users_revoke_login()}
+        desc={m.gh_users_revoke_confirm({ login: user.login })}
+        confirmText={m.gh_users_revoke()}
         destructive
         fetcher={toggleFetcher}
       >
@@ -103,9 +104,9 @@ export function GithubUserRowActions({
       </ConfirmDialog>
 
       <ConfirmDialog
-        title="Delete GitHub User"
-        desc={`Are you sure you want to delete ${user.login}?`}
-        confirmText="Delete"
+        title={m.gh_users_delete_title()}
+        desc={m.gh_users_delete_confirm({ login: user.login })}
+        confirmText={m.common_delete()}
         destructive
         fetcher={deleteFetcher}
       >

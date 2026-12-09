@@ -52,8 +52,9 @@ import { getUniqueOwners } from './+functions/get-unique-owners'
 import { addRepository } from './+functions/mutations.server'
 import { getIntegrationWithRepositories } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
-export const handle = { breadcrumb: () => ({ label: 'Add Repositories' }) }
+export const handle = { breadcrumb: () => ({ label: m.repos_add_title() }) }
 
 const AddRepoSchema = z.object({
   owner: z.string().trim().min(1),
@@ -267,16 +268,13 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     schema: AddRepoSchema,
   })
   if (submission.status !== 'success') {
-    return dataWithError({}, { message: 'Invalid form submission' })
+    return dataWithError({}, { message: m.repos_add_invalid() })
   }
 
   let installationId: number | null = null
   if (integration.method === 'github_app') {
     if (submission.value.installationId === undefined) {
-      return dataWithError(
-        {},
-        { message: 'Installation id is required for GitHub App mode' },
-      )
+      return dataWithError({}, { message: m.repos_add_installation_required() })
     }
     try {
       await assertInstallationBelongsToOrg(
@@ -317,8 +315,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       return dataWithError(
         {},
         {
-          message:
-            'Could not verify the selected installation. Please try again.',
+          message: m.repos_add_verify_failed(),
         },
       )
     }
@@ -328,10 +325,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         repo.name === submission.value.name,
     )
     if (!canAccessRepo) {
-      return dataWithError(
-        {},
-        { message: 'Selected installation cannot access this repository' },
-      )
+      return dataWithError({}, { message: m.repos_add_no_access() })
     }
     installationId = submission.value.installationId
   }
@@ -345,10 +339,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     return null
   })
   if (!inserted) {
-    return dataWithError(
-      {},
-      { message: 'Failed to add repository. Please try again.' },
-    )
+    return dataWithError({}, { message: m.repos_add_failed() })
   }
   if (inserted.membershipUpsertFailed) {
     captureExceptionToSentry(
@@ -390,7 +381,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   return dataWithSuccess(
     {},
     {
-      message: `Repository added: ${submission.value.owner}/${submission.value.name}`,
+      message: m.repos_add_added({
+        name: `${submission.value.owner}/${submission.value.name}`,
+      }),
     },
   )
 }
@@ -419,43 +412,32 @@ export default function AddRepositoryPage({
 
   return (
     <ContentSection
-      title="Add Repositories"
-      desc="Add repositories to the organization."
+      title={m.repos_add_title()}
+      desc={m.repos_add_description()}
       fullWidth
     >
       <Stack>
         {failedInstallationIds.length > 0 ? (
           <Alert variant="destructive">
             <AlertDescription>
-              Failed to load repositories from {failedInstallationIds.length}{' '}
-              installation(s). The list below may be incomplete. Try refreshing
-              or check the GitHub App settings.
+              {m.repos_add_load_failed({ count: failedInstallationIds.length })}
             </AlertDescription>
           </Alert>
         ) : null}
 
         {allInstallationsAreSelected ? (
           <Alert>
-            <AlertDescription>
-              Only repositories selected in the GitHub App settings are shown.
-              You can change which repositories are included in the GitHub App
-              settings on GitHub.
-            </AlertDescription>
+            <AlertDescription>{m.repos_add_all_selected()}</AlertDescription>
           </Alert>
         ) : someInstallationsAreSelected ? (
           <Alert>
-            <AlertDescription>
-              Some of your GitHub App installations only expose selected
-              repositories. Repositories from those installations may be missing
-              from this list — adjust the selection in the GitHub App settings
-              if needed.
-            </AlertDescription>
+            <AlertDescription>{m.repos_add_some_selected()}</AlertDescription>
           </Alert>
         ) : null}
 
         <div className="flex items-end justify-between gap-2">
           <fieldset className="flex flex-1 flex-col gap-1">
-            <Label>Organization</Label>
+            <Label>{m.repos_add_organization()}</Label>
             <Select
               defaultValue={owner}
               onValueChange={(value) => {
@@ -474,7 +456,7 @@ export default function AddRepositoryPage({
               }}
             >
               <SelectTrigger className="h-9">
-                <SelectValue placeholder="Select organization..." />
+                <SelectValue placeholder={m.repos_add_select_org()} />
               </SelectTrigger>
               <SelectContent>
                 {owners.map((o) => (
@@ -495,7 +477,7 @@ export default function AddRepositoryPage({
               variant="outline"
               size="icon"
               className="h-9 w-9"
-              aria-label="Refresh repository list"
+              aria-label={m.repos_add_refresh_list()}
             >
               <RefreshCwIcon className="text-muted-foreground scale-70" />
             </Button>
@@ -525,11 +507,11 @@ export default function AddRepositoryPage({
             <Input
               name="query"
               type="search"
-              placeholder="Search repositories..."
+              placeholder={m.repos_add_search_placeholder()}
               defaultValue={query}
             />
             <Button type="submit" variant="outline">
-              Search
+              {m.repos_add_search()}
             </Button>
           </HStack>
         </Form>
@@ -537,7 +519,7 @@ export default function AddRepositoryPage({
         <RepositoryList>
           {repos.length === 0 ? (
             <div className="text-muted-foreground p-4 text-center text-sm">
-              No repositories found
+              {m.repos_add_none()}
             </div>
           ) : (
             repos.map((repo, index) => (
@@ -560,7 +542,7 @@ export default function AddRepositoryPage({
               type="button"
               variant="outline"
               size="icon"
-              aria-label="First page"
+              aria-label={m.repos_add_first_page()}
               disabled={searchParams.get('cursor') === null}
               onClick={() => {
                 setSearchParams(
@@ -581,7 +563,7 @@ export default function AddRepositoryPage({
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Next page"
+              aria-label={m.repos_add_next_page()}
               disabled={!pageInfo.hasNextPage}
               onClick={() => {
                 setSearchParams(
@@ -625,11 +607,11 @@ export const ErrorBoundary = () => {
 
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-bold">Error!</h1>
+      <h1 className="text-2xl font-bold">{m.error_title()}</h1>
       <p>
         {error && typeof error === 'object' && 'message' in error
           ? String(error.message)
-          : 'Unknown error'}
+          : m.common_unknown_error()}
       </p>
     </main>
   )

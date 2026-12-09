@@ -23,10 +23,11 @@ import { IntegrationSettings } from './+forms/integration-settings'
 import { upsertIntegration } from './+functions/mutations.server'
 import { INTENTS, integrationActionSchema } from './+schema'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Integration',
+    label: m.settings_nav_integration(),
     to: href('/:orgSlug/settings/integration', { orgSlug: params.orgSlug }),
   }),
 }
@@ -66,8 +67,7 @@ const githubAppNotConfigured = (
   dataWithError(
     { intent },
     {
-      message:
-        'GitHub App is not configured (GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY missing)',
+      message: m.int_app_not_configured(),
     },
   )
 
@@ -151,7 +151,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       })
       return dataWithSuccess(
         { intent: INTENTS.disconnectGithubAppLink, lastResult: undefined },
-        { message: 'GitHub App installation disconnected' },
+        { message: m.int_disconnected() },
       )
     })
     .with({ intent: INTENTS.revertToToken }, async () => {
@@ -163,7 +163,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { intent: INTENTS.revertToToken, lastResult: undefined },
-        { message: 'Switched to personal access token' },
+        { message: m.int_switched_to_token() },
       )
     })
     .with({ intent: INTENTS.installGithubApp }, async () => {
@@ -175,7 +175,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       if (!process.env.BETTER_AUTH_URL) {
         return dataWithError(
           { intent: INTENTS.copyInstallUrl, lastResult: undefined },
-          { message: 'BETTER_AUTH_URL is not configured' },
+          { message: m.int_auth_url_missing() },
         )
       }
       const installUrl = await buildInstallHandoffUrl(
@@ -195,8 +195,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         activeGithubAppLinks.length > 0 &&
         existingIntegration?.method === 'github_app'
       ) {
-        const message =
-          'GitHub App is connected. Use the App section to manage the connection.'
+        const message = m.int_app_connected()
         return dataWithError(
           {
             intent: INTENTS.integrationSettings,
@@ -216,7 +215,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           })
         } else if (!privateToken) {
           if (!existingIntegration?.privateToken) {
-            const message = 'Private token is required for new integrations.'
+            const message = m.int_token_required()
             return dataWithError(
               {
                 intent: INTENTS.integrationSettings,
@@ -249,7 +248,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           intent: INTENTS.integrationSettings,
           lastResult: submission.reply(),
         },
-        { message: 'Update integration settings successfully' },
+        { message: m.int_updated() },
       )
     })
     .exhaustive()
@@ -260,8 +259,8 @@ export default function IntegrationSettingsPage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
-      title="Integration"
-      desc="Configure your GitHub integration settings."
+      title={m.settings_nav_integration()}
+      desc={m.int_description()}
     >
       <IntegrationSettings
         integration={integration ?? undefined}

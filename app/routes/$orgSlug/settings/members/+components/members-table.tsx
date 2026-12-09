@@ -25,6 +25,7 @@ import {
 } from './data-table-pagination'
 import { DataTableToolbar } from './data-table-toolbar'
 import type { MemberRole } from '~/app/libs/member-role'
+import { m } from '~/app/paraglide/messages'
 
 declare module '@tanstack/react-table' {
   interface TableMeta<TFeatures, TData extends RowData> {
@@ -113,7 +114,7 @@ export function MembersTable({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {m.table_no_results()}
                 </TableCell>
               </TableRow>
             )}

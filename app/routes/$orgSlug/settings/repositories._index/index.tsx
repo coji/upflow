@@ -23,6 +23,7 @@ import {
   updateRepositoryTeam,
 } from './mutations.server'
 import { listFilteredRepositories } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization } = context.get(orgContext)
@@ -122,7 +123,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Team changed' },
+        { message: m.repos_team_changed() },
       )
     })
     .with({ intent: 'bulkUpdateTeam' }, async ({ repositoryIds, teamId }) => {
@@ -142,7 +143,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       return dataWithSuccess(
         { ok: true, lastResult: null },
         {
-          message: `Team changed for ${repositoryIds.length} ${repositoryIds.length === 1 ? 'repository' : 'repositories'}`,
+          message: m.repos_team_changed_bulk({ count: repositoryIds.length }),
         },
       )
     })
@@ -157,15 +158,14 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           .with({ status: 'reassigned' }, () =>
             dataWithSuccess(
               { ok: true, lastResult: null },
-              { message: 'Repository reassigned to an active installation.' },
+              { message: m.repos_reassigned() },
             ),
           )
           .with({ status: 'no_candidates' }, () =>
             dataWithError(
               { ok: false, lastResult: null },
               {
-                message:
-                  'No active installation can see this repository. Reinstall the GitHub App and try again.',
+                message: m.repos_reassign_no_candidates(),
               },
             ),
           )
@@ -173,8 +173,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
             dataWithError(
               { ok: false, lastResult: null },
               {
-                message:
-                  'An installation is pending membership initialization. Please wait a moment and try again.',
+                message: m.repos_reassign_pending(),
               },
             ),
           )
@@ -182,20 +181,20 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
             dataWithError(
               { ok: false, lastResult: null },
               {
-                message: `${candidateCount} installations can see this repository. Manual reassignment is required — disconnect the unwanted installations to resolve.`,
+                message: m.repos_reassign_ambiguous({ count: candidateCount }),
               },
             ),
           )
           .with({ status: 'not_found' }, () =>
             dataWithError(
               { ok: false, lastResult: null },
-              { message: 'Repository not found.' },
+              { message: m.repos_not_found() },
             ),
           )
           .with({ status: 'not_broken' }, () =>
             dataWithSuccess(
               { ok: true, lastResult: null },
-              { message: 'Repository is already assigned.' },
+              { message: m.repos_already_assigned() },
             ),
           )
           .exhaustive()
@@ -225,8 +224,8 @@ export default function OrganizationRepositoryIndexPage({
 
   return (
     <ContentSection
-      title="Repositories"
-      desc="Manage repositories tracked by this organization."
+      title={m.settings_nav_repositories()}
+      desc={m.repos_description()}
       fullWidth
     >
       <RepoTable

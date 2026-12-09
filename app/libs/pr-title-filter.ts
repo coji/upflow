@@ -1,11 +1,13 @@
 import { z } from 'zod'
+import { m } from '~/app/paraglide/messages'
 
 export const PR_FILTER_TARGETS = ['title', 'branch'] as const
 export type PrFilterTarget = (typeof PR_FILTER_TARGETS)[number]
 
-export const PR_FILTER_TARGET_LABELS: Record<PrFilterTarget, string> = {
-  title: 'Title',
-  branch: 'Branch',
+/** 画面に出す名前。言語で変わるので、呼んだ時点の言語で文字列を作る */
+export const PR_FILTER_TARGET_LABELS: Record<PrFilterTarget, () => string> = {
+  title: m.pr_filter_target_title,
+  branch: m.common_branch,
 }
 
 export interface PrFilterPattern {
@@ -38,7 +40,7 @@ export const matchesPattern = (
 
 export const translatePrTitleFilterError = (message: string): string => {
   if (/UNIQUE\s+constraint\s+failed/i.test(message)) {
-    return 'This pattern is already registered for this target.'
+    return m.pr_filters_duplicate()
   }
   return message
 }
