@@ -23,10 +23,11 @@ import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
 import { addTeam, deleteTeam, updateTeam } from './mutations.server'
 import { listTeams } from '~/app/services/team-queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Teams',
+    label: m.settings_nav_teams(),
     to: href('/:orgSlug/settings/teams', { orgSlug: params.orgSlug }),
   }),
 }
@@ -93,7 +94,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Team added' },
+        { message: m.teams_added() },
       )
     })
     .with(
@@ -120,7 +121,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         }
         return dataWithSuccess(
           { ok: true, lastResult: null },
-          { message: 'Team updated' },
+          { message: m.teams_updated() },
         )
       },
     )
@@ -143,7 +144,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Team deleted' },
+        { message: m.teams_deleted() },
       )
     })
     .exhaustive()
@@ -160,7 +161,7 @@ function AddTeamForm() {
       <HStack>
         <Input
           name="name"
-          placeholder="Enter team name"
+          placeholder={m.teams_name_placeholder()}
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="max-w-xs"
@@ -173,7 +174,7 @@ function AddTeamForm() {
           disabled={!name.trim()}
         >
           <PlusIcon size={16} />
-          Add
+          {m.common_add()}
         </Button>
       </HStack>
     </fetcher.Form>
@@ -261,9 +262,9 @@ function TeamRow({
           <TrashIcon size={14} />
         </Button>
         <ConfirmDialog
-          title="Delete Team"
-          desc={`Are you sure you want to delete "${team.name}"?`}
-          confirmText="Delete"
+          title={m.teams_delete_title()}
+          desc={m.teams_delete_confirm({ name: team.name })}
+          confirmText={m.common_delete()}
           destructive
           fetcher={deleteFetcher}
         >
@@ -279,7 +280,7 @@ export default function TeamsPage({
   loaderData: { teams },
 }: Route.ComponentProps) {
   return (
-    <ContentSection title="Teams" desc="Group and manage repositories by team.">
+    <ContentSection title={m.settings_nav_teams()} desc={m.teams_description()}>
       <Stack gap="4">
         <AddTeamForm />
 
@@ -287,9 +288,9 @@ export default function TeamsPage({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Team Name</TableHead>
-                <TableHead className="w-24">Order</TableHead>
-                <TableHead className="w-24">Limit</TableHead>
+                <TableHead>{m.teams_col_name()}</TableHead>
+                <TableHead className="w-24">{m.teams_col_order()}</TableHead>
+                <TableHead className="w-24">{m.teams_col_limit()}</TableHead>
                 <TableHead className="w-32" />
               </TableRow>
             </TableHeader>
@@ -299,7 +300,7 @@ export default function TeamsPage({
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
-                    No teams registered yet.
+                    {m.teams_none()}
                   </TableCell>
                 </TableRow>
               )}

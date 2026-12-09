@@ -21,21 +21,22 @@ import type { GithubUserRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { GithubUserRowActions } from './github-user-row-actions'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 const UNSET_VALUE = '__none__' as const
 const USER_TYPES = [
-  { value: 'User', label: 'User' },
-  { value: 'Bot', label: 'Bot' },
+  { value: 'User', label: m.gh_user_type_user },
+  { value: 'Bot', label: m.gh_user_type_bot },
 ] as const
 
 function getConfirmDesc(login: string, pendingType: string): string {
   switch (pendingType) {
     case 'Bot':
-      return `Change ${login} to Bot? Bots are excluded from metrics.`
+      return m.gh_users_change_to_bot({ login })
     case 'User':
-      return `Change ${login} to User?`
+      return m.gh_users_change_to_user({ login })
     default:
-      return `Clear the type for ${login}?`
+      return m.gh_users_clear_type({ login })
   }
 }
 
@@ -75,16 +76,16 @@ function UserTypeSelect({
           <SelectItem value={UNSET_VALUE}>-</SelectItem>
           {USER_TYPES.map((t) => (
             <SelectItem key={t.value} value={t.value}>
-              {t.label}
+              {t.label()}
             </SelectItem>
           ))}
         </SelectContent>
       </Select>
 
       <ConfirmDialog
-        title="Change user type"
+        title={m.gh_users_change_type_title()}
         desc={getConfirmDesc(login, pendingType)}
-        confirmText="Change"
+        confirmText={m.gh_users_change()}
         destructive={pendingType === 'Bot'}
         fetcher={fetcher}
       >
@@ -132,7 +133,7 @@ export function createColumns(
     {
       accessorKey: 'login',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Login" />
+        <DataTableColumnHeader column={column} title={m.gh_users_col_login()} />
       ),
       cell: ({ row }) => {
         const login = row.getValue<string>('login')
@@ -162,7 +163,10 @@ export function createColumns(
     {
       accessorKey: 'displayName',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Display Name" />
+        <DataTableColumnHeader
+          column={column}
+          title={m.gh_users_col_display_name()}
+        />
       ),
       cell: ({ row }) => (
         <EditableDisplayName
@@ -174,7 +178,7 @@ export function createColumns(
     {
       accessorKey: 'type',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Type" />
+        <DataTableColumnHeader column={column} title={m.gh_users_col_type()} />
       ),
       cell: ({ row }) => (
         <UserTypeSelect login={row.original.login} type={row.original.type} />
@@ -183,18 +187,24 @@ export function createColumns(
     {
       accessorKey: 'isActive',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Login Status" />
+        <DataTableColumnHeader
+          column={column}
+          title={m.gh_users_col_login_status()}
+        />
       ),
       cell: ({ row }) => (
         <Badge variant={row.original.isActive ? 'default' : 'outline'}>
-          {row.original.isActive ? 'Allowed' : 'Denied'}
+          {row.original.isActive ? m.gh_users_allowed() : m.gh_users_denied()}
         </Badge>
       ),
     },
     {
       accessorKey: 'lastActivityAt',
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Last Activity" />
+        <DataTableColumnHeader
+          column={column}
+          title={m.gh_users_col_last_activity()}
+        />
       ),
       cell: ({ row }) => {
         const value = row.getValue<string | null>('lastActivityAt')

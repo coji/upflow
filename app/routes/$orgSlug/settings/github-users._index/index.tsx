@@ -26,10 +26,11 @@ import {
   updateGithubUserType,
 } from './mutations.server'
 import { listFilteredGithubUsers } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'GitHub Users',
+    label: m.settings_nav_github_users(),
     to: href('/:orgSlug/settings/github-users', { orgSlug: params.orgSlug }),
   }),
 }
@@ -190,7 +191,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: `Added ${login}` },
+        { message: m.gh_users_added({ login }) },
       )
     })
     .with({ intent: 'update' }, async ({ login, displayName }) => {
@@ -213,7 +214,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: `Updated ${login}` },
+        { message: m.gh_users_updated({ login }) },
       )
     })
     .with({ intent: 'confirm-delete' }, () => {
@@ -235,7 +236,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: `Deleted ${login}` },
+        { message: m.gh_users_deleted({ login }) },
       )
     })
     .with({ intent: 'confirm-update-type' }, () => {
@@ -260,10 +261,14 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         )
       }
       const typeLabel =
-        type === 'Bot' ? 'Bot' : type === 'User' ? 'User' : 'Not set'
+        type === 'Bot'
+          ? m.gh_user_type_bot()
+          : type === 'User'
+            ? m.gh_user_type_user()
+            : m.gh_users_type_not_set()
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: `Changed ${login} type to ${typeLabel}` },
+        { message: m.gh_users_type_changed({ login, type: typeLabel }) },
       )
     })
     .with({ intent: 'confirm-toggle-active' }, () => {
@@ -288,10 +293,13 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           { status: 400 },
         )
       }
-      const statusLabel = isActive ? 'allowed' : 'blocked'
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: `Login ${statusLabel} for ${login}` },
+        {
+          message: isActive
+            ? m.gh_users_login_allowed({ login })
+            : m.gh_users_login_blocked({ login }),
+        },
       )
     })
     .exhaustive()
@@ -305,8 +313,8 @@ export default function GithubUsersPage({
 
   return (
     <ContentSection
-      title="GitHub Users"
-      desc="Manage GitHub users linked to this organization."
+      title={m.settings_nav_github_users()}
+      desc={m.gh_users_description()}
       fullWidth
     >
       <GithubUsersTable

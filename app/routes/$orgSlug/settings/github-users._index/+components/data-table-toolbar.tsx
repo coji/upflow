@@ -25,6 +25,7 @@ import {
 } from '~/app/components/ui/combobox'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { useDataTableState } from '../+hooks/use-data-table-state'
+import { m } from '~/app/paraglide/messages'
 
 type GithubUserCandidate = { login: string; avatarUrl: string }
 const EMPTY_CANDIDATES: GithubUserCandidate[] = []
@@ -98,7 +99,7 @@ export function DataTableToolbar<TData extends RowData>({
           onChange={(value) => {
             updateQueries({ search: value })
           }}
-          placeholder="Filter GitHub users..."
+          placeholder={m.gh_users_filter_placeholder()}
           className="w-48 lg:w-64"
         />
         <Select
@@ -119,12 +120,12 @@ export function DataTableToolbar<TData extends RowData>({
           }}
         >
           <SelectTrigger className="h-8 w-32">
-            <SelectValue placeholder="Login" />
+            <SelectValue placeholder={m.gh_users_col_login_status()} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All</SelectItem>
-            <SelectItem value="allowed">Allowed</SelectItem>
-            <SelectItem value="denied">Denied</SelectItem>
+            <SelectItem value="__all__">{m.common_all()}</SelectItem>
+            <SelectItem value="allowed">{m.gh_users_allowed()}</SelectItem>
+            <SelectItem value="denied">{m.gh_users_denied()}</SelectItem>
           </SelectContent>
         </Select>
         {isFiltered && (
@@ -133,7 +134,7 @@ export function DataTableToolbar<TData extends RowData>({
             onClick={() => resetFilters()}
             className="h-8 px-2 lg:px-3"
           >
-            Reset
+            {m.common_reset()}
             <XIcon className="ml-2 h-4 w-4" />
           </Button>
         )}
@@ -159,11 +160,11 @@ export function DataTableToolbar<TData extends RowData>({
             render={<Button size="sm" type="button" />}
           >
             <PlusIcon className="mr-1 h-4 w-4" />
-            Add
+            {m.common_add()}
           </ComboboxTrigger>
           <ComboboxContent className="w-72 min-w-[18rem] p-0" align="end">
             <ComboboxInput
-              placeholder="Search GitHub login..."
+              placeholder={m.gh_users_search_placeholder()}
               showTrigger={false}
               className="w-full min-w-0"
               onCompositionStart={() => {
@@ -181,11 +182,11 @@ export function DataTableToolbar<TData extends RowData>({
                 </div>
               ) : !hasQuery ? (
                 <div className="text-muted-foreground py-6 text-center text-sm">
-                  Enter a GitHub login
+                  {m.gh_users_enter_login()}
                 </div>
               ) : (
                 <>
-                  <ComboboxEmpty>No results found</ComboboxEmpty>
+                  <ComboboxEmpty>{m.gh_users_no_results()}</ComboboxEmpty>
                   <ComboboxCollection>
                     {(user) => (
                       <ComboboxItem
@@ -207,7 +208,7 @@ export function DataTableToolbar<TData extends RowData>({
                           <span>{user.login}</span>
                           {existingLogins.has(user.login) && (
                             <span className="text-muted-foreground ml-2 text-xs">
-                              Registered
+                              {m.gh_users_registered()}
                             </span>
                           )}
                         </div>

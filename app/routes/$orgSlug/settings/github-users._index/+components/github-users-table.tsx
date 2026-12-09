@@ -24,6 +24,7 @@ import {
   type PaginationProps,
 } from './data-table-pagination'
 import { DataTableToolbar } from './data-table-toolbar'
+import { m } from '~/app/paraglide/messages'
 
 declare module '@tanstack/react-table' {
   interface TableMeta<TFeatures, TData extends RowData> {
@@ -105,7 +106,7 @@ export function GithubUsersTable({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {m.table_no_results()}
                 </TableCell>
               </TableRow>
             )}

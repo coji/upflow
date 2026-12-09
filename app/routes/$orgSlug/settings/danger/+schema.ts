@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { m } from '~/app/paraglide/messages'
 
 export const deleteOrganizationSchema = z.object({
   organizationId: z.string().max(100),
   confirm: z.string().regex(/delete this organization/, {
-    message: 'type "delete this organization" to confirm',
+    error: () => m.danger_confirm_message(),
   }),
 })
 

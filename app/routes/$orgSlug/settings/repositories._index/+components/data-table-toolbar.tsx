@@ -5,6 +5,7 @@ import { TeamFilter } from '~/app/components/team-filter'
 import { Button } from '~/app/components/ui/button'
 import type { TeamRow } from '~/app/services/team-queries.server'
 import { useDataTableState } from '../+hooks/use-data-table-state'
+import { m } from '~/app/paraglide/messages'
 
 interface DataTableToolbarProps {
   teams: TeamRow[]
@@ -23,7 +24,7 @@ export function DataTableToolbar({ teams, orgSlug }: DataTableToolbarProps) {
           onChange={(value) => {
             updateQueries({ repo: value })
           }}
-          placeholder="Filter repositories..."
+          placeholder={m.repos_filter_placeholder()}
           className="w-48 lg:w-64"
         />
         <TeamFilter teams={teams} />
@@ -33,7 +34,7 @@ export function DataTableToolbar({ teams, orgSlug }: DataTableToolbarProps) {
             onClick={() => resetFilters()}
             className="h-8 px-2 lg:px-3"
           >
-            Reset
+            {m.common_reset()}
             <XIcon className="ml-2 h-4 w-4" />
           </Button>
         )}
@@ -41,7 +42,7 @@ export function DataTableToolbar({ teams, orgSlug }: DataTableToolbarProps) {
       <Button asChild>
         <Link to={href('/:orgSlug/settings/repositories/add', { orgSlug })}>
           <PlusIcon className="h-4 w-4" />
-          Add
+          {m.common_add()}
         </Link>
       </Button>
     </div>

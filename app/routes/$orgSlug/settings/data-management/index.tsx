@@ -21,10 +21,11 @@ import type { JobSteps } from '~/app/services/jobs/shared-steps.server'
 import ContentSection from '../+components/content-section'
 import { JobHistory, isRunActive } from './+components/job-history'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Data Management',
+    label: m.settings_nav_data_management(),
     to: href('/:orgSlug/settings/data-management', { orgSlug: params.orgSlug }),
   }),
 }
@@ -52,7 +53,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         return data({ intent: 'refresh' as const, ok: true })
       } catch {
         return data(
-          { intent: 'refresh' as const, error: 'Failed to start refresh' },
+          { intent: 'refresh' as const, error: m.dm_refresh_failed() },
           { status: 500 },
         )
       }
@@ -68,7 +69,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         return data(
           {
             intent: 'process' as const,
-            error: 'At least one step must be selected',
+            error: m.dm_step_required(),
           },
           { status: 400 },
         )
@@ -87,7 +88,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         return data(
           {
             intent: 'process' as const,
-            error: 'Failed to start process job',
+            error: m.dm_process_failed(),
           },
           { status: 500 },
         )
@@ -106,15 +107,15 @@ function RefreshSection({ isRunning }: { isRunning: boolean }) {
     <Stack>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium">Full Refresh</p>
+          <p className="text-sm font-medium">{m.dm_full_refresh()}</p>
           <p className="text-muted-foreground text-xs">
-            Re-fetch all PR data from GitHub immediately.
+            {m.dm_full_refresh_description()}
           </p>
         </div>
         <fetcher.Form method="post" className="shrink-0">
           <input type="hidden" name="intent" value="refresh" />
           <Button type="submit" loading={isSubmitting} disabled={isRunning}>
-            {isRunning ? 'Running' : 'Refresh'}
+            {isRunning ? m.dm_running() : m.dm_refresh()}
           </Button>
         </fetcher.Form>
       </div>
@@ -140,9 +141,9 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
   return (
     <Stack>
       <div className="space-y-1">
-        <p className="text-sm font-medium">Process Cycle Times</p>
+        <p className="text-sm font-medium">{m.dm_process_title()}</p>
         <p className="text-muted-foreground text-xs">
-          Re-analyze PR data from stored raw data. Select which steps to run.
+          {m.dm_process_description()}
         </p>
       </div>
       <fetcher.Form method="post">
@@ -159,7 +160,7 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
                 disabled={isRunning}
               />
               <Label htmlFor="step-upsert" className="text-xs">
-                Analyze & Upsert — Re-analyze and update PR data in DB
+                {m.dm_step_upsert()}
               </Label>
             </div>
             <div className="flex items-center gap-2">
@@ -172,7 +173,7 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
                 disabled={isRunning}
               />
               <Label htmlFor="step-export" className="text-xs">
-                Export to Spreadsheet
+                {m.dm_step_export()}
               </Label>
             </div>
           </div>
@@ -182,7 +183,7 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
               loading={isSubmitting}
               disabled={noneSelected || isRunning}
             >
-              Process
+              {m.dm_process()}
             </Button>
           </div>
         </Stack>
@@ -213,14 +214,13 @@ function ExportDataSection({ orgSlug }: { orgSlug: string }) {
     <Stack>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium">Export PR Data</p>
+          <p className="text-sm font-medium">{m.dm_export_title()}</p>
           <p className="text-muted-foreground text-xs">
-            Download all PR data as a Parquet file bundled with a data
-            dictionary. Analyze locally with DuckDB or Claude Code.
+            {m.dm_export_description()}
           </p>
         </div>
         <Button type="button" onClick={handleDownload} className="shrink-0">
-          Download
+          {m.dm_download()}
         </Button>
       </div>
       <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ function ExportDataSection({ orgSlug }: { orgSlug: string }) {
           onCheckedChange={(checked) => setIncludeRaw(checked === true)}
         />
         <Label htmlFor="include-raw" className="text-xs">
-          Include raw GitHub API data (larger file)
+          {m.dm_include_raw()}
         </Label>
       </div>
     </Stack>
@@ -273,8 +273,8 @@ export default function DataManagementPage({
 
   return (
     <ContentSection
-      title="Data Management"
-      desc="Manage data refresh and processing for this organization."
+      title={m.settings_nav_data_management()}
+      desc={m.dm_description()}
     >
       <Stack gap="6">
         <RefreshSection isRunning={isCrawlRunning} />

@@ -27,6 +27,7 @@ import {
   type PaginationProps,
 } from './data-table-pagination'
 import { DataTableToolbar } from './data-table-toolbar'
+import { m } from '~/app/paraglide/messages'
 
 interface DataTableProps {
   columns: ColumnDef<AppTableFeatures, RepositoryRow, any>[]
@@ -110,7 +111,7 @@ export function RepoTable({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {m.table_no_results()}
                 </TableCell>
               </TableRow>
             )}

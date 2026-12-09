@@ -19,10 +19,11 @@ import type { Route } from './+types/index'
 import { changeMemberRole, removeMember } from './mutations.server'
 import { listFilteredMembers } from './queries.server'
 import { actionSchema } from './+schema'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Members',
+    label: m.settings_nav_members(),
     to: href('/:orgSlug/settings/members', { orgSlug: params.orgSlug }),
   }),
 }
@@ -92,7 +93,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Role changed' },
+        { message: m.members_role_changed() },
       )
     })
     .with({ intent: 'confirm-removeMember' }, () => {
@@ -114,7 +115,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: 'Member removed' },
+        { message: m.members_removed() },
       )
     })
     .exhaustive()
@@ -128,8 +129,8 @@ export default function OrganizationMembersPage({
 
   return (
     <ContentSection
-      title="Members"
-      desc="Manage organization members and their roles."
+      title={m.settings_nav_members()}
+      desc={m.members_description()}
       fullWidth
     >
       <MembersTable

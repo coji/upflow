@@ -70,26 +70,26 @@ export const OrganizationSettings = ({
     <Form method="POST" {...getFormProps(form)}>
       <Stack>
         <fieldset className="space-y-1">
-          <Label htmlFor={fields.name.id}>Organization Name</Label>
+          <Label htmlFor={fields.name.id}>{m.general_org_name()}</Label>
           <Input {...getInputProps(fields.name, { type: 'text' })} />
           <div className="text-destructive">{fields.name.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
           <Label htmlFor={fields.releaseDetectionMethod.id}>
-            Release Detection Method
+            {m.general_release_method()}
           </Label>
           <Select
             name={fields.releaseDetectionMethod.name}
             defaultValue={fields.releaseDetectionMethod.initialValue}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a method" />
+              <SelectValue placeholder={m.general_select_method()} />
             </SelectTrigger>
             <SelectContent {...getSelectProps(fields.releaseDetectionMethod)}>
               <SelectGroup>
-                <SelectItem value="branch">Branch</SelectItem>
-                <SelectItem value="tags">Tags</SelectItem>
+                <SelectItem value="branch">{m.common_branch()}</SelectItem>
+                <SelectItem value="tags">{m.common_tags()}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -100,7 +100,7 @@ export const OrganizationSettings = ({
 
         <fieldset className="space-y-1">
           <Label htmlFor={fields.releaseDetectionKey.id}>
-            Release Detection Key
+            {m.general_release_key()}
           </Label>
           <Input
             {...getInputProps(fields.releaseDetectionKey, {
@@ -113,13 +113,13 @@ export const OrganizationSettings = ({
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={fields.timezone.id}>Timezone</Label>
+          <Label htmlFor={fields.timezone.id}>{m.general_timezone()}</Label>
           <Select
             name={fields.timezone.name}
             defaultValue={fields.timezone.initialValue}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a timezone" />
+              <SelectValue placeholder={m.general_select_timezone()} />
             </SelectTrigger>
             <SelectContent {...getSelectProps(fields.timezone)}>
               <SelectGroup>
@@ -132,7 +132,7 @@ export const OrganizationSettings = ({
             </SelectContent>
           </Select>
           <p className="text-muted-foreground text-sm">
-            Timezone used for displaying dates throughout the dashboard.
+            {m.general_timezone_description()}
           </p>
           <div className="text-destructive">{fields.timezone.errors}</div>
         </fieldset>
@@ -164,7 +164,9 @@ export const OrganizationSettings = ({
 
         <fieldset className="space-y-1">
           <HStack>
-            <Label htmlFor={fields.isActive.id}>Scheduled sync</Label>
+            <Label htmlFor={fields.isActive.id}>
+              {m.general_scheduled_sync()}
+            </Label>
             <Switch
               name={fields.isActive.name}
               id={fields.isActive.id}
@@ -172,15 +174,14 @@ export const OrganizationSettings = ({
             />
           </HStack>
           <p className="text-muted-foreground text-sm">
-            Fetch pull requests from GitHub every hour. Turning this off does
-            not restrict member access.
+            {m.general_scheduled_sync_description()}
           </p>
           <div className="text-destructive">{fields.isActive.errors}</div>
         </fieldset>
 
         {form.errors && (
           <Alert variant="destructive">
-            <AlertTitle>System Error</AlertTitle>
+            <AlertTitle>{m.common_system_error()}</AlertTitle>
             <AlertDescription>{form.errors}</AlertDescription>
           </Alert>
         )}
@@ -192,7 +193,7 @@ export const OrganizationSettings = ({
             value={INTENTS.organizationSettings}
             loading={isSubmitting}
           >
-            Update
+            {m.common_update()}
           </Button>
         </div>
       </Stack>

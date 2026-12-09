@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '~/app/components/ui/dropdown-menu'
 import type { RepositoryRow } from '../queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export function RepoRowActions({
   row,
@@ -26,12 +27,12 @@ export function RepoRowActions({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-8 w-8 p-0">
-          <span className="sr-only">Open menu</span>
+          <span className="sr-only">{m.common_open_menu()}</span>
           <MoreHorizontalIcon className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
           <Link
@@ -41,7 +42,7 @@ export function RepoRowActions({
             })}
           >
             <EyeIcon className="mr-2 h-4 w-4" />
-            Pull Requests
+            {m.repos_pull_requests()}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
@@ -52,7 +53,7 @@ export function RepoRowActions({
             })}
           >
             <SettingsIcon className="mr-2 h-4 w-4" />
-            Settings
+            {m.settings_title()}
           </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -9,6 +9,7 @@ import {
 } from '~/app/components/ui'
 import { Button } from '~/app/components/ui/button'
 import { useDataTableState } from '../+hooks/use-data-table-state'
+import { m } from '~/app/paraglide/messages'
 
 export function DataTableToolbar() {
   const {
@@ -30,7 +31,7 @@ export function DataTableToolbar() {
           onChange={(value) => {
             updateQueries({ name: value })
           }}
-          placeholder="Filter by name..."
+          placeholder={m.members_filter_placeholder()}
           className="w-48 lg:w-64"
         />
         <Select
@@ -40,13 +41,13 @@ export function DataTableToolbar() {
           }}
         >
           <SelectTrigger className="h-8 w-32">
-            <SelectValue placeholder="Role" />
+            <SelectValue placeholder={m.members_role()} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="__all__">All Roles</SelectItem>
-            <SelectItem value="owner">Owner</SelectItem>
-            <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="member">Member</SelectItem>
+            <SelectItem value="__all__">{m.members_all_roles()}</SelectItem>
+            <SelectItem value="owner">{m.role_owner()}</SelectItem>
+            <SelectItem value="admin">{m.role_admin()}</SelectItem>
+            <SelectItem value="member">{m.role_member()}</SelectItem>
           </SelectContent>
         </Select>
         {isFiltered && (
@@ -55,7 +56,7 @@ export function DataTableToolbar() {
             onClick={() => resetFilters()}
             className="h-8 px-2 lg:px-3"
           >
-            Reset
+            {m.common_reset()}
             <XIcon className="ml-2 h-4 w-4" />
           </Button>
         )}

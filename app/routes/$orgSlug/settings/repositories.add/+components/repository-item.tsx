@@ -5,6 +5,7 @@ import dayjs from '~/app/libs/dayjs'
 import { cn } from '~/app/libs/utils'
 import type { Repository } from '../+functions/get-repositories-by-owner-and-keyword'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 export const RepositoryItem = ({
   repo,
@@ -57,7 +58,7 @@ export const RepositoryItem = ({
           loading={fetcher.state !== 'idle'}
           disabled={isAdded}
         >
-          {isAdded ? 'Added' : 'Add'}
+          {isAdded ? m.repos_add_added_badge() : m.common_add()}
         </Button>
       </fetcher.Form>
     </HStack>

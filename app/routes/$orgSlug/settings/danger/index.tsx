@@ -10,10 +10,11 @@ import { DeleteOrganization } from './+forms/delete-organization'
 import { deleteOrganization } from './+functions/mutations.server'
 import { deleteOrganizationSchema as schema } from './+schema'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
-    label: 'Danger Zone',
+    label: m.settings_nav_danger_zone(),
     to: href('/:orgSlug/settings/danger', { orgSlug: params.orgSlug }),
   }),
 }
@@ -65,15 +66,13 @@ export default function DangerZonePage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
-      title="Danger Zone"
-      desc="Irreversible and destructive actions. Please proceed with caution."
+      title={m.settings_nav_danger_zone()}
+      desc={m.danger_description()}
     >
       {canDeleteOrganization ? (
         <DeleteOrganization organization={organization} />
       ) : (
-        <p className="text-muted-foreground text-sm">
-          Only organization owners can delete the organization.
-        </p>
+        <p className="text-muted-foreground text-sm">{m.danger_owner_only()}</p>
       )}
     </ContentSection>
   )

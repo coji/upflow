@@ -6,6 +6,7 @@ import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
 import type { action } from '~/app/routes/$orgSlug/settings/danger/index'
 import { INTENTS, deleteOrganizationSchema as schema } from '../+schema'
+import { m } from '~/app/paraglide/messages'
 
 interface DeleteOrganizationProps {
   organization: {
@@ -36,13 +37,13 @@ export const DeleteOrganization = ({
   return (
     <Stack>
       <div className="grid grid-cols-[auto_1fr] items-baseline gap-2 gap-y-4">
-        <Label>ID</Label>
+        <Label>{m.danger_id()}</Label>
         <div> {organization.id}</div>
 
-        <Label>Name</Label>
+        <Label>{m.danger_name()}</Label>
         <div> {organization.name}</div>
 
-        <Label>Created At</Label>
+        <Label>{m.danger_created_at()}</Label>
         <div>
           {' '}
           {dayjs
@@ -56,7 +57,7 @@ export const DeleteOrganization = ({
         <input type="hidden" name="organizationId" value={organization.id} />
         <Input
           {...getInputProps(confirm, { type: 'text' })}
-          placeholder="type 'delete this organization' here"
+          placeholder={m.danger_confirm_placeholder()}
         />
         <div id={confirm.errorId} className="text-destructive text-sm">
           {confirm.errors}
@@ -73,11 +74,11 @@ export const DeleteOrganization = ({
           value={INTENTS.deleteOrganization}
           loading={isSubmitting}
         >
-          DELETE
+          {m.danger_delete_button()}
         </Button>
 
         <Button asChild variant="ghost">
-          <Link to={`/${organization.slug}/settings`}>Cancel</Link>
+          <Link to={`/${organization.slug}/settings`}>{m.common_cancel()}</Link>
         </Button>
       </HStack>
     </Stack>

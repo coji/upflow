@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { z } from 'zod'
+import { PAGINATION_PER_PAGE_ITEMS } from '~/app/components/data-table-pagination'
 
 export const PAGINATION_PER_PAGE_DEFAULT = '20'
-export const PAGINATION_PER_PAGE_ITEMS = ['10', '20', '30', '40', '50'] as const
 
 export const SortSchema = z.object({
   sort_by: z.preprocess(

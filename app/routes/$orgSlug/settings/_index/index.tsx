@@ -15,6 +15,7 @@ import {
 } from './+functions/queries.server'
 import { organizationSettingsSchema as schema } from './+schema'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ context }: Route.LoaderArgs) => {
   const { organization: org } = context.get(orgContext)
@@ -76,7 +77,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       lastResult: submission.reply(),
     },
     {
-      message: 'Organization updated successfully',
+      message: m.general_updated(),
     },
   )
 }
@@ -85,7 +86,10 @@ export default function GeneralSettingsPage({
   loaderData: { organization, organizationSetting },
 }: Route.ComponentProps) {
   return (
-    <ContentSection title="General" desc="Manage your organization settings.">
+    <ContentSection
+      title={m.settings_nav_general()}
+      desc={m.general_description()}
+    >
       <OrganizationSettings
         organization={organization}
         organizationSetting={organizationSetting}
