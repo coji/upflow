@@ -6,10 +6,17 @@
         "source": "github",
         "repo": "cursor/plugins"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
     }
   },
   "enabledPlugins": {
-    "pstack@cursor-plugins": true
+    "pstack@cursor-plugins": true,
+    "impeccable@impeccable": true
   },
   "hooks": {
     "PreToolUse": [
