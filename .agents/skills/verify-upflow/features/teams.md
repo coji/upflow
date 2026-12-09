@@ -7,7 +7,7 @@ Teams は人と repository をまとめるチームを作る設定。チーム�
 - `tm-add`: チーム名を入れて `Add`。Limit は 2、Order は 0 で作られる
 - `tm-edit`: 表のセルを押して名前・Order・Limit をその場で直す。Enter か blur で保存、Escape で取り消し
 - `tm-delete`: 行のゴミ箱 → 確認ダイアログ `Delete Team` の `Delete`。メンバーの所属も消える
-- `tm-members`: 行の `N members` で sheet `<チーム名> members` が開く。GitHub ユーザーを選んで役割と開始日 (既定は組織のタイムゾーンの今日、未来は選べない) を決めて `Add`。すでに所属している人は選択肢で無効になる
+- `tm-members`: 行の `N members` (1 人なら `1 member`) で sheet `<チーム名> members` が開く。GitHub ユーザーを選んで役割と開始日 (既定は組織のタイムゾーンの今日、未来は選べない) を決めて `Add`。すでに所属している人は選択肢で無効になる
 - `tm-role`: sheet の行の役割の Select を変えると、今の所属が今の時刻で閉じ、新しい役割の所属が今から始まる (DB には両方残る)。今の行が今日 (組織のタイムゾーン) 始まったものなら、その日のうちの直しとして行の役割をそのまま書き換え、直前の行と同じ役割に戻したときは 2 行を 1 行にまとめ直す。toast は `<表示名> の役割を<前>から<後>に変更しました`。開始日の列は役割が変わってもチームに入った日のままで、役割が後から変わったときは下に `<日付> から<役割>` が出る
 - `tm-remove`: sheet の行のゴミ箱 → 確認ダイアログ `Remove from team` で `Leaves on` (既定は今日、チームに入った日より前は選べず、サーバーも断る) を選んで `Remove`。その日の 0 時からチームを外れる。最後の役割変更より前の日を選ぶと、その前の行がその日で終わり、後の行は期間が空 (一度も効かなかった扱い) になる。行は DB に残る
 - `tm-gh-column`: Settings → GitHub Users の `Teams` 列に、今の所属が `<チーム名> (<役割>)` で出る。Member は役割を付けずチーム名だけ (Review Stacks と同じ)
@@ -52,7 +52,7 @@ Preconditions: 上と同じに加えて `team_memberships` が空、組織の言
 
 ## Gotchas
 
-- ゴミ箱の button には accessible name が無い。row の中の最後の button を選ぶ (前の 3 つは名前・Order・Limit のセルの button)
+- ゴミ箱の button には accessible name が無い。row の中の最後の button を選ぶ (前の 4 つは名前・Order・Limit のセルの button と `N members` の button)
 - その場編集の input には accessible name が無い。row の中の `textbox` (名前) か `spinbutton` (Order、Limit) を選ぶ。セルの button は値が名前なので、`0` や `2` はページ全体では他と重なる。row の中で `exact: true` で選ぶ
 - Limit は 1 以上の整数、名前は空にできない。不正な値はセルがサーバーの値に戻る
 - チームを残すと Review Stacks の上限の点線と Repositories の絞り込みが変わる。journey の最後で削除する

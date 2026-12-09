@@ -1,5 +1,5 @@
 // features/pr-filters.md の journey。PR Filters に title パターンを足すと、
-// Review Stacks と Throughput から該当 PR が消え、無効化・削除で戻ることを確かめる。
+// Review Stacks、Throughput、Analysis の Inventory から該当 PR が消え、無効化・削除で戻ることを確かめる。
 const SSO_PR = 'techtalk/backend#102 (In review)'
 
 export default async ({ page, expect, capture, sql, record }) => {

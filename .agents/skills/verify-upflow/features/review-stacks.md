@@ -8,8 +8,8 @@ Review Stacks は org のトップ画面で、メンバーごとに「自分が�
 - `rs-columns`: `Authored PRs (open)` と `Review Queue (pending)` の 2 列に、メンバーと件数と PR の丸が並ぶ
 - `rs-popover`: PR の丸を押すと PR のタイトルなどが popover に出る
 - `rs-drilldown`: メンバー名から `/techtalk/workload/<login>` に入り、`← Review Stacks` で戻る
-- `rs-team-people`: チームを選び、そのチームに所属 (リーダー / メンバー / オブザーバー) する人がいると、`Review Queue (pending)` が 2 つに分かれる。上はチームの人で、他チームの PR から来た依頼も含めて全部出る (他チームの PR は経過日数の色のまま小さな点で描かれ、その人の行でチームの PR の後ろに少し間を空けて並ぶ。button 名と popover に `Other team's PR (<チーム名>)`。上限の破線は合計で引く。リーダーとオブザーバーは名前の下に役割)。上の見出しは `Team members`。下は見出し `Outside reviewers` の後に、チームの PR に依頼が来ているチーム外の人。チームの PR だけが出て、残りは `+N on other teams` の件数だけ (上限の破線は無い)。チームに人がいないときと、チームを選んでいないときは今までどおり 1 つ
-- `rs-hidden-menu`: 右上の hidden メニュー (button `No PRs hidden. Choose which PRs to hide` / `N PR(s) hidden. Choose which PRs to hide`) で隠す理由 (`Release PRs`、`Template merges`、`Dependency updates`、`Drafts`、`Title / branch filters`) を切り替える。当てはまる理由の行だけが出る。同じメニューは drill-down、Throughput、Analysis にもある
+- `rs-team-people`: チームを選び、そのチームに所属 (リーダー / メンバー / オブザーバー) する人がいると、`Review Queue (pending)` が 2 つに分かれる。上はチームの人で、他チームの PR から来た依頼も含めて全部出る (他チームの PR は経過日数の色のまま小さな点で描かれ、その人の行でチームの PR の後ろに少し間を空けて並ぶ。button 名と popover に `Other team's PR (<チーム名>)`。上限の破線は合計で引く。リーダーとオブザーバーは名前の下に役割)。上の見出し `Team members` は下の `Outside reviewers` があるときだけ出る。下は見出し `Outside reviewers` と注記 `Only this team's PRs are shown` の後に、チームの PR に依頼が来ているチーム外の人。チームの PR だけが出て、残りは `+N on other teams` の件数だけ (上限の破線は無い)。チームに人がいないときと、チームを選んでいないときは今までどおり 1 つ
+- `rs-hidden-menu`: 右上の hidden メニュー (button `No PRs hidden. Choose which PRs to hide` / `N PR(s) hidden. Choose which PRs to hide`) で隠す理由 (`Release PRs`、`Template merges`、`Dependency updates`、`Drafts`、`Title / branch filters`) を切り替える。`Drafts` はいつも出る。`Title / branch filters` は有効な PR Filter があるときだけ、`Release PRs` / `Template merges` / `Dependency updates` は件数があるか既定から切り替えたときだけ出る (seed では `Drafts 2` だけ)。何も隠していないと `Show all PRs` は無効。同じメニューは drill-down、Throughput、Analysis にもある
 
 ## How to get to it (user POV)
 
