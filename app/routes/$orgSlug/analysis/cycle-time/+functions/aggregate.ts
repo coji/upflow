@@ -3,6 +3,7 @@ import { startOfWeekMonday } from '~/app/libs/date-utils'
 import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
 import { average, median, percentile } from '~/app/libs/stats'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 export type MetricMode = 'median' | 'average'
 
@@ -334,6 +335,12 @@ function formatPct(p: number): string {
   return `${sign}${(p * 100).toFixed(0)}%`
 }
 
+const INSIGHT_SHARE_BY_DIRECTION = {
+  up: m.ct_insight_share_up,
+  down: m.ct_insight_share_down,
+  steady: m.ct_insight_share_steady,
+} as const
+
 function directionVsPrev(
   current: number,
   prev: number | null,
@@ -367,7 +374,10 @@ export function computeInsights(args: {
   if (previous === null || prevMix === null) {
     if (dominant && dominant.ratio > 0) {
       insights.push(
-        `${STAGE_LABEL_NICE[dominant.stage]} accounts for ${(dominant.ratio * 100).toFixed(0)}% of cycle time in this selection.`,
+        m.ct_insight_share({
+          stage: STAGE_LABEL_NICE[dominant.stage],
+          pct: `${(dominant.ratio * 100).toFixed(0)}%`,
+        }),
       )
     }
     return insights
@@ -389,21 +399,27 @@ export function computeInsights(args: {
       const pctDelta = cur / prv - 1
       if (diff > 0) {
         insights.push(
-          `${stageLabel} time is the main driver (${pctText}). It increased ${formatDuration(diff)} (${formatPct(pctDelta)}) vs previous period.`,
+          m.ct_insight_driver_up({
+            stage: stageLabel,
+            pct: pctText,
+            diff: formatDuration(diff),
+            delta: formatPct(pctDelta),
+          }),
         )
       } else if (diff < 0) {
         insights.push(
-          `${stageLabel} time is the main driver (${pctText}). It decreased ${formatDuration(Math.abs(diff))} (${formatPct(pctDelta)}) but still leads cycle time.`,
+          m.ct_insight_driver_down({
+            stage: stageLabel,
+            pct: pctText,
+            diff: formatDuration(Math.abs(diff)),
+            delta: formatPct(pctDelta),
+          }),
         )
       } else {
-        insights.push(
-          `${stageLabel} time is the main driver (${pctText}) of cycle time in this period.`,
-        )
+        insights.push(m.ct_insight_driver({ stage: stageLabel, pct: pctText }))
       }
     } else {
-      insights.push(
-        `${stageLabel} time is the main driver (${pctText}) of cycle time in this period.`,
-      )
+      insights.push(m.ct_insight_driver({ stage: stageLabel, pct: pctText }))
     }
   }
 
@@ -416,7 +432,11 @@ export function computeInsights(args: {
       const pctDelta = cur / prv - 1
       const stageLabel = STAGE_LABEL_NICE[stage]
       insights.push(
-        `${stageLabel} time improved to ${formatDuration(cur)} (${formatPct(pctDelta)}) vs previous period.`,
+        m.ct_insight_improved({
+          stage: stageLabel,
+          value: formatDuration(cur),
+          delta: formatPct(pctDelta),
+        }),
       )
       break
     }
@@ -426,7 +446,10 @@ export function computeInsights(args: {
     const prevSlice = prevMix.slices.find((s) => s.stage === dominant.stage)
     const direction = directionVsPrev(dominant.value, prevSlice?.value ?? null)
     insights.push(
-      `${STAGE_LABEL_NICE[dominant.stage]} accounts for ${(dominant.ratio * 100).toFixed(0)}% of cycle time and is ${direction} vs previous period.`,
+      INSIGHT_SHARE_BY_DIRECTION[direction]({
+        stage: STAGE_LABEL_NICE[dominant.stage],
+        pct: `${(dominant.ratio * 100).toFixed(0)}%`,
+      }),
     )
   }
 

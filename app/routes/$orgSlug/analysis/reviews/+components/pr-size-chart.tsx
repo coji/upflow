@@ -31,14 +31,22 @@ import {
 import type { PRSizeAggregation, PRSizeRawRow } from '../+functions/aggregate'
 import { PRDrillDownSheet } from './pr-drill-down-sheet'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 const countConfig = {
-  count: { label: 'PRs', color: 'var(--color-chart-1)' },
+  count: {
+    get label() {
+      return m.rv_prs()
+    },
+    color: 'var(--color-chart-1)',
+  },
 } satisfies ChartConfig
 
 const timeConfig = {
   medianHours: {
-    label: 'Median Review Time (h)',
+    get label() {
+      return m.rv_median_review_hours()
+    },
     color: 'var(--color-chart-3)',
   },
 } satisfies ChartConfig
@@ -57,10 +65,8 @@ export function PRSizeChart({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>PR Size Distribution</CardTitle>
-          <CardDescription>
-            No data available for the selected period.
-          </CardDescription>
+          <CardTitle>{m.rv_size_title_empty()}</CardTitle>
+          <CardDescription>{m.rv_no_data()}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -91,17 +97,14 @@ export function PRSizeChart({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>PR Size Distribution & Review Time</CardTitle>
-        <CardDescription>
-          Small PRs (XS/S) could be auto-merged. Larger PRs take
-          disproportionately longer to review.
-        </CardDescription>
+        <CardTitle>{m.rv_size_title()}</CardTitle>
+        <CardDescription>{m.rv_size_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid gap-6 md:grid-cols-2">
           <div>
             <p className="mb-2 text-center text-sm font-medium">
-              PR Count by Size
+              {m.rv_size_count_by_size()}
             </p>
             <ChartContainer
               config={countConfig}
@@ -129,7 +132,7 @@ export function PRSizeChart({
 
           <div>
             <p className="mb-2 text-center text-sm font-medium">
-              Median Review Time by Size
+              {m.rv_size_median_by_size()}
             </p>
             <ChartContainer
               config={timeConfig}
@@ -182,11 +185,13 @@ export function PRSizeChart({
         onOpenChange={(open) => {
           if (!open) setSelectedSize(null)
         }}
-        title={`${selectedSize} PRs`}
+        title={m.rv_drill_size_title({ size: selectedSize ?? '' })}
         description={
           <>
-            {selectedPRs.length.toLocaleString(getLocale())} pull requests
-            classified as <SizeBadge complexity={selectedSize} />
+            {m.rv_drill_size_description({
+              count: selectedPRs.length,
+            })}{' '}
+            <SizeBadge complexity={selectedSize} />
           </>
         }
         prs={selectedPRs}

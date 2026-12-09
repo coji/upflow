@@ -138,5 +138,196 @@
   "workload_member_reviewed": "Reviewed",
   "workload_member_reviewed_unique": "Reviewed (unique)",
   "workload_member_closed": "Closed",
-  "workload_member_stat": "{label} {count}"
+  "workload_member_stat": "{label} {count}",
+  "period_months": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} month",
+        "countPlural=*": "{count} months"
+      }
+    }
+  ],
+  "period_one_year": "1 year",
+  "period_all_time": "All time",
+  "aggregate_median": "median",
+  "aggregate_average": "average",
+  "ct_description": "{period} of PR cycle time ({span}) and where it goes.",
+  "ct_span_merge": "first commit → merge",
+  "ct_span_release": "first commit → release",
+  "ct_none_merge": "No merged pull requests match.",
+  "ct_none_release": "No released pull requests match.",
+  "ct_event_merge": "Merged",
+  "ct_event_release": "Released",
+  "ct_week_kind_merge": "Week merged",
+  "ct_week_kind_release": "Week released",
+  "ct_pr_count_merge": "PRs merged",
+  "ct_pr_count_release": "PRs released",
+  "ct_trend_title": "Weekly Cycle Time Trend",
+  "ct_trend_description_merge": "Stacked stage breakdown ({aggregate} days), by week merged. The line shows the PR count (right axis). Click a week to filter every panel.",
+  "ct_trend_description_release": "Stacked stage breakdown ({aggregate} days), by week released. The line shows the PR count (right axis). Click a week to filter every panel.",
+  "ct_all_repositories": "All repositories",
+  "ct_measure_until": "Measure cycle time until",
+  "ct_until_merge": "Until merge",
+  "ct_until_release": "Until release",
+  "ct_aggregate_by": "Aggregate by",
+  "ct_median": "Median",
+  "ct_average": "Average",
+  "ct_hint_release": "Click a week, release date, author, or repository to filter every panel.",
+  "ct_hint_merge": "Click a week, author, or repository to filter every panel.",
+  "ct_chip_release": "Release",
+  "ct_chip_author": "Author",
+  "ct_chip_repository": "Repository",
+  "ct_comparison_previous": "previous {period}",
+  "ct_filters": "Filters",
+  "ct_remove_filter": "Remove {kind} filter: {value}",
+  "ct_clear_all": "Clear all",
+  "ct_shown_of_total": [
+    {
+      "declarations": ["input total", "local totalPlural = total: plural"],
+      "selectors": ["totalPlural"],
+      "match": {
+        "totalPlural=one": "{shown} of {total} PR",
+        "totalPlural=*": "{shown} of {total} PRs"
+      }
+    }
+  ],
+  "ct_median_total": "Median Total",
+  "ct_avg_total": "Avg Total",
+  "ct_kpi_prs": "PRs",
+  "ct_kpi_focus_median": "{stage} (median)",
+  "ct_kpi_focus_average": "{stage} (avg)",
+  "ct_kpi_no_comparison": "No comparison while a week or release is selected",
+  "ct_kpi_vs": "vs {label}",
+  "ct_by_release_title": "By Release",
+  "ct_by_release_description": "Cycle time of the PRs shipped on each release date, newest first. Darker cells mark the slower releases in each stage. Click a date to filter every panel.",
+  "ct_release_date": "Release date",
+  "ct_prs": "PRs",
+  "ct_all_releases": "All releases",
+  "ct_by_author_title": "By Author",
+  "ct_by_author_description": "Cycle time per author so you can spot who and which stage to follow up with. Sorted by PR count. Darker cells mark the slower authors in each stage. Click an author to filter every panel.",
+  "ct_author": "Author",
+  "ct_composition": "Composition",
+  "ct_main_driver": "Main driver",
+  "ct_review_p75": "Review p75",
+  "ct_vs_prev": "vs prev",
+  "ct_all_authors": "All authors",
+  "ct_pr_table_title": "Pull Requests",
+  "ct_pr_table_description": "Every PR behind the numbers above, longest first. Click a column to sort, or an author or repository to filter every panel.",
+  "ct_pr": "PR",
+  "ct_repository": "Repository",
+  "ct_total": "Total",
+  "ct_page_range": "{from}–{to} of {total}",
+  "ct_previous": "Previous",
+  "ct_next": "Next",
+  "ct_mix_title": "Bottleneck Mix",
+  "ct_mix_description_median": "Stage share by median time across the PRs shown.",
+  "ct_mix_description_average": "Stage share by average time across the PRs shown.",
+  "ct_mix_aria": "Cycle time stage composition",
+  "ct_mix_no_data": "Not enough data to compute stage composition.",
+  "ct_composition_aria": "Stage composition",
+  "ct_insights_title": "Insights",
+  "ct_insights_description": "Auto-generated highlights for the PRs shown.",
+  "ct_insights_none": "Nothing notable surfaced for this period.",
+  "ct_insight_share": "{stage} accounts for {pct} of cycle time in this selection.",
+  "ct_insight_driver_up": "{stage} time is the main driver ({pct}). It increased {diff} ({delta}) vs previous period.",
+  "ct_insight_driver_down": "{stage} time is the main driver ({pct}). It decreased {diff} ({delta}) but still leads cycle time.",
+  "ct_insight_driver": "{stage} time is the main driver ({pct}) of cycle time in this period.",
+  "ct_insight_improved": "{stage} time improved to {value} ({delta}) vs previous period.",
+  "ct_insight_share_up": "{stage} accounts for {pct} of cycle time and is up vs previous period.",
+  "ct_insight_share_down": "{stage} accounts for {pct} of cycle time and is down vs previous period.",
+  "ct_insight_share_steady": "{stage} accounts for {pct} of cycle time and is steady vs previous period.",
+  "loading": "Loading...",
+  "rv_description": "Visualize where PR reviews are getting stuck and why.",
+  "rv_queue_title": "Review Queue Trend",
+  "rv_queue_none": "No review queue data available for the selected period.",
+  "rv_queue_description": "Weekly max and median of daily pending review counts. Rising trends indicate growing reviewer bottlenecks.",
+  "rv_max": "Max",
+  "rv_median": "Median",
+  "rv_queue_insight": "The median review queue over the last 4 weeks is up {pct}% from the 4 weeks before. Consider adding reviewers.",
+  "rv_size_title_empty": "PR Size Distribution",
+  "rv_no_data": "No data available for the selected period.",
+  "rv_size_title": "PR Size Distribution & Review Time",
+  "rv_size_description": "Small PRs (XS/S) could be auto-merged. Larger PRs take disproportionately longer to review.",
+  "rv_size_count_by_size": "PR Count by Size",
+  "rv_size_median_by_size": "Median Review Time by Size",
+  "rv_prs": "PRs",
+  "rv_median_review_hours": "Median Review Time (h)",
+  "rv_size_insight": "{pct}% of PRs are XS/S ({count} PRs), with a median review time of {median}. Auto-merging these would cut review load substantially.",
+  "rv_drill_size_title": "{size} PRs",
+  "rv_drill_size_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} pull request classified as",
+        "countPlural=*": "{count} pull requests classified as"
+      }
+    }
+  ],
+  "rv_drill_default_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} pull request",
+        "countPlural=*": "{count} pull requests"
+      }
+    }
+  ],
+  "rv_wip_title": "WIP Count vs Review Time",
+  "rv_wip_description": "Median review time by WIP count (how many other PRs the author had open at the time). More WIP tends to mean longer review times.",
+  "rv_wip_insight": "Median review time: {low} at WIP 0-1 → {high} at WIP 3+ ({ratio}x)",
+  "rv_drill_wip_title": "{label} PRs",
+  "rv_drill_wip_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} pull request with {label} concurrent open PRs",
+        "countPlural=*": "{count} pull requests with {label} concurrent open PRs"
+      }
+    }
+  ],
+  "inv_description": "Weekly snapshots of open PR backlog by age—see how review inventory stacks up across time.",
+  "inv_exclude_bots": "Exclude bots",
+  "inv_unreviewed_only": "Unreviewed only",
+  "inv_chart_title": "Open PR inventory",
+  "inv_chart_none": "No open pull requests match the selected filters for this period.",
+  "inv_chart_description": "Stacked open PR counts by age (days open), measured at each week end (or now for the current week). Shows where review backlog builds up.",
+  "inv_week_ending": "Week ending {date}",
+  "fb_description": "PR size corrections by team members",
+  "fb_none": "No feedbacks found.",
+  "fb_total": "Total",
+  "fb_feedbacks": "feedbacks",
+  "fb_direction": "Direction",
+  "fb_upgrade_downgrade": "upgrade / downgrade",
+  "fb_top_pattern": "Top Pattern",
+  "fb_most_frequent": "most frequent correction",
+  "fb_top_repository": "Top Repository",
+  "fb_most_corrections": "most corrections",
+  "fb_col_repository": "Repository",
+  "fb_col_pr": "PR",
+  "fb_col_original": "Original",
+  "fb_col_corrected": "Corrected",
+  "fb_col_reason": "Reason",
+  "fb_col_by": "By",
+  "fb_col_updated": "Updated",
+  "fb_total_items": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} feedback total.",
+        "countPlural=*": "{count} feedbacks total."
+      }
+    }
+  ],
+  "table_rows_per_page": "Rows per page",
+  "table_page_of": "Page {page} of {total}",
+  "table_first_page": "Go to first page",
+  "table_previous_page": "Go to previous page",
+  "table_next_page": "Go to next page",
+  "table_last_page": "Go to last page"
 }

@@ -31,8 +31,9 @@ import {
   type SortDirection,
 } from '../+functions/aggregate'
 import { CompositionBar, compositionFromStageTimes } from './composition-bar'
-import { BASIS_COPY, STAGE_LABEL } from './stage-config'
+import { STAGE_LABEL, basisCopy } from './stage-config'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 const PAGE_SIZE = 20
 
@@ -74,7 +75,7 @@ export function PrTable({
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT)
   const [page, setPage] = useState(0)
   const stages = BASIS_STAGES[basis]
-  const copy = BASIS_COPY[basis]
+  const copy = basisCopy(basis)
 
   // 基準を切り替えて deploy 列がなくなったら既定の並びに戻す
   const effectiveSort =
@@ -126,11 +127,8 @@ export function PrTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pull Requests</CardTitle>
-        <CardDescription>
-          Every PR behind the numbers above, longest first. Click a column to
-          sort, or an author or repository to filter every panel.
-        </CardDescription>
+        <CardTitle>{m.ct_pr_table_title()}</CardTitle>
+        <CardDescription>{m.ct_pr_table_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
@@ -141,14 +139,16 @@ export function PrTable({
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>PR</TableHead>
-                    <TableHead>Repository</TableHead>
-                    <TableHead>Author</TableHead>
-                    <TableHead className="min-w-[120px]">Composition</TableHead>
+                    <TableHead>{m.ct_pr()}</TableHead>
+                    <TableHead>{m.ct_repository()}</TableHead>
+                    <TableHead>{m.ct_author()}</TableHead>
+                    <TableHead className="min-w-[120px]">
+                      {m.ct_composition()}
+                    </TableHead>
                     {stages.map((stage) =>
                       sortHeader(stage, STAGE_LABEL[stage], 'text-right'),
                     )}
-                    {sortHeader('total', 'Total', 'text-right')}
+                    {sortHeader('total', m.ct_total(), 'text-right')}
                     {sortHeader('date', copy.eventPast)}
                   </TableRow>
                 </TableHeader>
@@ -237,9 +237,11 @@ export function PrTable({
             </div>
             <div className="flex items-center justify-end gap-2 text-sm">
               <span className="text-muted-foreground tabular-nums">
-                {currentPage * PAGE_SIZE + 1}–
-                {Math.min((currentPage + 1) * PAGE_SIZE, sorted.length)} of{' '}
-                {sorted.length}
+                {m.ct_page_range({
+                  from: currentPage * PAGE_SIZE + 1,
+                  to: Math.min((currentPage + 1) * PAGE_SIZE, sorted.length),
+                  total: sorted.length,
+                })}
               </span>
               <Button
                 variant="outline"
@@ -247,7 +249,7 @@ export function PrTable({
                 disabled={currentPage === 0}
                 onClick={() => setPage(currentPage - 1)}
               >
-                Previous
+                {m.ct_previous()}
               </Button>
               <Button
                 variant="outline"
@@ -255,7 +257,7 @@ export function PrTable({
                 disabled={currentPage >= pageCount - 1}
                 onClick={() => setPage(currentPage + 1)}
               >
-                Next
+                {m.ct_next()}
               </Button>
             </div>
           </div>

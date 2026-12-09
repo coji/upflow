@@ -13,14 +13,19 @@ import {
   ChartTooltipContent,
 } from '~/app/components/ui/chart'
 import type { QueueTrendAggregation } from '../+functions/aggregate'
+import { m } from '~/app/paraglide/messages'
 
 const chartConfig = {
   maxQueue: {
-    label: 'Max',
+    get label() {
+      return m.rv_max()
+    },
     color: 'var(--color-chart-4)',
   },
   medianQueue: {
-    label: 'Median',
+    get label() {
+      return m.rv_median()
+    },
     color: 'var(--color-chart-1)',
   },
 } satisfies ChartConfig
@@ -32,10 +37,8 @@ export function QueueTrendChart({ data }: { data: QueueTrendAggregation }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Review Queue Trend</CardTitle>
-          <CardDescription>
-            No review queue data available for the selected period.
-          </CardDescription>
+          <CardTitle>{m.rv_queue_title()}</CardTitle>
+          <CardDescription>{m.rv_queue_none()}</CardDescription>
         </CardHeader>
       </Card>
     )
@@ -44,11 +47,8 @@ export function QueueTrendChart({ data }: { data: QueueTrendAggregation }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Review Queue Trend</CardTitle>
-        <CardDescription>
-          Weekly max and median of daily pending review counts. Rising trends
-          indicate growing reviewer bottlenecks.
-        </CardDescription>
+        <CardTitle>{m.rv_queue_title()}</CardTitle>
+        <CardDescription>{m.rv_queue_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer

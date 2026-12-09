@@ -21,6 +21,7 @@ import {
 import { hidePrActionsColumn } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import type { FeedbackRow } from '../+functions/queries.server'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 function SizeBadgeInline({ size }: { size: string | null }) {
   if (!size) return <span className="text-muted-foreground">—</span>
@@ -56,7 +57,8 @@ export function createFeedbackColumns(
 ): ColumnDef<AppTableFeatures, FeedbackRow, any>[] {
   return [
     columnHelper.accessor('repoName', {
-      header: 'Repository',
+      header: () => m.fb_col_repository(),
+      meta: { label: m.fb_col_repository() },
       cell: (info) => (
         <span className="text-sm text-nowrap">
           {info.row.original.repoOwner}/{info.getValue()}
@@ -66,7 +68,8 @@ export function createFeedbackColumns(
       id: 'repository',
     }),
     columnHelper.accessor('prTitle', {
-      header: 'PR',
+      header: () => m.fb_col_pr(),
+      meta: { label: m.fb_col_pr() },
       cell: (info) => (
         <ExternalLink
           href={info.row.original.prUrl}
@@ -81,7 +84,8 @@ export function createFeedbackColumns(
       enableSorting: false,
     }),
     columnHelper.accessor('originalComplexity', {
-      header: 'Original',
+      header: () => m.fb_col_original(),
+      meta: { label: m.fb_col_original() },
       cell: (info) => <SizeBadgeInline size={info.getValue()} />,
       enableSorting: false,
     }),
@@ -96,12 +100,14 @@ export function createFeedbackColumns(
       ),
     }),
     columnHelper.accessor('correctedComplexity', {
-      header: 'Corrected',
+      header: () => m.fb_col_corrected(),
+      meta: { label: m.fb_col_corrected() },
       cell: (info) => <SizeBadgeInline size={info.getValue()} />,
       enableSorting: false,
     }),
     columnHelper.accessor('reason', {
-      header: 'Reason',
+      header: () => m.fb_col_reason(),
+      meta: { label: m.fb_col_reason() },
       cell: (info) => {
         const value = info.getValue()
         if (!value) return <span className="text-muted-foreground">—</span>
@@ -118,7 +124,8 @@ export function createFeedbackColumns(
       enableSorting: false,
     }),
     columnHelper.accessor('feedbackByLogin', {
-      header: 'By',
+      header: () => m.fb_col_by(),
+      meta: { label: m.fb_col_by() },
       cell: (info) => {
         const login = info.getValue()
         if (!login) return <span className="text-muted-foreground">—</span>
@@ -137,7 +144,8 @@ export function createFeedbackColumns(
       enableSorting: false,
     }),
     columnHelper.accessor('updatedAt', {
-      header: 'Updated',
+      header: () => m.fb_col_updated(),
+      meta: { label: m.fb_col_updated() },
       cell: (info) => (
         <span className="text-muted-foreground text-sm text-nowrap">
           {dayjs.utc(info.getValue()).locale(getLocale()).fromNow()}

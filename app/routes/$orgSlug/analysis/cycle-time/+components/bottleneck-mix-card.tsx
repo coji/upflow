@@ -8,6 +8,7 @@ import {
 } from '~/app/components/ui/card'
 import type { BottleneckMix, MetricMode } from '../+functions/aggregate'
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 interface BottleneckMixCardProps {
   mix: BottleneckMix
@@ -19,9 +20,11 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bottleneck Mix</CardTitle>
+        <CardTitle>{m.ct_mix_title()}</CardTitle>
         <CardDescription>
-          Stage share by {mode} time across the PRs shown.
+          {mode === 'median'
+            ? m.ct_mix_description_median()
+            : m.ct_mix_description_average()}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -30,7 +33,7 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
             <div
               className="flex h-7 w-full overflow-hidden rounded"
               role="img"
-              aria-label="Cycle time stage composition"
+              aria-label={m.ct_mix_aria()}
             >
               {mix.slices.map((s) => (
                 <div
@@ -65,9 +68,7 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
             </ul>
           </>
         ) : (
-          <p className="text-muted-foreground text-sm">
-            Not enough data to compute stage composition.
-          </p>
+          <p className="text-muted-foreground text-sm">{m.ct_mix_no_data()}</p>
         )}
       </CardContent>
     </Card>

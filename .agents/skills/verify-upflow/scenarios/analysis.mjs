@@ -150,6 +150,6 @@ export default async ({ page, expect, capture }) => {
   await expect(
     page.getByRole('cell', { name: 'No feedbacks found.' }),
   ).toBeVisible()
-  await expect(page.getByText('0 feedback(s) total.')).toBeVisible()
+  await expect(page.getByText('0 feedbacks total.')).toBeVisible()
   await capture('feedbacks')
 }

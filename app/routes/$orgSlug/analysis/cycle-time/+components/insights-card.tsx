@@ -6,6 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/app/components/ui/card'
+import { m } from '~/app/paraglide/messages'
 
 interface InsightsCardProps {
   insights: string[]
@@ -15,15 +16,13 @@ export function InsightsCard({ insights }: InsightsCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Insights</CardTitle>
-        <CardDescription>
-          Auto-generated highlights for the PRs shown.
-        </CardDescription>
+        <CardTitle>{m.ct_insights_title()}</CardTitle>
+        <CardDescription>{m.ct_insights_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         {insights.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Nothing notable surfaced for this period.
+            {m.ct_insights_none()}
           </p>
         ) : (
           <ul className="space-y-3">

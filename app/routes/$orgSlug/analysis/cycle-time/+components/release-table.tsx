@@ -24,6 +24,7 @@ import {
   type StageSummary,
 } from '../+functions/aggregate'
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
+import { m } from '~/app/paraglide/messages'
 
 const RELEASE_STAGES = BASIS_STAGES.release
 
@@ -42,7 +43,7 @@ export function ReleaseTable({
   selectedDate,
   onSelectDate,
 }: ReleaseTableProps) {
-  const totalLabel = mode === 'median' ? 'Median Total' : 'Avg Total'
+  const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stageMax = Object.fromEntries(
     RELEASE_STAGES.map((stage) => [
       stage,
@@ -53,25 +54,19 @@ export function ReleaseTable({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>By Release</CardTitle>
-        <CardDescription>
-          Cycle time of the PRs shipped on each release date, newest first.
-          Darker cells mark the slower releases in each stage. Click a date to
-          filter every panel.
-        </CardDescription>
+        <CardTitle>{m.ct_by_release_title()}</CardTitle>
+        <CardDescription>{m.ct_by_release_description()}</CardDescription>
       </CardHeader>
       <CardContent>
         {days.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No released pull requests match.
-          </p>
+          <p className="text-muted-foreground text-sm">{m.ct_none_release()}</p>
         ) : (
           <div className="max-h-[480px] overflow-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Release date</TableHead>
-                  <TableHead className="text-right">PRs</TableHead>
+                  <TableHead>{m.ct_release_date()}</TableHead>
+                  <TableHead className="text-right">{m.ct_prs()}</TableHead>
                   {RELEASE_STAGES.map((stage) => (
                     <TableHead key={stage} className="text-right">
                       {STAGE_LABEL[stage]}
@@ -127,7 +122,9 @@ export function ReleaseTable({
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell className="font-medium">All releases</TableCell>
+                  <TableCell className="font-medium">
+                    {m.ct_all_releases()}
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {totals.prCount}
                   </TableCell>
