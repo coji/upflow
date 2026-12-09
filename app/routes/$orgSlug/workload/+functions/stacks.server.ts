@@ -1,3 +1,4 @@
+import { sql } from 'kysely'
 import { jsonArrayFrom } from 'kysely/helpers/sqlite'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import type { PrType } from '~/app/libs/pr-type'
@@ -10,7 +11,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
+import { membershipActiveAt, prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -78,6 +79,25 @@ export const countOpenPullRequests = async (
     .where(excludeBots)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
+}
+
+/**
+ * The selected team's people at `now`: everyone with an active membership in
+ * the team, whatever the role. A login appears once per active membership.
+ * Empty with no team selected.
+ */
+export const getTeamPeople = async (
+  organizationId: OrganizationId,
+  teamId: string | null | undefined,
+  now: string,
+) => {
+  if (teamId == null) return []
+  return await getTenantDb(organizationId)
+    .selectFrom('teamMemberships')
+    .where('teamMemberships.teamId', '=', teamId)
+    .where(membershipActiveAt(sql.val(now)))
+    .select(['teamMemberships.login', 'teamMemberships.role'])
+    .execute()
 }
 
 /**

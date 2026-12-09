@@ -442,11 +442,14 @@ export function PRPopover({
   prKey,
   reviewState,
   fallback,
+  note,
   children,
 }: {
   prKey: { repositoryId: string; number: number }
   reviewState?: string
   fallback?: { title?: string; url?: string; repo?: string; isDraft?: boolean }
+  /** A line shown above the PR details */
+  note?: string
   children: React.ReactNode
 }) {
   const { orgSlug } = useParams<{ orgSlug: string }>()
@@ -500,6 +503,7 @@ export function PRPopover({
         {children}
       </PopoverTrigger>
       <PopoverContent side={side} avoidCollisions={false} className="w-72 p-3">
+        {note && <p className="text-muted-foreground mb-2 text-xs">{note}</p>}
         {renderBody()}
         <PopoverPrimitive.Arrow className="bg-popover fill-popover border-border size-2.5 -translate-y-1/2 rotate-45 border-r border-b" />
       </PopoverContent>
@@ -510,6 +514,7 @@ export function PRPopover({
 export function PRBlock({
   pr,
   colorMode = 'size',
+  mutedReason,
   onMouseEnter,
   onMouseLeave,
   onFocus,
@@ -519,6 +524,8 @@ export function PRBlock({
 }: {
   pr: PRBlockData
   colorMode?: PRBlockColorMode
+  /** Draws the block faded; the reason is read out and shown in the popover */
+  mutedReason?: string
   onMouseEnter?: (e: React.MouseEvent<HTMLButtonElement>) => void
   onMouseLeave?: () => void
   onFocus?: () => void
@@ -537,19 +544,26 @@ export function PRBlock({
     : undefined
   const shape = statusShape?.shape ?? 'rounded-full'
   const prId = formatPrIdentifier(pr.repo, pr.number)
-  const ariaLabel = statusShape
+  const baseAriaLabel = statusShape
     ? pr.isDraft
       ? m.pr_aria_status_draft({ pr: prId, status: statusShape.label })
       : m.pr_aria_status({ pr: prId, status: statusShape.label })
     : pr.isDraft
       ? m.pr_aria_draft({ pr: prId })
       : prId
+  const ariaLabel = mutedReason
+    ? m.pr_aria_with_note({ label: baseAriaLabel, note: mutedReason })
+    : baseAriaLabel
   const isHollow =
     pr.reviewStatus === 'unassigned' ||
     pr.reviewStatus === 'approved-awaiting-merge' ||
     pr.reviewStatus === 'changes-pending'
   const fillClass = isHollow ? `ring-[2px] ring-inset ${ring} ${bgFaint}` : bg
-  const draftClass = pr.isDraft ? 'opacity-75' : ''
+  const opacityClass = mutedReason
+    ? 'opacity-35'
+    : pr.isDraft
+      ? 'opacity-75'
+      : ''
 
   return (
     <PRPopover
@@ -560,11 +574,12 @@ export function PRBlock({
         repo: pr.repo,
         isDraft: pr.isDraft,
       }}
+      note={mutedReason}
     >
       <button
         type="button"
         data-pr-key={dataPrKey}
-        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none ${shape} ${fillClass} ${draftClass}`}
+        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none ${shape} ${fillClass} ${opacityClass}`}
         aria-label={ariaLabel}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}

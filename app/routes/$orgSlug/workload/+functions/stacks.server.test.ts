@@ -12,6 +12,7 @@ import {
   countOpenPullRequests,
   getOpenPullRequests,
   getPendingReviewAssignments,
+  getTeamPeople,
 } from './stacks.server'
 
 const testDir = path.join(tmpdir(), `stacks-server-test-${Date.now()}`)
@@ -315,5 +316,34 @@ describe('Review Stacks team scope', () => {
     expect(numbers(await getOpenPullRequests(orgId, 'team-b', later))).toEqual([
       1, 3,
     ])
+  })
+
+  test("the team's people are its active memberships at now, observers included", async () => {
+    await getTenantDb(orgId)
+      .insertInto('teamMemberships')
+      .values([
+        { id: 'm-3', teamId: 'team-b', login: 'olive', role: 'observer' },
+        {
+          id: 'm-4',
+          teamId: 'team-b',
+          login: 'erin',
+          role: 'leader',
+          effectiveTo: '2026-03-01T00:00:00Z',
+        },
+      ])
+      .execute()
+    const people = async (teamId: string | null, now = NOW) =>
+      (await getTeamPeople(orgId, teamId, now))
+        .map((p) => `${p.login}:${p.role}`)
+        .sort()
+
+    expect(await people('team-b')).toEqual(['alice:member', 'olive:observer'])
+    expect(await people('team-b', '2026-04-02T00:00:00Z')).toEqual([
+      'alice:member',
+      'carol:member',
+      'olive:observer',
+    ])
+    expect(await people('team-a')).toEqual([])
+    expect(await people(null)).toEqual([])
   })
 })

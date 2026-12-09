@@ -25,8 +25,10 @@ import {
   UNKNOWN_COLOR,
   type PRBlockColorMode as ColorMode,
 } from '~/app/routes/$orgSlug/+components/pr-block'
+import { teamRoleLabel, type TeamRole } from '~/app/libs/team-roles'
 import type {
-  PersonStack,
+  OutsideReviewerStack,
+  ReviewerStack,
   StackPR,
   TeamStacksData,
 } from '~/app/routes/$orgSlug/workload/+functions/aggregate-stacks'
@@ -107,12 +109,17 @@ function useScrollIntoColumn(
   }, [ref, active, sourceColumn, selection])
 }
 
+/** Roles worth a label next to the name; a plain member needs none */
+const LABELED_ROLES: ReadonlySet<TeamRole> = new Set(['leader', 'observer'])
+
 function MemberLink({
   login,
   displayName,
+  role,
 }: {
   login: string
   displayName: string
+  role?: TeamRole
 }) {
   const { orgSlug } = useParams()
   const [searchParams] = useSearchParams()
@@ -131,7 +138,14 @@ function MemberLink({
           {login.slice(0, 2)}
         </AvatarFallback>
       </Avatar>
-      <span className="truncate text-sm">{displayName}</span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm">{displayName}</span>
+        {role && LABELED_ROLES.has(role) && (
+          <span className="text-muted-foreground block text-[10px] leading-tight">
+            {teamRoleLabel(role)}
+          </span>
+        )}
+      </span>
     </Link>
   )
 }
@@ -139,14 +153,17 @@ function MemberLink({
 function StackRow({
   stack,
   personalLimit,
+  otherTeamCount = 0,
 }: {
-  stack: PersonStack
-  personalLimit: number
+  stack: ReviewerStack
+  /** Omitted for a row that shows only part of the person's load */
+  personalLimit?: number
+  otherTeamCount?: number
 }) {
   const colorMode = useContext(ColorModeContext)
   const hovered = useContext(HoveredContext)
   const selected = useContext(SelectedContext)
-  const isOver = stack.prs.length > personalLimit
+  const isOver = personalLimit !== undefined && stack.prs.length > personalLimit
   const sortedPRs = useMemo(
     () => sortPRs(stack.prs, colorMode),
     [stack.prs, colorMode],
@@ -171,7 +188,11 @@ function StackRow({
       ref={rowRef}
       className={`flex items-center gap-3 py-1.5 transition-colors ${isRelated ? 'bg-accent rounded' : ''}`}
     >
-      <MemberLink login={stack.login} displayName={stack.displayName} />
+      <MemberLink
+        login={stack.login}
+        displayName={stack.displayName}
+        role={stack.role}
+      />
 
       <span
         className={`w-8 shrink-0 text-right font-mono text-sm ${isOver ? 'font-bold text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
@@ -184,12 +205,24 @@ function StackRow({
           <PRBlock
             key={`${pr.repo}:${pr.number}`}
             pr={pr}
-            showLimitLine={i === personalLimit && isOver}
+            showLimitLine={isOver && i === personalLimit}
           />
         ))}
+        {otherTeamCount > 0 && (
+          <span className="text-muted-foreground ml-1 text-xs">
+            {m.workload_other_team_count({ count: otherTeamCount })}
+          </span>
+        )}
       </div>
     </div>
   )
+}
+
+function otherTeamNote(pr: StackPR): string | undefined {
+  if (!pr.otherTeamNames) return undefined
+  return pr.otherTeamNames.length > 0
+    ? m.workload_other_team_pr_named({ teams: pr.otherTeamNames.join(', ') })
+    : m.workload_other_team_pr()
 }
 
 const PRBlock = memo(function PRBlock({
@@ -207,7 +240,12 @@ const PRBlock = memo(function PRBlock({
   return (
     <>
       {showLimitLine && (
-        <div className="mx-0.5 h-5 w-px shrink-0 border-l-2 border-dashed border-red-400" />
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={m.workload_legend_limit()}
+          className="mx-0.5 h-5 w-px shrink-0 border-l-2 border-dashed border-red-400"
+        />
       )}
       <PRBlockBase
         pr={{
@@ -222,6 +260,7 @@ const PRBlock = memo(function PRBlock({
           isDraft: pr.isDraft,
         }}
         colorMode={colorMode}
+        mutedReason={otherTeamNote(pr)}
         dataPrKey={prKey}
         onMouseEnter={() => setHovered({ prKey, author: pr.author })}
         onMouseLeave={() => setHovered(null)}
@@ -245,17 +284,19 @@ function StackColumn({
   title,
   stacks,
   personalLimit,
+  outsideStacks = [],
   buckets,
 }: {
   title: string
-  stacks: PersonStack[]
+  stacks: ReviewerStack[]
   personalLimit: number
+  outsideStacks?: OutsideReviewerStack[]
   buckets?: BucketConfig[]
 }) {
   const activeBuckets = buckets?.filter((b) => b.prs.length > 0) ?? []
   const hasBuckets = activeBuckets.length > 0
 
-  if (stacks.length === 0 && !hasBuckets) {
+  if (stacks.length === 0 && outsideStacks.length === 0 && !hasBuckets) {
     return (
       <div>
         <h3 className="text-muted-foreground mb-2 text-sm font-medium">
@@ -280,6 +321,23 @@ function StackColumn({
             key={stack.login}
             stack={stack}
             personalLimit={personalLimit}
+          />
+        ))}
+        {outsideStacks.length > 0 && (
+          <div className="space-y-1 pt-3 pb-1">
+            <h4 className="text-muted-foreground text-xs font-medium">
+              {m.workload_outside_reviewers()}
+            </h4>
+            <p className="text-muted-foreground text-xs">
+              {m.workload_outside_reviewers_note()}
+            </p>
+          </div>
+        )}
+        {outsideStacks.map((stack) => (
+          <StackRow
+            key={stack.login}
+            stack={stack}
+            otherTeamCount={stack.otherTeamCount}
           />
         ))}
         {activeBuckets.map((bucket) => (
@@ -358,7 +416,13 @@ const SHAPE_LEGEND_ENTRIES = [
   REVIEW_STATUS_SHAPE.unassigned,
 ]
 
-function Legend({ mode }: { mode: ColorMode }) {
+function Legend({
+  mode,
+  showOtherTeam,
+}: {
+  mode: ColorMode
+  showOtherTeam: boolean
+}) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
       {mode === 'size' ? (
@@ -413,6 +477,14 @@ function Legend({ mode }: { mode: ColorMode }) {
         </div>
         <span className="text-muted-foreground">{m.pr_draft()}</span>
       </div>
+      {showOtherTeam && (
+        <div className="flex items-center gap-1">
+          <div className="size-3.5 rounded-full bg-gray-400 opacity-35 dark:bg-gray-500" />
+          <span className="text-muted-foreground">
+            {m.workload_other_team_pr()}
+          </span>
+        </div>
+      )}
     </div>
   )
 }
@@ -421,6 +493,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
   const {
     authorStacks,
     reviewerStacks,
+    outsideReviewerStacks,
     unassignedPRs,
     approvedAwaitingMergePRs,
     changesPendingPRs,
@@ -449,6 +522,9 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
       pillBg: 'bg-amber-100 dark:bg-amber-950',
     },
   ]
+  const hasOtherTeamPRs = reviewerStacks.some((stack) =>
+    stack.prs.some((pr) => pr.otherTeamNames),
+  )
   const [searchParams, setSearchParams] = useSearchParams()
   const colorMode: ColorMode =
     searchParams.get('view') === 'size' ? 'size' : 'age'
@@ -525,6 +601,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                       title={m.workload_review_queue_pending()}
                       stacks={reviewerStacks}
                       personalLimit={personalLimit}
+                      outsideStacks={outsideReviewerStacks}
                       buckets={reviewQueueBuckets}
                     />
                   </div>
@@ -552,7 +629,10 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                           {m.workload_color_size()}
                         </ToggleGroupItem>
                       </ToggleGroup>
-                      <Legend mode={colorMode} />
+                      <Legend
+                        mode={colorMode}
+                        showOtherTeam={hasOtherTeamPRs}
+                      />
                     </div>
                     <p className="text-muted-foreground text-xs">
                       {m.workload_legend_note({ limit: personalLimit })}

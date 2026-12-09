@@ -65,6 +65,7 @@ function makeReview(
     complexity: string | null
     isDraft: number
     prInSelectedTeam: boolean
+    prTeamNames: string[]
   }> = {},
 ) {
   return {
@@ -80,6 +81,7 @@ function makeReview(
     complexity: null,
     isDraft: 0,
     prInSelectedTeam: true,
+    prTeamNames: [],
     ...overrides,
   }
 }
@@ -90,6 +92,7 @@ describe('aggregateTeamStacks', () => {
     expect(result).toEqual({
       authorStacks: [],
       reviewerStacks: [],
+      outsideReviewerStacks: [],
       unassignedPRs: [],
       approvedAwaitingMergePRs: [],
       changesPendingPRs: [],
@@ -179,6 +182,7 @@ describe('aggregateTeamStacks', () => {
     expect(
       result.reviewerStacks.map((s) => [s.login, s.prs.map((p) => p.number)]),
     ).toEqual([['bob', [1]]])
+    expect(result.outsideReviewerStacks).toEqual([])
   })
 
   test('deduplicates reviewer entries for the same PR', () => {
@@ -404,5 +408,90 @@ describe('aggregateTeamStacks', () => {
   test('uses DEFAULT_PERSONAL_LIMIT when not specified', () => {
     const result = aggregateTeamStacks({ openPRs: [], pendingReviews: [] })
     expect(result.personalLimit).toBe(DEFAULT_PERSONAL_LIMIT)
+  })
+})
+
+describe("aggregateTeamStacks with the selected team's people", () => {
+  const otherTeamPR = (overrides: Parameters<typeof makeReview>[0]) =>
+    makeReview({
+      prInSelectedTeam: false,
+      prTeamNames: ['Team B'],
+      ...overrides,
+    })
+  const stackSummary = (
+    stacks: { login: string; prs: { number: number }[] }[],
+  ) => stacks.map((s) => [s.login, s.prs.map((p) => p.number)])
+
+  test("a team person's request on another team's PR is in their stack, marked with that team", () => {
+    const result = aggregateTeamStacks({
+      openPRs: [],
+      pendingReviews: [
+        makeReview({ reviewer: 'alice', number: 1 }),
+        otherTeamPR({ reviewer: 'alice', number: 2 }),
+        otherTeamPR({ reviewer: 'alice', number: 3, prTeamNames: [] }),
+      ],
+      teamPeople: [{ login: 'alice', role: 'member' }],
+    })
+
+    expect(stackSummary(result.reviewerStacks)).toEqual([['alice', [1, 2, 3]]])
+    const marks = result.reviewerStacks[0].prs.map((p) => p.otherTeamNames)
+    expect(marks).toEqual([undefined, ['Team B'], []])
+    expect(result.outsideReviewerStacks).toEqual([])
+  })
+
+  test("an outside reviewer shows only the team's PRs and counts the rest", () => {
+    const result = aggregateTeamStacks({
+      openPRs: [],
+      pendingReviews: [
+        makeReview({ reviewer: 'dave', number: 1 }),
+        otherTeamPR({ reviewer: 'dave', number: 5 }),
+        otherTeamPR({ reviewer: 'dave', number: 6 }),
+        otherTeamPR({ reviewer: 'dave', number: 6 }),
+        otherTeamPR({ reviewer: 'erin', number: 7 }),
+      ],
+      teamPeople: [{ login: 'alice', role: 'leader' }],
+    })
+
+    expect(result.reviewerStacks).toEqual([])
+    expect(
+      result.outsideReviewerStacks.map((s) => [
+        s.login,
+        s.prs.map((p) => p.number),
+        s.otherTeamCount,
+      ]),
+    ).toEqual([['dave', [1], 2]])
+  })
+
+  test("an observer is one of the team's people, and a login matches whatever its case", () => {
+    const result = aggregateTeamStacks({
+      openPRs: [],
+      pendingReviews: [
+        otherTeamPR({ reviewer: 'olive', number: 4 }),
+        makeReview({ reviewer: 'Lee', number: 1 }),
+      ],
+      teamPeople: [
+        { login: 'olive', role: 'observer' },
+        { login: 'lee', role: 'observer' },
+        { login: 'LEE', role: 'leader' },
+      ],
+    })
+
+    expect(
+      result.reviewerStacks.map((s) => [s.login, s.role, s.prs.length]),
+    ).toEqual([
+      ['olive', 'observer', 1],
+      ['Lee', 'leader', 1],
+    ])
+    expect(result.outsideReviewerStacks).toEqual([])
+  })
+
+  test("the team's PR buckets ignore requests on other teams' PRs", () => {
+    const result = aggregateTeamStacks({
+      openPRs: [makePR({ author: 'alice', number: 1 })],
+      pendingReviews: [otherTeamPR({ reviewer: 'alice', number: 2 })],
+      teamPeople: [{ login: 'alice', role: 'member' }],
+    })
+
+    expect(result.unassignedPRs.map((p) => p.number)).toEqual([1])
   })
 })
