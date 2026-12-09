@@ -59,7 +59,7 @@ $V drive <RUN_ID> .claude/skills/verify-upflow/scenarios/pr-filters.mjs
 | `sql(which, sql, params?)` | 使い捨て DB を読み取り専用で引く。`which` は `shared` (`data.db`) か `tenant` (`tenant_<orgId>.db`)。列名は snake_case |
 | `record(name, value)`      | 任意の値 (DB の行など) を `name.json` として残す                                                                       |
 
-対象を選ぶときは role と accessible name (`getByRole('button', { name: '...' })`) を使い、座標や CSS class は使わない。アプリの画面文言は英語。各画面の handle は `features/` にある。
+対象を選ぶときは role と accessible name (`getByRole('button', { name: '...' })`) を使い、座標や CSS class は使わない。seed の組織は言語が `en` なので画面文言は英語 (日本語の画面は `features/language.md`)。各画面の handle は `features/` にある。
 
 用意済みのシナリオ (`scenarios/`) は `features/` の各ファイルの journey をそのまま実装したもの。変更を確かめるときは、触った機能のシナリオを流し、足りなければ同じ形でシナリオを書く (使い捨てなら repo の外に置いてよい)。DB を外から書き換えたり、内部の API を直接叩いたりして近道しない。ユーザーが通る画面の操作で状態を作る。
 

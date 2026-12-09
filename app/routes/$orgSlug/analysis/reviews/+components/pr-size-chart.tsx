@@ -30,6 +30,7 @@ import {
 } from '~/app/libs/pr-classify'
 import type { PRSizeAggregation, PRSizeRawRow } from '../+functions/aggregate'
 import { PRDrillDownSheet } from './pr-drill-down-sheet'
+import { getLocale } from '~/app/libs/locale'
 
 const countConfig = {
   count: { label: 'PRs', color: 'var(--color-chart-1)' },
@@ -184,8 +185,8 @@ export function PRSizeChart({
         title={`${selectedSize} PRs`}
         description={
           <>
-            {selectedPRs.length.toLocaleString()} pull requests classified as{' '}
-            <SizeBadge complexity={selectedSize} />
+            {selectedPRs.length.toLocaleString(getLocale())} pull requests
+            classified as <SizeBadge complexity={selectedSize} />
           </>
         }
         prs={selectedPRs}

@@ -20,6 +20,7 @@ import {
 } from '~/app/components/table-features'
 import { hidePrActionsColumn } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import type { FeedbackRow } from '../+functions/queries.server'
+import { getLocale } from '~/app/libs/locale'
 
 function SizeBadgeInline({ size }: { size: string | null }) {
   if (!size) return <span className="text-muted-foreground">—</span>
@@ -139,7 +140,7 @@ export function createFeedbackColumns(
       header: 'Updated',
       cell: (info) => (
         <span className="text-muted-foreground text-sm text-nowrap">
-          {dayjs.utc(info.getValue()).fromNow()}
+          {dayjs.utc(info.getValue()).locale(getLocale()).fromNow()}
         </span>
       ),
       enableSorting: true,

@@ -16,6 +16,7 @@ import { formatPrIdentifier } from '~/app/libs/format-pr'
 import type { PRReviewStatus } from '~/app/libs/review-status'
 import type { PRPopoverData } from '~/app/services/pr-popover-queries.server'
 import { HidePRsByTitleMenu } from './hide-prs-by-title-menu'
+import { getLocale } from '~/app/libs/locale'
 
 export type PRBlockColorMode = 'size' | 'age'
 
@@ -325,7 +326,7 @@ export function PRPopoverContent({
   pr: PRPopoverData
   reviewState?: string
 }) {
-  const createdAgo = dayjs.utc(pr.createdAt).fromNow()
+  const createdAgo = dayjs.utc(pr.createdAt).locale(getLocale()).fromNow()
   const stateInfo = reviewState ? REVIEW_STATE_STYLE[reviewState] : null
   const statusShape = REVIEW_STATUS_SHAPE[pr.reviewStatus]
 
@@ -389,7 +390,7 @@ export function PRPopoverContent({
             {pr.reviewerStates.map((r) => {
               const style = REVIEW_STATE_STYLE[r.state]
               const when = r.submittedAt
-                ? dayjs.utc(r.submittedAt).fromNow()
+                ? dayjs.utc(r.submittedAt).locale(getLocale()).fromNow()
                 : undefined
               return (
                 <div key={r.login} className="flex items-center gap-2 text-xs">

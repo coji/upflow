@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { href } from 'react-router'
 import type { NavGroupProps } from './types'
+import { m } from '~/app/paraglide/messages'
 
 export function getNavConfig(orgSlug: string): NavGroupProps[] {
   return [
@@ -70,11 +71,11 @@ export function getNavConfig(orgSlug: string): NavGroupProps[] {
       ],
     },
     {
-      title: 'Management',
+      title: m.nav_group_management(),
       adminOnly: true,
       items: [
         {
-          title: 'Settings',
+          title: m.nav_settings(),
           url: href('/:orgSlug/settings', { orgSlug }),
           icon: SettingsIcon,
         },

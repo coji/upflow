@@ -20,7 +20,7 @@ import {
   TableRow,
 } from '~/app/components/ui/table'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import dayjs from '~/app/libs/dayjs'
+import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
 import {
   BASIS_STAGES,
   sortPrRows,
@@ -32,6 +32,7 @@ import {
 } from '../+functions/aggregate'
 import { CompositionBar, compositionFromStageTimes } from './composition-bar'
 import { BASIS_COPY, STAGE_LABEL } from './stage-config'
+import { getLocale } from '~/app/libs/locale'
 
 const PAGE_SIZE = 20
 
@@ -223,7 +224,10 @@ export function PrTable({
                           {formatDuration(row.totalTime)}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm tabular-nums">
-                          {dayjs.utc(row.eventAt).tz(timezone).format('MMM D')}
+                          {formatMonthDay(
+                            dayjs.utc(row.eventAt).tz(timezone),
+                            getLocale(),
+                          )}
                         </TableCell>
                       </TableRow>
                     )

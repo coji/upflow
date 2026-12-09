@@ -8,6 +8,7 @@ import {
   getTenantDb,
 } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { DEFAULT_LANGUAGE } from '~/app/libs/constants'
 
 export const createOrganization = async ({
   organizationSlug,
@@ -55,6 +56,7 @@ export const createOrganization = async ({
       .insertInto('organizationSettings')
       .values({
         id: nanoid(),
+        language: DEFAULT_LANGUAGE,
         updatedAt: sql`CURRENT_TIMESTAMP`,
       })
       .execute()

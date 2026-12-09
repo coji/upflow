@@ -9,6 +9,7 @@ import {
   data,
   isRouteErrorResponse,
   useRouteError,
+  useRouteLoaderData,
 } from 'react-router'
 import { getToast } from 'remix-toast'
 import { toast } from 'sonner'
@@ -16,6 +17,9 @@ import { match } from 'ts-pattern'
 import { Toaster } from '~/app/components/ui'
 import { TooltipProvider } from '~/app/components/ui/tooltip'
 import { getErrorMessage } from '~/app/libs/error-message'
+import { getLocale, setClientLocale } from '~/app/libs/locale'
+import { localeMiddleware } from '~/app/middleware/locale'
+import { m } from '~/app/paraglide/messages'
 import type { Route } from './+types/root'
 import { AppLoadingProgress } from './components'
 import './styles/globals.css'
@@ -25,14 +29,22 @@ export const meta: Route.MetaFunction = () => [
   { name: 'description', content: 'Cycletime metrics reports.' },
 ]
 
+export const middleware: Route.MiddlewareFunction[] = [localeMiddleware]
+
 export const loader = async ({ request }: Route.LoaderArgs) => {
   const { toast: toastData, headers } = await getToast(request)
-  return data({ toastData }, { headers })
+  return data({ toastData, locale: getLocale() }, { headers })
 }
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
+  // Falls back to the locale the browser was seeded with (entry.client.tsx)
+  // when the root loader has no data, e.g. while rendering an error.
+  const locale =
+    useRouteLoaderData<typeof loader>('root')?.locale ?? getLocale()
+  // Keep message functions in the browser on the locale the server used.
+  setClientLocale(locale)
   return (
-    <html lang="en">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -95,7 +107,7 @@ export function ErrorBoundary() {
 
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-bold">Error!</h1>
+      <h1 className="text-2xl font-bold">{m.error_title()}</h1>
       <p>{getErrorMessage(error)}</p>
     </main>
   )

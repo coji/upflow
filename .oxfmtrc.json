@@ -9,6 +9,7 @@
     "functions": ["twMerge"]
   },
   "ignorePatterns": [
+    "app/paraglide/**",
     ".claude/",
     "pnpm-lock.yaml",
     "app/services/type.ts",

@@ -11,6 +11,7 @@ import {
 import { authClient } from '~/app/libs/auth-client'
 import { getSession } from '~/app/libs/auth.server'
 import type { Route } from './+types/no-org'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
   const session = await getSession(request)
@@ -31,23 +32,24 @@ export default function NoOrgPage({
         <Card className="max-w-md">
           <CardHeader className="text-center">
             <CardTitle>
-              {isSuperAdmin ? 'Create an Organization' : 'Awaiting Invitation'}
+              {isSuperAdmin
+                ? m.no_org_create_title()
+                : m.no_org_awaiting_title()}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4 text-center">
             {isSuperAdmin ? (
               <>
                 <p className="text-muted-foreground">
-                  No organizations yet. Create your first organization.
+                  {m.no_org_create_description()}
                 </p>
                 <Button asChild className="w-full">
-                  <Link to="/admin/create">Create Organization</Link>
+                  <Link to="/admin/create">{m.no_org_create_button()}</Link>
                 </Button>
               </>
             ) : (
               <p className="text-muted-foreground">
-                {user.name} is not a member of any organization yet. Please wait
-                for an invitation from an administrator.
+                {m.no_org_awaiting_description({ name: user.name })}
               </p>
             )}
             <Button
@@ -63,7 +65,7 @@ export default function NoOrgPage({
                 })
               }
             >
-              Sign Out
+              {m.sign_out()}
             </Button>
           </CardContent>
         </Card>

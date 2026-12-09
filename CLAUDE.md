@@ -309,6 +309,10 @@ npx opensrc <package>           # npm package (e.g., npx opensrc zod)
 npx opensrc <owner>/<repo>      # GitHub repo (e.g., npx opensrc vercel/ai)
 ```
 
+### 画面の文言 (i18n)
+
+画面に出す文言は直書きせず `messages/{en,ja}.json` に足して `m.<key>()` で使う。言語は組織設定で決まる。手順と用語集: [docs/guides/i18n.md](./docs/guides/i18n.md)
+
 ### LLM プロンプト作成・編集
 
 LLM に投げるプロンプト（system instruction 等）を作成・編集する際は、必ず `docs/guides/gemini-prompting.md` を確認し、ベストプラクティスに従うこと。

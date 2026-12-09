@@ -1,6 +1,7 @@
 import { requireOrgMember } from '~/app/libs/auth.server'
+import { getOrganizationDisplaySettings } from '~/app/libs/display-settings.server'
+import { runWithLocale } from '~/app/libs/locale.server'
 import { getSelectedTeam } from '~/app/libs/team-cookie.server'
-import { getOrganizationTimezone } from '~/app/libs/timezone.server'
 import { listTeams } from '~/app/services/team-queries.server'
 import type { Route } from '../routes/$orgSlug/+types/_layout'
 import { orgContext, teamContext, timezoneContext } from './context'
@@ -11,7 +12,9 @@ export const orgMemberMiddleware: Route.MiddlewareFunction = async (
 ) => {
   const org = await requireOrgMember(request, params.orgSlug)
   context.set(orgContext, org)
-  const timezone = await getOrganizationTimezone(org.organization.id)
+  const { timezone, locale } = await getOrganizationDisplaySettings(
+    org.organization.id,
+  )
   context.set(timezoneContext, timezone)
 
   const teams = await listTeams(org.organization.id)
@@ -23,5 +26,8 @@ export const orgMemberMiddleware: Route.MiddlewareFunction = async (
     ) ?? null
   context.set(teamContext, selectedTeamId)
 
-  return next()
+  // Everything below an org route (loaders, actions, SSR) renders in the
+  // organization's language, overriding the Accept-Language guess made by
+  // the root middleware.
+  return runWithLocale(locale, next)
 }

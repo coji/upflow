@@ -11,7 +11,7 @@ upflow のユーザーから見た機能を確かめるための正本。操作�
 
 ## 操作の決まり
 
-- 画面の文言は英語。role と accessible name で要素を選ぶ
+- seed の組織は言語が `en` なので画面の文言は英語。role と accessible name で要素を選ぶ。日本語の画面は [Language](./language.md) の手順で切り替えて確かめる
 - 日時は seed を作った時刻からの相対 (`daysAgo`)。週や件数は launch した日によって変わるものがある。各 feature の Gotchas を見る
 - 書き込みを伴う journey は、最後に自分で作ったものを消して seed の状態に戻す (run を捨てるなら不要だが、同じ run で次の journey を流すなら必要)
 - 証拠は消さない
@@ -33,5 +33,6 @@ H1 のあとに 1 段落でユーザーに見える振る舞いを書き、H2 �
 - [Analysis](./analysis.md): Cycle Time、Review Bottleneck、Inventory、Feedbacks のグラフと期間・repository の切り替え
 - [PR Filters](./pr-filters.md): タイトル・ブランチのパターンで PR を全画面から隠す (追加、無効化、削除)
 - [Teams](./teams.md): チームの追加、その場編集、削除
+- [Language](./language.md): 組織の言語で画面の言語が変わる。組織の外はブラウザの言語に従う
 
 まだ地図に無い画面: Settings の General / Integration / Members / Repositories (追加は GitHub が要る) / GitHub Users / PR Types / Export / Data Management / Danger Zone、`/admin` (org の一覧と作成)、PR ごとの画面 (`/techtalk/settings/repositories/<id>/<number>`)。

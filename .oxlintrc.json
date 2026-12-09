@@ -26,6 +26,7 @@
     }
   ],
   "ignorePatterns": [
+    "app/paraglide/**",
     "app/components/ui/**",
     "app/styles/globals.css",
     "lab/**",

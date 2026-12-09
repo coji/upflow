@@ -2,6 +2,7 @@ import { href, redirect, useFetcher } from 'react-router'
 import { DropdownMenuItem } from '~/app/components/ui'
 import { auth, requireUser } from '~/app/libs/auth.server'
 import type { Route } from './+types/logout'
+import { m } from '~/app/paraglide/messages'
 
 export const action = async ({ request }: Route.ActionArgs) => {
   await requireUser(request)
@@ -20,7 +21,7 @@ export const DropdownMenuLogout = () => {
         fetcher.submit(null, { method: 'POST', action: href('/logout') })
       }
     >
-      Sign Out
+      {m.sign_out()}
     </DropdownMenuItem>
   )
 }

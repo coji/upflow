@@ -25,6 +25,7 @@ import {
   type PRSizeLabel,
 } from '~/app/libs/pr-classify'
 import { cn } from '~/app/libs/utils'
+import { getLocale } from '~/app/libs/locale'
 
 interface SizeBadgePopoverProps {
   orgSlug: string
@@ -237,7 +238,8 @@ export function SizeBadgePopover({
                     </AvatarFallback>
                   </Avatar>
                 )}
-                {feedbackName} · {dayjs.utc(feedbackAt).fromNow()}
+                {feedbackName} ·{' '}
+                {dayjs.utc(feedbackAt).locale(getLocale()).fromNow()}
               </span>
             )}
             <Button

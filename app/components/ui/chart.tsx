@@ -6,6 +6,7 @@ import type {
 } from 'recharts'
 
 import { cn } from '~/app/libs/utils'
+import { getLocale } from '~/app/libs/locale'
 
 // Format: { THEME_NAME: CSS_SELECTOR }
 const THEMES = { light: '', dark: '.dark' } as const
@@ -245,7 +246,7 @@ Partial<RechartsTooltipContentProps> &
                       </div>
                       {item.value && (
                         <span className="text-foreground font-mono font-medium tabular-nums">
-                          {item.value.toLocaleString()}
+                          {item.value.toLocaleString(getLocale())}
                         </span>
                       )}
                     </div>

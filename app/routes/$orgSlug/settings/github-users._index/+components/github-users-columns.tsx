@@ -20,6 +20,7 @@ import { hasFetcherError } from '~/app/libs/fetcher-error'
 import type { GithubUserRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { GithubUserRowActions } from './github-user-row-actions'
+import { getLocale } from '~/app/libs/locale'
 
 const UNSET_VALUE = '__none__' as const
 const USER_TYPES = [
@@ -199,7 +200,9 @@ export function createColumns(
         const value = row.getValue<string | null>('lastActivityAt')
         return (
           <div className="text-muted-foreground text-nowrap">
-            {value ? dayjs.utc(value).tz(timezone).fromNow() : '-'}
+            {value
+              ? dayjs.utc(value).tz(timezone).locale(getLocale()).fromNow()
+              : '-'}
           </div>
         )
       },

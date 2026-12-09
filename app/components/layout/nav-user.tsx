@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '~/app/components/ui/sidebar'
+import { m } from '~/app/paraglide/messages'
 
 export function NavUser({
   user,
@@ -90,7 +91,7 @@ export function NavUser({
                 <DropdownMenuItem asChild>
                   <Link to={href('/admin')}>
                     <ShieldCheckIcon />
-                    Admin Panel
+                    {m.nav_user_admin_panel()}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -98,7 +99,7 @@ export function NavUser({
             )}
             <DropdownMenuItem onClick={handleSignOut}>
               <LogOut />
-              Log out
+              {m.nav_user_log_out()}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
