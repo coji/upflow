@@ -41,15 +41,30 @@ export const createDurablyAuth = (
   },
 
   scopeRuns: (ctx, filter) => {
-    const requestedOrgId = filter.labels?.organizationId
-    if (!requestedOrgId) {
-      throw new Response('Bad Request: organizationId label is required', {
-        status: 400,
-      })
-    }
-    if (!ctx.orgIds.has(requestedOrgId)) {
-      throw new Response('Forbidden', { status: 403 })
-    }
+    requireOrgLabel(ctx, filter.labels)
+    return filter
+  },
+
+  // durably 0.17 からは onRunAccess を使うとき GET /runs/subscribe 用の
+  // scope が必須になった (無いと 400)。一覧と同じく、admin である組織の
+  // organizationId ラベルに絞る。
+  scopeRunsSubscribe: (ctx, filter) => {
+    requireOrgLabel(ctx, filter.labels)
     return filter
   },
 })
+
+const requireOrgLabel = (
+  ctx: DurablyAuthContext,
+  labels: { organizationId?: string } | undefined,
+) => {
+  const requestedOrgId = labels?.organizationId
+  if (!requestedOrgId) {
+    throw new Response('Bad Request: organizationId label is required', {
+      status: 400,
+    })
+  }
+  if (!ctx.orgIds.has(requestedOrgId)) {
+    throw new Response('Forbidden', { status: 403 })
+  }
+}

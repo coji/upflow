@@ -87,6 +87,29 @@ describe('createDurablyAuth', () => {
     ).toBe('allowed')
   })
 
+  test('member cannot subscribe to runs of their org', async () => {
+    const ctx = await auth.authenticate(request)
+    expect(
+      await status(() =>
+        auth.scopeRunsSubscribe?.(ctx, {
+          labels: { organizationId: 'org-member' },
+        }),
+      ),
+    ).toBe(403)
+    expect(
+      await status(() =>
+        auth.scopeRunsSubscribe?.(ctx, {
+          labels: { organizationId: 'org-owner' },
+        }),
+      ),
+    ).toBe('allowed')
+  })
+
+  test('subscription without organizationId label is rejected', async () => {
+    const ctx = await auth.authenticate(request)
+    expect(await status(() => auth.scopeRunsSubscribe?.(ctx, {}))).toBe(400)
+  })
+
   test('HTTP trigger is always blocked', async () => {
     const ctx = await auth.authenticate(request)
     expect(
