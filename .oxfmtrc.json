@@ -14,7 +14,7 @@
     "pnpm-lock.yaml",
     "app/services/type.ts",
     "app/services/tenant-type.ts",
-    "batch/github/schema.graphql",
-    "batch/github/graphql-env.d.ts"
+    "app/services/github-sync/schema.graphql",
+    "app/services/github-sync/graphql-env.d.ts"
   ]
 }

@@ -8,14 +8,14 @@ import {
   pickupTime,
   reviewTime,
   totalTime,
-} from '~/batch/bizlogic/cycletime'
+} from '~/app/services/pr-analysis/cycletime'
 import {
   computeFirstReviewedAt,
   deriveReviewWait,
   normalizeTimelineEvents,
-} from '~/batch/bizlogic/review-wait'
-import { classifyPrType } from '~/batch/bizlogic/pr-type'
-import { logger } from '~/batch/helper/logger'
+} from '~/app/services/pr-analysis/review-wait'
+import { classifyPrType } from '~/app/services/pr-analysis/pr-type'
+import { logger } from '~/app/libs/logger'
 import { buildRequestedAtMap } from './fetcher'
 import type {
   ShapedGitHubCommit,

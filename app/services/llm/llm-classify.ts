@@ -6,26 +6,26 @@ import {
   RISK_AREA_VALUES,
   SIZE_DEFINITIONS,
 } from '~/app/libs/pr-size-prompt'
-import { logger } from '~/batch/helper/logger'
+import { logger } from '~/app/libs/logger'
 import {
   classifyGeminiError,
   createGeminiClient,
-} from '~/batch/lib/gemini-client'
+} from '~/app/services/llm/gemini-client'
 import {
   classifyDecisionsError,
   DECISIONS_INPUT_PRICE,
   requestSizeDecisions,
-} from '~/batch/lib/pr-size/decisions'
+} from '~/app/services/llm/pr-size/decisions'
 import {
   acceptedPrediction,
   loadSizeModel,
   predictSize,
   sizeModelLabel,
   type SizeModel,
-} from '~/batch/lib/pr-size/size-model'
-import { buildPRXml, type PRInput } from '~/batch/lib/pr-xml'
+} from '~/app/services/llm/pr-size/size-model'
+import { buildPRXml, type PRInput } from '~/app/services/llm/pr-xml'
 
-export type { PRInput } from '~/batch/lib/pr-xml'
+export type { PRInput } from '~/app/services/llm/pr-xml'
 
 export type ReviewComplexity = 'XS' | 'S' | 'M' | 'L' | 'XL'
 

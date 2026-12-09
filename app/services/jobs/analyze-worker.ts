@@ -25,13 +25,15 @@ const input = workerData as WorkerInput
 const orgId = input.organizationId as OrganizationId
 
 const [{ buildPullRequests }, { createStore }] = (await Promise.all([
-  import('~/batch/github/pullrequest'),
-  import('~/batch/github/store'),
+  import('~/app/services/github-sync/pullrequest'),
+  import('~/app/services/github-sync/store.server'),
 ])) as [
   {
-    buildPullRequests: typeof import('~/batch/github/pullrequest').buildPullRequests
+    buildPullRequests: typeof import('~/app/services/github-sync/pullrequest').buildPullRequests
   },
-  { createStore: typeof import('~/batch/github/store').createStore },
+  {
+    createStore: typeof import('~/app/services/github-sync/store.server').createStore
+  },
 ]
 
 const store = createStore({

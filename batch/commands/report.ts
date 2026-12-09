@@ -1,6 +1,6 @@
 import invariant from 'tiny-invariant'
-import { getPullRequestReport } from '~/batch/db'
-import { timeFormatTz } from '../helper/timeformat'
+import { getPullRequestReport } from '~/app/services/pr-data/queries.server'
+import { timeFormatTz } from '~/app/libs/timeformat'
 import { requireOrganization } from './helpers'
 import { shutdown } from './shutdown'
 

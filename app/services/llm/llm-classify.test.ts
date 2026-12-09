@@ -5,13 +5,13 @@ import type { SizeModel } from './pr-size/size-model'
 import { makeAnswers } from './pr-size/test-answers'
 import { batchClassifyPRs } from './llm-classify'
 
-vi.mock('~/batch/helper/logger', () => ({
+vi.mock('~/app/libs/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
 /** 特徴量を無視して bias だけで予測するモデル。bias[3] を大きくすると確信度の高い L になる */
 let modelBias = [0, 0, 0, 0, 0]
-vi.mock('~/batch/lib/pr-size/size-model', async (importOriginal) => {
+vi.mock('~/app/services/llm/pr-size/size-model', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./pr-size/size-model')>()
   return {
     ...actual,

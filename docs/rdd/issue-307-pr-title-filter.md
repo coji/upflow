@@ -30,8 +30,8 @@ UI 表示系 (本 issue のフィルタ適用対象):
 適用対象外の経路:
 
 - [`app/routes/$orgSlug/settings/data-management/+functions/build-export-data.server.ts`](../../app/routes/$orgSlug/settings/data-management/+functions/build-export-data.server.ts) の `iterateExportRows` — raw export (生データ正本)
-- [`batch/db/queries.ts`](../../batch/db/queries.ts) の `getPullRequestReport` — batch report (Google Sheets 連携)
-- [`batch/usecases/classify-pull-requests.ts`](../../batch/usecases/classify-pull-requests.ts) の `classifyPullRequests` — LLM 分類
+- [`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts) の `getPullRequestReport` — batch report (Google Sheets 連携)
+- [`app/services/llm/classify-pull-requests.server.ts`](../../app/services/llm/classify-pull-requests.server.ts) の `classifyPullRequests` — LLM 分類
 - [`app/routes/$orgSlug/settings/repositories/$repository/_index/queries.server.ts`](../../app/routes/$orgSlug/settings/repositories/$repository/_index/queries.server.ts) — repository 詳細の PR 一覧 (運用者向け)
 - [`app/routes/$orgSlug/settings/repositories/$repository/$pull/queries.server.ts`](../../app/routes/$orgSlug/settings/repositories/$repository/$pull/queries.server.ts) — 単独 PR 詳細
 
@@ -92,8 +92,8 @@ UI 表示系 (本 issue のフィルタ適用対象):
 結論: フィルタは「Web UI で PR を可視化する query」だけに適用する。以下は対象外と明言する:
 
 - raw data export ([`build-export-data.server.ts`](../../app/routes/$orgSlug/settings/data-management/+functions/build-export-data.server.ts))
-- batch report ([`batch/db/queries.ts`](../../batch/db/queries.ts) の `getPullRequestReport`)
-- LLM 分類 ([`batch/usecases/classify-pull-requests.ts`](../../batch/usecases/classify-pull-requests.ts))
+- batch report ([`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts) の `getPullRequestReport`)
+- LLM 分類 ([`app/services/llm/classify-pull-requests.server.ts`](../../app/services/llm/classify-pull-requests.server.ts))
 - repository 詳細の PR 一覧 / 単独 PR ページ (運用者が直接指定しているため)
 
 理由:
@@ -429,8 +429,8 @@ trigger の設置:
 以下の query は本 issue では変更しない旨をコードコメントおよび RDD で明示:
 
 - [`app/routes/$orgSlug/settings/data-management/+functions/build-export-data.server.ts`](../../app/routes/$orgSlug/settings/data-management/+functions/build-export-data.server.ts) の `iterateExportRows`
-- [`batch/db/queries.ts`](../../batch/db/queries.ts) の `getPullRequestReport`
-- [`batch/usecases/classify-pull-requests.ts`](../../batch/usecases/classify-pull-requests.ts) の `classifyPullRequests`
+- [`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts) の `getPullRequestReport`
+- [`app/services/llm/classify-pull-requests.server.ts`](../../app/services/llm/classify-pull-requests.server.ts) の `classifyPullRequests`
 - repository 詳細の PR 一覧 / 単独 PR ページ
 
 ## 移行方針

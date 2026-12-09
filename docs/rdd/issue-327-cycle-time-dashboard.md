@@ -36,7 +36,7 @@ tenant DB の [`pull_requests`](../../db/tenant.sql) には、サイクルタイ
 `coding_time` / `pickup_time` / `review_time` / `deploy_time` / `total_time` は batch 側で計算済みの値として保存されている。定義は export の data dictionary にも記載されている。
 
 - [`app/routes/$orgSlug/settings/data-management/+data/DATA_DICTIONARY.md`](../../app/routes/$orgSlug/settings/data-management/+data/DATA_DICTIONARY.md)
-- [`batch/bizlogic/cycletime.ts`](../../batch/bizlogic/cycletime.ts)
+- [`app/services/pr-analysis/cycletime.ts`](../../app/services/pr-analysis/cycletime.ts)
 
 ### 既存の analysis 画面
 

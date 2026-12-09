@@ -3,7 +3,10 @@ import 'dotenv/config'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { OrganizationId } from '~/app/types/organization'
-import { getOrganization, listAllOrganizations } from '~/batch/db/queries'
+import {
+  getOrganization,
+  listAllOrganizations,
+} from '~/app/services/pr-data/queries.server'
 import { createGitHubClient } from './lib/github'
 
 const DATA_DIR = path.join(import.meta.dirname, 'data')

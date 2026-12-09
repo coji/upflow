@@ -1,7 +1,7 @@
 import { defineJob } from '@coji/durably'
 import { z } from 'zod'
 import type { OrganizationId } from '~/app/types/organization'
-import { getOrganization } from '~/batch/db/queries'
+import { getOrganization } from '~/app/services/pr-data/queries.server'
 import { collectProcessWorkSet, markProcessed } from './process-work-set.server'
 import {
   analyzeAndFinalizeSteps,

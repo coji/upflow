@@ -3,9 +3,13 @@ import type { Selectable } from 'kysely'
 import { clearOrgCache } from '~/app/services/cache.server'
 import type { TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { exportPulls } from '~/batch/bizlogic/export-spreadsheet'
-import { getPullRequestReport, upsertAnalyzedData } from '~/batch/db'
-import type { AnalyzedReview, AnalyzedReviewer } from '~/batch/github/types'
+import { exportPulls } from '~/app/services/pr-analysis/export-spreadsheet.server'
+import { upsertAnalyzedData } from '~/app/services/pr-data/mutations.server'
+import { getPullRequestReport } from '~/app/services/pr-data/queries.server'
+import type {
+  AnalyzedReview,
+  AnalyzedReviewer,
+} from '~/app/services/github-sync/types'
 
 import type { classifyJob } from './classify.server'
 import type { SqliteBusyEvent } from './run-in-worker'

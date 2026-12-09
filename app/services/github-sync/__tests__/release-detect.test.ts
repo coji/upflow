@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
-import { logger } from '~/batch/helper/logger'
+import { logger } from '~/app/libs/logger'
 import type { ShapedGitHubPullRequest } from '../model'
 import {
   buildBranchReleaseLookup,

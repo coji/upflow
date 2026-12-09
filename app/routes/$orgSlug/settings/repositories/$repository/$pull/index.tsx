@@ -16,9 +16,9 @@ import {
 } from '~/app/services/github-integration-queries.server'
 import { resolveOctokitForRepository } from '~/app/services/github-octokit.server'
 import { processConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
-import { createFetcher } from '~/batch/github/fetcher'
-import { fetchAndSavePr } from '~/batch/github/fetch-and-save-pr'
-import { createStore } from '~/batch/github/store'
+import { createFetcher } from '~/app/services/github-sync/fetcher'
+import { fetchAndSavePr } from '~/app/services/github-sync/fetch-and-save-pr'
+import { createStore } from '~/app/services/github-sync/store.server'
 import type { Route } from './+types/index'
 import {
   getPullRequest,

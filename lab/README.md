@@ -97,7 +97,7 @@ pnpm tsx lab/classify/judge-batch.ts --cancel
 
 ### evaluate.ts — 本番プロンプトの評価
 
-golden.json を使って本番分類器（`batch/lib/llm-classify.ts` のプロンプト）を評価する。
+golden.json を使って本番分類器（`app/services/llm/llm-classify.ts` のプロンプト）を評価する。
 eval 結果には `promptHash`（プロンプトの SHA-256 先頭8文字）が含まれ、どのプロンプトでの結果か追跡できる。
 
 ```bash
@@ -124,9 +124,9 @@ pnpm tsx lab/classify/compare.ts data/evals/eval_A.json data/evals/eval_B.json
 
 ## Decisions API によるサイズ判定 — 評価と再学習
 
-本番の PR サイズ判定 (`batch/lib/llm-classify.ts` の `hybrid`) は次の流れで動く。
+本番の PR サイズ判定 (`app/services/llm/llm-classify.ts` の `hybrid`) は次の流れで動く。
 
-1. Gemini Decisions API (`gemini-decision-1`) に、サイズを 3 通りの聞き方で、判定手順の各ステップ (リリースか・機械的な変更か・リスク領域) を yes/no で、1 リクエストでまとめて聞く (`batch/lib/pr-size/decisions.ts`)
+1. Gemini Decisions API (`gemini-decision-1`) に、サイズを 3 通りの聞き方で、判定手順の各ステップ (リリースか・機械的な変更か・リスク領域) を yes/no で、1 リクエストでまとめて聞く (`app/services/llm/pr-size/decisions.ts`)
 2. 回答の確率と PR の規模を特徴量にして、小さな分類器 (多クラスのロジスティック回帰) で最終サイズを出す (`features.ts`, `size-model.ts`, 重みは `size-model.json`)
 3. 分類器の確信度が `confidenceThreshold` 未満の PR だけ、従来の generateContent (`gemini-3-flash-preview`) で判定し直す
 

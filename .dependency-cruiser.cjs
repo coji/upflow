@@ -14,10 +14,13 @@ module.exports = {
         'Client modules live under app/components, app/hooks, app/types, ' +
         'or are non-server files in app/libs / app/services. Routes, ' +
         'middleware, and other `.server.ts` files are free to import them. ' +
+        'The worker entrypoint analyze-worker.ts runs only in a Node worker ' +
+        'thread, never in the client bundle. ' +
         'Inventory: Medium #6.',
       from: {
         path: '^app/(components|hooks|types|libs|services)/',
-        pathNot: '\\.server\\.tsx?$|\\.test\\.tsx?$|\\.spec\\.tsx?$',
+        pathNot:
+          '\\.server\\.tsx?$|\\.test\\.tsx?$|\\.spec\\.tsx?$|^app/services/jobs/analyze-worker\\.ts$',
       },
       to: {
         path: '\\.server\\.tsx?$',
@@ -72,6 +75,16 @@ module.exports = {
           dependencyTypesNot: ['type-only', 'type-import'],
         },
       },
+    },
+    {
+      name: 'no-app-to-batch',
+      severity: 'error',
+      comment:
+        'batch/ は CLI の薄い殻 (cli.ts / commands / config / job-scheduler.ts) で、' +
+        'app/ の処理を呼ぶ側。app/ と server/ から batch/ を import しない。' +
+        'GitHub 取り込みや分析など複数の入口から使う処理は app/services に置く。',
+      from: { path: '^(app|server)/' },
+      to: { path: '^batch/' },
     },
     {
       name: 'no-shared-to-routes',

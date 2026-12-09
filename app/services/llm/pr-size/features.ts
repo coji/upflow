@@ -3,7 +3,7 @@
  * 並び順は FEATURE_NAMES と一致させる (size-model.json に名前ごと保存して照合する)。
  */
 import { RISK_AREA_VALUES } from '~/app/libs/pr-size-prompt'
-import type { PRInput } from '~/batch/lib/pr-xml'
+import type { PRInput } from '~/app/services/llm/pr-xml'
 import {
   riskQuestionId,
   SIZES,

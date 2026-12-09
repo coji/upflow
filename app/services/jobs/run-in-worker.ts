@@ -1,7 +1,7 @@
 import path from 'node:path'
 import { Worker, type WorkerOptions } from 'node:worker_threads'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
-import { logger } from '~/batch/helper/logger'
+import { logger } from '~/app/libs/logger'
 
 interface AnalyzeWorkerInput {
   organizationId: string

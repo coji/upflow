@@ -25,7 +25,7 @@ Issue #327 で追加された Cycle Time ダッシュボードは、Coding / Pic
 - `InsightsCard` は `computeInsights` の文字列をそのまま highlight として表示している (`insights-card.tsx:14-41`)。
 - `KpiCards` は `Median Total` / `Avg Total`、`PRs`、`Review (median|avg)` の 3 枚を表示している (`kpi-cards.tsx:23-49`)。
 - `getCycleTimeRawData` は tenant DB の `pullRequests` から merged PR を対象に `codingTime` / `pickupTime` / `reviewTime` を select し、`mergedAt` で期間を切っている (`queries.server.ts:10-65`)。
-- batch 側の cycle time 定義は `codingTime`、`pickupTime`、`reviewTime`、`deployTime`、`totalTime` として実装されている (`batch/bizlogic/cycletime.ts:9-110`)。
+- batch 側の cycle time 定義は `codingTime`、`pickupTime`、`reviewTime`、`deployTime`、`totalTime` として実装されている (`app/services/pr-analysis/cycletime.ts:9-110`)。
 - Review Bottleneck 画面は `Review Queue Trend`、`WIP Count vs Review Time`、`PR Size Distribution & Review Time` を表示している (`analysis/reviews/index.tsx:244-248`)。
 - Review Bottleneck の loader は queue history、WIP cycle、PR size distribution を同じ cache key で取得している (`analysis/reviews/index.tsx:60-132`)。
 - `getQueueHistoryRawData` は `pullRequestReviewers.requestedAt` と review resolution を使い、期間中 open だった reviewer assignment を返している (`analysis/reviews/+functions/queries.server.ts:11-105`)。

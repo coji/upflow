@@ -30,7 +30,7 @@
     "app/components/ui/**",
     "app/styles/globals.css",
     "lab/**",
-    "batch/github/graphql-env.d.ts",
-    "batch/github/schema.graphql"
+    "app/services/github-sync/graphql-env.d.ts",
+    "app/services/github-sync/schema.graphql"
   ]
 }

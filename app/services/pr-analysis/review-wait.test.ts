@@ -4,7 +4,7 @@ import type {
   ShapedGitHubReview,
   ShapedGitHubReviewComment,
   ShapedTimelineItem,
-} from '~/batch/github/model'
+} from '~/app/services/github-sync/model'
 import {
   computeFirstReviewedAt,
   deriveReviewWait,

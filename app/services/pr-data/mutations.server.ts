@@ -2,8 +2,11 @@ import type { Insertable, Selectable } from 'kysely'
 import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 import { getTenantDb, type TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import type { AnalyzedReview, AnalyzedReviewer } from '../github/types'
-import { logger } from '../helper/logger'
+import type {
+  AnalyzedReview,
+  AnalyzedReviewer,
+} from '~/app/services/github-sync/types'
+import { logger } from '~/app/libs/logger'
 
 export function upsertPullRequest(
   organizationId: OrganizationId,

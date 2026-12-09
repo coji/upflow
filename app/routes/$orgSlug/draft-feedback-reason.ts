@@ -10,7 +10,7 @@ import {
 } from '~/app/libs/pr-size-prompt'
 import { orgContext } from '~/app/middleware/context'
 import { getTenantDb } from '~/app/services/tenant-db.server'
-import { createGeminiClient } from '~/batch/lib/gemini-client'
+import { createGeminiClient } from '~/app/services/llm/gemini-client'
 import type { Route } from './+types/draft-feedback-reason'
 
 const draftSchema = z.object({
