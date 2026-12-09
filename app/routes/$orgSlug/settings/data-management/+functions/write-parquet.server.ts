@@ -43,6 +43,7 @@ const BASE_FIELDS = {
   author_is_active: field('BOOLEAN', true),
   author_is_bot: field('BOOLEAN', true),
   team_name: field('UTF8', true),
+  team_source: field('UTF8', true),
   reviewers: field('UTF8'),
 }
 
