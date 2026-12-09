@@ -677,6 +677,7 @@
   "streams_preview_tags": "合うタグ: {count} 件",
   "streams_preview_branch": "このブランチへマージされた PR: {count} 件",
   "streams_preview_paths": "直近にマージされた {scanned} 件の PR のうち、合うもの: {count} 件",
+  "streams_preview_no_prs": "変更ファイルを取得したマージ済みの PR がまだないので、パスの条件は確かめられません。",
   "streams_apply_note": "変更はこれから分析する PR に効きます。既存の PR に反映するには、次の画面から再計算してください:",
   "streams_saved": "リリースの流れを保存しました",
   "streams_deleted": "リリースの流れを削除しました",

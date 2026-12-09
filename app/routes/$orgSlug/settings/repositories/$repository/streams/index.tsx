@@ -217,6 +217,13 @@ export const action = async ({
 
 type Stream = Route.ComponentProps['loaderData']['streams'][number]
 
+/** 保存した path_filter を 1 パターンずつに分ける (改行かカンマ区切り) */
+const splitPathFilter = (pathFilter: string | null) =>
+  (pathFilter ?? '')
+    .split(/[\n,]/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 0)
+
 const methodLabel = (method: string) =>
   method === 'tags' ? m.common_tags() : m.common_branch()
 
@@ -228,7 +235,7 @@ function StreamPreview({ preview }: { preview: ReleaseStreamPreview }) {
           <p className="text-muted-foreground">{m.streams_preview_no_tags()}</p>
         ) : (
           <div className="space-y-1">
-            <p>
+            <p className="tabular-nums">
               {m.streams_preview_tags({ count: preview.tags.matchedCount })}
             </p>
             {preview.tags.latest.length > 0 && (
@@ -243,14 +250,18 @@ function StreamPreview({ preview }: { preview: ReleaseStreamPreview }) {
           </div>
         ))}
       {preview.branch && (
-        <p>{m.streams_preview_branch({ count: preview.branch.mergedCount })}</p>
+        <p className="tabular-nums">
+          {m.streams_preview_branch({ count: preview.branch.mergedCount })}
+        </p>
       )}
       <div className="space-y-1">
-        <p>
-          {m.streams_preview_paths({
-            count: preview.paths.matchedCount,
-            scanned: preview.paths.scanned,
-          })}
+        <p className="tabular-nums">
+          {preview.paths.scanned === 0
+            ? m.streams_preview_no_prs()
+            : m.streams_preview_paths({
+                count: preview.paths.matchedCount,
+                scanned: preview.paths.scanned,
+              })}
         </p>
         {preview.paths.samples.length > 0 && (
           <ul className="text-muted-foreground list-inside list-disc">
@@ -323,7 +334,7 @@ function StreamFormDialog({
             <HStack className="items-start">
               <fieldset className="space-y-1">
                 <Label htmlFor={`${formId}-method`}>
-                  {m.general_release_method()}
+                  {m.repos_col_method()}
                 </Label>
                 <NativeSelect
                   id={`${formId}-method`}
@@ -433,10 +444,14 @@ function StreamRow({ stream }: { stream: Stream }) {
         <code className="text-sm">{stream.detectionKey}</code>
       </TableCell>
       <TableCell className="max-w-64">
-        {stream.pathFilter ? (
-          <code className="text-sm whitespace-pre-wrap">
-            {stream.pathFilter}
-          </code>
+        {splitPathFilter(stream.pathFilter).length > 0 ? (
+          <ul className="space-y-0.5">
+            {splitPathFilter(stream.pathFilter).map((pattern) => (
+              <li key={pattern}>
+                <code className="text-sm break-all">{pattern}</code>
+              </li>
+            ))}
+          </ul>
         ) : (
           <span className="text-muted-foreground text-sm">
             {m.streams_all_files()}
@@ -491,18 +506,18 @@ function StreamRow({ stream }: { stream: Stream }) {
 }
 
 export default function ReleaseStreamsPage({
-  loaderData: { organization, streams, unassigned },
+  loaderData: { organization, repository, streams, unassigned },
 }: Route.ComponentProps) {
   const [adding, setAdding] = useState(false)
   return (
-    <Stack gap="6">
+    <Stack gap="6" className="min-w-0 flex-1">
       <ContentSection
         title={m.streams_title()}
         desc={m.streams_description()}
         fullWidth
       >
         <Stack>
-          <div className="rounded-lg border shadow-xs">
+          <div className="rounded-md border">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -534,7 +549,7 @@ export default function ReleaseStreamsPage({
               </TableBody>
             </Table>
           </div>
-          <HStack className="justify-between">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-muted-foreground text-sm">
               {m.streams_apply_note()}{' '}
               <Link
@@ -550,7 +565,7 @@ export default function ReleaseStreamsPage({
               <PlusIcon className="mr-1 h-4 w-4" />
               {m.streams_add()}
             </Button>
-          </HStack>
+          </div>
           <StreamFormDialog
             key={adding ? 'open' : 'closed'}
             stream={null}
@@ -560,7 +575,7 @@ export default function ReleaseStreamsPage({
         </Stack>
       </ContentSection>
 
-      {unassigned.scanned > 0 && (
+      {unassigned.count > 0 && (
         <ContentSection
           title={m.streams_unassigned_title()}
           desc={m.streams_unassigned_description({
@@ -573,9 +588,19 @@ export default function ReleaseStreamsPage({
             <ul className="space-y-1 text-sm">
               {unassigned.pulls.map((p) => (
                 <li key={p.number}>
-                  <span className="text-muted-foreground tabular-nums">
+                  <Link
+                    className="text-muted-foreground tabular-nums underline-offset-2 hover:underline"
+                    to={href(
+                      '/:orgSlug/settings/repositories/:repository/:pull',
+                      {
+                        orgSlug: organization.slug,
+                        repository: repository.id,
+                        pull: String(p.number),
+                      },
+                    )}
+                  >
                     #{p.number}
-                  </span>{' '}
+                  </Link>{' '}
                   {p.title}
                 </li>
               ))}
