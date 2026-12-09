@@ -71,7 +71,6 @@ export const listFilteredFeedbacks = async ({
   )
 
   const dataQuery = base
-    .leftJoin('teams', 'repositories.teamId', 'teams.id')
     .leftJoin(
       'companyGithubUsers',
       'pullRequestFeedbacks.feedbackByLogin',
@@ -91,7 +90,6 @@ export const listFilteredFeedbacks = async ({
       'pullRequests.author as prAuthor',
       'repositories.owner as repoOwner',
       'repositories.repo as repoName',
-      'teams.name as teamName',
       'companyGithubUsers.displayName as feedbackByDisplayName',
     ])
 
