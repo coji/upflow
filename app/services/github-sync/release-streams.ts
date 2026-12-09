@@ -3,7 +3,9 @@ import type { ShapedGitHubPullRequest, ShapedGitHubTag } from './model'
 import {
   buildBranchReleaseLookup,
   buildTagReleaseList,
-  findReleaseDateFromTags,
+  buildTagReleaseResolver,
+  listTagRanges,
+  tagRangeKey,
 } from './release-detect'
 import type {
   AnalyzedPullRequestReleaseStreams,
@@ -51,14 +53,19 @@ export interface ReleaseStreamPlan {
   streams: PreparedStream[]
 }
 
-function memoizeTags(
-  loaders: Pick<PullRequestLoaders, 'tags'>,
-): Pick<PullRequestLoaders, 'tags'> {
-  let cached: Promise<ShapedGitHubTag[]> | null = null
+type TagLoaders = Pick<PullRequestLoaders, 'tags' | 'tagRanges'>
+
+function memoizeTags(loaders: TagLoaders): TagLoaders {
+  let tags: Promise<ShapedGitHubTag[]> | null = null
+  let ranges: Promise<Map<string, string[] | null>> | null = null
   return {
     tags: () => {
-      cached ??= loaders.tags()
-      return cached
+      tags ??= loaders.tags()
+      return tags
+    },
+    tagRanges: () => {
+      ranges ??= loaders.tagRanges()
+      return ranges
     },
   }
 }
@@ -66,7 +73,7 @@ function memoizeTags(
 export async function prepareReleaseStreams(
   streams: readonly ReleaseStreamConfig[],
   pullrequests: ShapedGitHubPullRequest[],
-  loaders: Pick<PullRequestLoaders, 'tags'>,
+  loaders: TagLoaders,
 ): Promise<ReleaseStreamPlan> {
   const tagLoaders = memoizeTags(loaders)
   const prepared: PreparedStream[] = []
@@ -84,14 +91,12 @@ export async function prepareReleaseStreams(
         resolve: (pr) => branchLookup.get(pr.number) ?? null,
       })
     } else {
-      const tagList = await buildTagReleaseList(tagLoaders, config.detectionKey)
-      prepared.push({
-        config,
-        matchesPath,
-        branchLookup: null,
-        resolve: (pr) =>
-          pr.mergedAt ? findReleaseDateFromTags(pr.mergedAt, tagList) : null,
-      })
+      const [tagList, ranges] = await Promise.all([
+        buildTagReleaseList(tagLoaders, config.detectionKey),
+        tagLoaders.tagRanges(),
+      ])
+      const resolve = buildTagReleaseResolver(tagList, ranges)
+      prepared.push({ config, matchesPath, branchLookup: null, resolve })
     }
   }
   return { streams: prepared }
@@ -174,4 +179,39 @@ export function expandAnalysisTargets(
     }
   }
   return expanded
+}
+
+/**
+ * タグ方式のストリームについて、まだ取得していないタグ間の範囲を新しい順に返す。
+ * 新しいタグほど今の PR の判定に効くので先に取る。
+ */
+export async function listMissingTagRanges(
+  streams: readonly Pick<
+    ReleaseStreamConfig,
+    'detectionMethod' | 'detectionKey'
+  >[],
+  allTags: readonly ShapedGitHubTag[],
+  storedKeys: ReadonlySet<string>,
+): Promise<{ base: string; head: string; headCommittedAt: string }[]> {
+  const loaders = { tags: () => Promise.resolve([...allTags]) }
+  const missing = new Map<
+    string,
+    { base: string; head: string; headCommittedAt: string }
+  >()
+  for (const stream of streams) {
+    if (stream.detectionMethod !== 'tags') continue
+    const sorted = await buildTagReleaseList(loaders, stream.detectionKey)
+    const committedAtBySha = new Map(sorted.map((t) => [t.sha, t.committedAt]))
+    for (const range of listTagRanges(sorted)) {
+      const key = tagRangeKey(range.base, range.head)
+      if (storedKeys.has(key) || missing.has(key)) continue
+      missing.set(key, {
+        ...range,
+        headCommittedAt: committedAtBySha.get(range.head) ?? '',
+      })
+    }
+  }
+  return [...missing.values()].sort((a, b) =>
+    b.headCommittedAt.localeCompare(a.headCommittedAt),
+  )
 }

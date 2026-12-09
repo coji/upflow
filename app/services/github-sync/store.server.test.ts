@@ -263,6 +263,21 @@ describe('store', () => {
     expect(await store.loader.tags()).toEqual(tags)
   })
 
+  test('saveTagRange and loader.tagRanges round-trip, overwriting the same range', async () => {
+    const store = createStore({ organizationId: orgId, repositoryId })
+
+    await store.saveTagRange({ base: 'a', head: 'b', commitShas: ['x'] })
+    await store.saveTagRange({ base: 'b', head: 'c', commitShas: null })
+    await store.saveTagRange({ base: 'a', head: 'b', commitShas: ['x', 'y'] })
+
+    expect(await store.loader.tagRanges()).toEqual(
+      new Map<string, string[] | null>([
+        ['a...b', ['x', 'y']],
+        ['b...c', null],
+      ]),
+    )
+  })
+
   test('tags returns empty when no data', async () => {
     const store = createStore({ organizationId: orgId, repositoryId })
     expect(await store.loader.tags()).toEqual([])

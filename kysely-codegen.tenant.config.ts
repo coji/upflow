@@ -23,6 +23,8 @@ export default defineConfig({
       'github_raw_data.reviews': 'ColumnType<unknown, string, string>',
       'github_raw_data.discussions': 'ColumnType<unknown, string, string>',
       'github_raw_tags.tags': 'ColumnType<unknown, string, string>',
+      'github_raw_tag_ranges.commit_shas':
+        'ColumnType<unknown, string | null, string | null>',
     },
   },
 })

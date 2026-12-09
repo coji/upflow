@@ -5,6 +5,7 @@ import type { ShapedTimelineItem } from './model'
 const {
   buildRequestedAtMap,
   createFetcher,
+  isPermanentCompareError,
   GraphQLResourceMissingError,
   paginateGraphQL,
   paginateGraphQLWithStatus,
@@ -460,5 +461,58 @@ describe('paginateGraphQLWithStatus completeness', () => {
       options,
     )
     expect(result.complete).toBe(false)
+  })
+})
+
+describe('compareCommits', () => {
+  const page = (shas: string[], total: number) => ({
+    data: { total_commits: total, commits: shas.map((sha) => ({ sha })) },
+  })
+  const makeFetcher = (compare: ReturnType<typeof vi.fn>) =>
+    createFetcher({
+      owner: 'acme',
+      repo: 'mono',
+      octokit: {
+        graphql: vi.fn(),
+        rest: { repos: { compareCommitsWithBasehead: compare } },
+      } as unknown as Octokit,
+    })
+
+  test('reads every page of the range', async () => {
+    const first = Array.from({ length: 100 }, (_, i) => `c${i}`)
+    const compare = vi
+      .fn()
+      .mockResolvedValueOnce(page(first, 102))
+      .mockResolvedValueOnce(page(['c100', 'c101'], 102))
+
+    await expect(
+      makeFetcher(compare).compareCommits('a', 'b'),
+    ).resolves.toEqual([...first, 'c100', 'c101'])
+    expect(compare).toHaveBeenNthCalledWith(2, {
+      owner: 'acme',
+      repo: 'mono',
+      basehead: 'a...b',
+      per_page: 100,
+      page: 2,
+    })
+  })
+
+  test('returns null without reading further when the range is too large', async () => {
+    const compare = vi.fn().mockResolvedValue(page(['c0'], 6000))
+
+    await expect(makeFetcher(compare).compareCommits('a', 'b')).resolves.toBe(
+      null,
+    )
+    expect(compare).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('isPermanentCompareError', () => {
+  test('treats 404 and 422 as permanent and everything else as retryable', () => {
+    expect(isPermanentCompareError({ status: 404 })).toBe(true)
+    expect(isPermanentCompareError({ status: 422 })).toBe(true)
+    expect(isPermanentCompareError({ status: 500 })).toBe(false)
+    expect(isPermanentCompareError(new Error('timeout'))).toBe(false)
+    expect(isPermanentCompareError(null)).toBe(false)
   })
 })

@@ -58,6 +58,14 @@ export interface GithubRawData {
   updatedAt: string | null;
 }
 
+export interface GithubRawTagRanges {
+  baseSha: string;
+  commitShas: ColumnType<unknown, string | null, string | null>;
+  fetchedAt: Generated<string>;
+  headSha: string;
+  repositoryId: string;
+}
+
 export interface GithubRawTags {
   fetchedAt: Generated<string>;
   repositoryId: string;
@@ -215,6 +223,7 @@ export interface DB {
   companyGithubUsers: CompanyGithubUsers;
   exportSettings: ExportSettings;
   githubRawData: GithubRawData;
+  githubRawTagRanges: GithubRawTagRanges;
   githubRawTags: GithubRawTags;
   organizationSettings: OrganizationSettings;
   prTitleFilters: PrTitleFilters;

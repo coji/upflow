@@ -3,6 +3,7 @@ import type { ShapedGitHubPullRequest, ShapedGitHubTag } from '../model'
 import {
   createPathMatcher,
   expandAnalysisTargets,
+  listMissingTagRanges,
   parsePathFilter,
   prepareReleaseStreams,
   type ReleaseStreamConfig,
@@ -49,13 +50,17 @@ const tag = (name: string, committedAt: string): ShapedGitHubTag => ({
   committedAt,
 })
 
-const loaders = (tags: ShapedGitHubTag[]) => {
+const loaders = (
+  tags: ShapedGitHubTag[],
+  ranges: Map<string, string[] | null> = new Map(),
+) => {
   let calls = 0
   return {
     tags: async () => {
       calls++
       return tags
     },
+    tagRanges: async () => ranges,
     calls: () => calls,
   }
 }
@@ -272,5 +277,41 @@ describe('expandAnalysisTargets', () => {
     expect(expandAnalysisTargets(plan, pulls, new Set([2]), new Set())).toEqual(
       new Set([2, 1]),
     )
+  })
+})
+
+describe('listMissingTagRanges', () => {
+  const allTags = [
+    tag('api/1', '2026-12-01T00:00:00Z'),
+    tag('api/2', '2026-12-02T00:00:00Z'),
+    tag('api/3', '2026-12-03T00:00:00Z'),
+    tag('release/app/1.0', '2026-12-01T12:00:00Z'),
+    tag('release/app/1.1', '2026-12-04T00:00:00Z'),
+  ]
+
+  test('returns ranges of tag streams not stored yet, newest first', async () => {
+    const missing = await listMissingTagRanges(
+      [
+        apiStream,
+        appStream,
+        { detectionMethod: 'branch', detectionKey: 'production' },
+      ],
+      allTags,
+      new Set(['api/1...api/2']),
+    )
+
+    expect(missing.map((r) => `${r.base}...${r.head}`)).toEqual([
+      'release/app/1.0...release/app/1.1',
+      'api/2...api/3',
+    ])
+  })
+
+  test('lists a range shared by two streams once', async () => {
+    const missing = await listMissingTagRanges(
+      [apiStream, { ...apiStream, id: 's-api-2' }],
+      allTags,
+      new Set(),
+    )
+    expect(missing).toHaveLength(2)
   })
 })

@@ -1,4 +1,4 @@
-h1:q2eB6gTe9GYoksyS45Gz/+N9Ply8RWfiZ4FZGAVNLrk=
+h1:D8aHnnuZxleZGFR0VYwfxmz1m0fPvnkpMYCf2QBMXJ8=
 20260226112249_initial_tenant.sql h1:dIhBg2gzyh+ZjLzPXdHYafd5e62yIEjk1eFlllEyYX0=
 20260226233619_add_teams.sql h1:n8MRMUA4BgeXYEnL9HJPc8mnXh8lqIfrCcdYtFFoWqw=
 20260227163239.sql h1:ENMZUW7zHK8UjG2TdYlBOZSVPPUCXftIw5U5k2C54oo=
@@ -33,3 +33,4 @@ h1:q2eB6gTe9GYoksyS45Gz/+N9Ply8RWfiZ4FZGAVNLrk=
 20261209022506_add_team_memberships.sql h1:vTPC0wUMT+0MS0tdQ/0qR6E73151LWMvwF+tKy/+DdQ=
 20261209124206_add_release_streams.sql h1:o0VvRGwQHOJO9ArN6DQv/ICpdSSbkmEQ+WZ3hiYJWxY=
 20261209131916_add_pull_request_release_streams.sql h1:3aKD/a+QItfzjUe9KhBPnqJhQ5PUlfsDlmBGVSbxn8o=
+20261209133545_add_github_raw_tag_ranges.sql h1:FV6jAeaSxLriDOatiNUX+2f6AeYAZ4AdAxZMAYA6g74=
