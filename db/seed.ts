@@ -151,6 +151,19 @@ async function seed() {
     .returningAll()
     .executeTakeFirstOrThrow()
 
+  await tenantDb
+    .insertInto('releaseStreams')
+    .values(
+      [frontendRepo, backendRepo].map((repo) => ({
+        id: nanoid(),
+        repositoryId: repo.id,
+        name: 'default',
+        detectionMethod: 'branch' as const,
+        detectionKey: 'production',
+      })),
+    )
+    .execute()
+
   const adminGithubLogin = process.env.SEED_ADMIN_GITHUB_LOGIN ?? 'test_user'
   const githubUsers = [
     { login: adminGithubLogin, displayName: user.name ?? adminGithubLogin },

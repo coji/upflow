@@ -37,7 +37,10 @@ import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import { getIntegration } from '~/app/services/github-integration-queries.server'
-import { getRepository } from '../queries.server'
+import {
+  getRepository,
+  getRepositoryWithReleaseDetection,
+} from '../queries.server'
 import {
   deleteRepository,
   updateRepository,
@@ -51,8 +54,8 @@ const githubSchema = z.object({
   provider: z.literal('github'),
   owner: z.string().min(1),
   repo: z.string().min(1),
-  releaseDetectionMethod: z.enum(['branch', 'tags']),
-  releaseDetectionKey: z.string().min(1),
+  detectionMethod: z.enum(['branch', 'tags']),
+  detectionKey: z.string().min(1),
 })
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
@@ -60,7 +63,10 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const { repository: repositoryId } = zx.parseParams(params, {
     repository: z.string(),
   })
-  const repository = await getRepository(organization.id, repositoryId)
+  const repository = await getRepositoryWithReleaseDetection(
+    organization.id,
+    repositoryId,
+  )
   if (!repository) {
     throw new Response(m.not_found_repository(), { status: 404 })
   }
@@ -171,19 +177,20 @@ const GithubRepositoryForm = ({
   repository,
 }: {
   organization: { slug: string }
-  repository: NonNullable<Awaited<ReturnType<typeof getRepository>>>
+  repository: NonNullable<
+    Awaited<ReturnType<typeof getRepositoryWithReleaseDetection>>
+  >
 }) => {
   const navigation = useNavigation()
   const isSubmitting = navigation.state === 'submitting'
   const actionData = useActionData<typeof action>()
-  const [form, { owner, repo, releaseDetectionKey, releaseDetectionMethod }] =
-    useForm({
-      id: 'repository-edit-form',
-      lastResult: actionData?.lastResult ?? undefined,
-      onValidate: ({ formData }) =>
-        parseWithZod(formData, { schema: githubSchema }),
-      defaultValue: repository,
-    })
+  const [form, { owner, repo, detectionKey, detectionMethod }] = useForm({
+    id: 'repository-edit-form',
+    lastResult: actionData?.lastResult ?? undefined,
+    onValidate: ({ formData }) =>
+      parseWithZod(formData, { schema: githubSchema }),
+    defaultValue: repository,
+  })
 
   return (
     <Form method="POST" {...getFormProps(form)}>
@@ -207,34 +214,30 @@ const GithubRepositoryForm = ({
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={releaseDetectionMethod.id}>
+          <Label htmlFor={detectionMethod.id}>
             {m.general_release_method()}
           </Label>
           <Select
-            name={releaseDetectionMethod.name}
-            defaultValue={releaseDetectionMethod.initialValue}
+            name={detectionMethod.name}
+            defaultValue={detectionMethod.initialValue}
           >
             <SelectTrigger className="w-full">
               <SelectValue placeholder={m.general_select_method()} />
             </SelectTrigger>
-            <SelectContent {...getSelectProps(releaseDetectionMethod)}>
+            <SelectContent {...getSelectProps(detectionMethod)}>
               <SelectGroup>
                 <SelectItem value="branch">{m.common_branch()}</SelectItem>
                 <SelectItem value="tags">{m.common_tags()}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
-          <div className="text-destructive">
-            {releaseDetectionMethod.errors}
-          </div>
+          <div className="text-destructive">{detectionMethod.errors}</div>
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={releaseDetectionKey.id}>
-            {m.general_release_key()}
-          </Label>
-          <Input {...getInputProps(releaseDetectionKey, { type: 'text' })} />
-          <div className="text-destructive">{releaseDetectionKey.errors}</div>
+          <Label htmlFor={detectionKey.id}>{m.general_release_key()}</Label>
+          <Input {...getInputProps(detectionKey, { type: 'text' })} />
+          <div className="text-destructive">{detectionKey.errors}</div>
         </fieldset>
 
         {form.errors && form.errors.length > 0 && (

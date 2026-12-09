@@ -43,8 +43,6 @@ describe('Review Stacks PR type filter', () => {
         provider: 'github',
         owner: 'acme',
         repo: 'widget',
-        releaseDetectionMethod: 'branch',
-        releaseDetectionKey: 'production',
         updatedAt: '2026-03-01T00:00:00Z',
       })
       .execute()

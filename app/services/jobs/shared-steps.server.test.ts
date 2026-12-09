@@ -43,8 +43,16 @@ function createStep() {
   return { step, names }
 }
 
-const repo = (id: string, owner: string, name: string) =>
-  ({ id, owner, repo: name }) as never
+const repo = (
+  id: string,
+  owner: string,
+  name: string,
+  releaseStreams: {
+    name: string
+    detectionMethod: 'branch' | 'tags'
+    detectionKey: string
+  }[] = [],
+) => ({ id, owner, repo: name, releaseStreams }) as never
 
 describe('analyzeAndFinalizeSteps', () => {
   beforeEach(() => {
@@ -90,6 +98,74 @@ describe('analyzeAndFinalizeSteps', () => {
       (p: { repositoryId: string }) => p.repositoryId,
     )
     expect(upserted).toEqual(['repo-a', 'repo-b'])
+  })
+})
+
+describe('analyzeAndFinalizeSteps release detection', () => {
+  beforeEach(() => {
+    mocks.runAnalyzeInWorker.mockReset()
+    mocks.upsertAnalyzedData.mockReset()
+    mocks.runAnalyzeInWorker.mockResolvedValue({
+      pulls: [],
+      reviews: [],
+      reviewers: [],
+      botUsers: [],
+    })
+  })
+
+  const organization = (repositories: never[]) => ({
+    organizationSetting: {
+      releaseDetectionMethod: 'branch' as const,
+      releaseDetectionKey: 'production',
+    },
+    botLogins: [],
+    repositories,
+  })
+
+  test('uses the default release stream of each repository', async () => {
+    const { step } = createStep()
+
+    await analyzeAndFinalizeSteps(
+      step,
+      'org-1' as OrganizationId,
+      organization([
+        repo('repo-a', 'owner', 'mono', [
+          { name: 'web', detectionMethod: 'branch', detectionKey: 'main' },
+          { name: 'default', detectionMethod: 'tags', detectionKey: '^api/' },
+        ]),
+      ]),
+      null,
+      { steps: { upsert: false, export: false } },
+    )
+
+    expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(
+      expect.objectContaining({
+        repositoryId: 'repo-a',
+        releaseDetectionMethod: 'tags',
+        releaseDetectionKey: '^api/',
+      }),
+      expect.anything(),
+    )
+  })
+
+  test('falls back to the organization setting when a repository has no stream', async () => {
+    const { step } = createStep()
+
+    await analyzeAndFinalizeSteps(
+      step,
+      'org-1' as OrganizationId,
+      organization([repo('repo-a', 'owner', 'plain')]),
+      null,
+      { steps: { upsert: false, export: false } },
+    )
+
+    expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(
+      expect.objectContaining({
+        releaseDetectionMethod: 'branch',
+        releaseDetectionKey: 'production',
+      }),
+      expect.anything(),
+    )
   })
 })
 

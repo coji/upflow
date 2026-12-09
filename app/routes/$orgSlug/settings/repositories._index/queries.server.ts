@@ -1,5 +1,6 @@
 import { sql, type SqlBool } from 'kysely'
 import { calcPagination, escapeLike } from '~/app/libs/db-utils'
+import { DEFAULT_RELEASE_STREAM_NAME } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -26,8 +27,17 @@ export const listFilteredRepositories = async ({
   let query = tenantDb
     .selectFrom('repositories')
     .leftJoin('teams', 'repositories.teamId', 'teams.id')
+    .leftJoin('releaseStreams', (join) =>
+      join
+        .onRef('releaseStreams.repositoryId', '=', 'repositories.id')
+        .on('releaseStreams.name', '=', DEFAULT_RELEASE_STREAM_NAME),
+    )
     .selectAll('repositories')
-    .select('teams.name as teamName')
+    .select([
+      'teams.name as teamName',
+      'releaseStreams.detectionMethod as releaseDetectionMethod',
+      'releaseStreams.detectionKey as releaseDetectionKey',
+    ])
 
   if (repo) {
     const pattern = `%${escapeLike(repo)}%`
@@ -65,7 +75,7 @@ export const listFilteredRepositories = async ({
     repo: 'repositories.repo',
     owner: 'repositories.owner',
     teamName: 'teams.name',
-    releaseDetectionMethod: 'repositories.releaseDetectionMethod',
+    releaseDetectionMethod: 'releaseStreams.detectionMethod',
     createdAt: 'repositories.createdAt',
   }
   const safeSortBy = sortFieldMap[sortBy ?? ''] ?? sortFieldMap.createdAt

@@ -6,6 +6,10 @@ import type { OrganizationId } from '~/app/types/organization'
 import { exportPulls } from '~/app/services/pr-analysis/export-spreadsheet.server'
 import { upsertAnalyzedData } from '~/app/services/pr-data/mutations.server'
 import { getPullRequestReport } from '~/app/services/pr-data/queries.server'
+import {
+  findDefaultReleaseStream,
+  type ReleaseStream,
+} from '~/app/services/release-streams.server'
 import type {
   AnalyzedReview,
   AnalyzedReviewer,
@@ -28,7 +32,9 @@ interface OrganizationData {
     'releaseDetectionMethod' | 'releaseDetectionKey'
   >
   botLogins: string[]
-  repositories: Selectable<TenantDB.Repositories>[]
+  repositories: (Selectable<TenantDB.Repositories> & {
+    releaseStreams: ReleaseStream[]
+  })[]
 }
 
 export interface JobSteps {
@@ -112,15 +118,16 @@ export async function analyzeAndFinalizeSteps(
         step.progress(i + 1, repoCount, `Analyzing ${repoLabel}...`)
 
         const orgSetting = organization.organizationSetting
+        const stream = findDefaultReleaseStream(repo.releaseStreams)
         const prNumbers = filterPrNumbers?.get(repo.id)
         return await runAnalyzeInWorker<AnalyzeResult>(
           {
             organizationId: orgId,
             repositoryId: repo.id,
             releaseDetectionMethod:
-              repo.releaseDetectionMethod ?? orgSetting.releaseDetectionMethod,
+              stream?.detectionMethod ?? orgSetting.releaseDetectionMethod,
             releaseDetectionKey:
-              repo.releaseDetectionKey ?? orgSetting.releaseDetectionKey,
+              stream?.detectionKey ?? orgSetting.releaseDetectionKey,
             botLogins: organization.botLogins,
             filterPrNumbers: prNumbers ? [...prNumbers] : undefined,
           },

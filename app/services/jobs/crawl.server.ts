@@ -123,7 +123,9 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
 
       const fullOrg = await getOrganization(orgId)
 
-      const organization = await step.run('load-organization', () => {
+      // 出力の形を変えたら名前の版を上げる。名前が同じだと、デプロイ前に始まった run が
+      // 再開したとき古い形のキャッシュ (releaseStreams の無い repositories) を読んでしまう。
+      const organization = await step.run('load-organization:v2', () => {
         if (!fullOrg.organizationSetting) {
           throw new Error('No organization setting configured')
         }
@@ -199,7 +201,7 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
             octokit,
           })
 
-          if (repo.releaseDetectionMethod === 'tags') {
+          if (repo.releaseStreams.some((s) => s.detectionMethod === 'tags')) {
             const result = await step.run(
               `fetch-tags:${repoLabel}`,
               async () => {
