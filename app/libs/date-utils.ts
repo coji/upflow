@@ -44,3 +44,26 @@ export function getEndOfWeek(now = new Date(), timezone: string) {
   const startOfWeek = getStartOfWeek(now, timezone)
   return startOfWeek.add(7, 'day').subtract(1, 'second')
 }
+
+/** True for a real calendar date written as `YYYY-MM-DD` (rejects `2026-02-30`). */
+export function isCalendarDate(value: string): boolean {
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    dayjs.utc(value).format('YYYY-MM-DD') === value
+  )
+}
+
+const STORED_UTC_FORMAT = 'YYYY-MM-DDTHH:mm:ss[Z]'
+
+/** The current time in the stored form `2026-12-09T02:56:35Z`. */
+export function storedUtcNow(): string {
+  return dayjs.utc().format(STORED_UTC_FORMAT)
+}
+
+/**
+ * The UTC instant of 00:00 on `date` (`YYYY-MM-DD`) in `timeZone`, in the
+ * stored form `2026-12-08T15:00:00Z`.
+ */
+export function startOfDateInTimezone(date: string, timeZone: string): string {
+  return dayjs.tz(date, timeZone).utc().format(STORED_UTC_FORMAT)
+}
