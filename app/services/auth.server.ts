@@ -13,9 +13,8 @@ import { findActiveCompanyGithubUser } from '~/app/services/company-github-user-
 import { linkGithubUserToCompanyUsers } from '~/app/services/github-linking.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { isOrgAdmin, type MemberRole } from './member-role'
-import { requestUrl } from './request-url.server'
-import { RESERVED_SLUGS } from './reserved-slugs'
+import { isOrgAdmin, type MemberRole } from '~/app/libs/member-role'
+import { requestUrl } from '~/app/libs/request-url.server'
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
@@ -398,13 +397,6 @@ export const requireSuperAdmin = async (request: Request) => {
   }
   return session
 }
-
-export const isReservedSlug = (slug: string): boolean => {
-  return RESERVED_SLUGS.has(slug.toLowerCase())
-}
-
-export { isOrgAdmin, isOrgOwner } from './member-role'
-export type { MemberRole } from './member-role'
 
 export interface OrgContext {
   user: NonNullable<Awaited<ReturnType<typeof getSession>>>['user']

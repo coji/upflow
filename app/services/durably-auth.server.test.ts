@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 import type { MemberRole } from '~/app/libs/member-role'
 import { createDurablyAuth } from './durably-auth.server'
 
-vi.mock('~/app/libs/auth.server', () => ({
+vi.mock('~/app/services/auth.server', () => ({
   getSession: vi.fn(),
   getUserOrganizations: vi.fn(),
 }))

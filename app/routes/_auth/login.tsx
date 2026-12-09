@@ -10,7 +10,7 @@ import {
   CardTitle,
   Center,
 } from '~/app/components/ui'
-import { auth, getSession, safeRedirectTo } from '~/app/libs/auth.server'
+import { auth, getSession, safeRedirectTo } from '~/app/services/auth.server'
 import {
   clearHandoffCookie,
   handoffCookieForRedirect,

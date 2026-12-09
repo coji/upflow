@@ -5,7 +5,7 @@ import path from 'node:path'
 import { afterAll, describe, expect, test, vi } from 'vitest'
 import { closeAllTenantDbs } from '~/app/services/tenant-db.server'
 import { toOrgId } from '~/app/types/organization'
-import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE } from './constants'
+import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import { getOrganizationDisplaySettings } from './display-settings.server'
 
 const testDir = path.join(tmpdir(), `display-settings-test-${Date.now()}`)

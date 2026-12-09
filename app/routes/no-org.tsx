@@ -9,7 +9,7 @@ import {
   Center,
 } from '~/app/components/ui'
 import { authClient } from '~/app/libs/auth-client'
-import { getSession } from '~/app/libs/auth.server'
+import { getSession } from '~/app/services/auth.server'
 import type { Route } from './+types/no-org'
 import { m } from '~/app/paraglide/messages'
 

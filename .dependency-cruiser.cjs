@@ -75,6 +75,19 @@ module.exports = {
       },
     },
     {
+      name: 'no-libs-to-services',
+      severity: 'error',
+      comment:
+        'app/libs と app/types は DB や外部 API に依存しない土台の層。' +
+        'DB や外部に触る処理は app/services に置き、libs からは呼ばない。' +
+        '生成された DB の型 (type.ts / tenant-type.ts) を型だけ import するのは対象外。',
+      from: { path: '^app/(libs|types)/' },
+      to: {
+        path: '^app/services/',
+        dependencyTypesNot: ['type-only', 'type-import'],
+      },
+    },
+    {
       name: 'no-shared-to-routes',
       severity: 'error',
       comment:

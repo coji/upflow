@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { getSession } from '~/app/libs/auth.server'
+import { getSession } from '~/app/services/auth.server'
 import {
   consumeAuthorizedInstallStateDetailed,
   getAuthorizedInstallStateOrganization,
   InstallStateError,
   releaseConsumedInstallState,
-} from '~/app/libs/github-app-state.server'
+} from '~/app/services/github-app-state.server'
 import {
   completeGithubAppSetup,
   GithubInstallationAlreadyLinkedError,
@@ -24,7 +24,7 @@ vi.mock('~/app/services/github-app-setup.server', () => ({
   GithubInstallationAuthorizationError: class extends Error {},
 }))
 
-vi.mock('~/app/libs/github-app-state.server', () => {
+vi.mock('~/app/services/github-app-state.server', () => {
   class MockInstallStateError extends Error {
     override name = 'InstallStateError'
   }
@@ -36,7 +36,7 @@ vi.mock('~/app/libs/github-app-state.server', () => {
   }
 })
 
-vi.mock('~/app/libs/auth.server', () => ({
+vi.mock('~/app/services/auth.server', () => ({
   getSession: vi.fn(),
 }))
 

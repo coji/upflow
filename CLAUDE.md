@@ -85,10 +85,10 @@ app/
 │   ├── _auth/             # Authentication routes (login, logout)
 │   ├── resources/         # Resource routes (org switcher data)
 │   └── api.auth.$.ts      # Auth API endpoint
-├── libs/                  # Shared utilities
-│   ├── auth.server.ts     # better-auth + org membership guards
+├── libs/                  # Pure utilities and types (no DB / services imports)
 │   └── reserved-slugs.ts  # Reserved URL slugs
-├── services/              # Server-side services
+├── services/              # Server-side services (DB, external APIs)
+│   ├── auth.server.ts                 # better-auth + org membership guards
 │   ├── db.server.ts                   # Kysely database client
 │   ├── tenant-db.server.ts            # Per-org tenant database
 │   ├── github-linking.server.ts       # GitHub login auto-linking to companyGithubUsers

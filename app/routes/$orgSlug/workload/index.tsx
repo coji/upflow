@@ -11,7 +11,7 @@ import {
   loadHiddenPrSummary,
   filterCacheKeySuffix,
   loadPrFilterState,
-} from '~/app/libs/pr-title-filter.server'
+} from '~/app/services/pr-title-filter.server'
 import { orgContext, teamContext } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
 import { listTeams } from '~/app/services/team-queries.server'

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import LoginPage from './login'
 import type { Route } from './+types/login'
 
-vi.mock('~/app/libs/auth.server', () => ({}))
+vi.mock('~/app/services/auth.server', () => ({}))
 
 const unauthorizedCopy =
   'GitHub sign-in could not be completed. Please retry or contact an administrator.'

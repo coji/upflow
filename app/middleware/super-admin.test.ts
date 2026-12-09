@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
 
 const requireSuperAdmin = vi.fn()
-vi.mock('~/app/libs/auth.server', () => ({ requireSuperAdmin }))
+vi.mock('~/app/services/auth.server', () => ({ requireSuperAdmin }))
 
 const { superAdminMiddleware } = await import('./super-admin')
 

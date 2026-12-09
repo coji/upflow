@@ -1,10 +1,10 @@
 import { Form, redirect } from 'react-router'
-import { getSession } from '~/app/libs/auth.server'
+import { getSession } from '~/app/services/auth.server'
 import {
   claimInstallStateForUser,
   getInstallStateTarget,
   InstallStateError,
-} from '~/app/libs/github-app-state.server'
+} from '~/app/services/github-app-state.server'
 import { getGithubAppSlug } from '~/app/services/github-octokit.server'
 import type { Route } from './+types/api.github.install'
 import { m } from '~/app/paraglide/messages'
