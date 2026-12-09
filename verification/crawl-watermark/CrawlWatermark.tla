@@ -25,7 +25,7 @@ CONSTANTS
     AdvanceNeedsAllSaved, \* scan-watermark.ts: no advance unless every listed PR was saved
     AdvanceNeedsFullList, \* scan-watermark.ts: no advance when the PR list had gaps
     TargetedNeverAdvances,\* scan-watermark.ts: a targeted (webhook) fetch never advances
-    SaveRule,             \* store.ts savePrData: when a save lands.  "unchanged": only if
+    SaveRule,             \* store.server.ts savePrData: when a save lands.  "unchanged": only if
                           \* the row's fetchedAt is still the one read before the GitHub
                           \* reads.  "fetchedAt": only if the fetchedAt taken before the
                           \* reads is not older than the row's (the rule before this one).
@@ -168,7 +168,7 @@ PageRefresh(p) ==
                    repoAdded, quiet, finalDone, updates, fails, hourly>>
 
 ---------------------------------------------------------------------------
-(* One crawl run, crawl.server.ts crawlJob.  The "page" lane reuses the   *)
+(* One crawl run, crawl.server.ts createCrawlJob.  The "page" lane reuses *)
 (* fetch steps PrFetchBegins .. PrSaved and ends with no watermark write. *)
 
 Others == <<now, ghVer, ghUpd, hooks, repoAdded, quiet, updates, hourly, pages>>

@@ -19,8 +19,8 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 cd "$ROOT"
 
 # Last confirmation that the model describes the covered code.
-SYNC_COMMIT=ab4ca215
-SYNC_HASH=19b72656d0eb2542
+SYNC_COMMIT=cd31ed56
+SYNC_HASH=e8462012ef9320cd
 COVERED=(
   app/services/jobs/crawl.server.ts
   app/services/jobs/scan-watermark.ts
@@ -184,6 +184,12 @@ if [[ "$(covered_hash)" == "$SYNC_HASH" ]]; then
 fi
 echo "UNCONFIRMED: the covered code changed since the model was last confirmed ($SYNC_COMMIT)."
 echo "The models ran as expected, but they may no longer describe the code. Changes:"
-git --no-pager diff --stat "$SYNC_COMMIT" -- "${COVERED[@]}" || true
+diff_base=$SYNC_COMMIT
+if ! git cat-file -e "$SYNC_COMMIT^{commit}" 2>/dev/null; then
+  # --accept on a branch records a commit that a squash merge drops.
+  diff_base=$(git log -1 --format=%h -- "$0")
+  echo "NOTE: $SYNC_COMMIT is not in this history; diffing from $diff_base, the last commit that changed check.sh."
+fi
+git --no-pager diff -M --stat "$diff_base" -- "${COVERED[@]}" || true
 echo "Check each change against the coverage table in SKILL.md, then run with --accept."
 exit 3
