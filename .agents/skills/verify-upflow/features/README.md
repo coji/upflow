@@ -28,7 +28,7 @@ H1 のあとに 1 段落でユーザーに見える振る舞いを書き、H2 �
 
 ## 機能
 
-- [Review Stacks](./review-stacks.md): 書いた PR とレビュー待ちの 2 列、PR の popover、メンバーの drill-down
+- [Review Stacks](./review-stacks.md): 書いた PR とレビュー待ちの 2 列、PR の popover、メンバーの drill-down、チームの人とチーム外のレビュアー
 - [Throughput](./throughput.md): Ongoing / Merged / Deployed の表と週送り
 - [Analysis](./analysis.md): Cycle Time、Review Bottleneck、Inventory、Feedbacks のグラフと期間・repository の切り替え
 - [PR Filters](./pr-filters.md): タイトル・ブランチのパターンで PR を全画面から隠す (追加、無効化、削除)
