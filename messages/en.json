@@ -412,7 +412,7 @@
   "pr_types_col_pr": "Pull request",
   "pr_types_col_classified_as": "Classified as",
   "pr_types_not_classified": "Not classified",
-  "teams_description": "Group and manage repositories by team.",
+  "teams_description": "Group people and repositories into teams.",
   "teams_added": "Team added",
   "teams_updated": "Team updated",
   "teams_deleted": "Team deleted",

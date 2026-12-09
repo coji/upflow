@@ -1,5 +1,5 @@
 import { parseWithZod } from '@conform-to/zod/v4'
-import { PlusIcon, TrashIcon } from 'lucide-react'
+import { PlusIcon, TrashIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
@@ -16,12 +16,32 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
+import {
+  isCalendarDate,
+  startOfDateInTimezone,
+  storedUtcNow,
+} from '~/app/libs/date-utils'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { hasFetcherError } from '~/app/libs/fetcher-error'
-import { orgContext } from '~/app/middleware/context'
+import { TEAM_ROLES } from '~/app/libs/team-roles'
+import { orgContext, timezoneContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
-import { addTeam, deleteTeam, updateTeam } from './mutations.server'
+import { TeamMembersSheet } from './+components/team-members-sheet'
+import {
+  addTeam,
+  addTeamMembership,
+  changeTeamMembershipRole,
+  deleteTeam,
+  endTeamMembership,
+  updateTeam,
+} from './mutations.server'
+import {
+  type CurrentTeamMembership,
+  listCurrentTeamMemberships,
+  listMemberCandidates,
+  type MemberCandidate,
+} from './queries.server'
 import { listTeams } from '~/app/services/team-queries.server'
 import { m } from '~/app/paraglide/messages'
 
@@ -34,8 +54,12 @@ export const handle = {
 
 export const loader = async ({ context }: Route.LoaderArgs) => {
   const { organization } = context.get(orgContext)
-  const teams = await listTeams(organization.id)
-  return { teams }
+  const [teams, memberships, candidates] = await Promise.all([
+    listTeams(organization.id),
+    listCurrentTeamMemberships(organization.id, storedUtcNow()),
+    listMemberCandidates(organization.id),
+  ])
+  return { teams, memberships, candidates }
 }
 
 const addTeamSchema = z.object({
@@ -62,15 +86,51 @@ const deleteTeamSchema = z.object({
   id: z.string().min(1),
 })
 
+const calendarDate = z.string().refine(isCalendarDate, {
+  error: () => m.teams_members_error_invalid_date(),
+})
+
+const addMemberSchema = z.object({
+  intent: z.literal('add-member'),
+  teamId: z.string().min(1),
+  login: z
+    .string()
+    .min(1, { error: () => m.teams_members_error_user_not_found() }),
+  role: z.enum(TEAM_ROLES),
+  startDate: calendarDate,
+})
+
+const changeMemberRoleSchema = z.object({
+  intent: z.literal('change-member-role'),
+  membershipId: z.string().min(1),
+  role: z.enum(TEAM_ROLES),
+})
+
+const confirmEndMembershipSchema = z.object({
+  intent: z.literal('confirm-end-membership'),
+  membershipId: z.string().min(1),
+})
+
+const endMembershipSchema = z.object({
+  intent: z.literal('end-membership'),
+  membershipId: z.string().min(1),
+  endDate: calendarDate,
+})
+
 const actionSchema = z.discriminatedUnion('intent', [
   addTeamSchema,
   updateTeamSchema,
   confirmDeleteTeamSchema,
   deleteTeamSchema,
+  addMemberSchema,
+  changeMemberRoleSchema,
+  confirmEndMembershipSchema,
+  endMembershipSchema,
 ])
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const { organization } = context.get(orgContext)
+  const timezone = context.get(timezoneContext)
   const formData = await request.formData()
   const submission = parseWithZod(formData, { schema: actionSchema })
   if (submission.status !== 'success') {
@@ -147,6 +207,90 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         { message: m.teams_deleted() },
       )
     })
+    .with(
+      { intent: 'add-member' },
+      async ({ teamId, login, role, startDate }) => {
+        let added: { login: string }
+        try {
+          added = await addTeamMembership({
+            organizationId: organization.id,
+            teamId,
+            login,
+            role,
+            effectiveFrom: startOfDateInTimezone(startDate, timezone),
+            now: storedUtcNow(),
+          })
+        } catch (e) {
+          console.error('Failed to add team member:', e)
+          return data(
+            {
+              ok: false,
+              lastResult: submission.reply({
+                formErrors: [getErrorMessage(e)],
+              }),
+            },
+            { status: 400 },
+          )
+        }
+        return dataWithSuccess(
+          { ok: true, lastResult: null },
+          { message: m.teams_members_added({ login: added.login }) },
+        )
+      },
+    )
+    .with({ intent: 'change-member-role' }, async ({ membershipId, role }) => {
+      let changed: { login: string }
+      try {
+        changed = await changeTeamMembershipRole({
+          organizationId: organization.id,
+          membershipId,
+          role,
+          now: storedUtcNow(),
+        })
+      } catch (e) {
+        console.error('Failed to change team member role:', e)
+        const message = getErrorMessage(e)
+        return dataWithError(
+          {
+            ok: false,
+            lastResult: submission.reply({ formErrors: [message] }),
+          },
+          { message },
+        )
+      }
+      return dataWithSuccess(
+        { ok: true, lastResult: null },
+        { message: m.teams_members_role_changed({ login: changed.login }) },
+      )
+    })
+    .with({ intent: 'confirm-end-membership' }, () => {
+      return data({ ok: false, lastResult: null, shouldConfirm: true })
+    })
+    .with({ intent: 'end-membership' }, async ({ membershipId, endDate }) => {
+      let ended: { login: string }
+      try {
+        ended = await endTeamMembership({
+          organizationId: organization.id,
+          membershipId,
+          effectiveTo: startOfDateInTimezone(endDate, timezone),
+          now: storedUtcNow(),
+        })
+      } catch (e) {
+        console.error('Failed to end team membership:', e)
+        return data(
+          {
+            ok: false,
+            lastResult: submission.reply({ formErrors: [getErrorMessage(e)] }),
+            shouldConfirm: true,
+          },
+          { status: 400 },
+        )
+      }
+      return dataWithSuccess(
+        { ok: true, lastResult: null },
+        { message: m.teams_members_removed({ login: ended.login }) },
+      )
+    })
     .exhaustive()
 }
 
@@ -183,6 +327,8 @@ function AddTeamForm() {
 
 function TeamRow({
   team,
+  members,
+  candidates,
 }: {
   team: {
     id: string
@@ -190,9 +336,12 @@ function TeamRow({
     displayOrder: number
     personalLimit: number
   }
+  members: CurrentTeamMembership[]
+  candidates: MemberCandidate[]
 }) {
   const updateFetcher = useFetcher()
   const deleteFetcher = useFetcher()
+  const [membersOpen, setMembersOpen] = useState(false)
   const updateError = hasFetcherError(updateFetcher)
 
   const submitUpdate = (
@@ -251,6 +400,25 @@ function TeamRow({
         <Button
           type="button"
           size="sm"
+          variant="outline"
+          className="text-nowrap"
+          onClick={() => setMembersOpen(true)}
+        >
+          <UsersIcon size={14} />
+          {m.teams_members_count({ count: members.length })}
+        </Button>
+        <TeamMembersSheet
+          team={team}
+          members={members}
+          candidates={candidates}
+          open={membersOpen}
+          onOpenChange={setMembersOpen}
+        />
+      </TableCell>
+      <TableCell>
+        <Button
+          type="button"
+          size="sm"
           variant="ghost"
           onClick={() => {
             deleteFetcher.submit(
@@ -277,11 +445,14 @@ function TeamRow({
 }
 
 export default function TeamsPage({
-  loaderData: { teams },
+  loaderData: { teams, memberships, candidates },
 }: Route.ComponentProps) {
   return (
     <ContentSection title={m.settings_nav_teams()} desc={m.teams_description()}>
       <Stack gap="4">
+        <p className="text-muted-foreground text-sm">
+          {m.teams_membership_rule()}
+        </p>
         <AddTeamForm />
 
         <div className="rounded-md border">
@@ -291,15 +462,23 @@ export default function TeamsPage({
                 <TableHead>{m.teams_col_name()}</TableHead>
                 <TableHead className="w-24">{m.teams_col_order()}</TableHead>
                 <TableHead className="w-24">{m.teams_col_limit()}</TableHead>
-                <TableHead className="w-32" />
+                <TableHead>{m.teams_col_members()}</TableHead>
+                <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {teams.length > 0 ? (
-                teams.map((team) => <TeamRow key={team.id} team={team} />)
+                teams.map((team) => (
+                  <TeamRow
+                    key={team.id}
+                    team={team}
+                    members={memberships.filter((mb) => mb.teamId === team.id)}
+                    candidates={candidates}
+                  />
+                ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
+                  <TableCell colSpan={5} className="h-24 text-center">
                     {m.teams_none()}
                   </TableCell>
                 </TableRow>

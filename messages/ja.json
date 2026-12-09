@@ -313,7 +313,7 @@
   "pr_types_col_pr": "PR",
   "pr_types_col_classified_as": "分類",
   "pr_types_not_classified": "未分類",
-  "teams_description": "リポジトリをチームごとにまとめて管理します。",
+  "teams_description": "人とリポジトリをチームにまとめて管理します。",
   "teams_added": "チームを追加しました",
   "teams_updated": "チームを更新しました",
   "teams_deleted": "チームを削除しました",
