@@ -89,3 +89,26 @@ export function applyCrossFilter(
 export function isComparableToPrevious(filter: CrossFilter): boolean {
   return filter.week === null && filter.release === null
 }
+
+/**
+ * True when going from `currentUrl` to `nextUrl` changes only the cross-filter
+ * params, which the page applies to the rows it already has. A revalidation
+ * that is not a navigation (the team switcher's `revalidate()` after it
+ * rewrites the team cookie) arrives with the same URL on both sides; that is
+ * not a cross-filter change, because the cookie may have changed what the
+ * loader returns.
+ */
+export function isCrossFilterOnlyChange(
+  currentUrl: URL,
+  nextUrl: URL,
+): boolean {
+  if (currentUrl.href === nextUrl.href) return false
+  if (currentUrl.pathname !== nextUrl.pathname) return false
+  const withoutCrossFilter = (url: URL) => {
+    const params = new URLSearchParams(url.search)
+    for (const key of CROSS_FILTER_KEYS) params.delete(key)
+    params.sort()
+    return params.toString()
+  }
+  return withoutCrossFilter(currentUrl) === withoutCrossFilter(nextUrl)
+}
