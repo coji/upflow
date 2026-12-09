@@ -1,4 +1,5 @@
 import { sql } from 'kysely'
+import { membershipSince } from '~/app/libs/team-membership-run'
 import { membershipActiveAt } from '~/app/libs/team-scope.server'
 import { TEAM_ROLES } from '~/app/libs/team-roles'
 import { excludeBots } from '~/app/libs/tenant-query.server'
@@ -8,12 +9,32 @@ import type { OrganizationId } from '~/app/types/organization'
 /**
  * Memberships active at `now`, leaders first, then by name. The display name
  * comes from the GitHub users list and falls back to the login.
+ * `memberSince` is when the person joined the team: a role change starts a
+ * new row, so it can be earlier than the row's own `effectiveFrom`.
  */
 export const listCurrentTeamMemberships = async (
   organizationId: OrganizationId,
   now: string,
 ) => {
-  const rows = await getTenantDb(organizationId)
+  const tenantDb = getTenantDb(organizationId)
+  const [current, periods] = await Promise.all([
+    listActiveRows(organizationId, now),
+    tenantDb
+      .selectFrom('teamMemberships')
+      .select(['id', 'teamId', 'login', 'effectiveFrom', 'effectiveTo'])
+      .execute(),
+  ])
+  return current
+    .map((row) => ({ ...row, memberSince: membershipSince(periods, row) }))
+    .sort(
+      (a, b) =>
+        TEAM_ROLES.indexOf(a.role) - TEAM_ROLES.indexOf(b.role) ||
+        a.displayName.localeCompare(b.displayName),
+    )
+}
+
+const listActiveRows = (organizationId: OrganizationId, now: string) =>
+  getTenantDb(organizationId)
     .selectFrom('teamMemberships')
     // teamMemberships.login is the left operand so its COLLATE NOCASE applies
     .leftJoin(
@@ -34,13 +55,6 @@ export const listCurrentTeamMemberships = async (
         .as('displayName'),
     ])
     .execute()
-
-  return rows.sort(
-    (a, b) =>
-      TEAM_ROLES.indexOf(a.role) - TEAM_ROLES.indexOf(b.role) ||
-      a.displayName.localeCompare(b.displayName),
-  )
-}
 
 export type CurrentTeamMembership = Awaited<
   ReturnType<typeof listCurrentTeamMemberships>

@@ -1,3 +1,4 @@
+import dayjs from '~/app/libs/dayjs'
 /** @vitest-environment happy-dom */
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -199,5 +200,39 @@ describe('TeamStacksChart', () => {
     ).toBeTruthy()
     const daveRow = screen.getByRole('link', { name: /Dave/ }).parentElement
     expect(daveRow?.textContent).toContain('+3 on other teams')
+  })
+
+  test("puts a team person's own-team PRs before other teams' PRs, and names the team group", () => {
+    const base = makeData()
+    const pr = base.authorStacks[0].prs[0]
+    const older = dayjs().subtract(20, 'day').toISOString()
+    renderChart({
+      ...base,
+      authorStacks: [],
+      reviewerStacks: [
+        {
+          login: 'bob',
+          displayName: 'Bob',
+          prs: [
+            // Older, so it would sort first by age alone
+            { ...pr, number: 2, createdAt: older, otherTeamNames: ['Team B'] },
+            { ...pr, number: 3 },
+          ],
+        },
+      ],
+      outsideReviewerStacks: [
+        { login: 'dave', displayName: 'Dave', otherTeamCount: 0, prs: [pr] },
+      ],
+    })
+
+    const bobRow = screen.getByRole('link', { name: /Bob/ }).parentElement
+    const labels = Array.from(bobRow?.querySelectorAll('button') ?? []).map(
+      (b) => b.getAttribute('aria-label'),
+    )
+    expect(labels).toEqual([
+      'acme/widget#3 (In review)',
+      "acme/widget#2 (In review), Other team's PR (Team B)",
+    ])
+    expect(screen.getByRole('heading', { name: 'Team members' })).toBeTruthy()
   })
 })

@@ -204,7 +204,10 @@ function AddMemberForm({
   const formError = extractFormError(fetcher.data)
 
   useEffect(() => {
-    if (fetcher.state === 'idle' && fetcher.data?.ok) setLogin('')
+    if (fetcher.state === 'idle' && fetcher.data?.ok) {
+      setLogin('')
+      setRole('member')
+    }
   }, [fetcher.state, fetcher.data])
 
   return (
@@ -224,7 +227,8 @@ function AddMemberForm({
           />
         </div>
         <HStack className="items-end gap-2">
-          <div className="space-y-1">
+          {/* grid, not space-y: the Select's hidden native select would take a margin */}
+          <div className="grid gap-1">
             <Label htmlFor={ids.role}>{m.teams_members_col_role()}</Label>
             <RoleSelect
               id={ids.role}
@@ -233,7 +237,7 @@ function AddMemberForm({
               onValueChange={setRole}
             />
           </div>
-          <div className="space-y-1">
+          <div className="grid gap-1">
             <Label htmlFor={ids.start}>{m.teams_members_start_date()}</Label>
             <Input
               id={ids.start}
@@ -274,6 +278,8 @@ function MemberRow({
   const endDateId = useId()
   const formatDate = (value: string | null) =>
     value ? dayjs.utc(value).tz(timezone).format('YYYY-MM-DD') : '-'
+  const roleChangedLater =
+    member.effectiveFrom !== null && member.effectiveFrom !== member.memberSince
 
   return (
     <TableRow>
@@ -295,7 +301,15 @@ function MemberRow({
         />
       </TableCell>
       <TableCell className="text-nowrap">
-        <div>{formatDate(member.effectiveFrom)}</div>
+        <div>{formatDate(member.memberSince)}</div>
+        {roleChangedLater && (
+          <div className="text-muted-foreground text-xs">
+            {m.teams_members_role_since({
+              role: teamRoleLabel(member.role),
+              date: formatDate(member.effectiveFrom),
+            })}
+          </div>
+        )}
         {member.effectiveTo && (
           <div className="text-muted-foreground text-xs">
             {m.teams_members_leaves_on({
@@ -339,6 +353,11 @@ function MemberRow({
                 type="date"
                 name="endDate"
                 defaultValue={todayIn(timezone)}
+                min={
+                  member.memberSince
+                    ? formatDate(member.memberSince)
+                    : undefined
+                }
                 required
                 className="w-40"
               />

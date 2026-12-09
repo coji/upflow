@@ -8,9 +8,9 @@ Teams は人と repository をまとめるチームを作る設定。チーム�
 - `tm-edit`: 表のセルを押して名前・Order・Limit をその場で直す。Enter か blur で保存、Escape で取り消し
 - `tm-delete`: 行のゴミ箱 → 確認ダイアログ `Delete Team` の `Delete`。メンバーの所属も消える
 - `tm-members`: 行の `N members` で sheet `<チーム名> members` が開く。GitHub ユーザーを選んで役割と開始日 (既定は組織のタイムゾーンの今日、未来は選べない) を決めて `Add`。すでに所属している人は選択肢で無効になる
-- `tm-role`: sheet の行の役割の Select を変えると、今の所属が今の時刻で閉じ、新しい役割の所属が今から始まる (DB には両方残る)
-- `tm-remove`: sheet の行のゴミ箱 → 確認ダイアログ `Remove from team` で終了日 (既定は今日) を選んで `Remove`。終了日の 0 時からチームを外れる。行は DB に残る
-- `tm-gh-column`: Settings → GitHub Users の `Teams` 列に、今の所属が `<チーム名> (<役割>)` で出る
+- `tm-role`: sheet の行の役割の Select を変えると、今の所属が今の時刻で閉じ、新しい役割の所属が今から始まる (DB には両方残る)。今の行が今日 (組織のタイムゾーン) 始まったものなら、その日のうちの直しとして行の役割をそのまま書き換え、直前の行と同じ役割に戻したときは 2 行を 1 行にまとめ直す。toast は `<表示名> の役割を<前>から<後>に変更しました`。開始日の列は役割が変わってもチームに入った日のままで、役割が後から変わったときは下に `<日付> から<役割>` が出る
+- `tm-remove`: sheet の行のゴミ箱 → 確認ダイアログ `Remove from team` で `Leaves on` (既定は今日、チームに入った日より前は選べず、サーバーも断る) を選んで `Remove`。その日の 0 時からチームを外れる。最後の役割変更より前の日を選ぶと、その前の行がその日で終わり、後の行は期間が空 (一度も効かなかった扱い) になる。行は DB に残る
+- `tm-gh-column`: Settings → GitHub Users の `Teams` 列に、今の所属が `<チーム名> (<役割>)` で出る。Member は役割を付けずチーム名だけ (Review Stacks と同じ)
 
 ## How to get to it (user POV)
 
@@ -43,8 +43,8 @@ Preconditions: 上と同じに加えて `team_memberships` が空、組織の言
 - **チームを作る。** link `チーム` (exact)。説明 `PR は、作成者がリーダーかメンバーとして所属するチームに入ります。…` が出る。textbox `チーム名を入力` に `Verify Platform`、button `追加`。row の中に button `0 人`。
 - **sheet。** button `0 人` → dialog `Verify Platform のメンバー`、`メンバーはまだいません。…`。
 - **追加。** dialog の中の combobox `GitHub ユーザー` → placeholder `名前かログイン名で検索` に `alice` → option `/Alice Chen/` → button `追加`。続けて `bob` を combobox `役割` (exact) の option `オブザーバー` で追加。row `/Alice Chen/` と `/Bob Smith/` が出る。DB の 2 行は `effective_from` が Asia/Tokyo の今日 0 時の UTC、`effective_to` が NULL。もう一度 `alice` を検索すると option が `aria-disabled=true`。
-- **役割の変更。** combobox `Alice Chen の役割` → option `リーダー`。DB の alice は 2 行 (member が今の時刻で閉じ、leader がその時刻から始まる)。
-- **外す。** button `Bob Smith をチームから外す` → alertdialog `チームから外す`、label `終了日` の値が今日 → button `外す`。row が消え、DB の bob の `effective_to` が今日 0 時 (開始と同じなので一度も効かなかった扱い)。Escape で sheet を閉じると button `1 人`。
+- **役割の変更。** combobox `Alice Chen の役割` → option `リーダー`。toast `Alice Chen の役割をメンバーからリーダーに変更しました`。alice は今日入ったので、DB の alice は 1 行のまま role が leader に変わる (別の日に入った人の分割は unit test で確かめる)。
+- **外す。** button `Bob Smith をチームから外す` → alertdialog `チームから外す`、label `外れる日` の値が今日 → button `外す`。row が消え、DB の bob の `effective_to` が今日 0 時 (開始と同じなので一度も効かなかった扱い)。Escape で sheet を閉じると button `1 人`。
 - **別の画面 1。** sidebar の link `/GitHub ユーザー$/`。columnheader `チーム`、row `alice` に `Verify Platform (リーダー)`、row `bob` には無い。
 - **別の画面 2。** `/techtalk/workload?team=<team id>`。作成した PR に `techtalk/frontend#101` と `techtalk/backend#106` (alice) があり、`techtalk/backend#102` (bob) は無い。どの repository にもチームが無くても、作成者の所属で入る。#102 は alice が受けているレビュー依頼としてレビュー待ちの列にだけ出て、button 名の末尾が `、他チームの PR` になる。
 - **後片付け。** チームを削除 (所属も消える) し、言語を `English` に戻す。

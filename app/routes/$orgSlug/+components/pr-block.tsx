@@ -524,7 +524,11 @@ export function PRBlock({
 }: {
   pr: PRBlockData
   colorMode?: PRBlockColorMode
-  /** Draws the block faded; the reason is read out and shown in the popover */
+  /**
+   * Draws the block as a smaller dot in its full color, for a PR that is shown
+   * for context but does not belong here. The reason is read out and shown in
+   * the popover.
+   */
   mutedReason?: string
   onMouseEnter?: (e: React.MouseEvent<HTMLButtonElement>) => void
   onMouseLeave?: () => void
@@ -559,11 +563,9 @@ export function PRBlock({
     pr.reviewStatus === 'approved-awaiting-merge' ||
     pr.reviewStatus === 'changes-pending'
   const fillClass = isHollow ? `ring-[2px] ring-inset ${ring} ${bgFaint}` : bg
-  const opacityClass = mutedReason
-    ? 'opacity-35'
-    : pr.isDraft
-      ? 'opacity-75'
-      : ''
+  const opacityClass = pr.isDraft ? 'opacity-75' : ''
+  // The button keeps its size so the hit area and row rhythm stay the same
+  const isSmall = mutedReason !== undefined
 
   return (
     <PRPopover
@@ -579,7 +581,7 @@ export function PRBlock({
       <button
         type="button"
         data-pr-key={dataPrKey}
-        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none ${shape} ${fillClass} ${opacityClass}`}
+        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none ${shape} ${isSmall ? '' : fillClass} ${opacityClass}`}
         aria-label={ariaLabel}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}
@@ -587,14 +589,20 @@ export function PRBlock({
         onBlur={onBlur}
         onClick={onClick}
       >
-        {statusShape?.icon && (
+        {isSmall && (
+          <span
+            aria-hidden="true"
+            className={`size-2.5 ${shape} ${fillClass}`}
+          />
+        )}
+        {!isSmall && statusShape?.icon && (
           <span
             className={`text-[8px] leading-none font-bold ${blockTextColor}`}
           >
             {statusShape.icon}
           </span>
         )}
-        {pr.isDraft && (
+        {!isSmall && pr.isDraft && (
           <span
             aria-hidden="true"
             className="absolute -top-[3px] -right-[3px] flex size-[10px] items-center justify-center rounded-full bg-gray-500 text-[7px] font-bold text-white dark:bg-gray-400 dark:text-gray-900"

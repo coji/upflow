@@ -1,7 +1,7 @@
 // features/review-stacks.md の「チームの人とチーム外のレビュアー」journey。日本語の画面で
 // 2 つのチームに人を入れ、片方のチームで Review Stacks を開く。チームの人は他チームの PR
 // を含む全部のレビュー依頼が出て印が付き、チーム外の人はこのチームの PR だけと
-// 「他チームで +N」が出ることを確かめる。
+// 「+N 件 (他チーム)」が出ることを確かめる。
 // SHOTS_DIR を渡すと、説明用の screenshot を deviceScaleFactor 2 で別に残す。
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -142,7 +142,7 @@ export default async ({
   ).toBeVisible()
   const bobRow = page.getByRole('link', { name: /Bob Smith/ }).locator('..')
   await expect(bobRow.getByRole('button')).toHaveCount(2)
-  await expect(bobRow.getByText('他チームで +1')).toBeVisible()
+  await expect(bobRow.getByText('+1 件 (他チーム)')).toBeVisible()
   await expect(bobRow.getByRole('separator')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Evan/ })).toHaveCount(0)
   await expect(page.getByText('他チームの PR', { exact: true })).toBeVisible()

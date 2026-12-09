@@ -141,7 +141,7 @@ These are semantic, not decorative. Each one always means the same thing.
 **Display Font:** none (no web font is loaded)
 **Body Font:** the platform sans (`ui-sans-serif, system-ui, sans-serif`), which is Hiragino or Noto Sans JP for Japanese names on the clients' machines.
 
-**Character:** native and unbranded. Japanese member names and English UI copy sit in the same line without a font switch.
+**Character:** native and unbranded. Japanese member names and UI copy in either language sit in the same line without a font switch.
 
 ### Hierarchy
 
@@ -216,7 +216,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - **Do** reuse the age and size scales exactly as defined, with the same thresholds, wherever PR age or size appears.
 - **Do** use Lucide icons at 14–16px; the filter icon (`list-filter`) marks filtering controls.
 - **Do** write `dark:` variants for new color classes, as existing components do. Dark mode has no switch yet, but it is kept working.
-- **Do** write UI copy in English. Japanese appears only as data until i18n lands.
+- **Do** add UI copy to both `messages/en.json` and `messages/ja.json` and use it through `m.<key>()`; never hard-code it in a component.
 - **Do** show counts with `tabular-nums` and say how many items are hidden and why.
 - **Do** give hover-only feedback a keyboard equivalent (focus), and add `motion-reduce:` to any transition that moves or scales.
 
@@ -226,4 +226,4 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - **Don't** give a new meaning to an existing data color (for example, using red for "selected").
 - **Don't** add shadows to cards, rows or sections.
 - **Don't** use emoji or text glyphs as new icons; the existing ✓ ✗ 💬 ⏳ marks are legacy, not a pattern to extend.
-- **Don't** mix Japanese and English UI copy on one screen.
+- **Don't** leave a screen half translated: a new string needs both languages. Product names (Review Stacks) are the exception.
