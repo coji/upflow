@@ -15,7 +15,7 @@ export default function ContentSection({
   children,
 }: ContentSectionProps) {
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex-none">
         <h3 className="text-lg font-medium">{title}</h3>
         <p className="text-muted-foreground text-sm">{desc}</p>

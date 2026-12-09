@@ -803,6 +803,7 @@
   "streams_preview_tags": "Matching tags: {count}",
   "streams_preview_branch": "Merged PRs into this branch: {count}",
   "streams_preview_paths": "Matching PRs among the latest {scanned} merged PRs: {count}",
+  "streams_preview_no_prs": "No merged PRs with stored changed files yet, so paths cannot be checked.",
   "streams_apply_note": "Changes apply to PRs analyzed from now on. To apply them to existing PRs, run recalculation from",
   "streams_saved": "Release stream saved",
   "streams_deleted": "Release stream deleted",
