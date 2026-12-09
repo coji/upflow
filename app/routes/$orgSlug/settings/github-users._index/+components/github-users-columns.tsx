@@ -17,6 +17,7 @@ import {
 } from '~/app/components/ui/select'
 import dayjs from '~/app/libs/dayjs'
 import { hasFetcherError } from '~/app/libs/fetcher-error'
+import { teamRoleLabel } from '~/app/libs/team-roles'
 import type { GithubUserRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { GithubUserRowActions } from './github-user-row-actions'
@@ -197,6 +198,28 @@ export function createColumns(
           {row.original.isActive ? m.gh_users_allowed() : m.gh_users_denied()}
         </Badge>
       ),
+    },
+    {
+      accessorKey: 'teams',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title={m.gh_users_col_teams()} />
+      ),
+      cell: ({ row }) =>
+        row.original.teams.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {row.original.teams.map(({ teamName, role }) => (
+              <Badge key={`${teamName}-${role}`} variant="outline">
+                {m.gh_users_team_with_role({
+                  team: teamName,
+                  role: teamRoleLabel(role),
+                })}
+              </Badge>
+            ))}
+          </div>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        ),
+      enableSorting: false,
     },
     {
       accessorKey: 'lastActivityAt',
