@@ -1,5 +1,7 @@
 import { sql, type SqlBool } from 'kysely'
+import { jsonArrayFrom } from 'kysely/helpers/sqlite'
 import { calcPagination, escapeLike } from '~/app/libs/db-utils'
+import { membershipActiveAt } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -11,6 +13,8 @@ interface ListFilteredGithubUsersArgs {
   pageSize: number
   sortBy?: string
   sortOrder: 'asc' | 'desc'
+  /** Each row's `teams` lists the memberships active at this time */
+  now: string
 }
 
 export const listFilteredGithubUsers = async ({
@@ -21,19 +25,29 @@ export const listFilteredGithubUsers = async ({
   pageSize,
   sortBy,
   sortOrder,
+  now,
 }: ListFilteredGithubUsersArgs) => {
   const tenantDb = getTenantDb(organizationId)
 
-  let query = tenantDb
-    .selectFrom('companyGithubUsers')
-    .select([
-      'companyGithubUsers.login',
-      'companyGithubUsers.displayName',
-      'companyGithubUsers.type',
-      'companyGithubUsers.isActive',
-      'companyGithubUsers.lastActivityAt',
-      'companyGithubUsers.createdAt',
-    ])
+  let query = tenantDb.selectFrom('companyGithubUsers').select((eb) => [
+    'companyGithubUsers.login',
+    'companyGithubUsers.displayName',
+    'companyGithubUsers.type',
+    'companyGithubUsers.isActive',
+    'companyGithubUsers.lastActivityAt',
+    'companyGithubUsers.createdAt',
+    jsonArrayFrom(
+      eb
+        .selectFrom('teamMemberships')
+        .innerJoin('teams', 'teams.id', 'teamMemberships.teamId')
+        .select(['teams.name as teamName', 'teamMemberships.role'])
+        // login is the left operand so its COLLATE NOCASE applies
+        .whereRef('teamMemberships.login', '=', 'companyGithubUsers.login')
+        .where(membershipActiveAt(sql.val(now)))
+        .orderBy('teams.displayOrder')
+        .orderBy('teams.name'),
+    ).as('teams'),
+  ])
 
   if (search) {
     const pattern = `%${escapeLike(search)}%`

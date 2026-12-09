@@ -5,6 +5,7 @@ import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { storedUtcNow } from '~/app/libs/date-utils'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import { getTenantDb } from '~/app/services/tenant-db.server'
@@ -73,6 +74,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     pageSize,
     sortBy,
     sortOrder,
+    now: storedUtcNow(),
   })
 
   const tenantDb = getTenantDb(organization.id)
