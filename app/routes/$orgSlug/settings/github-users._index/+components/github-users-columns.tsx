@@ -209,10 +209,13 @@ export function createColumns(
           <div className="flex flex-wrap gap-1">
             {row.original.teams.map(({ teamName, role }) => (
               <Badge key={`${teamName}-${role}`} variant="outline">
-                {m.gh_users_team_with_role({
-                  team: teamName,
-                  role: teamRoleLabel(role),
-                })}
+                {/* A plain member needs no label, as in Review Stacks */}
+                {role === 'member'
+                  ? teamName
+                  : m.gh_users_team_with_role({
+                      team: teamName,
+                      role: teamRoleLabel(role),
+                    })}
               </Badge>
             ))}
           </div>

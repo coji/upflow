@@ -61,8 +61,12 @@ const SetSelectedContext = createContext<
 >(() => {})
 const ColorModeContext = createContext<ColorMode>('age')
 
+/** This team's PRs first, then other teams' (shown smaller), each by status */
 function sortPRs(prs: StackPR[], mode: ColorMode): StackPR[] {
   return [...prs].sort((a, b) => {
+    const oa = a.otherTeamNames ? 1 : 0
+    const ob = b.otherTeamNames ? 1 : 0
+    if (oa !== ob) return oa - ob
     const pa = REVIEW_STATUS_PRIORITY[a.reviewStatus ?? 'in-review'] ?? 3
     const pb = REVIEW_STATUS_PRIORITY[b.reviewStatus ?? 'in-review'] ?? 3
     if (pa !== pb) return pa - pb
@@ -195,7 +199,7 @@ function StackRow({
       />
 
       <span
-        className={`w-8 shrink-0 text-right font-mono text-sm ${isOver ? 'font-bold text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
+        className={`w-8 shrink-0 text-right text-sm tabular-nums ${isOver ? 'font-bold text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
       >
         {stack.prs.length}
       </span>
@@ -206,6 +210,10 @@ function StackRow({
             key={`${pr.repo}:${pr.number}`}
             pr={pr}
             showLimitLine={isOver && i === personalLimit}
+            startsOtherTeams={
+              pr.otherTeamNames !== undefined &&
+              (i === 0 || sortedPRs[i - 1].otherTeamNames === undefined)
+            }
           />
         ))}
         {otherTeamCount > 0 && (
@@ -228,9 +236,12 @@ function otherTeamNote(pr: StackPR): string | undefined {
 const PRBlock = memo(function PRBlock({
   pr,
   showLimitLine,
+  startsOtherTeams = false,
 }: {
   pr: StackPR
   showLimitLine: boolean
+  /** Leaves a gap between this team's PRs and other teams' */
+  startsOtherTeams?: boolean
 }) {
   const colorMode = useContext(ColorModeContext)
   const setHovered = useContext(SetHoveredContext)
@@ -246,6 +257,9 @@ const PRBlock = memo(function PRBlock({
           aria-label={m.workload_legend_limit()}
           className="mx-0.5 h-5 w-px shrink-0 border-l-2 border-dashed border-red-400"
         />
+      )}
+      {startsOtherTeams && (
+        <span aria-hidden="true" className="w-1.5 shrink-0" />
       )}
       <PRBlockBase
         pr={{
@@ -299,9 +313,9 @@ function StackColumn({
   if (stacks.length === 0 && outsideStacks.length === 0 && !hasBuckets) {
     return (
       <div>
-        <h3 className="text-muted-foreground mb-2 text-sm font-medium">
+        <h2 className="text-muted-foreground mb-2 text-sm font-medium">
           {title}
-        </h3>
+        </h2>
         <p className="text-muted-foreground text-xs">{m.workload_no_data()}</p>
       </div>
     )
@@ -309,13 +323,19 @@ function StackColumn({
 
   return (
     <div className="flex flex-col">
-      <h3 className="text-muted-foreground mb-2 text-sm font-medium">
+      <h2 className="text-muted-foreground mb-2 text-sm font-medium">
         {title}
-      </h3>
+      </h2>
       <div
         className="divide-y overflow-y-auto"
         style={{ maxHeight: 'calc(100vh - 320px)' }}
       >
+        {/* Named only when outside reviewers follow, so the two groups read apart */}
+        {outsideStacks.length > 0 && stacks.length > 0 && (
+          <h3 className="text-muted-foreground pb-1 text-xs font-medium">
+            {m.workload_team_people()}
+          </h3>
+        )}
         {stacks.map((stack) => (
           <StackRow
             key={stack.login}
@@ -323,11 +343,20 @@ function StackColumn({
             personalLimit={personalLimit}
           />
         ))}
+        {activeBuckets.map((bucket) => (
+          <BucketRow
+            key={bucket.key}
+            label={bucket.label}
+            prs={bucket.prs}
+            labelColor={bucket.labelColor}
+            pillBg={bucket.pillBg}
+          />
+        ))}
         {outsideStacks.length > 0 && (
           <div className="space-y-1 pt-3 pb-1">
-            <h4 className="text-muted-foreground text-xs font-medium">
+            <h3 className="text-muted-foreground text-xs font-medium">
               {m.workload_outside_reviewers()}
-            </h4>
+            </h3>
             <p className="text-muted-foreground text-xs">
               {m.workload_outside_reviewers_note()}
             </p>
@@ -338,15 +367,6 @@ function StackColumn({
             key={stack.login}
             stack={stack}
             otherTeamCount={stack.otherTeamCount}
-          />
-        ))}
-        {activeBuckets.map((bucket) => (
-          <BucketRow
-            key={bucket.key}
-            label={bucket.label}
-            prs={bucket.prs}
-            labelColor={bucket.labelColor}
-            pillBg={bucket.pillBg}
           />
         ))}
       </div>
@@ -391,7 +411,7 @@ function BucketRow({
           className={`inline-flex w-28 shrink-0 items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium ${pillBg} ${labelColor}`}
         >
           {label}
-          <span className="text-muted-foreground ml-1 font-mono">
+          <span className="text-muted-foreground ml-1 tabular-nums">
             {prs.length}
           </span>
         </span>
@@ -423,68 +443,75 @@ function Legend({
   mode: ColorMode
   showOtherTeam: boolean
 }) {
+  // Two groups (color scale, then shapes) that wrap as whole groups
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-      {mode === 'size' ? (
-        <>
-          {PR_SIZE_LABELS.map((label) => (
-            <div key={label} className="flex items-center gap-1">
-              <div
-                className={`size-3 rounded-sm ${SIZE_BLOCK_COLORS[label].bg}`}
-              />
-              <span className="text-muted-foreground">{label}</span>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
+      <div className="flex items-center gap-x-3">
+        {mode === 'size' ? (
+          <>
+            {PR_SIZE_LABELS.map((label) => (
+              <div key={label} className="flex items-center gap-1">
+                <div
+                  className={`size-3 rounded-sm ${SIZE_BLOCK_COLORS[label].bg}`}
+                />
+                <span className="text-muted-foreground">{label}</span>
+              </div>
+            ))}
+            <div className="flex items-center gap-1">
+              <div className={`size-3 rounded-sm ${UNKNOWN_COLOR.bg}`} />
+              <span className="text-muted-foreground">?</span>
             </div>
-          ))}
-          <div className="flex items-center gap-1">
-            <div className={`size-3 rounded-sm ${UNKNOWN_COLOR.bg}`} />
-            <span className="text-muted-foreground">?</span>
-          </div>
-        </>
-      ) : (
-        AGE_THRESHOLDS.map((t) => (
-          <div key={t.label} className="flex items-center gap-1">
-            <div className={`size-3 rounded-sm ${t.bg}`} />
-            <span className="text-muted-foreground">{t.label}</span>
-          </div>
-        ))
-      )}
-      <div className="flex items-center gap-1">
-        <div className="h-4 w-px border-l-2 border-dashed border-red-400" />
-        <span className="text-muted-foreground">
-          {m.workload_legend_limit()}
-        </span>
-      </div>
-      <div className="text-muted-foreground">|</div>
-      {SHAPE_LEGEND_ENTRIES.map((entry) => (
-        <div key={entry.label} className="flex items-center gap-1">
-          <div
-            className={`flex items-center justify-center ${entry.legendSwatch}`}
-          >
-            {entry.icon && (
-              <span className="text-[7px] leading-none font-bold text-gray-500 dark:text-gray-400">
-                {entry.icon}
-              </span>
-            )}
-          </div>
-          <span className="text-muted-foreground">{entry.label}</span>
-        </div>
-      ))}
-      <div className="flex items-center gap-1">
-        <div className="relative size-3.5 rounded-full bg-gray-400 opacity-75 dark:bg-gray-500">
-          <span className="absolute -top-[2px] -right-[2px] flex size-2.5 items-center justify-center rounded-full bg-gray-500 text-[6px] font-bold text-white dark:bg-gray-400 dark:text-gray-900">
-            D
-          </span>
-        </div>
-        <span className="text-muted-foreground">{m.pr_draft()}</span>
-      </div>
-      {showOtherTeam && (
+          </>
+        ) : (
+          AGE_THRESHOLDS.map((t) => (
+            <div key={t.label} className="flex items-center gap-1">
+              <div className={`size-3 rounded-sm ${t.bg}`} />
+              <span className="text-muted-foreground">{t.label}</span>
+            </div>
+          ))
+        )}
         <div className="flex items-center gap-1">
-          <div className="size-3.5 rounded-full bg-gray-400 opacity-35 dark:bg-gray-500" />
+          <div className="h-4 w-px border-l-2 border-dashed border-red-400" />
           <span className="text-muted-foreground">
-            {m.workload_other_team_pr()}
+            {m.workload_legend_limit()}
           </span>
         </div>
-      )}
+      </div>
+      <div className="flex items-center gap-x-3">
+        {SHAPE_LEGEND_ENTRIES.map((entry) => (
+          <div key={entry.label} className="flex items-center gap-1">
+            <div
+              className={`flex items-center justify-center ${entry.legendSwatch}`}
+            >
+              {entry.icon && (
+                <span className="text-[7px] leading-none font-bold text-gray-500 dark:text-gray-400">
+                  {entry.icon}
+                </span>
+              )}
+            </div>
+            <span className="text-muted-foreground">{entry.label}</span>
+          </div>
+        ))}
+        <div className="flex items-center gap-1">
+          <div className="relative size-3.5 rounded-full bg-gray-400 opacity-75 dark:bg-gray-500">
+            <span className="absolute -top-[2px] -right-[2px] flex size-2.5 items-center justify-center rounded-full bg-gray-500 text-[6px] font-bold text-white dark:bg-gray-400 dark:text-gray-900">
+              D
+            </span>
+          </div>
+          <span className="text-muted-foreground">{m.pr_draft()}</span>
+        </div>
+        {showOtherTeam && (
+          <div className="flex items-center gap-1">
+            {/* Same size as the dot drawn for another team's PR; color still means age */}
+            <div className="flex size-3.5 items-center justify-center">
+              <div className="size-2.5 rounded-full bg-gray-400 dark:bg-gray-500" />
+            </div>
+            <span className="text-muted-foreground">
+              {m.workload_other_team_pr()}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

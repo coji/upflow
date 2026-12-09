@@ -23,7 +23,8 @@ import {
 } from '~/app/libs/date-utils'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { hasFetcherError } from '~/app/libs/fetcher-error'
-import { TEAM_ROLES } from '~/app/libs/team-roles'
+import dayjs from '~/app/libs/dayjs'
+import { TEAM_ROLES, teamRoleLabel } from '~/app/libs/team-roles'
 import { orgContext, timezoneContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
@@ -210,7 +211,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     .with(
       { intent: 'add-member' },
       async ({ teamId, login, role, startDate }) => {
-        let added: { login: string }
+        let added: { displayName: string }
         try {
           added = await addTeamMembership({
             organizationId: organization.id,
@@ -234,18 +235,22 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         }
         return dataWithSuccess(
           { ok: true, lastResult: null },
-          { message: m.teams_members_added({ login: added.login }) },
+          { message: m.teams_members_added({ name: added.displayName }) },
         )
       },
     )
     .with({ intent: 'change-member-role' }, async ({ membershipId, role }) => {
-      let changed: { login: string }
+      let changed: Awaited<ReturnType<typeof changeTeamMembershipRole>>
       try {
         changed = await changeTeamMembershipRole({
           organizationId: organization.id,
           membershipId,
           role,
           now: storedUtcNow(),
+          correctableFrom: startOfDateInTimezone(
+            dayjs().tz(timezone).format('YYYY-MM-DD'),
+            timezone,
+          ),
         })
       } catch (e) {
         console.error('Failed to change team member role:', e)
@@ -260,14 +265,20 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: m.teams_members_role_changed({ login: changed.login }) },
+        {
+          message: m.teams_members_role_changed({
+            name: changed.displayName,
+            from: teamRoleLabel(changed.from),
+            to: teamRoleLabel(changed.to),
+          }),
+        },
       )
     })
     .with({ intent: 'confirm-end-membership' }, () => {
       return data({ ok: false, lastResult: null, shouldConfirm: true })
     })
     .with({ intent: 'end-membership' }, async ({ membershipId, endDate }) => {
-      let ended: { login: string }
+      let ended: { displayName: string }
       try {
         ended = await endTeamMembership({
           organizationId: organization.id,
@@ -288,7 +299,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: m.teams_members_removed({ login: ended.login }) },
+        { message: m.teams_members_removed({ name: ended.displayName }) },
       )
     })
     .exhaustive()

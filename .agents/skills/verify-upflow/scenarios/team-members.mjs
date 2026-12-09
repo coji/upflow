@@ -144,27 +144,29 @@ export default async ({
   await capture('picker-in-team')
   await page.keyboard.press('Escape')
 
-  // alice をリーダーにする: 今の行を閉じて、新しい行が今から始まる
+  // alice をリーダーにする。今日入った人なので、その日のうちの直しとして行をそのまま書き換える
+  // (別の日に入った人なら今の行を閉じて新しい行が始まる。mutations.server.test.ts で確かめている)
   await sheet.getByRole('combobox', { name: 'Alice Chen の役割' }).click()
   await page.getByRole('option', { name: 'リーダー', exact: true }).click()
-  await expect.poll(() => memberships().length).toBe(3)
+  await expect(
+    page.getByText('Alice Chen の役割をメンバーからリーダーに変更しました'),
+  ).toBeVisible()
   await expect(
     sheet.getByRole('combobox', { name: 'Alice Chen の役割' }),
   ).toHaveText('リーダー')
+  await expect
+    .poll(() => memberships().find((r) => r.login === 'alice')?.role)
+    .toBe('leader')
   const afterRole = memberships()
   record('db-after-role-change', afterRole)
-  const [aliceOld, aliceNew] = afterRole.filter((r) => r.login === 'alice')
-  expect(aliceOld).toMatchObject({
-    role: 'member',
-    effective_from: todayStartUtc,
-  })
-  expect(aliceOld.effective_to).not.toBeNull()
-  expect(aliceNew).toEqual({
-    login: 'alice',
-    role: 'leader',
-    effective_from: aliceOld.effective_to,
-    effective_to: null,
-  })
+  expect(afterRole.filter((r) => r.login === 'alice')).toEqual([
+    {
+      login: 'alice',
+      role: 'leader',
+      effective_from: todayStartUtc,
+      effective_to: null,
+    },
+  ])
   await capture('role-changed')
   await shot('01-team-members-sheet', async (p) => {
     await p.goto('/techtalk/settings/teams')
@@ -183,13 +185,13 @@ export default async ({
     ).toBeVisible()
   })
 
-  // bob をチームから外す。終了日の既定は今日
+  // bob をチームから外す。外れる日の既定は今日
   await sheet
     .getByRole('button', { name: 'Bob Smith をチームから外す' })
     .click()
   const confirm = page.getByRole('alertdialog', { name: 'チームから外す' })
   await expect(confirm).toBeVisible()
-  await expect(confirm.getByLabel('終了日')).toHaveValue(todayJst)
+  await expect(confirm.getByLabel('外れる日')).toHaveValue(todayJst)
   await capture('remove-confirm')
   await confirm.getByRole('button', { name: '外す', exact: true }).click()
   await expect(confirm).toHaveCount(0)

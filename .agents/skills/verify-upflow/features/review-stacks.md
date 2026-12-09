@@ -8,7 +8,7 @@ Review Stacks は org のトップ画面で、メンバーごとに「自分が�
 - `rs-columns`: `Authored PRs (open)` と `Review Queue (pending)` の 2 列に、メンバーと件数と PR の丸が並ぶ
 - `rs-popover`: PR の丸を押すと PR のタイトルなどが popover に出る
 - `rs-drilldown`: メンバー名から `/techtalk/workload/<login>` に入り、`← Review Stacks` で戻る
-- `rs-team-people`: チームを選び、そのチームに所属 (リーダー / メンバー / オブザーバー) する人がいると、`Review Queue (pending)` が 2 つに分かれる。上はチームの人で、他チームの PR から来た依頼も含めて全部出る (他チームの PR は薄く描かれ、button 名と popover に `Other team's PR (<チーム名>)`。上限の破線は合計で引く。リーダーとオブザーバーは名前の下に役割)。下は見出し `Outside reviewers` の後に、チームの PR に依頼が来ているチーム外の人。チームの PR だけが出て、残りは `+N on other teams` の件数だけ (上限の破線は無い)。チームに人がいないときと、チームを選んでいないときは今までどおり 1 つ
+- `rs-team-people`: チームを選び、そのチームに所属 (リーダー / メンバー / オブザーバー) する人がいると、`Review Queue (pending)` が 2 つに分かれる。上はチームの人で、他チームの PR から来た依頼も含めて全部出る (他チームの PR は経過日数の色のまま小さな点で描かれ、その人の行でチームの PR の後ろに少し間を空けて並ぶ。button 名と popover に `Other team's PR (<チーム名>)`。上限の破線は合計で引く。リーダーとオブザーバーは名前の下に役割)。上の見出しは `Team members`。下は見出し `Outside reviewers` の後に、チームの PR に依頼が来ているチーム外の人。チームの PR だけが出て、残りは `+N on other teams` の件数だけ (上限の破線は無い)。チームに人がいないときと、チームを選んでいないときは今までどおり 1 つ
 - `rs-hidden-menu`: 右上の hidden メニュー (button `No PRs hidden. Choose which PRs to hide` / `N PR(s) hidden. Choose which PRs to hide`) で隠す理由 (`Release PRs`、`Template merges`、`Dependency updates`、`Drafts`、`Title / branch filters`) を切り替える。当てはまる理由の行だけが出る。同じメニューは drill-down、Throughput、Analysis にもある
 
 ## How to get to it (user POV)
@@ -39,7 +39,7 @@ Preconditions: 上と同じに加えて `teams` が空、組織の言語が `en`
 
 - **日本語にしてチームを作る。** [Teams](./teams.md) のメンバーの journey と同じ操作で `Verify Web` (alice リーダー、charlie メンバー、diana オブザーバー) と `Verify Platform` (bob、evan メンバー) を作る。DB の `team_memberships` が 5 行。
 - **チームの人。** `/techtalk/workload?team=<Verify Web の id>`。レビュー待ちの列の alice の行に `リーダー` と件数 `4`、button `techtalk/backend#102 (レビュー中)、他チームの PR (Verify Platform)` と `techtalk/backend#104 (レビュー中)、他チームの PR` (#104 の作成者 diana はオブザーバーだけなので、どのチームにも入らない)。separator `上限` はページに 1 つで、alice の行にある。diana の行に `オブザーバー` と、`他チームの PR` の付いた button が 2 つ。
-- **チーム外のレビュアー。** heading `チーム外のレビュアー`。bob の行に button が 2 つ (#101、#108) と `他チームで +1`、separator は無い。evan (Verify Web の PR に依頼が無い) の link は無い。凡例に `他チームの PR`。
+- **チーム外のレビュアー。** heading `チーム外のレビュアー`。bob の行に button が 2 つ (#101、#108) と `+1 件 (他チーム)`、separator は無い。evan (Verify Web の PR に依頼が無い) の link は無い。凡例に `他チームの PR`。
 - **popover。** button `techtalk/backend#102 (レビュー中)、他チームの PR (Verify Platform)` を押す。dialog の先頭に `他チームの PR (Verify Platform)`、続いて `Implement SSO login flow`。
 - **すべてのチーム。** `/techtalk/workload`。heading `チーム外のレビュアー` も、`他チームの PR` の付いた button も無い。
 - **後片付け。** 2 つのチームを削除 (所属も消える) し、言語を `English` に戻す。

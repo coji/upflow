@@ -292,6 +292,7 @@ describe('team membership mutations', () => {
       membershipId: row.id,
       role: 'observer',
       now: NOW,
+      correctableFrom: TODAY_JST,
     })
 
     expect(await membershipRows('alice')).toEqual([
@@ -319,7 +320,7 @@ describe('team membership mutations', () => {
   })
 
   test('changeTeamMembershipRole keeps a scheduled end', async () => {
-    await add(teamA, 'alice', 'member')
+    await add(teamA, 'alice', 'member', '2026-11-01T15:00:00Z')
     const [row] = await listCurrentTeamMemberships(orgId, NOW)
     await endTeamMembership({
       organizationId: orgId,
@@ -333,6 +334,7 @@ describe('team membership mutations', () => {
       membershipId: row.id,
       role: 'leader',
       now: NOW,
+      correctableFrom: TODAY_JST,
     })
 
     expect((await membershipRows('alice')).at(-1)).toEqual({
@@ -353,6 +355,7 @@ describe('team membership mutations', () => {
       membershipId: row.id,
       role: 'leader',
       now: NOW,
+      correctableFrom: TODAY_JST,
     })
 
     expect(await membershipRows('alice')).toHaveLength(1)
@@ -381,28 +384,152 @@ describe('team membership mutations', () => {
     ])
   })
 
-  test('endTeamMembership before the start leaves an empty period', async () => {
+  test('endTeamMembership rejects an end before the person joined', async () => {
+    await add(teamA, 'alice', 'member', TODAY_JST)
+    const [row] = await listCurrentTeamMemberships(orgId, NOW)
+
+    await expect(
+      endTeamMembership({
+        organizationId: orgId,
+        membershipId: row.id,
+        effectiveTo: '2026-12-01T15:00:00Z',
+        now: NOW,
+      }),
+    ).rejects.toThrow(AppError)
+    expect(await membershipRows('alice')).toEqual([
+      expect.objectContaining({ effectiveFrom: TODAY_JST, effectiveTo: null }),
+    ])
+  })
+
+  test('endTeamMembership on the start date leaves an empty period, so the person can be added again', async () => {
     await add(teamA, 'alice', 'member', TODAY_JST)
     const [row] = await listCurrentTeamMemberships(orgId, NOW)
 
     await endTeamMembership({
       organizationId: orgId,
       membershipId: row.id,
-      effectiveTo: '2026-12-01T15:00:00Z',
+      effectiveTo: TODAY_JST,
       now: NOW,
     })
 
-    expect(await membershipRows('alice')).toEqual([
-      expect.objectContaining({
-        effectiveFrom: TODAY_JST,
-        effectiveTo: TODAY_JST,
-      }),
-    ])
     expect(await current(teamA)).toEqual([])
     await add(teamA, 'alice', 'leader', TODAY_JST)
     expect(await current(teamA)).toEqual([
       { login: 'alice', displayName: 'Alice', role: 'leader' },
     ])
+  })
+
+  test('endTeamMembership before the last role change ends the earlier row there', async () => {
+    await add(teamA, 'alice', 'member', '2026-11-01T15:00:00Z')
+    const [row] = await listCurrentTeamMemberships(orgId, NOW)
+    await changeTeamMembershipRole({
+      organizationId: orgId,
+      membershipId: row.id,
+      role: 'leader',
+      now: '2026-12-01T03:00:00Z',
+      correctableFrom: '2026-11-30T15:00:00Z',
+    })
+    const [leaderRow] = await listCurrentTeamMemberships(orgId, NOW)
+
+    await endTeamMembership({
+      organizationId: orgId,
+      membershipId: leaderRow.id,
+      effectiveTo: '2026-11-20T15:00:00Z',
+      now: NOW,
+    })
+
+    expect(await membershipRows('alice')).toEqual([
+      expect.objectContaining({
+        role: 'member',
+        effectiveFrom: '2026-11-01T15:00:00Z',
+        effectiveTo: '2026-11-20T15:00:00Z',
+      }),
+      expect.objectContaining({
+        role: 'leader',
+        effectiveFrom: '2026-12-01T03:00:00Z',
+        effectiveTo: '2026-12-01T03:00:00Z',
+      }),
+    ])
+    expect(await current(teamA, '2026-11-10T00:00:00Z')).toEqual([
+      { login: 'alice', displayName: 'Alice', role: 'member' },
+    ])
+    expect(await current(teamA, '2026-11-25T00:00:00Z')).toEqual([])
+  })
+
+  test('changeTeamMembershipRole corrects a row that started today in place', async () => {
+    await add(teamA, 'alice', 'member', TODAY_JST)
+    const [row] = await listCurrentTeamMemberships(orgId, NOW)
+
+    const changed = await changeTeamMembershipRole({
+      organizationId: orgId,
+      membershipId: row.id,
+      role: 'leader',
+      now: NOW,
+      correctableFrom: TODAY_JST,
+    })
+
+    expect(changed).toEqual({
+      displayName: 'Alice',
+      from: 'member',
+      to: 'leader',
+    })
+    expect(await membershipRows('alice')).toEqual([
+      expect.objectContaining({
+        role: 'leader',
+        effectiveFrom: TODAY_JST,
+        effectiveTo: null,
+      }),
+    ])
+  })
+
+  test('changeTeamMembershipRole back on the same day joins the rows again', async () => {
+    await add(teamA, 'alice', 'member', '2026-11-01T15:00:00Z')
+    const [row] = await listCurrentTeamMemberships(orgId, NOW)
+    await changeTeamMembershipRole({
+      organizationId: orgId,
+      membershipId: row.id,
+      role: 'observer',
+      now: NOW,
+      correctableFrom: TODAY_JST,
+    })
+    const [slipped] = await listCurrentTeamMemberships(orgId, NOW)
+
+    await changeTeamMembershipRole({
+      organizationId: orgId,
+      membershipId: slipped.id,
+      role: 'member',
+      now: '2026-12-09T03:05:00Z',
+      correctableFrom: TODAY_JST,
+    })
+
+    expect(await membershipRows('alice')).toEqual([
+      {
+        teamId: teamA,
+        login: 'alice',
+        role: 'member',
+        effectiveFrom: '2026-11-01T15:00:00Z',
+        effectiveTo: null,
+      },
+    ])
+  })
+
+  test('listCurrentTeamMemberships keeps the join date after a role change', async () => {
+    await add(teamA, 'alice', 'member', '2026-11-01T15:00:00Z')
+    const [row] = await listCurrentTeamMemberships(orgId, NOW)
+    await changeTeamMembershipRole({
+      organizationId: orgId,
+      membershipId: row.id,
+      role: 'leader',
+      now: NOW,
+      correctableFrom: TODAY_JST,
+    })
+
+    const [after] = await listCurrentTeamMemberships(orgId, NOW)
+    expect(after).toMatchObject({
+      role: 'leader',
+      effectiveFrom: NOW,
+      memberSince: '2026-11-01T15:00:00Z',
+    })
   })
 
   test('role changes and removal reject a membership that has ended', async () => {
@@ -421,6 +548,7 @@ describe('team membership mutations', () => {
         membershipId: row.id,
         role: 'leader',
         now: NOW,
+        correctableFrom: TODAY_JST,
       }),
     ).rejects.toThrow(AppError)
     await expect(
@@ -468,6 +596,7 @@ describe('team membership mutations', () => {
           membershipId: row.id,
           role: 'leader',
           now: NOW,
+          correctableFrom: TODAY_JST,
         }),
       ).rejects.toThrow(AppError)
       await expect(
