@@ -28,6 +28,7 @@ import {
   getPendingReviewAssignments,
 } from './+functions/stacks.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
@@ -132,7 +133,7 @@ export function HydrateFallback() {
         <PageHeaderHeading>
           <PageHeaderTitle>Review Stacks</PageHeaderTitle>
           <PageHeaderDescription>
-            Monitor review workload balance across team members.
+            {m.workload_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>
@@ -149,7 +150,7 @@ export default function ReviewStacksPage({
         <PageHeaderHeading>
           <PageHeaderTitle>Review Stacks</PageHeaderTitle>
           <PageHeaderDescription>
-            Monitor review workload balance across team members.
+            {m.workload_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>

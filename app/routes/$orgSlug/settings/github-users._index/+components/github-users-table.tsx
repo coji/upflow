@@ -26,9 +26,6 @@ import {
 import { DataTableToolbar } from './data-table-toolbar'
 
 declare module '@tanstack/react-table' {
-  interface ColumnMeta<TFeatures, TData extends RowData, TValue> {
-    className: string
-  }
   interface TableMeta<TFeatures, TData extends RowData> {
     currentGithubLogin?: string | null
   }

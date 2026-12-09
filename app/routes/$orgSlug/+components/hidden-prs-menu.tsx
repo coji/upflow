@@ -20,6 +20,7 @@ import {
   parseIncludedPrTypes,
   setIncludedPrTypes,
 } from '~/app/libs/pr-type-filter'
+import { m } from '~/app/paraglide/messages'
 
 const isOptionalPrType = (reason: HiddenPrReason): reason is OptionalPrType =>
   (OPTIONAL_PR_TYPES as readonly string[]).includes(reason)
@@ -79,8 +80,8 @@ export function HiddenPrsMenu({
 
   const label =
     summary.hiddenCount > 0
-      ? `${summary.hiddenCount} PR${summary.hiddenCount === 1 ? '' : 's'} hidden`
-      : 'No PRs hidden'
+      ? m.hidden_prs_count({ count: summary.hiddenCount })
+      : m.hidden_prs_none()
 
   return (
     <DropdownMenu>
@@ -89,14 +90,14 @@ export function HiddenPrsMenu({
           size="sm"
           variant="outline"
           className="h-8 gap-1.5 tabular-nums"
-          aria-label={`${label}. Choose which PRs to hide`}
+          aria-label={m.hidden_prs_button_label({ label })}
         >
           <ListFilterIcon size={14} />
           {label}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuLabel>Hidden on this page</DropdownMenuLabel>
+        <DropdownMenuLabel>{m.hidden_prs_on_this_page()}</DropdownMenuLabel>
         {rows.map(({ reason, active, count }) => (
           <DropdownMenuCheckboxItem
             key={reason}
@@ -109,7 +110,7 @@ export function HiddenPrsMenu({
               )
             }}
           >
-            <span>{HIDDEN_PR_REASON_LABELS[reason]}</span>
+            <span>{HIDDEN_PR_REASON_LABELS[reason]()}</span>
             <span
               className={`ml-auto tabular-nums ${count === 0 ? 'text-muted-foreground/60' : 'text-muted-foreground'}`}
             >
@@ -132,12 +133,12 @@ export function HiddenPrsMenu({
             )
           }}
         >
-          Show all PRs
+          {m.hidden_prs_show_all()}
         </DropdownMenuItem>
         {isAdmin && orgSlug != null && (
           <DropdownMenuItem asChild>
             <Link to={href('/:orgSlug/settings/pr-filters', { orgSlug })}>
-              Manage filters…
+              {m.hidden_prs_manage_filters()}
             </Link>
           </DropdownMenuItem>
         )}

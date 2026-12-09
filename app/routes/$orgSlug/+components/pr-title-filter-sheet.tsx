@@ -19,6 +19,7 @@ import {
   PR_TITLE_FILTER_PATTERN_MAX_LENGTH,
   PR_TITLE_FILTER_PATTERN_MIN_LENGTH,
 } from '~/app/libs/pr-title-filter'
+import { m } from '~/app/paraglide/messages'
 
 interface RecentTitleRow {
   repositoryId: string
@@ -132,17 +133,14 @@ export function PrTitleFilterSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>Hide PRs by title</SheetTitle>
-          <SheetDescription>
-            Pick a suggested pattern or type your own. Case-insensitive
-            substring match. This filter applies across the entire organization.
-          </SheetDescription>
+          <SheetTitle>{m.pr_filter_sheet_title()}</SheetTitle>
+          <SheetDescription>{m.pr_filter_sheet_description()}</SheetDescription>
         </SheetHeader>
 
         <Stack gap="4" className="p-4">
           {candidates.length > 0 && (
             <Stack gap="2">
-              <Label>Suggested patterns</Label>
+              <Label>{m.pr_filter_sheet_suggested()}</Label>
               <div className="flex flex-wrap gap-2">
                 {candidates.map((c) => {
                   const cnt = countMatches(c.value)
@@ -167,24 +165,25 @@ export function PrTitleFilterSheet({
           )}
 
           <Stack gap="1">
-            <Label htmlFor="pr-filter-pattern">Pattern</Label>
+            <Label htmlFor="pr-filter-pattern">
+              {m.pr_filter_sheet_pattern()}
+            </Label>
             <Input
               id="pr-filter-pattern"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
-              placeholder="e.g. [DO NOT MERGE]"
+              placeholder={m.pr_filter_sheet_pattern_placeholder()}
               maxLength={PR_TITLE_FILTER_PATTERN_MAX_LENGTH}
               className="font-mono"
             />
             <p className="text-muted-foreground text-xs">
-              {matchCount} PR{matchCount === 1 ? '' : 's'} match in the last{' '}
-              {days} days across the organization.
+              {m.pr_filter_sheet_match_count({ count: matchCount, days })}
             </p>
           </Stack>
 
           {previewMatches.length > 0 && (
             <Stack gap="1">
-              <Label>Preview (top 20)</Label>
+              <Label>{m.pr_filter_sheet_preview()}</Label>
               <ul className="max-h-64 overflow-auto rounded-md border">
                 {previewMatches.map((p) => (
                   <li
@@ -213,14 +212,14 @@ export function PrTitleFilterSheet({
             loading={submitFetcher.state !== 'idle'}
             disabled={!canSubmit}
           >
-            Add filter
+            {m.pr_filter_sheet_add()}
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
-            Cancel
+            {m.confirm_cancel()}
           </Button>
         </SheetFooter>
       </SheetContent>

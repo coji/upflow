@@ -26,6 +26,7 @@ import {
 } from '~/app/libs/pr-classify'
 import { cn } from '~/app/libs/utils'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 interface SizeBadgePopoverProps {
   orgSlug: string
@@ -157,7 +158,9 @@ export function SizeBadgePopover({
               >
                 {originalLabel}
               </Badge>
-              <span className="text-muted-foreground text-[10px]">by AI</span>
+              <span className="text-muted-foreground text-[10px]">
+                {m.size_by_ai()}
+              </span>
             </div>
             {complexityReason && (
               <p className="text-muted-foreground leading-snug">
@@ -207,12 +210,14 @@ export function SizeBadgePopover({
         </div>
         <p className="text-muted-foreground mt-1 text-[10px] leading-snug">
           {(selectedSize
-            ? PR_SIZE_DESCRIPTION[selectedSize]
-            : PR_SIZE_DESCRIPTION[displayLabel as PRSize]) ?? '\u00A0'}
+            ? PR_SIZE_DESCRIPTION[selectedSize]()
+            : PR_SIZE_DESCRIPTION[displayLabel as PRSize]?.()) ?? '\u00A0'}
         </p>
         <div className="mt-2 space-y-2">
           <Textarea
-            placeholder={`Why ${selectedSize ?? displayLabel}? (optional)`}
+            placeholder={m.size_reason_placeholder({
+              size: selectedSize ?? displayLabel,
+            })}
             value={reasonText}
             onChange={(e) => setReasonText(e.target.value)}
             disabled={isBusy}
@@ -264,7 +269,7 @@ export function SizeBadgePopover({
               ) : (
                 <SparklesIcon className="size-3" />
               )}
-              AI Draft
+              {m.size_ai_draft()}
             </Button>
             <Button
               type="button"
@@ -283,7 +288,7 @@ export function SizeBadgePopover({
                 })
               }}
             >
-              Save
+              {m.size_save()}
             </Button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import dayjs from '~/app/libs/dayjs'
 import { complexitySortingFn } from '~/app/libs/pr-classify'
 import { hidePrActionsColumn } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import type { PullRequest } from './index'
+import { m } from '~/app/paraglide/messages'
 
 export function createColumns(
   timezone: string,
@@ -19,7 +20,7 @@ export function createColumns(
     {
       accessorKey: 'author',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="author" />
+        <AppSortableHeader column={column} title={m.col_author()} />
       ),
       cell: ({ row }) => (
         <AuthorBadge
@@ -32,21 +33,23 @@ export function createColumns(
     {
       accessorKey: 'repo',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="repo" />
+        <AppSortableHeader column={column} title={m.col_repo()} />
       ),
       cell: ({ cell }) => cell.getValue(),
       enableHiding: false,
     },
     {
       accessorKey: 'number',
-      header: ({ column }) => <AppSortableHeader column={column} title="No" />,
+      header: ({ column }) => (
+        <AppSortableHeader column={column} title={m.col_number()} />
+      ),
       cell: ({ cell }) => cell.getValue(),
       enableHiding: false,
     },
     {
       accessorKey: 'title',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="title" />
+        <AppSortableHeader column={column} title={m.col_title()} />
       ),
       cell: ({ row }) => (
         <ExternalLink
@@ -61,7 +64,7 @@ export function createColumns(
     {
       accessorKey: 'complexity',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Size" />
+        <AppSortableHeader column={column} title={m.col_size()} />
       ),
       cell: ({ row }) => (
         <SizeBadgePopover
@@ -84,9 +87,10 @@ export function createColumns(
     {
       accessorKey: 'firstCommittedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="First Commit" />
+        <AppSortableHeader column={column} title={m.col_first_commit()} />
       ),
       id: 'First Commit',
+      meta: { label: m.col_first_commit() },
       cell: ({ row }) =>
         row.original.firstCommittedAt
           ? dayjs
@@ -98,9 +102,10 @@ export function createColumns(
     {
       accessorKey: 'pullRequestCreatedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="PR Created" />
+        <AppSortableHeader column={column} title={m.col_pr_created()} />
       ),
       id: 'PR Created',
+      meta: { label: m.col_pr_created() },
       cell: ({ row }) =>
         row.original.pullRequestCreatedAt
           ? dayjs
@@ -112,9 +117,10 @@ export function createColumns(
     {
       accessorKey: 'firstReviewedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="First Review" />
+        <AppSortableHeader column={column} title={m.col_first_review()} />
       ),
       id: 'First Review',
+      meta: { label: m.col_first_review() },
       cell: ({ row }) =>
         row.original.firstReviewedAt
           ? dayjs
@@ -125,9 +131,10 @@ export function createColumns(
     },
     {
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Duration" />
+        <AppSortableHeader column={column} title={m.col_duration()} />
       ),
       id: 'Duration',
+      meta: { label: m.col_duration() },
       accessorFn: ({ createAndNowDiff }) => createAndNowDiff,
       cell: ({ row }) => (
         <span className="whitespace-nowrap">

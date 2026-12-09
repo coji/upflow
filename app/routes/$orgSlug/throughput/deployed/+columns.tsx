@@ -10,6 +10,7 @@ import dayjs from '~/app/libs/dayjs'
 import { complexitySortingFn } from '~/app/libs/pr-classify'
 import { hidePrActionsColumn } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import type { PullRequest } from './index'
+import { m } from '~/app/paraglide/messages'
 
 export function createColumns(
   timezone: string,
@@ -20,7 +21,7 @@ export function createColumns(
     {
       accessorKey: 'author',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="author" />
+        <AppSortableHeader column={column} title={m.col_author()} />
       ),
       cell: ({ row }) => (
         <AuthorBadge
@@ -33,21 +34,23 @@ export function createColumns(
     {
       accessorKey: 'repo',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="repo" />
+        <AppSortableHeader column={column} title={m.col_repo()} />
       ),
       cell: ({ cell }) => cell.getValue(),
       enableHiding: false,
     },
     {
       accessorKey: 'number',
-      header: ({ column }) => <AppSortableHeader column={column} title="No" />,
+      header: ({ column }) => (
+        <AppSortableHeader column={column} title={m.col_number()} />
+      ),
       cell: ({ cell }) => cell.getValue(),
       enableHiding: false,
     },
     {
       accessorKey: 'title',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="title" />
+        <AppSortableHeader column={column} title={m.col_title()} />
       ),
       cell: ({ row }) => (
         <ExternalLink
@@ -62,7 +65,7 @@ export function createColumns(
     {
       accessorKey: 'complexity',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Size" />
+        <AppSortableHeader column={column} title={m.col_size()} />
       ),
       cell: ({ row }) => (
         <SizeBadgePopover
@@ -84,9 +87,10 @@ export function createColumns(
     },
     {
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="First Commit" />
+        <AppSortableHeader column={column} title={m.col_first_commit()} />
       ),
       id: 'First Commit',
+      meta: { label: m.col_first_commit() },
       accessorKey: 'firstCommittedAt',
       cell: ({ row }) =>
         row.original.firstCommittedAt
@@ -99,9 +103,10 @@ export function createColumns(
     {
       accessorKey: 'pullRequestCreatedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="PR Created" />
+        <AppSortableHeader column={column} title={m.col_pr_created()} />
       ),
       id: 'PR Created',
+      meta: { label: m.col_pr_created() },
       cell: ({ row }) =>
         row.original.pullRequestCreatedAt
           ? dayjs
@@ -113,9 +118,10 @@ export function createColumns(
     {
       accessorKey: 'mergedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Merged" />
+        <AppSortableHeader column={column} title={m.col_merged()} />
       ),
       id: 'Merged',
+      meta: { label: m.col_merged() },
       cell: ({ row }) =>
         row.original.mergedAt
           ? dayjs
@@ -127,9 +133,10 @@ export function createColumns(
     {
       accessorKey: 'releasedAt',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Released" />
+        <AppSortableHeader column={column} title={m.col_released()} />
       ),
       id: 'Released',
+      meta: { label: m.col_released() },
       cell: ({ row }) =>
         row.original.releasedAt
           ? dayjs
@@ -141,7 +148,7 @@ export function createColumns(
     {
       accessorKey: 'deployTime',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Deploy Time" />
+        <AppSortableHeader column={column} title={m.col_deploy_time()} />
       ),
       cell: ({ row }) =>
         row.original.deployTime != null ? (
@@ -151,13 +158,13 @@ export function createColumns(
     {
       accessorKey: 'createAndDeployDiff',
       header: ({ column }) => (
-        <AppSortableHeader column={column} title="Time to Deploy" />
+        <AppSortableHeader column={column} title={m.col_time_to_deploy()} />
       ),
       cell: ({ row }) => (
         <HStack>
           <div>{formatDuration(row.original.createAndDeployDiff)}</div>
           {!row.original.achievement && (
-            <Badge variant="destructive">Over</Badge>
+            <Badge variant="destructive">{m.badge_over_goal()}</Badge>
           )}
         </HStack>
       ),

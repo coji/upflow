@@ -1,3 +1,4 @@
+import { m } from '~/app/paraglide/messages'
 export type PRSize = 'XS' | 'S' | 'M' | 'L' | 'XL'
 
 export type PRSizeLabel = PRSize | 'Unclassified'
@@ -30,12 +31,12 @@ export const PR_SIZE_COLORS: Record<PRSizeLabel, string> = {
   Unclassified: 'var(--color-muted-foreground)',
 }
 
-export const PR_SIZE_DESCRIPTION: Record<PRSize, string> = {
-  XS: '認知負荷ほぼゼロ。機械的・局所的な変更',
-  S: '低い認知負荷。単一の関心事で確認が容易',
-  M: '中程度の認知負荷。1コンポーネント内で完結',
-  L: '高い認知負荷。複数コンポーネント or リスク領域',
-  XL: '非常に高い認知負荷。システム全体の理解が必要',
+export const PR_SIZE_DESCRIPTION: Record<PRSize, () => string> = {
+  XS: m.pr_size_description_xs,
+  S: m.pr_size_description_s,
+  M: m.pr_size_description_m,
+  L: m.pr_size_description_l,
+  XL: m.pr_size_description_xl,
 }
 
 export function getPRComplexity(pr: {

@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui'
+import { m } from '~/app/paraglide/messages'
 
 interface AppDataTableProps<TData extends RowData, TValue> {
   title?: React.ReactNode
@@ -161,7 +162,7 @@ export function AppDataTable<TData extends RowData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {m.table_no_results()}
                 </TableCell>
               </TableRow>
             )}

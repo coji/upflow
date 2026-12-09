@@ -43,6 +43,37 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText(/前/).first()).toBeVisible()
   await capture('after-ja-workload')
 
+  await expect(page.getByText('作成した PR (オープン)')).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /^非表示の PR はありません/ }),
+  ).toBeVisible()
+
+  // メンバーの drill-down
+  await page
+    .getByRole('link', { name: /Alice Chen/ })
+    .first()
+    .click()
+  await expect(page.getByText('今の負荷')).toBeVisible()
+  await expect(page.getByText('今週', { exact: true })).toBeVisible()
+  await capture('after-ja-member')
+
+  // Throughput: 説明文、統計、列の表示設定
+  await page.getByRole('link', { name: 'Merged' }).click()
+  await expect(
+    page.getByText('今週マージされた PR とサイクルタイムです。'),
+  ).toBeVisible()
+  await expect(page.getByText('目標達成率')).toBeVisible()
+  await page.getByRole('button', { name: '表示設定' }).click()
+  await expect(
+    page.getByRole('menuitemcheckbox', { name: '営業日だけで数える' }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('menuitemcheckbox', { name: '最初のコミット' }),
+  ).toBeVisible()
+  await capture('after-ja-merged-options')
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Review Stacks' }).click()
+
   // 直接開いても (SSR) 日本語
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')

@@ -1,4 +1,5 @@
 import type { OptionalPrType } from './pr-type'
+import { m } from '~/app/paraglide/messages'
 
 export const HIDDEN_PR_REASONS = [
   'release',
@@ -10,12 +11,12 @@ export const HIDDEN_PR_REASONS = [
 
 export type HiddenPrReason = (typeof HIDDEN_PR_REASONS)[number]
 
-export const HIDDEN_PR_REASON_LABELS: Record<HiddenPrReason, string> = {
-  release: 'Release PRs',
-  'template-merge': 'Template merges',
-  dependency: 'Dependency updates',
-  draft: 'Drafts',
-  filter: 'Title / branch filters',
+export const HIDDEN_PR_REASON_LABELS: Record<HiddenPrReason, () => string> = {
+  release: m.hidden_reason_release,
+  'template-merge': m.hidden_reason_template_merge,
+  dependency: m.hidden_reason_dependency,
+  draft: m.hidden_reason_draft,
+  filter: m.hidden_reason_filter,
 }
 
 export interface HiddenPrReasonCount {

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '~/app/components/ui'
 import type { AppTableFeatures } from '~/app/components/table-features'
+import { m } from '~/app/paraglide/messages'
 
 interface AppDataTableViewOptionsProps<TData extends RowData> {
   table: Table<AppTableFeatures, TData>
@@ -33,7 +34,7 @@ export function AppDataTableViewOptions<TData extends RowData>({
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="sm">
           <Settings2Icon className="h-4 w-4" />
-          Options
+          {m.table_options()}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
@@ -45,13 +46,15 @@ export function AppDataTableViewOptions<TData extends RowData>({
         )}
         {hideableColumns.length > 0 && (
           <>
-            <DropdownMenuLabel>Columns</DropdownMenuLabel>
+            <DropdownMenuLabel>{m.table_columns()}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {hideableColumns.map((column) => {
-              const title = match(column.columnDef.header)
-                .with(P.string, () => String(column.columnDef.header))
-                .with(P.nullish, () => column.id)
-                .otherwise(() => column.id)
+              const title =
+                column.columnDef.meta?.label ??
+                match(column.columnDef.header)
+                  .with(P.string, () => String(column.columnDef.header))
+                  .with(P.nullish, () => column.id)
+                  .otherwise(() => column.id)
 
               return (
                 <DropdownMenuCheckboxItem
