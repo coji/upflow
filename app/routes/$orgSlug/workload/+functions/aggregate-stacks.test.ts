@@ -64,6 +64,7 @@ function makeReview(
     pullRequestCreatedAt: string
     complexity: string | null
     isDraft: number
+    prInSelectedTeam: boolean
   }> = {},
 ) {
   return {
@@ -78,6 +79,7 @@ function makeReview(
     pullRequestCreatedAt: '2026-03-01T00:00:00Z',
     complexity: null,
     isDraft: 0,
+    prInSelectedTeam: true,
     ...overrides,
   }
 }
@@ -164,6 +166,19 @@ describe('aggregateTeamStacks', () => {
     const carol = result.reviewerStacks.find((s) => s.login === 'carol')
     expect(bob?.prs).toHaveLength(2)
     expect(carol?.prs).toHaveLength(1)
+  })
+
+  test("stacks only requests on the selected team's PRs when the team has no people", () => {
+    const pendingReviews = [
+      makeReview({ reviewer: 'bob', number: 1 }),
+      makeReview({ reviewer: 'bob', number: 2, prInSelectedTeam: false }),
+      makeReview({ reviewer: 'carol', number: 3, prInSelectedTeam: false }),
+    ]
+    const result = aggregateTeamStacks({ openPRs: [], pendingReviews })
+
+    expect(
+      result.reviewerStacks.map((s) => [s.login, s.prs.map((p) => p.number)]),
+    ).toEqual([['bob', [1]]])
   })
 
   test('deduplicates reviewer entries for the same PR', () => {

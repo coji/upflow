@@ -59,6 +59,8 @@ interface PendingReviewRow {
   pullRequestCreatedAt: string
   complexity: string | null
   isDraft: number
+  /** Whether the PR is the selected team's; always true with no team selected */
+  prInSelectedTeam: boolean
 }
 
 export const DEFAULT_PERSONAL_LIMIT = 2
@@ -71,10 +73,11 @@ export interface AggregateTeamStacksInput {
 
 export function aggregateTeamStacks({
   openPRs,
-  pendingReviews,
+  pendingReviews: allPendingReviews,
   reviewHistory = [],
   personalLimit = DEFAULT_PERSONAL_LIMIT,
 }: AggregateTeamStacksInput): TeamStacksData {
+  const pendingReviews = allPendingReviews.filter((r) => r.prInSelectedTeam)
   const reviewerStatesByPR = buildPRReviewerStatesMap(
     reviewHistory,
     pendingReviews,
