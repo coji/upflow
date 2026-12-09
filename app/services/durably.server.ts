@@ -7,8 +7,8 @@ import { resolveDataDir } from '~/db/data-dir'
 import { registerDurablySentryListeners } from '~/app/libs/sentry-node.server'
 import { backfillJob } from '~/app/services/jobs/backfill.server'
 import { classifyJob } from '~/app/services/jobs/classify.server'
-import { crawlJob } from '~/app/services/jobs/crawl.server'
-import { processJob } from '~/app/services/jobs/process.server'
+import { createCrawlJob } from '~/app/services/jobs/crawl.server'
+import { createProcessJob } from '~/app/services/jobs/process.server'
 
 function createDurablyInstance() {
   const database = new SQLite(path.join(resolveDataDir(), 'durably.db'))
@@ -16,7 +16,7 @@ function createDurablyInstance() {
 
   const dialect = new SqliteDialect({ database })
 
-  return createDurably({
+  const instance = createDurably({
     dialect,
     retainRuns: '7d',
     leaseMs: 300_000,
@@ -24,10 +24,17 @@ function createDurablyInstance() {
     jobs: {
       backfill: backfillJob,
       classify: classifyJob,
-      crawl: crawlJob,
-      process: processJob,
+      crawl: createCrawlJob({
+        triggerProcess: (input, options): Promise<unknown> =>
+          instance.jobs.process.trigger(input, options),
+      }),
+      process: createProcessJob({
+        triggerClassify: (input, options): Promise<unknown> =>
+          instance.jobs.classify.trigger(input, options),
+      }),
     },
   })
+  return instance
 }
 
 // HMR-safe singleton
