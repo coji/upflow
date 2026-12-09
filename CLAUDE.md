@@ -92,16 +92,20 @@ app/
 │   ├── db.server.ts                   # Kysely database client
 │   ├── tenant-db.server.ts            # Per-org tenant database
 │   ├── github-linking.server.ts       # GitHub login auto-linking to companyGithubUsers
+│   ├── github-sync/                   # GitHub fetch / store / PR analysis
+│   ├── pr-analysis/                   # Cycle time, review wait, PR type, spreadsheet export
+│   ├── pr-data/                       # PR data queries / mutations for jobs and CLI
+│   ├── llm/                           # Gemini client and PR classification
+│   ├── jobs/                          # durably job definitions
 │   └── type.ts                        # Generated Kysely types (from kysely-codegen)
 ├── components/            # React components
 │   └── ui/                # shadcn/ui components
 └── hooks/                 # Custom React hooks
 
-batch/                # CLI batch jobs for data processing
+batch/                # CLI shell only (calls into app/services; app/ never imports batch/)
 ├── cli.ts            # Main CLI entry (cleye)
-├── commands/         # CLI commands (fetch, report, upsert)
-├── jobs/             # Scheduled job definitions
-└── provider/         # GitHub API integration
+├── commands/         # CLI commands (crawl, process, report, ...)
+└── job-scheduler.ts  # Hourly crawl scheduler
 
 db/
 ├── shared.sql        # Shared DB declarative schema (Atlas source)
@@ -153,7 +157,7 @@ Types are generated to `app/services/type.ts` from the database.
 - **表示層でのタイムゾーン変換**: `dayjs.utc(value).tz(timezone)` のパターンを使う
 - **SSR コンポーネントでの日付操作**: `dayjs(date)` や `dayjs(date).startOf('day')` を `.tz(timezone)` なしで使うと、SSR(UTC) とブラウザ(JST 等) で日付境界がずれてハイドレーションエラーになる。コンポーネント内では必ず `dayjs(date).tz(timezone)` を使い、`useTimezone()` フックで組織タイムゾーンを取得する。URL パラメータへの日付書き込み（`searchParams.set('from', dayjs(start).format(...))`）も同様
 - **batch での書き込み**: GitHub API から取得した ISO 8601 文字列をそのまま DB に保存する。独自のフォーマット変換をかけない
-- **`timeFormatTz`**（`batch/helper/timeformat.ts`）: レポートやスプレッドシート出力用。内部で `dayjs.utc()` を使用済み
+- **`timeFormatTz`**（`app/libs/timeformat.ts`）: レポートやスプレッドシート出力用。内部で `dayjs.utc()` を使用済み
 
 ### Sentry ビルド設定
 

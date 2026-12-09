@@ -22,8 +22,10 @@ vi.mock('~/app/services/github-integration-queries.server', () => ({
 vi.mock('~/app/services/github-octokit.server', () => ({
   resolveOctokitForRepository: vi.fn().mockReturnValue({}),
 }))
-vi.mock('~/batch/github/fetcher', () => ({ createFetcher }))
-vi.mock('~/batch/github/store', () => ({ createStore: vi.fn() }))
+vi.mock('~/app/services/github-sync/fetcher', () => ({ createFetcher }))
+vi.mock('~/app/services/github-sync/store.server', () => ({
+  createStore: vi.fn(),
+}))
 
 const { action } = await import('./index')
 

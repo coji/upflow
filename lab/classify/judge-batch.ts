@@ -1,6 +1,6 @@
 import { type GoogleGenAI, JobState } from '@google/genai'
 import 'dotenv/config'
-import { createGeminiClient } from '~/batch/lib/gemini-client'
+import { createGeminiClient } from '~/app/services/llm/gemini-client'
 import fs from 'node:fs'
 import {
   BATCH_JOB_PATH,

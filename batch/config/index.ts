@@ -1,5 +1,5 @@
 import type { OrganizationId } from '~/app/types/organization'
-import { listAllOrganizations } from '~/batch/db'
+import { listAllOrganizations } from '~/app/services/pr-data/queries.server'
 
 export interface Config {
   organizationId: OrganizationId

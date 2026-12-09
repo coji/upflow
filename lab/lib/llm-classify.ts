@@ -1,5 +1,5 @@
 import { Type } from '@google/genai'
-import { createGeminiClient } from '~/batch/lib/gemini-client'
+import { createGeminiClient } from '~/app/services/llm/gemini-client'
 import type { PRSizeInfo } from './github'
 
 export type ReviewComplexity = 'XS' | 'S' | 'M' | 'L' | 'XL'

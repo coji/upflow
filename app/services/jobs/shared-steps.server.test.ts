@@ -10,11 +10,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock('./run-in-worker', () => ({
   runAnalyzeInWorker: mocks.runAnalyzeInWorker,
 }))
-vi.mock('~/batch/db', () => ({
+vi.mock('~/app/services/pr-data/mutations.server', () => ({
   upsertAnalyzedData: mocks.upsertAnalyzedData,
+}))
+vi.mock('~/app/services/pr-data/queries.server', () => ({
   getPullRequestReport: vi.fn(),
 }))
-vi.mock('~/batch/bizlogic/export-spreadsheet', () => ({
+vi.mock('~/app/services/pr-analysis/export-spreadsheet.server', () => ({
   exportPulls: vi.fn(),
 }))
 vi.mock('~/app/services/cache.server', () => ({

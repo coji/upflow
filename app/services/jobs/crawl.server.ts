@@ -17,13 +17,13 @@ import { resolveOctokitForRepository } from '~/app/services/github-octokit.serve
 import { processConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import { shouldTriggerFullOrgProcessJob } from '~/app/services/jobs/crawl-process-handoff.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { getOrganization } from '~/batch/db/queries'
+import { getOrganization } from '~/app/services/pr-data/queries.server'
 import {
   createFetcher,
   GraphQLResourceMissingError,
-} from '~/batch/github/fetcher'
-import { fetchAndSavePr } from '~/batch/github/fetch-and-save-pr'
-import { createStore } from '~/batch/github/store'
+} from '~/app/services/github-sync/fetcher'
+import { fetchAndSavePr } from '~/app/services/github-sync/fetch-and-save-pr'
+import { createStore } from '~/app/services/github-sync/store.server'
 import type { createProcessJob } from './process.server'
 import { computeAdvancedScanWatermark } from './scan-watermark'
 

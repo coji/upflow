@@ -1,7 +1,7 @@
 import { print } from 'graphql'
 import type { Octokit } from 'octokit'
 import dayjs from '~/app/libs/dayjs'
-import { logger } from '~/batch/helper/logger'
+import { logger } from '~/app/libs/logger'
 import { graphql, type ResultOf } from './graphql'
 import type {
   ShapedGitHubCommit,

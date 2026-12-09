@@ -3,8 +3,8 @@ import schedule from 'node-schedule'
 import { captureExceptionToSentry } from '~/app/libs/sentry-node.server'
 import { crawlConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { listAllOrganizations } from './db'
-import { logger } from './helper/logger'
+import { listAllOrganizations } from '~/app/services/pr-data/queries.server'
+import { logger } from '~/app/libs/logger'
 
 export const createJobScheduler = () => {
   let durably: typeof import('~/app/services/durably.server').durably

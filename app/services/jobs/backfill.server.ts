@@ -3,8 +3,8 @@ import { z } from 'zod'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { resolveOctokitForRepository } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { getOrganization } from '~/batch/db/queries'
-import { backfillRepo } from '~/batch/github/backfill-repo'
+import { getOrganization } from '~/app/services/pr-data/queries.server'
+import { backfillRepo } from '~/app/services/github-sync/backfill-repo.server'
 
 export const backfillJob = defineJob({
   name: 'backfill',

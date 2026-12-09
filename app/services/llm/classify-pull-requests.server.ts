@@ -1,8 +1,8 @@
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import type { ShapedGitHubPullRequest } from '~/batch/github/model'
-import { logger } from '~/batch/helper/logger'
+import type { ShapedGitHubPullRequest } from '~/app/services/github-sync/model'
+import { logger } from '~/app/libs/logger'
 
 export async function classifyPullRequests(
   organizationId: OrganizationId,
@@ -90,7 +90,7 @@ export async function classifyPullRequests(
     }
   })
 
-  const { batchClassifyPRs } = await import('~/batch/lib/llm-classify')
+  const { batchClassifyPRs } = await import('~/app/services/llm/llm-classify')
   const result = await batchClassifyPRs(prInputs, {
     apiKey,
     language: orgSettings?.language,

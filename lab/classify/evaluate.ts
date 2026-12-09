@@ -1,6 +1,6 @@
 import type { GoogleGenAI } from '@google/genai'
 import 'dotenv/config'
-import { createGeminiClient } from '~/batch/lib/gemini-client'
+import { createGeminiClient } from '~/app/services/llm/gemini-client'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'

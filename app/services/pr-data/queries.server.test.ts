@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { getPullRequestReport } from './queries'
+import { getPullRequestReport } from './queries.server'
 
 const testDir = path.join(tmpdir(), `batch-queries-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

@@ -46,7 +46,7 @@ DORA 2025 によると、AI 支援の普及で **指標自体が歪む** ケー�
 
 upflow は **Lead Time for Changes** を構成する **PR cycle time** (Coding / Pickup / Review / Deploy) を計測する。
 
-- ✅ Coding Time / Pickup Time / Review Time / Deploy Time の分解 (`batch/bizlogic/cycletime.ts`)
+- ✅ Coding Time / Pickup Time / Review Time / Deploy Time の分解 (`app/services/pr-analysis/cycletime.ts`)
 - ✅ 期間別・チーム別・リポジトリ別のフィルタ
 - ❌ Deployment Frequency 単独の指標化 (将来課題)
 - ❌ Change Failure Rate (本番障害との接続が必要、未着手)

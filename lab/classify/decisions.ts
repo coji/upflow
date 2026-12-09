@@ -3,7 +3,7 @@
  *
  *   sample  … 本番相当の tenant DB から評価用 PR を抜く (無作為 or サイズ均等)
  *   run     … サンプルに Decisions API と flash (generateContent) を実行し、回答をキャッシュする
- *   train   … キャッシュした回答で分類器を交差検証し、--write で batch/lib/pr-size/size-model.json を書き換える
+ *   train   … キャッシュした回答で分類器を交差検証し、--write で app/services/llm/pr-size/size-model.json を書き換える
  *   report  … いまの size-model.json をサンプルで評価する (精度・Decisions で返す割合・レイテンシ・コスト)
  *
  * データ (サンプルと回答キャッシュ) は顧客データなので lab/classify/data/decisions/ (gitignore) に置く。
@@ -17,12 +17,12 @@ import path from 'node:path'
 import { parseArgs } from 'node:util'
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import { RISK_AREA_VALUES } from '~/app/libs/pr-size-prompt'
-import { createGeminiClient } from '~/batch/lib/gemini-client'
+import { createGeminiClient } from '~/app/services/llm/gemini-client'
 import {
   PRICING,
   RESPONSE_SCHEMA,
   SYSTEM_INSTRUCTION,
-} from '~/batch/lib/llm-classify'
+} from '~/app/services/llm/llm-classify'
 import {
   DECISIONS_INPUT_PRICE,
   DECISIONS_QUESTIONS_VERSION,
@@ -30,18 +30,21 @@ import {
   riskQuestionId,
   SIZES,
   type DecisionAnswers,
-} from '~/batch/lib/pr-size/decisions'
-import { extractFeatures, FEATURE_NAMES } from '~/batch/lib/pr-size/features'
+} from '~/app/services/llm/pr-size/decisions'
+import {
+  extractFeatures,
+  FEATURE_NAMES,
+} from '~/app/services/llm/pr-size/features'
 import {
   loadSizeModel,
   predictSize,
   type SizeModel,
-} from '~/batch/lib/pr-size/size-model'
+} from '~/app/services/llm/pr-size/size-model'
 import {
   predictProba,
   trainSoftmaxRegression,
-} from '~/batch/lib/pr-size/softmax-regression'
-import type { PRInput } from '~/batch/lib/pr-xml'
+} from '~/app/services/llm/pr-size/softmax-regression'
+import type { PRInput } from '~/app/services/llm/pr-xml'
 import { DATA_DIR } from './judge-common'
 import {
   exactRate,
@@ -203,7 +206,7 @@ function sample(opts: {
 
 async function runFlash(apiKey: string, pr: PRInput) {
   const ai = createGeminiClient(apiKey)
-  const { buildPRXml } = await import('~/batch/lib/pr-xml')
+  const { buildPRXml } = await import('~/app/services/llm/pr-xml')
   const started = performance.now()
   const res = await ai.models.generateContent({
     model: FLASH_MODEL,

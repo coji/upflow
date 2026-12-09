@@ -30,9 +30,9 @@ COVERED=(
   'app/routes/$orgSlug/settings/repositories.add/index.tsx'
   'app/routes/$orgSlug/settings/repositories/$repository/$pull/index.tsx'
   batch/job-scheduler.ts
-  batch/github/fetcher.ts
-  batch/github/store.ts
-  batch/github/fetch-and-save-pr.ts
+  app/services/github-sync/fetcher.ts
+  app/services/github-sync/store.server.ts
+  app/services/github-sync/fetch-and-save-pr.ts
 )
 DURABLY_VERSION=0.16.1
 
@@ -89,7 +89,7 @@ switch_value() { # name file true-string false-string
     exit 2
   fi
 }
-StopInclusive=$(switch_value StopInclusive batch/github/fetcher.ts \
+StopInclusive=$(switch_value StopInclusive app/services/github-sync/fetcher.ts \
   '? (node) => node.updatedAt <= stopBefore' '? (node) => node.updatedAt < stopBefore')
 AdvanceNeedsAllSaved=$(switch_value AdvanceNeedsAllSaved app/services/jobs/scan-watermark.ts \
   'if (!savedPrNumbers.has(pr.number)) return null' '')
@@ -98,12 +98,12 @@ AdvanceNeedsFullList=$(switch_value AdvanceNeedsFullList app/services/jobs/scan-
 TargetedNeverAdvances=$(switch_value TargetedNeverAdvances app/services/jobs/scan-watermark.ts \
   'if (isTargetedFetch) return null' '')
 # SaveRule has three values, so it is read here, not by switch_value.
-if grep -qF -- ".where('githubRawData.fetchedAt', '=', expectedFetchedAt)" batch/github/store.ts; then
+if grep -qF -- ".where('githubRawData.fetchedAt', '=', expectedFetchedAt)" app/services/github-sync/store.server.ts; then
   SaveRule='"unchanged"'
-elif grep -qF -- ".whereRef('excluded.fetchedAt', '>=', 'githubRawData.fetchedAt')" batch/github/store.ts; then
+elif grep -qF -- ".whereRef('excluded.fetchedAt', '>=', 'githubRawData.fetchedAt')" app/services/github-sync/store.server.ts; then
   SaveRule='"fetchedAt"'
 else
-  echo "NOTE: SaveRule: no save rule found in batch/github/store.ts savePrData, modeled as none:" >&2
+  echo "NOTE: SaveRule: no save rule found in app/services/github-sync/store.server.ts savePrData, modeled as none:" >&2
   echo "  .where('githubRawData.fetchedAt', '=', expectedFetchedAt)" >&2
   SaveRule='"none"'
 fi

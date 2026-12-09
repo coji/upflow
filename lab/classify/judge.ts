@@ -91,7 +91,8 @@ async function main() {
 
   console.log(`Model: ${model} (thinkingBudget: ${thinkingBudget})`)
 
-  const { createGeminiClient } = await import('~/batch/lib/gemini-client')
+  const { createGeminiClient } =
+    await import('~/app/services/llm/gemini-client')
   const ai = createGeminiClient(apiKey)
 
   const prs = loadPRsFromSamples(files)

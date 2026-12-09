@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { upsertCompanyGithubUsers } from './mutations'
+import { upsertCompanyGithubUsers } from './mutations.server'
 
 const testDir = path.join(tmpdir(), `mutations-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

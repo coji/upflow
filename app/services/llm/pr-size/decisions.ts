@@ -17,8 +17,8 @@ import {
   SIZE_DEFINITIONS,
   type RiskArea,
 } from '~/app/libs/pr-size-prompt'
-import type { GeminiErrorAction } from '~/batch/lib/gemini-client'
-import { buildPRXml, type PRInput } from '~/batch/lib/pr-xml'
+import type { GeminiErrorAction } from '~/app/services/llm/gemini-client'
+import { buildPRXml, type PRInput } from '~/app/services/llm/pr-xml'
 
 export const DECISIONS_MODEL = 'gemini-decision-1'
 export const DECISIONS_ENDPOINT =

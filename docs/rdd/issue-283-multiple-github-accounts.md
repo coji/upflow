@@ -63,22 +63,22 @@ Issue #283 の目的は、1 Upflow organization に複数の GitHub App installa
 
 ### 5. batch 側の crawl パイプラインは広く影響を受ける
 
-実際に `rg` で確認すると、単一 installation 前提の影響範囲は `batch/db/queries.ts` だけではありません。
+実際に `rg` で確認すると、単一 installation 前提の影響範囲は `app/services/pr-data/queries.server.ts` だけではありません。
 
 - [`app/services/jobs/crawl.server.ts`](../../app/services/jobs/crawl.server.ts)
 - [`app/services/jobs/backfill.server.ts`](../../app/services/jobs/backfill.server.ts)
-- [`batch/db/queries.ts`](../../batch/db/queries.ts)
+- [`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts)
 - [`batch/commands/crawl.ts`](../../batch/commands/crawl.ts)
 - [`batch/commands/backfill.ts`](../../batch/commands/backfill.ts)
 - [`batch/commands/helpers.ts`](../../batch/commands/helpers.ts)
 - [`batch/job-scheduler.ts`](../../batch/job-scheduler.ts)
 - [`batch/config/index.ts`](../../batch/config/index.ts)
-- [`batch/github/backfill-repo.ts`](../../batch/github/backfill-repo.ts)
+- [`app/services/github-sync/backfill-repo.server.ts`](../../app/services/github-sync/backfill-repo.server.ts)
 
 補足:
 
 - 現行 repo に `batch/provider/` ディレクトリは存在しません。実在する batch 影響先は上記です。
-- `batch/github/fetcher.ts` と `batch/github/backfill-repo.ts` 自体は Octokit を引数で受けるため、主変更点は「どこでその Octokit を repository 単位に選ぶか」です。
+- `app/services/github-sync/fetcher.ts` と `app/services/github-sync/backfill-repo.server.ts` 自体は Octokit を引数で受けるため、主変更点は「どこでその Octokit を repository 単位に選ぶか」です。
 
 ## 設計判断
 
@@ -426,7 +426,7 @@ migration:
 
 - [`app/services/github-integration-queries.server.ts`](../../app/services/github-integration-queries.server.ts)
 - [`app/services/github-app-mutations.server.ts`](../../app/services/github-app-mutations.server.ts)
-- [`batch/db/queries.ts`](../../batch/db/queries.ts)
+- [`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts)
 
 変更:
 
@@ -729,7 +729,7 @@ Issue 本文の「batch 側の crawl パイプライン（org -> 単一 Octokit 
   - 現在は 1 回だけ `resolveOctokitFromOrg()` して全 repository に使い回している
 - [`app/services/jobs/backfill.server.ts`](../../app/services/jobs/backfill.server.ts)
   - 現在は 1 回だけ `resolveOctokitFromOrg()` して全 repository に使い回している
-- [`batch/db/queries.ts`](../../batch/db/queries.ts)
+- [`app/services/pr-data/queries.server.ts`](../../app/services/pr-data/queries.server.ts)
   - `getGithubAppLinkByOrgId()` / `getAllGithubAppLinks()` / `getOrganization()` / `listAllOrganizations()` が単数 link shape
 - [`batch/commands/crawl.ts`](../../batch/commands/crawl.ts)
   - `requireOrganization()` 経由で organization shape を受ける
@@ -741,12 +741,12 @@ Issue 本文の「batch 側の crawl パイプライン（org -> 単一 Octokit 
   - `listAllOrganizations()` の戻り shape 変更を受ける
 - [`batch/config/index.ts`](../../batch/config/index.ts)
   - `listAllOrganizations()` 由来の config shape を返す
-- [`batch/github/backfill-repo.ts`](../../batch/github/backfill-repo.ts)
+- [`app/services/github-sync/backfill-repo.server.ts`](../../app/services/github-sync/backfill-repo.server.ts)
   - repository 単位で渡される Octokit が installation ごとに切り替わる
 
 直接影響が小さいもの:
 
-- [`batch/github/fetcher.ts`](../../batch/github/fetcher.ts)
+- [`app/services/github-sync/fetcher.ts`](../../app/services/github-sync/fetcher.ts)
   - Octokit を引数で受けるだけで、org 単位 state は持たない
 
 ## 受け入れ条件

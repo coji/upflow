@@ -3,9 +3,9 @@ import type { Octokit } from 'octokit'
 import invariant from 'tiny-invariant'
 import type { TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { logger } from '~/batch/helper/logger'
+import { logger } from '~/app/libs/logger'
 import { createFetcher } from './fetcher'
-import { createStore } from './store'
+import { createStore } from './store.server'
 
 export async function backfillRepo(
   organizationId: OrganizationId,

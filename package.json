@@ -44,7 +44,7 @@
     "db:apply": "run-s db:apply:shared db:migrate-integrations-to-shared db:apply:tenant",
     "db:apply:shared": "atlas migrate apply --env local --url 'sqlite://data/data.db'",
     "db:apply:tenant": "tsx db/apply-tenant-migrations.ts",
-    "graphql:schema": "cp node_modules/@octokit/graphql-schema/schema.graphql batch/github/schema.graphql",
+    "graphql:schema": "cp node_modules/@octokit/graphql-schema/schema.graphql app/services/github-sync/schema.graphql",
     "test": "vitest --run",
     "test:emulate:github": "RUN_GITHUB_EMULATE_TESTS=1 GITHUB_API_BASE_URL=http://localhost:4000 vitest --run app/services/github-emulate.smoke.test.ts",
     "test:e2e": "run-s test:e2e:build test:e2e:run",

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { classifyGeminiError, createGeminiClient } from './gemini-client'
 import { batchClassifyPRs } from './llm-classify'
 
-vi.mock('~/batch/helper/logger', () => ({
+vi.mock('~/app/libs/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 

@@ -1,5 +1,5 @@
 import type { createFetcher } from './fetcher'
-import type { createStore } from './store'
+import type { createStore } from './store.server'
 
 export type PrFetcher = Pick<
   ReturnType<typeof createFetcher>,

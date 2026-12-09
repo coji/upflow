@@ -38,8 +38,8 @@ upflow が計測している `cycle time` は、現在 **すべての merged PR 
 
 ### 既存の cycle time 計算
 
-- `batch/bizlogic/cycletime.ts:9-110` で `codingTime` / `pickupTime` / `reviewTime` / `deployTime` / `totalTime` を計算
-- `batch/github/pullrequest.ts:135` で `firstCommittedAt = artifacts.commits[0].date` (PR ブランチの最古 commit)
+- `app/services/pr-analysis/cycletime.ts:9-110` で `codingTime` / `pickupTime` / `reviewTime` / `deployTime` / `totalTime` を計算
+- `app/services/github-sync/pullrequest.ts:135` で `firstCommittedAt = artifacts.commits[0].date` (PR ブランチの最古 commit)
 - `app/routes/$orgSlug/analysis/cycle-time/+functions/queries.server.ts:47, 96` で `excludeBots` を常時適用
 
 ### 既存の集計画面 (種別フィルタが必要になる)
@@ -166,7 +166,7 @@ migration:
 ### 必須
 
 - PR upsert 経路に種別判定を組み込む (`batch/jobs/` 配下の該当ロジック)
-- 種別判定モジュールを `batch/bizlogic/` 配下に新設し、ユニットテストを伴う (実装の分割粒度・命名は実装フェーズで判断)
+- 種別判定モジュールを `app/services/pr-analysis/` 配下に新設し、ユニットテストを伴う (実装の分割粒度・命名は実装フェーズで判断)
 - `batch/commands/recalculate.ts` (該当箇所) で `pr_type` / `pr_type_warning` を再計算する処理を追加
 - `app/services/type.ts` を再生成 (`pnpm db:generate`)
 - 各画面の集計クエリに種別フィルタを追加:

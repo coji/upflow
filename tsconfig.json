@@ -21,8 +21,8 @@
     "plugins": [
       {
         "name": "gql.tada/ts-plugin",
-        "schema": "./batch/github/schema.graphql",
-        "tadaOutputLocation": "./batch/github/graphql-env.d.ts"
+        "schema": "./app/services/github-sync/schema.graphql",
+        "tadaOutputLocation": "./app/services/github-sync/graphql-env.d.ts"
       }
     ],
     "skipLibCheck": true,

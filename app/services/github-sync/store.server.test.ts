@@ -22,7 +22,7 @@ import type {
   ShapedGitHubTag,
   ShapedTimelineItem,
 } from './model'
-import { createStore, nextFetchedAt } from './store'
+import { createStore, nextFetchedAt } from './store.server'
 
 const testDir = path.join(tmpdir(), `store-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

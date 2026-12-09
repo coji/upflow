@@ -138,7 +138,7 @@ LLM に渡すコンテキスト:
 
 **目的**: 抽出されたルールを classify プロンプトに注入し、精度を向上させる。
 
-- `batch/lib/llm-classify.ts` のプロンプトにリポ固有ルールを追加
+- `app/services/llm/llm-classify.ts` のプロンプトにリポ固有ルールを追加
 - フィードバック付き PR を few-shot example として使う
 - 精度の変化をトラッキングする仕組み（フィードバック率の推移で計測）
 
@@ -166,7 +166,7 @@ L/XL    → 分割提案               → エース投入+同期レビュー
 
 現在 2 つの LLM プロンプトがあり、それぞれに課題がある。
 
-### 分類プロンプト (`batch/lib/llm-classify.ts`)
+### 分類プロンプト (`app/services/llm/llm-classify.ts`)
 
 PR を XS〜XL に分類する。Decision procedure（5 ステップ）とレベル定義を含む。
 

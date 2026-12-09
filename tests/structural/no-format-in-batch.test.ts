@@ -5,10 +5,16 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 
-const SCAN_ROOT = 'batch'
+const SCAN_ROOTS = [
+  'batch',
+  'app/services/github-sync',
+  'app/services/pr-analysis',
+  'app/services/pr-data',
+  'app/services/llm',
+]
 const SOURCE_EXTS = ['.ts', '.tsx']
 
-const EXEMPT_FILES = new Set<string>(['batch/helper/timeformat.ts'])
+const EXEMPT_FILES = new Set<string>(['app/libs/timeformat.ts'])
 
 function isTestFile(filename: string): boolean {
   return /\.(test|spec)\.tsx?$/.test(filename)
@@ -78,10 +84,10 @@ function findFormatCalls(absFilePath: string): Violation[] {
   return violations
 }
 
-describe('No `.format(...)` outside batch/helper/timeformat.ts', () => {
-  const matchedFiles = collectSourceFiles(path.resolve(ROOT, SCAN_ROOT)).filter(
-    (p) => !EXEMPT_FILES.has(path.relative(ROOT, p)),
-  )
+describe('No `.format(...)` outside app/libs/timeformat.ts', () => {
+  const matchedFiles = SCAN_ROOTS.flatMap((root) =>
+    collectSourceFiles(path.resolve(ROOT, root)),
+  ).filter((p) => !EXEMPT_FILES.has(path.relative(ROOT, p)))
 
   it(`scans at least one file (matched ${matchedFiles.length})`, () => {
     expect(matchedFiles.length).toBeGreaterThan(0)

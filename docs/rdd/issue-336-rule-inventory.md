@@ -163,8 +163,8 @@
   Vitest structural test (`tests/structural/no-string-error.test.ts`), shipped in #346. 既存違反 4 箇所 (`run-in-worker.ts`、`classify-pull-requests.ts`、`llm-classify.ts`) は同 PR で `getErrorMessageForLog` に置換済み
 - **`~/` import エイリアス** — `CLAUDE.md:146-151` — `app/` 配下 import は `~/app/...` を使う。`../../` 以上の relative path はサイドリーフを跨ぎがちで refactor 不安定
   Vitest structural test (`tests/structural/tilde-alias-import.test.ts`), shipped in #347. 既存違反 11 箇所（`app/routes/$orgSlug/settings/...` および `workload/+components/team-stacks-chart.tsx`）は同 PR で `~/app/...` に置換済み
-- **batch では `.format(...)` 禁止 (helper を除く)** — `CLAUDE.md:137` — GitHub API の ISO 8601 をそのまま DB に保存し、独自フォーマット変換をかけない。レポート / スプレッドシート出力用には `batch/helper/timeformat.ts` の `timeFormatTz` を使う
-  Vitest structural test (`tests/structural/no-format-in-batch.test.ts`), shipped in #350. 既存違反なし（`batch/helper/timeformat.ts` のみ legit、exempt list に登録済み）
+- **batch では `.format(...)` 禁止 (helper を除く)** — `CLAUDE.md:137` — GitHub API の ISO 8601 をそのまま DB に保存し、独自フォーマット変換をかけない。レポート / スプレッドシート出力用には `app/libs/timeformat.ts` の `timeFormatTz` を使う
+  Vitest structural test (`tests/structural/no-format-in-batch.test.ts`), shipped in #350. 既存違反なし（`app/libs/timeformat.ts` のみ legit、exempt list に登録済み）
 - **`.server.ts` 隔離** — `CLAUDE.md:155-159` — `.server.ts` モジュールはクライアント束に出てはいけない。`app/components/`、`app/hooks/`、`app/types/`、それと `app/libs/` / `app/services/` の non-server ファイルからは import 禁止。型のみインポート（`import type { ... }`）はビルド時に消えるため許容
   dependency-cruiser (`.dependency-cruiser.cjs` の `no-server-from-client-module` rule)、`pnpm lint:deps` で実行。`pnpm validate` の前段に組み込み済み。shipped in #352. 既存違反なし
 - **DG-MIGRATION-ATLAS** — `CLAUDE.md:127` + `step-implementation.md:20-27` — マイグレーション内の手動 `DROP TABLE` には `IF EXISTS` を付ける。Atlas が生成するテーブル再作成中の `DROP TABLE`（直前の `INSERT INTO new_X SELECT ... FROM X` で安全が担保されているもの）は対象外

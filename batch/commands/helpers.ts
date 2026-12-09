@@ -1,7 +1,7 @@
 import consola from 'consola'
 import type { OrganizationId } from '~/app/types/organization'
-import { getOrganization } from '~/batch/db'
-import { allConfigs } from '../config'
+import { getOrganization } from '~/app/services/pr-data/queries.server'
+import { allConfigs } from '~/batch/config'
 
 export async function requireOrganization(organizationId: string | undefined) {
   if (!organizationId) {
