@@ -5,7 +5,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { upsertCompanyGithubUsers } from './mutations.server'
+import {
+  batchReplacePullRequestReleaseStreams,
+  upsertCompanyGithubUsers,
+} from './mutations.server'
 
 const testDir = path.join(tmpdir(), `mutations-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
@@ -101,5 +104,128 @@ describe('upsertCompanyGithubUsers', () => {
       .execute()
 
     expect(rows).toHaveLength(0)
+  })
+})
+
+describe('batchReplacePullRequestReleaseStreams', () => {
+  const seed = async () => {
+    const tenantDb = getTenantDb(orgId)
+    await tenantDb
+      .insertInto('repositories')
+      .values({
+        id: 'repo-1',
+        integrationId: 'integration-1',
+        provider: 'github',
+        owner: 'acme',
+        repo: 'mono',
+        updatedAt: '2026-12-01T00:00:00Z',
+      })
+      .execute()
+    await tenantDb
+      .insertInto('pullRequests')
+      .values(
+        [1, 2].map((number) => ({
+          repo: 'mono',
+          number,
+          sourceBranch: 'feature',
+          targetBranch: 'main',
+          state: 'merged' as const,
+          author: 'alice',
+          title: `PR ${number}`,
+          url: `https://example.com/${number}`,
+          pullRequestCreatedAt: '2026-12-01T00:00:00Z',
+          repositoryId: 'repo-1',
+        })),
+      )
+      .execute()
+    await tenantDb
+      .insertInto('releaseStreams')
+      .values([
+        {
+          id: 's-api',
+          repositoryId: 'repo-1',
+          name: 'api',
+          detectionMethod: 'tags',
+          detectionKey: '^api/',
+          displayOrder: 0,
+        },
+        {
+          id: 's-app',
+          repositoryId: 'repo-1',
+          name: 'app',
+          detectionMethod: 'tags',
+          detectionKey: '^release/app/',
+          displayOrder: 1,
+        },
+      ])
+      .execute()
+    await tenantDb
+      .insertInto('pullRequestReleaseStreams')
+      .values([
+        {
+          repositoryId: 'repo-1',
+          pullRequestNumber: 1,
+          releaseStreamId: 's-api',
+          releasedAt: null,
+        },
+        {
+          repositoryId: 'repo-1',
+          pullRequestNumber: 2,
+          releaseStreamId: 's-app',
+          releasedAt: null,
+        },
+      ])
+      .execute()
+  }
+
+  afterEach(async () => {
+    const tenantDb = getTenantDb(orgId)
+    await tenantDb.deleteFrom('pullRequestReleaseStreams').execute()
+    await tenantDb.deleteFrom('pullRequests').execute()
+    await tenantDb.deleteFrom('releaseStreams').execute()
+    await tenantDb.deleteFrom('repositories').execute()
+  })
+
+  test('replaces the rows of analysed PRs only and drops rows of deleted streams', async () => {
+    await seed()
+
+    await batchReplacePullRequestReleaseStreams(orgId, [
+      {
+        repositoryId: 'repo-1',
+        pullRequestNumber: 1,
+        streams: [
+          { releaseStreamId: 's-app', releasedAt: '2026-12-03T09:00:00Z' },
+          { releaseStreamId: 's-deleted', releasedAt: null },
+        ],
+      },
+    ])
+
+    const rows = await getTenantDb(orgId)
+      .selectFrom('pullRequestReleaseStreams')
+      .select(['pullRequestNumber', 'releaseStreamId', 'releasedAt'])
+      .orderBy('pullRequestNumber')
+      .execute()
+    expect(rows).toEqual([
+      {
+        pullRequestNumber: 1,
+        releaseStreamId: 's-app',
+        releasedAt: '2026-12-03T09:00:00Z',
+      },
+      { pullRequestNumber: 2, releaseStreamId: 's-app', releasedAt: null },
+    ])
+  })
+
+  test('clears the rows of a PR that no longer belongs to any stream', async () => {
+    await seed()
+
+    await batchReplacePullRequestReleaseStreams(orgId, [
+      { repositoryId: 'repo-1', pullRequestNumber: 2, streams: [] },
+    ])
+
+    const rows = await getTenantDb(orgId)
+      .selectFrom('pullRequestReleaseStreams')
+      .select('pullRequestNumber')
+      .execute()
+    expect(rows).toEqual([{ pullRequestNumber: 1 }])
   })
 })

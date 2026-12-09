@@ -29,3 +29,9 @@ export interface AnalyzedReviewer {
   repositoryId: string
   reviewers: { login: string; requestedAt: string | null }[]
 }
+
+export interface AnalyzedPullRequestReleaseStreams {
+  repositoryId: string
+  pullRequestNumber: number
+  streams: { releaseStreamId: string; releasedAt: string | null }[]
+}

@@ -226,8 +226,14 @@ const mockLoaders: PullRequestLoaders = {
 const config = {
   organizationId: 'org-1' as OrganizationId,
   repositoryId: 'repo-1',
-  releaseDetectionMethod: 'branch',
-  releaseDetectionKey: 'main',
+  releaseStreams: [
+    {
+      id: 'stream-1',
+      detectionMethod: 'branch' as const,
+      detectionKey: 'main',
+      pathFilter: null,
+    },
+  ],
   botLogins: new Set<string>(),
 }
 
@@ -246,6 +252,21 @@ describe('buildPullRequests filter', () => {
     expect(resultFiltered.pulls).toEqual(resultAll.pulls)
     expect(resultFiltered.reviews).toEqual(resultAll.reviews)
     expect(resultFiltered.reviewers).toEqual(resultAll.reviewers)
+    expect(resultFiltered.releaseStreams).toEqual(resultAll.releaseStreams)
+  })
+
+  test('PR ごとにストリームとの対応を返し、pulls の releasedAt と揃う', async () => {
+    const result = await buildPullRequests(config, prs, mockLoaders)
+
+    expect(result.releaseStreams.map((r) => r.pullRequestNumber)).toEqual(
+      result.pulls.map((p) => p.number),
+    )
+    for (const row of result.releaseStreams) {
+      const pull = result.pulls.find((p) => p.number === row.pullRequestNumber)
+      expect(row.streams).toEqual([
+        { releaseStreamId: 'stream-1', releasedAt: pull?.releasedAt ?? null },
+      ])
+    }
   })
 
   test('サブセットフィルタ → 対象PRの結果が全件処理時と一致する', async () => {
