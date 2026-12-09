@@ -9,6 +9,7 @@ import {
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { DB as TenantDB } from '~/app/services/tenant-type'
 import type { OrganizationId } from '~/app/types/organization'
@@ -19,7 +20,7 @@ function feedbackBaseQuery(
   teamId?: string,
   normalizedPatterns: readonly PrFilterPattern[] = [],
 ) {
-  let query = tenantDb
+  return tenantDb
     .selectFrom('pullRequestFeedbacks')
     .innerJoin('pullRequests', (join) =>
       join
@@ -37,12 +38,7 @@ function feedbackBaseQuery(
     .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
     .where('pullRequestFeedbacks.updatedAt', '>=', sinceDate)
     .where(excludePrTitleFilters(normalizedPatterns))
-
-  if (teamId) {
-    query = query.where('repositories.teamId', '=', teamId)
-  }
-
-  return query
+    .where(prInTeam(teamId, 'prCreatedAt'))
 }
 
 interface ListFilteredFeedbacksArgs {

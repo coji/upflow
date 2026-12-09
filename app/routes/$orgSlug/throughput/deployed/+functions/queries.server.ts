@@ -11,6 +11,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -40,9 +41,7 @@ export const getDeployedPullRequestReport = async (
       qb.where('releasedAt', '>=', fromDateTime),
     )
     .$if(toDateTime !== null, (qb) => qb.where('releasedAt', '<=', toDateTime))
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludeBots)
     .where(excludePrTitleFilters(normalizedPatterns))
     .where(filterPrTypes(prTypes))
@@ -132,9 +131,7 @@ export const countDeployedPullRequests = async (
       qb.where('releasedAt', '>=', fromDateTime),
     )
     .$if(toDateTime !== null, (qb) => qb.where('releasedAt', '<=', toDateTime))
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludeBots)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()

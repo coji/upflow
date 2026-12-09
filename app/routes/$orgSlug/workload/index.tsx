@@ -49,6 +49,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const filter = await loadPrFilterState(url, organization.id)
   const hideDrafts = url.searchParams.get('hideDrafts') === '1'
 
+  const now = new Date().toISOString()
   const cacheKey = `workload:${teamId ?? 'all'}:${filterCacheKeySuffix(filter)}:hd=${hideDrafts ? '1' : '0'}`
   const SIXTY_SECONDS = 60 * 1000
 
@@ -62,6 +63,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
             getOpenPullRequests(
               organization.id,
               teamId,
+              now,
               filter.normalizedPatterns,
               hideDrafts,
               filter.prTypes,
@@ -69,6 +71,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
             getPendingReviewAssignments(
               organization.id,
               teamId,
+              now,
               filter.normalizedPatterns,
               hideDrafts,
               filter.prTypes,
@@ -76,6 +79,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
             getOpenPullRequestReviews(
               organization.id,
               teamId,
+              now,
               filter.normalizedPatterns,
               hideDrafts,
               filter.prTypes,
@@ -86,7 +90,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
       loadHiddenPrSummary(
         filter,
         (breakdown) =>
-          countOpenPullRequests(organization.id, teamId, breakdown),
+          countOpenPullRequests(organization.id, teamId, now, breakdown),
         { hideDrafts },
       ),
     ])

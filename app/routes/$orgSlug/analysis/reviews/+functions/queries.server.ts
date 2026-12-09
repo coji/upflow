@@ -10,6 +10,7 @@ import {
   type HiddenPrBreakdownRow,
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
+import { prInTeam } from '~/app/libs/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -91,9 +92,7 @@ export const getQueueHistoryRawData = async (
         eb('pullRequests.mergedAt', '>=', sinceDate),
       ]),
     )
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludePrTitleFilters(normalizedPatterns))
     .where(filterPrTypes(prTypes))
     .select([
@@ -126,9 +125,7 @@ export const getWipCycleRawData = async (
     .where('pullRequests.mergedAt', 'is not', null)
     .where('pullRequests.reviewTime', 'is not', null)
     .where('pullRequests.mergedAt', '>=', sinceDate)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludeBots)
     .where(excludePrTitleFilters(normalizedPatterns))
     .where(filterPrTypes(prTypes))
@@ -188,9 +185,7 @@ export const getPRSizeDistribution = async (
     .where('pullRequests.mergedAt', '>=', sinceDate)
     .where('pullRequests.additions', 'is not', null)
     .where('pullRequests.deletions', 'is not', null)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludeBots)
     .where(excludePrTitleFilters(normalizedPatterns))
     .where(filterPrTypes(prTypes))
@@ -247,9 +242,7 @@ export const countWipCyclePullRequests = async (
     .where('pullRequests.mergedAt', 'is not', null)
     .where('pullRequests.reviewTime', 'is not', null)
     .where('pullRequests.mergedAt', '>=', sinceDate)
-    .$if(teamId != null, (qb) =>
-      qb.where('repositories.teamId', '=', teamId as string),
-    )
+    .where(prInTeam(teamId, 'prCreatedAt'))
     .where(excludeBots)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
