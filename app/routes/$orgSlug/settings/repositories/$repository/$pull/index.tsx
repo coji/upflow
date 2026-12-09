@@ -52,7 +52,7 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
 
   const pull = await getPullRequest(organization.id, repositoryId, pullId)
   if (!pull) {
-    throw new Response('Pull request not found', { status: 404 })
+    throw new Response(m.not_found_pull_request(), { status: 404 })
   }
 
   const [rawData, processedReviews, processedReviewers] = await Promise.all([
@@ -99,13 +99,13 @@ export const action = async ({
     getGithubAppLinks(organization.id),
   ])
   if (!repository) {
-    throw new Response('Repository not found', { status: 404 })
+    throw new Response(m.not_found_repository(), { status: 404 })
   }
   if (!pull) {
-    throw new Response('Pull request not found', { status: 404 })
+    throw new Response(m.not_found_pull_request(), { status: 404 })
   }
   if (repository.owner === null || repository.repo === null) {
-    throw new Response('Repository is not properly configured', { status: 422 })
+    throw new Response(m.repo_not_configured(), { status: 422 })
   }
 
   let octokit: ReturnType<typeof resolveOctokitForRepository>
@@ -167,9 +167,12 @@ export const action = async ({
           },
         )
       } catch (e) {
-        throw new Response(`Process job failed: ${getErrorMessage(e)}`, {
-          status: 500,
-        })
+        throw new Response(
+          m.pull_process_failed({ reason: getErrorMessage(e) }),
+          {
+            status: 500,
+          },
+        )
       }
 
       return { intent: 'refresh' as const, success: true as const }

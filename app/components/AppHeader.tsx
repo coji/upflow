@@ -18,6 +18,7 @@ import {
 import { authClient } from '~/app/libs/auth-client'
 import { DropdownMenuLogout } from '~/app/routes/_auth/logout'
 import { OrganizationSwitcher } from '~/app/routes/resources/organization'
+import { m } from '~/app/paraglide/messages'
 
 interface AppHeaderProps {
   isAdmin?: boolean
@@ -32,7 +33,10 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
       <HStack>
         <Heading>
           <Link to={isAdmin ? href('/admin') : href('/')}>
-            Upflow {isAdmin && <span className="text-destructive">Admin</span>}
+            Upflow{' '}
+            {isAdmin && (
+              <span className="text-destructive">{m.header_admin()}</span>
+            )}
           </Link>
         </Heading>
 
@@ -69,9 +73,9 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               {isAdmin ? (
-                <Link to={href('/')}>User View</Link>
+                <Link to={href('/')}>{m.header_user_view()}</Link>
               ) : (
-                <Link to={href('/admin')}>Admin</Link>
+                <Link to={href('/admin')}>{m.header_admin()}</Link>
               )}
             </DropdownMenuItem>
             <DropdownMenuSeparator />

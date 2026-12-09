@@ -14,6 +14,7 @@ import { cn } from '~/app/libs/utils'
 import { listUserOrganizations } from '~/app/routes/resources/+organization/functions/queries.server'
 import { useCurrentOrganization } from '~/app/routes/resources/+organization/hooks/useCurrentOrganization'
 import type { Route } from './+types/organization'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async ({ request }: Route.LoaderArgs) => {
   const { user } = await requireUser(request)
@@ -48,7 +49,7 @@ export const OrganizationSwitcher = ({
         <Button
           variant="outline"
           aria-expanded={open}
-          aria-label="Select a team"
+          aria-label={m.org_switcher_select()}
           className={cn('w-40 justify-between md:w-48', className)}
         >
           <div>

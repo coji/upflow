@@ -62,7 +62,7 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
   })
   const repository = await getRepository(organization.id, repositoryId)
   if (!repository) {
-    throw new Response('repository not found', { status: 404 })
+    throw new Response(m.not_found_repository(), { status: 404 })
   }
   const integration = await getIntegration(organization.id)
   if (!integration) {
@@ -106,7 +106,7 @@ export const action = async ({
   })
   const repository = await getRepository(organization.id, repositoryId)
   if (!repository) {
-    throw new Response('repository not found', { status: 404 })
+    throw new Response(m.not_found_repository(), { status: 404 })
   }
   const formData = await request.formData()
   requireOrgAdmin(membership, organization.slug)

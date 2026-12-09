@@ -6,6 +6,7 @@ import * as React from 'react'
 
 import { Button } from '~/app/components/ui/button'
 import { cn } from '~/app/libs/utils'
+import { m } from '~/app/paraglide/messages'
 
 type CarouselApi = UseEmblaCarouselType[1]
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>
@@ -194,7 +195,7 @@ function CarouselPrevious({
       {...props}
     >
       <ArrowLeft />
-      <span className="sr-only">Previous slide</span>
+      <span className="sr-only">{m.ui_previous_slide()}</span>
     </Button>
   )
 }
@@ -224,7 +225,7 @@ function CarouselNext({
       {...props}
     >
       <ArrowRight />
-      <span className="sr-only">Next slide</span>
+      <span className="sr-only">{m.ui_next_slide()}</span>
     </Button>
   )
 }

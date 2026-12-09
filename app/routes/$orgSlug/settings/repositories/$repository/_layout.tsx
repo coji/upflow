@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { orgContext } from '~/app/middleware/context'
 import type { Route } from './+types/_layout'
 import { getRepository } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (
@@ -26,7 +27,7 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
 
   const repository = await getRepository(organization.id, repositoryId)
   if (!repository) {
-    throw new Response('Repository not found', { status: 404 })
+    throw new Response(m.not_found_repository(), { status: 404 })
   }
 
   return { organization, repositoryId, repository }

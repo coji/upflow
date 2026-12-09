@@ -4,6 +4,7 @@ import { AppError } from '~/app/libs/app-error'
 import { sql } from '~/app/services/db.server'
 import { getTenantDb, type TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
 
 /**
  * The private key is write-only: an empty `privateKey` keeps the stored key.
@@ -20,7 +21,7 @@ export const upsertExportSetting = async (
 
   const privateKey = data.privateKey || existing?.privateKey
   if (!privateKey) {
-    throw new AppError('Private key is required')
+    throw new AppError((o) => m.export_private_key_required({}, o))
   }
 
   if (existing) {

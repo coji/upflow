@@ -2,6 +2,7 @@ import { AppError } from '~/app/libs/app-error'
 import { db } from '~/app/services/db.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
 
 export const addGithubUser = async (params: {
   login: string
@@ -72,7 +73,7 @@ export const deleteGithubUser = async (
     .executeTakeFirst()
 
   if (row?.userId === currentUserId) {
-    throw new AppError('Cannot delete yourself')
+    throw new AppError((o) => m.gh_users_cannot_delete_yourself({}, o))
   }
 
   if (row?.userId) {
@@ -101,7 +102,7 @@ export const toggleGithubUserActive = async (params: {
       .executeTakeFirst()
 
     if (row?.userId === params.currentUserId) {
-      throw new AppError('Cannot deactivate yourself')
+      throw new AppError((o) => m.gh_users_cannot_deactivate_yourself({}, o))
     }
 
     if (row?.userId) {

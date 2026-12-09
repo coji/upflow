@@ -27,6 +27,10 @@ export default defineConfig(async (configEnv) => {
         project: './project.inlang',
         outdir: './app/paraglide',
         strategy: ['baseLocale'],
+        // build でも実ファイルに書き出す。既定の virtual-modules だと
+        // app/paraglide/messages.js が Vite 専用の import になり、esbuild で
+        // 束ねる job-scheduler / worker や tsx で動かす batch・seed が読めない
+        outputStructure: 'locale-modules',
       }),
       !isTest && mode !== 'production' && devtoolsJson(),
       ...(publishRelease

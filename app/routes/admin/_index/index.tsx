@@ -16,6 +16,7 @@ import {
 } from '~/app/components/ui'
 import type { Route } from './+types/index'
 import { listOrganizations } from './queries.server'
+import { m } from '~/app/paraglide/messages'
 
 export const loader = async () => ({
   organizations: await listOrganizations(),
@@ -27,16 +28,16 @@ const AdminOrganizationIndex = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Organizations</CardTitle>
+        <CardTitle>{m.admin_organizations()}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="rounded-lg border shadow-xs">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Slug</TableHead>
-                <TableHead>Action</TableHead>
+                <TableHead>{m.admin_col_name()}</TableHead>
+                <TableHead>{m.admin_col_slug()}</TableHead>
+                <TableHead>{m.admin_col_action()}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -51,7 +52,7 @@ const AdminOrganizationIndex = ({
                           orgSlug: organization.slug,
                         })}
                       >
-                        Settings
+                        {m.settings_title()}
                       </Link>
                     </Button>
                   </TableCell>
@@ -65,7 +66,7 @@ const AdminOrganizationIndex = ({
         <Button asChild className="w-full" variant="outline">
           <Link to={href('/admin/create')}>
             <PlusCircleIcon />
-            Create New
+            {m.admin_create_new()}
           </Link>
         </Button>
       </CardFooter>

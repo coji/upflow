@@ -9,6 +9,7 @@ import {
 } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import { DEFAULT_LANGUAGE } from '~/app/libs/constants'
+import { m } from '~/app/paraglide/messages'
 
 export const createOrganization = async ({
   organizationSlug,
@@ -20,7 +21,9 @@ export const createOrganization = async ({
   creatorUserId: string
 }) => {
   if (isReservedSlug(organizationSlug)) {
-    throw new AppError(`"${organizationSlug}" is a reserved slug`)
+    throw new AppError((o) =>
+      m.admin_reserved_slug({ slug: organizationSlug }, o),
+    )
   }
 
   const { organization } = await db.transaction().execute(async (tsx) => {
