@@ -72,8 +72,6 @@ tenantInit.exec(`
     owner text NOT NULL,
     repo text NOT NULL,
     github_installation_id integer,
-    release_detection_method text NOT NULL DEFAULT 'branch',
-    release_detection_key text NOT NULL DEFAULT 'production',
     updated_at text NOT NULL,
     created_at text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
     team_id text,

@@ -151,6 +151,18 @@ export interface PullRequests {
   url: string;
 }
 
+export interface ReleaseStreams {
+  createdAt: Generated<string>;
+  detectionKey: string;
+  detectionMethod: "branch" | "tags";
+  displayOrder: Generated<number>;
+  id: string;
+  name: string;
+  pathFilter: string | null;
+  repositoryId: string;
+  updatedAt: Generated<string>;
+}
+
 export interface Repositories {
   createdAt: Generated<string>;
   githubInstallationId: number | null;
@@ -158,8 +170,6 @@ export interface Repositories {
   integrationId: string;
   owner: string;
   provider: "github";
-  releaseDetectionKey: Generated<string>;
-  releaseDetectionMethod: Generated<"branch" | "tags">;
   repo: string;
   scanWatermark: string | null;
   teamId: string | null;
@@ -205,6 +215,7 @@ export interface DB {
   pullRequestReviewers: PullRequestReviewers;
   pullRequestReviews: PullRequestReviews;
   pullRequests: PullRequests;
+  releaseStreams: ReleaseStreams;
   repositories: Repositories;
   repositoryInstallationMemberships: RepositoryInstallationMemberships;
   teamMemberships: TeamMemberships;

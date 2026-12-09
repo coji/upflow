@@ -11,10 +11,11 @@ import {
   test,
   vi,
 } from 'vitest'
-import { closeTenantDb } from '~/app/services/tenant-db.server'
+import { getDefaultReleaseStream } from '~/app/services/release-streams.server'
+import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { deleteRepository } from './mutations.server'
+import { deleteRepository, updateRepository } from './mutations.server'
 
 const testDir = path.join(
   tmpdir(),
@@ -80,5 +81,38 @@ describe('repository settings mutations', () => {
     await expect(deleteRepository(orgId, 'non-existent')).rejects.toThrow(
       'Repository not found',
     )
+  })
+
+  test('updateRepository updates owner/repo and writes the detection into the default stream', async () => {
+    insertRepo(db, 'repo-1', 'web')
+
+    await updateRepository(orgId, 'repo-1', {
+      owner: 'acme2',
+      repo: 'web2',
+      detectionMethod: 'tags',
+      detectionKey: '^web/',
+    })
+
+    expect(db.prepare('SELECT owner, repo FROM repositories').all()).toEqual([
+      { owner: 'acme2', repo: 'web2' },
+    ])
+    expect(
+      await getDefaultReleaseStream(getTenantDb(orgId), 'repo-1'),
+    ).toMatchObject({ detectionMethod: 'tags', detectionKey: '^web/' })
+  })
+
+  test('updateRepository throws and writes no stream for a non-existent repo', async () => {
+    await expect(
+      updateRepository(orgId, 'non-existent', {
+        owner: 'acme',
+        repo: 'web',
+        detectionMethod: 'branch',
+        detectionKey: 'main',
+      }),
+    ).rejects.toThrow('Repository not found')
+
+    expect(
+      db.prepare('SELECT count(*) AS n FROM release_streams').get(),
+    ).toEqual({ n: 0 })
   })
 })

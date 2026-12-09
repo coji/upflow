@@ -25,8 +25,6 @@ CREATE TABLE `repositories` (
   `owner` text NOT NULL,
   `repo` text NOT NULL,
   `github_installation_id` integer NULL,
-  `release_detection_method` text NOT NULL DEFAULT 'branch',
-  `release_detection_key` text NOT NULL DEFAULT 'production',
   `updated_at` datetime NOT NULL,
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   `team_id` text NULL,
@@ -36,6 +34,21 @@ CREATE TABLE `repositories` (
 );
 CREATE UNIQUE INDEX `repositories_integration_id_owner_repo_key` ON `repositories` (`integration_id`, `owner`, `repo`);
 CREATE INDEX `repositories_github_installation_id_idx` ON `repositories` (`github_installation_id`);
+CREATE TABLE `release_streams` (
+  `id` text NOT NULL,
+  `repository_id` text NOT NULL,
+  `name` text NOT NULL,
+  `detection_method` text NOT NULL,
+  `detection_key` text NOT NULL,
+  `path_filter` text NULL,
+  `display_order` integer NOT NULL DEFAULT 0,
+  `created_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  `updated_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `release_streams_repository_id_fkey` FOREIGN KEY (`repository_id`) REFERENCES `repositories` (`id`) ON UPDATE CASCADE ON DELETE CASCADE,
+  CHECK (`detection_method` IN ('branch', 'tags'))
+);
+CREATE UNIQUE INDEX `release_streams_repository_id_name_key` ON `release_streams` (`repository_id`, `name`);
 CREATE TABLE `repository_installation_memberships` (
   `repository_id` text NOT NULL,
   `installation_id` integer NOT NULL,

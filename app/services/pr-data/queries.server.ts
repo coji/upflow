@@ -1,5 +1,6 @@
 import { db } from '~/app/services/db.server'
 import { prTeamNames } from '~/app/libs/team-scope.server'
+import { listReleaseStreamsByRepository } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -91,40 +92,44 @@ async function getAllIntegrations() {
 
 async function getTenantData(organizationId: OrganizationId) {
   const tenantDb = getTenantDb(organizationId)
-  const [organizationSetting, repositories, exportSetting] = await Promise.all([
-    tenantDb
-      .selectFrom('organizationSettings')
-      .select(['releaseDetectionMethod', 'releaseDetectionKey', 'isActive'])
-      .executeTakeFirst(),
-    tenantDb
-      .selectFrom('repositories')
-      .select([
-        'id',
-        'repo',
-        'owner',
-        'integrationId',
-        'provider',
-        'releaseDetectionKey',
-        'releaseDetectionMethod',
-        'teamId',
-        'updatedAt',
-        'createdAt',
-        'scanWatermark',
-        'githubInstallationId',
-      ])
-      .execute(),
-    tenantDb
-      .selectFrom('exportSettings')
-      .select([
-        'id',
-        'sheetId',
-        'clientEmail',
-        'privateKey',
-        'updatedAt',
-        'createdAt',
-      ])
-      .executeTakeFirst(),
-  ])
+  const [organizationSetting, repositoryRows, streamsByRepo, exportSetting] =
+    await Promise.all([
+      tenantDb
+        .selectFrom('organizationSettings')
+        .select(['releaseDetectionMethod', 'releaseDetectionKey', 'isActive'])
+        .executeTakeFirst(),
+      tenantDb
+        .selectFrom('repositories')
+        .select([
+          'id',
+          'repo',
+          'owner',
+          'integrationId',
+          'provider',
+          'teamId',
+          'updatedAt',
+          'createdAt',
+          'scanWatermark',
+          'githubInstallationId',
+        ])
+        .execute(),
+      listReleaseStreamsByRepository(tenantDb),
+      tenantDb
+        .selectFrom('exportSettings')
+        .select([
+          'id',
+          'sheetId',
+          'clientEmail',
+          'privateKey',
+          'updatedAt',
+          'createdAt',
+        ])
+        .executeTakeFirst(),
+    ])
+  const repositories = repositoryRows.map((repo) => ({
+    ...repo,
+    releaseStreams: streamsByRepo.get(repo.id) ?? [],
+  }))
   return {
     organizationSetting: organizationSetting ?? null,
     repositories,

@@ -53,7 +53,9 @@ export const createProcessJob = ({ triggerClassify }: ProcessJobDeps) =>
       // Fetch org once before step (secrets stay outside step output)
       const org = await getOrganization(orgId)
 
-      const organization = await step.run('load-organization', () => {
+      // 出力の形を変えたら名前の版を上げる。名前が同じだと、デプロイ前に始まった run が
+      // 再開したとき古い形のキャッシュ (releaseStreams の無い repositories) を読んでしまう。
+      const organization = await step.run('load-organization:v2', () => {
         step.progress(0, 0, 'Loading organization...')
         if (!org.organizationSetting) {
           throw new Error('No organization setting configured')

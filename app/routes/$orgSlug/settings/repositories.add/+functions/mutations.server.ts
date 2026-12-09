@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid'
 import { db, sql } from '~/app/services/db.server'
 import { upsertRepositoryMembership } from '~/app/services/github-app-membership.server'
+import { upsertDefaultReleaseStream } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -41,8 +42,6 @@ export const addRepository = async (
       owner: data.owner,
       repo: data.repo,
       githubInstallationId: data.githubInstallationId,
-      releaseDetectionKey: organizationSetting.releaseDetectionKey,
-      releaseDetectionMethod: organizationSetting.releaseDetectionMethod,
       updatedAt: now,
     })
     .onConflict((cb) =>
@@ -50,13 +49,16 @@ export const addRepository = async (
         owner: eb.ref('excluded.owner'),
         repo: eb.ref('excluded.repo'),
         githubInstallationId: sql`COALESCE(${eb.ref('excluded.githubInstallationId')}, ${sql.ref('repositories.githubInstallationId')})`,
-        releaseDetectionKey: eb.ref('excluded.releaseDetectionKey'),
-        releaseDetectionMethod: eb.ref('excluded.releaseDetectionMethod'),
         updatedAt: eb.ref('excluded.updatedAt'),
       })),
     )
     .returning('id')
     .executeTakeFirstOrThrow()
+
+  await upsertDefaultReleaseStream(tenantDb, inserted.id, {
+    detectionMethod: organizationSetting.releaseDetectionMethod,
+    detectionKey: organizationSetting.releaseDetectionKey,
+  })
 
   let membershipUpsertFailed = false
   if (data.githubInstallationId !== null) {

@@ -35,8 +35,6 @@ beforeEach(async () => {
       provider: 'github',
       owner: 'acme',
       repo: 'shared',
-      releaseDetectionMethod: 'branch',
-      releaseDetectionKey: 'production',
       updatedAt: '2026-01-01T00:00:00Z',
     })
     .execute()

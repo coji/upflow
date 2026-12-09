@@ -49,8 +49,6 @@ async function seedRepoAndPR(
       provider: 'github',
       owner: 'acme',
       repo: 'widget',
-      releaseDetectionMethod: 'branch',
-      releaseDetectionKey: 'production',
       updatedAt: '2026-03-01T00:00:00Z',
     })
     .onConflict((oc) => oc.doNothing())
