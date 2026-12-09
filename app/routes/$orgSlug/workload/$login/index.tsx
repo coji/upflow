@@ -42,6 +42,7 @@ import {
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: (data: Awaited<ReturnType<typeof loader>>) => ({
@@ -327,7 +328,7 @@ export default function MemberWeeklyPage({
             to={`${href('/:orgSlug/workload', { orgSlug: params.orgSlug })}${backQuery}`}
             className="text-muted-foreground hover:text-foreground text-sm"
           >
-            ← Review Stacks
+            {m.workload_back_to_review_stacks()}
           </Link>
         </HStack>
         <HStack>
@@ -348,9 +349,11 @@ export default function MemberWeeklyPage({
           <p className="text-muted-foreground text-sm">
             {user.login}
             <span className="mx-1.5">·</span>
-            Open PRs {backlog.openPRs.length}
+            {m.workload_member_open_prs({ count: backlog.openPRs.length })}
             <span className="mx-1.5">·</span>
-            Review Queue {backlog.pendingReviews.length}
+            {m.workload_member_review_queue({
+              count: backlog.pendingReviews.length,
+            })}
           </p>
         </div>
       </HStack>
@@ -358,7 +361,7 @@ export default function MemberWeeklyPage({
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-muted-foreground text-sm font-medium">
-            Current Load
+            {m.workload_member_current_load()}
           </h2>
           <ToggleGroup
             type="single"
@@ -373,18 +376,21 @@ export default function MemberWeeklyPage({
               value="age"
               className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
             >
-              Age
+              {m.workload_color_age()}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="size"
               className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
             >
-              Size
+              {m.workload_color_size()}
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <BlockRow label="Authored" count={sortedOpenPRs.length}>
+          <BlockRow
+            label={m.workload_member_authored()}
+            count={sortedOpenPRs.length}
+          >
             {sortedOpenPRs.map((pr) => (
               <PRBlock
                 key={`${pr.repositoryId}:${pr.number}`}
@@ -402,7 +408,10 @@ export default function MemberWeeklyPage({
               />
             ))}
           </BlockRow>
-          <BlockRow label="Review Queue" count={sortedPendingReviews.length}>
+          <BlockRow
+            label={m.workload_member_review_queue_row()}
+            count={sortedPendingReviews.length}
+          >
             {sortedPendingReviews.map((pr) => (
               <PRBlock
                 key={`${pr.repositoryId}:${pr.number}`}
@@ -428,24 +437,36 @@ export default function MemberWeeklyPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <h2 className="text-muted-foreground text-sm font-medium">
-            This Week
+            {m.workload_member_this_week()}
           </h2>
           <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
             <span>
               <span className="inline-block size-2 rounded-full bg-blue-500" />{' '}
-              Created {createdPRs.length}
+              {m.workload_member_stat({
+                label: m.workload_member_created(),
+                count: createdPRs.length,
+              })}
             </span>
             <span>
               <span className="inline-block size-2 rounded-full bg-emerald-500" />{' '}
-              Merged {mergedPRs.length}
+              {m.workload_member_stat({
+                label: m.workload_member_merged(),
+                count: mergedPRs.length,
+              })}
             </span>
             <span>
               <span className="inline-block size-2 rounded-full bg-purple-500" />{' '}
-              Reviewed (unique) {reviewedPRCount}
+              {m.workload_member_stat({
+                label: m.workload_member_reviewed_unique(),
+                count: reviewedPRCount,
+              })}
             </span>
             <span>
               <span className="inline-block size-2 rounded-full bg-gray-500" />{' '}
-              Closed {closedPRs.length}
+              {m.workload_member_stat({
+                label: m.workload_member_closed(),
+                count: closedPRs.length,
+              })}
             </span>
           </div>
         </div>
@@ -580,7 +601,7 @@ export default function MemberWeeklyPage({
 
       {createdPRs.length > 0 && (
         <DetailSection
-          label="Created"
+          label={m.workload_member_created()}
           count={createdPRs.length}
           color="bg-blue-500"
         >
@@ -603,7 +624,7 @@ export default function MemberWeeklyPage({
 
       {mergedPRs.length > 0 && (
         <DetailSection
-          label="Merged"
+          label={m.workload_member_merged()}
           count={mergedPRs.length}
           color="bg-emerald-500"
         >
@@ -626,7 +647,7 @@ export default function MemberWeeklyPage({
 
       {reviews.length > 0 && (
         <DetailSection
-          label="Reviewed"
+          label={m.workload_member_reviewed()}
           count={reviews.length}
           color="bg-purple-500"
         >
@@ -654,7 +675,7 @@ export default function MemberWeeklyPage({
 
       {closedPRs.length > 0 && (
         <DetailSection
-          label="Closed"
+          label={m.workload_member_closed()}
           count={closedPRs.length}
           color="bg-gray-500"
         >

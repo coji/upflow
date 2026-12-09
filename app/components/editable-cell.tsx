@@ -1,6 +1,7 @@
 import { LoaderIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Input } from '~/app/components/ui/input'
+import { m } from '~/app/paraglide/messages'
 
 interface EditableCellProps {
   value: string
@@ -74,7 +75,7 @@ export function EditableCell({
         setEditing(true)
       }}
       className="hover:bg-muted flex h-7 cursor-pointer items-center gap-1 rounded px-2 text-left"
-      title="Click to edit"
+      title={m.editable_cell_click_to_edit()}
     >
       <span className={isSaving ? 'text-muted-foreground' : undefined}>
         {displayValue}

@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '~/app/components/ui/alert-dialog'
 import { Button } from '~/app/components/ui/button'
+import { m } from '~/app/paraglide/messages'
 
 export interface ConfirmDialogData {
   ok?: boolean
@@ -69,7 +70,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
         )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isSubmitting}>
-            {cancelBtnText ?? 'Cancel'}
+            {cancelBtnText ?? m.confirm_cancel()}
           </AlertDialogCancel>
           <fetcher.Form method="POST" action={action}>
             {children}
@@ -78,7 +79,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
               variant={destructive ? 'destructive' : 'default'}
               loading={isSubmitting}
             >
-              {confirmText ?? 'Continue'}
+              {confirmText ?? m.confirm_continue()}
             </Button>
           </fetcher.Form>
         </AlertDialogFooter>

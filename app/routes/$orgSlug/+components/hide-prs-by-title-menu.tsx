@@ -10,6 +10,7 @@ import {
 } from '~/app/components/ui/dropdown-menu'
 import { cn } from '~/app/libs/utils'
 import type { AppTableFeatures } from '~/app/components/table-features'
+import { m } from '~/app/paraglide/messages'
 
 export const PRHideByTitleFilterContext = createContext<
   ((title: string) => void) | null
@@ -32,14 +33,14 @@ export function HidePRsByTitleMenu({
           size="icon"
           variant="ghost"
           className={cn('size-5', className)}
-          aria-label="More actions"
+          aria-label={m.pr_more_actions()}
         >
           <MoreHorizontalIcon size={14} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onHideByTitle(title)}>
-          Hide PRs by title…
+          {m.pr_hide_by_title_menu()}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

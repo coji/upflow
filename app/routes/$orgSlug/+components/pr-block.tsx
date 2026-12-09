@@ -17,6 +17,7 @@ import type { PRReviewStatus } from '~/app/libs/review-status'
 import type { PRPopoverData } from '~/app/services/pr-popover-queries.server'
 import { HidePRsByTitleMenu } from './hide-prs-by-title-menu'
 import { getLocale } from '~/app/libs/locale'
+import { m } from '~/app/paraglide/messages'
 
 export type PRBlockColorMode = 'size' | 'age'
 
@@ -192,14 +193,18 @@ interface ReviewStatusShape {
 
 export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
   'in-review': {
-    label: 'In review',
+    get label() {
+      return m.review_status_in_review()
+    },
     text: 'text-muted-foreground',
     shape: 'rounded-full',
     legendSwatch: 'size-3.5 rounded-full bg-gray-400 dark:bg-gray-500',
     icon: undefined,
   },
   unassigned: {
-    label: 'Unassigned',
+    get label() {
+      return m.review_status_unassigned()
+    },
     text: 'text-amber-600 dark:text-amber-400',
     shape: 'rounded-full',
     legendSwatch:
@@ -207,7 +212,9 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
     icon: undefined,
   },
   'approved-awaiting-merge': {
-    label: 'Approved',
+    get label() {
+      return m.review_status_approved()
+    },
     text: 'text-emerald-600 dark:text-emerald-400',
     shape: 'rounded-full',
     legendSwatch:
@@ -215,7 +222,9 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
     icon: '✓',
   },
   'changes-pending': {
-    label: 'Changes',
+    get label() {
+      return m.review_status_changes()
+    },
     text: 'text-amber-600 dark:text-amber-400',
     shape: 'rounded-full',
     legendSwatch:
@@ -230,22 +239,30 @@ export const REVIEW_STATE_STYLE: Record<
 > = {
   APPROVED: {
     icon: '✓',
-    text: 'Approved',
+    get text() {
+      return m.review_state_approved()
+    },
     className: 'text-emerald-600 dark:text-emerald-400',
   },
   CHANGES_REQUESTED: {
     icon: '✗',
-    text: 'Changes',
+    get text() {
+      return m.review_state_changes()
+    },
     className: 'text-red-600 dark:text-red-400',
   },
   COMMENTED: {
     icon: '💬',
-    text: 'Comment',
+    get text() {
+      return m.review_state_comment()
+    },
     className: 'text-muted-foreground',
   },
   REQUESTED: {
     icon: '⏳',
-    text: 'Requested',
+    get text() {
+      return m.review_state_requested()
+    },
     className: 'text-muted-foreground',
   },
 }
@@ -314,7 +331,7 @@ function DraftBadge() {
       variant="outline"
       className="border-dashed px-1.5 py-0 text-[10px] font-normal text-gray-500 dark:text-gray-400"
     >
-      Draft
+      {m.pr_draft()}
     </Badge>
   )
 }
@@ -374,7 +391,7 @@ export function PRPopoverContent({
       {stateInfo && (
         <div className="space-y-0.5">
           <div className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
-            Reviews on this day
+            {m.pr_popover_reviews_on_this_day()}
           </div>
           <div className={`text-xs font-medium ${stateInfo.className}`}>
             {stateInfo.icon} {stateInfo.text}
@@ -384,7 +401,7 @@ export function PRPopoverContent({
       {pr.reviewerStates.length > 0 && (
         <div className="space-y-1 border-t pt-2">
           <div className="text-muted-foreground text-[10px] font-semibold tracking-wide uppercase">
-            Reviewers
+            {m.pr_popover_reviewers()}
           </div>
           <div className="space-y-0.5">
             {pr.reviewerStates.map((r) => {
@@ -417,8 +434,8 @@ export function PRPopoverContent({
 }
 
 const ERROR_MESSAGES = {
-  not_found: 'PR not found',
-  fetch_failed: 'Couldn’t load this PR. Try again.',
+  not_found: m.pr_popover_not_found,
+  fetch_failed: m.pr_popover_fetch_failed,
 } as const
 
 export function PRPopover({
@@ -457,7 +474,7 @@ export function PRPopover({
       return (
         <div className="space-y-2">
           <p className="text-muted-foreground text-xs">
-            {ERROR_MESSAGES[d.error]}
+            {ERROR_MESSAGES[d.error]()}
           </p>
           <PRPopoverDegraded prKey={prKey} fallback={fallback} />
         </div>
@@ -521,9 +538,11 @@ export function PRBlock({
   const shape = statusShape?.shape ?? 'rounded-full'
   const prId = formatPrIdentifier(pr.repo, pr.number)
   const ariaLabel = statusShape
-    ? `${prId} (${statusShape.label}${pr.isDraft ? ', Draft' : ''})`
+    ? pr.isDraft
+      ? m.pr_aria_status_draft({ pr: prId, status: statusShape.label })
+      : m.pr_aria_status({ pr: prId, status: statusShape.label })
     : pr.isDraft
-      ? `${prId} (Draft)`
+      ? m.pr_aria_draft({ pr: prId })
       : prId
   const isHollow =
     pr.reviewStatus === 'unassigned' ||

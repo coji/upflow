@@ -31,6 +31,7 @@ import {
   getOngoingPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: () => ({
@@ -103,7 +104,7 @@ export default function OngoingPage({
         <PageHeaderHeading>
           <PageHeaderTitle>Ongoing</PageHeaderTitle>
           <PageHeaderDescription>
-            Pull requests currently in progress.
+            {m.throughput_ongoing_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>
@@ -117,7 +118,9 @@ export default function OngoingPage({
         getRowId={(row) => `${row.repositoryId}:${row.number}`}
         optionsChildren={
           <>
-            <DropdownMenuLabel>Duration</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {m.throughput_option_duration()}
+            </DropdownMenuLabel>
             <DropdownMenuCheckboxItem
               checked={businessDaysOnly}
               onCheckedChange={(checked) => {
@@ -131,14 +134,17 @@ export default function OngoingPage({
                 })
               }}
             >
-              Business days only
+              {m.throughput_option_business_days_only()}
             </DropdownMenuCheckboxItem>
           </>
         }
       >
         <div className="grid grid-cols-2 gap-4">
           <StatCard value={pullRequests.length} label="Ongoing" />
-          <StatCard value={formatDuration(median)} label="Median Age" />
+          <StatCard
+            value={formatDuration(median)}
+            label={m.throughput_stat_median_age()}
+          />
         </div>
       </AppDataTable>
     </Stack>

@@ -28,12 +28,6 @@ import {
 } from './data-table-pagination'
 import { DataTableToolbar } from './data-table-toolbar'
 
-declare module '@tanstack/react-table' {
-  interface ColumnMeta<TFeatures, TData extends RowData, TValue> {
-    className: string
-  }
-}
-
 interface DataTableProps {
   columns: ColumnDef<AppTableFeatures, RepositoryRow, any>[]
   data: RepositoryRow[]

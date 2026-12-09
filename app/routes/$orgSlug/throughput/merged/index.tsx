@@ -42,6 +42,7 @@ import {
   getMergedPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Merged' }),
@@ -154,7 +155,7 @@ export default function OrganizationIndex({
         <PageHeaderHeading>
           <PageHeaderTitle>Merged</PageHeaderTitle>
           <PageHeaderDescription>
-            Pull requests merged this week with cycle time metrics.
+            {m.throughput_merged_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>
@@ -186,7 +187,9 @@ export default function OrganizationIndex({
         getRowId={(row) => `${row.repositoryId}:${row.number}`}
         optionsChildren={
           <>
-            <DropdownMenuLabel>Duration</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {m.throughput_option_duration()}
+            </DropdownMenuLabel>
             <DropdownMenuCheckboxItem
               checked={businessDaysOnly}
               onCheckedChange={(checked) => {
@@ -200,7 +203,7 @@ export default function OrganizationIndex({
                 })
               }}
             >
-              Business days only
+              {m.throughput_option_business_days_only()}
             </DropdownMenuCheckboxItem>
           </>
         }
@@ -213,7 +216,10 @@ export default function OrganizationIndex({
               format={(d) => `${d >= 0 ? '+' : ''}${d}`}
             />
           </StatCard>
-          <StatCard value={formatDuration(median)} label="Median Time to Merge">
+          <StatCard
+            value={formatDuration(median)}
+            label={m.throughput_stat_median_time_to_merge()}
+          >
             {median !== null && (
               <DiffBadge
                 value={median}
@@ -226,7 +232,7 @@ export default function OrganizationIndex({
           </StatCard>
           <StatCard
             value={`${achievementRate.toFixed(1)}%`}
-            label="Achievement"
+            label={m.throughput_stat_achievement()}
           >
             <DiffBadge
               value={achievementRate}
@@ -234,8 +240,9 @@ export default function OrganizationIndex({
               format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
             />
             <div className="text-muted-foreground/70 text-xs">
-              Goal {'< '}
-              {formatDuration(objective)}
+              {m.throughput_stat_goal({
+                duration: formatDuration(objective),
+              })}
             </div>
           </StatCard>
         </div>

@@ -42,6 +42,7 @@ import {
   getDeployedPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Deployed' }),
@@ -154,7 +155,7 @@ export default function DeployedPage({
         <PageHeaderHeading>
           <PageHeaderTitle>Deployed</PageHeaderTitle>
           <PageHeaderDescription>
-            Pull requests deployed this week with cycle time metrics.
+            {m.throughput_deployed_description()}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>
@@ -186,7 +187,9 @@ export default function DeployedPage({
         getRowId={(row) => `${row.repositoryId}:${row.number}`}
         optionsChildren={
           <>
-            <DropdownMenuLabel>Duration</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {m.throughput_option_duration()}
+            </DropdownMenuLabel>
             <DropdownMenuCheckboxItem
               checked={businessDaysOnly}
               onCheckedChange={(checked) => {
@@ -200,7 +203,7 @@ export default function DeployedPage({
                 })
               }}
             >
-              Business days only
+              {m.throughput_option_business_days_only()}
             </DropdownMenuCheckboxItem>
           </>
         }
@@ -215,7 +218,7 @@ export default function DeployedPage({
           </StatCard>
           <StatCard
             value={formatDuration(median)}
-            label="Median Time to Deploy"
+            label={m.throughput_stat_median_time_to_deploy()}
           >
             {median !== null && (
               <DiffBadge
@@ -229,7 +232,7 @@ export default function DeployedPage({
           </StatCard>
           <StatCard
             value={`${achievementRate.toFixed(1)}%`}
-            label="Achievement"
+            label={m.throughput_stat_achievement()}
           >
             <DiffBadge
               value={achievementRate}
@@ -237,8 +240,9 @@ export default function DeployedPage({
               format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
             />
             <div className="text-muted-foreground/70 text-xs">
-              Goal {'< '}
-              {formatDuration(objective)}
+              {m.throughput_stat_goal({
+                duration: formatDuration(objective),
+              })}
             </div>
           </StatCard>
         </div>

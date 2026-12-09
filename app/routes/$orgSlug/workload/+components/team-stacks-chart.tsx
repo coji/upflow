@@ -30,6 +30,7 @@ import type {
   StackPR,
   TeamStacksData,
 } from '~/app/routes/$orgSlug/workload/+functions/aggregate-stacks'
+import { m } from '~/app/paraglide/messages'
 
 function getAgeDays(pr: StackPR): number {
   return dayjs().diff(dayjs.utc(pr.createdAt), 'day', true)
@@ -260,7 +261,7 @@ function StackColumn({
         <h3 className="text-muted-foreground mb-2 text-sm font-medium">
           {title}
         </h3>
-        <p className="text-muted-foreground text-xs">No data</p>
+        <p className="text-muted-foreground text-xs">{m.workload_no_data()}</p>
       </div>
     )
   }
@@ -385,7 +386,9 @@ function Legend({ mode }: { mode: ColorMode }) {
       )}
       <div className="flex items-center gap-1">
         <div className="h-4 w-px border-l-2 border-dashed border-red-400" />
-        <span className="text-muted-foreground">Limit</span>
+        <span className="text-muted-foreground">
+          {m.workload_legend_limit()}
+        </span>
       </div>
       <div className="text-muted-foreground">|</div>
       {SHAPE_LEGEND_ENTRIES.map((entry) => (
@@ -408,7 +411,7 @@ function Legend({ mode }: { mode: ColorMode }) {
             D
           </span>
         </div>
-        <span className="text-muted-foreground">Draft</span>
+        <span className="text-muted-foreground">{m.pr_draft()}</span>
       </div>
     </div>
   )
@@ -426,21 +429,21 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
   const reviewQueueBuckets: BucketConfig[] = [
     {
       key: 'approved-awaiting-merge',
-      label: 'Approved',
+      label: m.review_status_approved(),
       prs: approvedAwaitingMergePRs,
       labelColor: 'text-emerald-700 dark:text-emerald-400',
       pillBg: 'bg-emerald-100 dark:bg-emerald-950',
     },
     {
       key: 'changes-pending',
-      label: 'Changes',
+      label: m.review_status_changes(),
       prs: changesPendingPRs,
       labelColor: 'text-amber-700 dark:text-amber-400',
       pillBg: 'bg-amber-50 dark:bg-amber-950/50',
     },
     {
       key: 'unassigned',
-      label: 'Unassigned',
+      label: m.review_status_unassigned(),
       prs: unassignedPRs,
       labelColor: 'text-amber-700 dark:text-amber-400',
       pillBg: 'bg-amber-100 dark:bg-amber-950',
@@ -514,12 +517,12 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                     className="grid gap-8 md:grid-cols-2 [&.pr-hovering_.pr-match:not(:hover)]:scale-125 [&.pr-hovering_button:not(.pr-match):not(:hover)]:opacity-15"
                   >
                     <StackColumn
-                      title="Authored PRs (open)"
+                      title={m.workload_authored_open()}
                       stacks={authorStacks}
                       personalLimit={personalLimit}
                     />
                     <StackColumn
-                      title="Review Queue (pending)"
+                      title={m.workload_review_queue_pending()}
                       stacks={reviewerStacks}
                       personalLimit={personalLimit}
                       buckets={reviewQueueBuckets}
@@ -540,21 +543,19 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                           value="age"
                           className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
                         >
-                          Age
+                          {m.workload_color_age()}
                         </ToggleGroupItem>
                         <ToggleGroupItem
                           value="size"
                           className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
                         >
-                          Size
+                          {m.workload_color_size()}
                         </ToggleGroupItem>
                       </ToggleGroup>
                       <Legend mode={colorMode} />
                     </div>
                     <p className="text-muted-foreground text-xs">
-                      1 block = 1 PR. Dashed line = personal limit (
-                      {personalLimit}
-                      ).
+                      {m.workload_legend_note({ limit: personalLimit })}
                     </p>
                   </div>
                 </div>

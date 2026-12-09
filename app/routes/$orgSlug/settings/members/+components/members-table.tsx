@@ -27,9 +27,6 @@ import { DataTableToolbar } from './data-table-toolbar'
 import type { MemberRole } from '~/app/libs/member-role'
 
 declare module '@tanstack/react-table' {
-  interface ColumnMeta<TFeatures, TData extends RowData, TValue> {
-    className: string
-  }
   interface TableMeta<TFeatures, TData extends RowData> {
     currentMembershipId?: string
     currentMemberRole?: MemberRole
