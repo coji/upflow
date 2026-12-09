@@ -112,6 +112,20 @@ CREATE TABLE `teams` (
   PRIMARY KEY (`id`)
 );
 CREATE UNIQUE INDEX `teams_name_key` ON `teams` (`name`);
+CREATE TABLE `team_memberships` (
+  `id` text NOT NULL,
+  `team_id` text NOT NULL,
+  `login` text NOT NULL COLLATE NOCASE,
+  `role` text NOT NULL CHECK (`role` IN ('leader', 'member', 'observer')),
+  `effective_from` text NULL,
+  `effective_to` text NULL,
+  `created_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  `updated_at` text NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  PRIMARY KEY (`id`),
+  CONSTRAINT `team_memberships_team_id_fkey` FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON UPDATE CASCADE ON DELETE CASCADE
+);
+CREATE INDEX `team_memberships_login_idx` ON `team_memberships` (`login`);
+CREATE INDEX `team_memberships_team_id_idx` ON `team_memberships` (`team_id`);
 CREATE TABLE `github_raw_data` (
   `repository_id` text NOT NULL,
   `pull_request_number` integer NOT NULL,

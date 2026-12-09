@@ -174,6 +174,17 @@ export interface RepositoryInstallationMemberships {
   updatedAt: Generated<string>;
 }
 
+export interface TeamMemberships {
+  createdAt: Generated<string>;
+  effectiveFrom: string | null;
+  effectiveTo: string | null;
+  id: string;
+  login: string;
+  role: "leader" | "member" | "observer";
+  teamId: string;
+  updatedAt: Generated<string>;
+}
+
 export interface Teams {
   createdAt: Generated<string>;
   displayOrder: Generated<number>;
@@ -196,5 +207,6 @@ export interface DB {
   pullRequests: PullRequests;
   repositories: Repositories;
   repositoryInstallationMemberships: RepositoryInstallationMemberships;
+  teamMemberships: TeamMemberships;
   teams: Teams;
 }
