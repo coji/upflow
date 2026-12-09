@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { jsonArrayFrom } from 'kysely/helpers/sqlite'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import type { TeamMemberships } from '~/app/services/tenant-type'
@@ -234,6 +235,37 @@ describe('prInTeam', () => {
 
     expect(await prsInTeam(TEAM_A)).toEqual([lowerAuthor, upperAuthor])
     expect(await prsInTeam(TEAM_B)).toEqual([])
+  })
+
+  test('takes a team id column to list every team a PR belongs to', async () => {
+    await addMembership(TEAM_A, 'erin', 'member')
+    await addMembership(TEAM_B, 'erin', 'leader')
+    await addMembership(TEAM_A, 'dave', 'observer')
+    const twoTeams = await addPr(REPO_UNASSIGNED, 'erin')
+    const repoTeam = await addPr(REPO_B, 'dave')
+    const noTeam = await addPr(REPO_UNASSIGNED, 'carol')
+
+    const rows = await getTenantDb(orgId)
+      .selectFrom('pullRequests')
+      .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
+      .select((eb) => [
+        'pullRequests.number',
+        jsonArrayFrom(
+          eb
+            .selectFrom('teams')
+            .select('teams.id')
+            .where((teb) => prInTeam(teb.ref('teams.id'), 'prCreatedAt')(teb))
+            .orderBy('teams.id'),
+        ).as('teams'),
+      ])
+      .orderBy('pullRequests.number')
+      .execute()
+
+    expect(rows.map((r) => [r.number, r.teams.map((t) => t.id)])).toEqual([
+      [twoTeams, [TEAM_A, TEAM_B]],
+      [repoTeam, [TEAM_B]],
+      [noTeam, []],
+    ])
   })
 
   test('{ now } reads the membership at that moment, not at PR creation', async () => {
