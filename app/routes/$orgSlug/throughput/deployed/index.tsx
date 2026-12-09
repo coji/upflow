@@ -15,6 +15,13 @@ import {
 } from '~/app/components/layout/page-header'
 import { Stack } from '~/app/components/ui'
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '~/app/components/ui/select'
+import {
   DropdownMenuCheckboxItem,
   DropdownMenuLabel,
 } from '~/app/components/ui/dropdown-menu'
@@ -40,6 +47,7 @@ import { createColumns } from './+columns'
 import {
   countDeployedPullRequests,
   getDeployedPullRequestReport,
+  listDeployedReleaseStreams,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
 import { m } from '~/app/paraglide/messages'
@@ -75,7 +83,14 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const prevFrom = fromDate.subtract(7, 'day')
   const prevTo = toDate.subtract(7, 'day')
 
-  const filter = await loadPrFilterState(url, organization.id)
+  const [filter, releaseStreams] = await Promise.all([
+    loadPrFilterState(url, organization.id),
+    listDeployedReleaseStreams(organization.id),
+  ])
+  const streamParam = url.searchParams.get('stream')
+  const releaseStreamId = releaseStreams.some((s) => s.id === streamParam)
+    ? streamParam
+    : null
 
   const fromIso = fromDate.utc().toISOString()
   const toIso = toDate.utc().toISOString()
@@ -90,6 +105,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
       businessDaysOnly,
       filter.normalizedPatterns,
       filter.prTypes,
+      releaseStreamId,
     ),
     getDeployedPullRequestReport(
       organization.id,
@@ -100,6 +116,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
       businessDaysOnly,
       filter.normalizedPatterns,
       filter.prTypes,
+      releaseStreamId,
     ),
     loadHiddenPrSummary(filter, (breakdown) =>
       countDeployedPullRequests(
@@ -108,6 +125,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
         toIso,
         teamParam || undefined,
         breakdown,
+        releaseStreamId,
       ),
     ),
   ])
@@ -122,6 +140,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ...stats,
     prev: prevStats,
     businessDaysOnly,
+    releaseStreamId,
+    releaseStreams,
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
   }
@@ -137,6 +157,8 @@ export default function DeployedPage({
     median,
     prev,
     businessDaysOnly,
+    releaseStreamId,
+    releaseStreams,
     hiddenPrs,
     isAdmin,
   },
@@ -160,6 +182,38 @@ export default function DeployedPage({
         </PageHeaderHeading>
         <PageHeaderActions>
           <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
+          {releaseStreams.length > 0 && (
+            <Select
+              value={releaseStreamId ?? 'all'}
+              onValueChange={(value) => {
+                setSearchParams(
+                  (prevParams) => {
+                    if (value === 'all') prevParams.delete('stream')
+                    else prevParams.set('stream', value)
+                    return prevParams
+                  },
+                  { preventScrollReset: true },
+                )
+              }}
+            >
+              <SelectTrigger
+                className="w-[240px]"
+                aria-label={m.release_stream_filter_label()}
+              >
+                <SelectValue placeholder={m.release_stream_filter_all()} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">
+                  {m.release_stream_filter_all()}
+                </SelectItem>
+                {releaseStreams.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.owner}/{s.repo} · {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </PageHeaderActions>
       </PageHeader>
 

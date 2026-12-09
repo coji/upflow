@@ -10,6 +10,11 @@ import {
   filterPrTypes,
 } from '~/app/libs/tenant-query.server'
 import { prInTeam } from '~/app/libs/team-scope.server'
+import { releaseTimesForStream } from '~/app/services/pr-analysis/cycletime'
+import {
+  listReleaseStreamFilterOptions,
+  type ReleaseStreamFilterOption,
+} from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import type { Basis, CycleTimeRawRow } from './aggregate'
@@ -23,6 +28,11 @@ export interface CycleTimeQuery {
   untilDate: string | null
   teamId?: string | null
   repositoryId?: string | null
+  /**
+   * リリースの流れ。指定するとその流れに属する PR だけにし、リリース時刻・Deploy Time・
+   * Total Time を流れのリリース時刻で数える。呼び出し側で repositoryId の流れか確かめること。
+   */
+  releaseStreamId?: string | null
 }
 
 const cycleTimeBase = ({
@@ -32,12 +42,39 @@ const cycleTimeBase = ({
   untilDate,
   teamId,
   repositoryId,
+  releaseStreamId,
 }: CycleTimeQuery) => {
   const eventColumn =
-    basis === 'merge' ? 'pullRequests.mergedAt' : 'pullRequests.releasedAt'
+    basis === 'merge'
+      ? 'pullRequests.mergedAt'
+      : releaseStreamId != null
+        ? 'pullRequestReleaseStreams.releasedAt'
+        : 'pullRequests.releasedAt'
   return getTenantDb(organizationId)
     .selectFrom('pullRequests')
     .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
+    .leftJoin('pullRequestReleaseStreams', (join) =>
+      join
+        .onRef(
+          'pullRequestReleaseStreams.repositoryId',
+          '=',
+          'pullRequests.repositoryId',
+        )
+        .onRef(
+          'pullRequestReleaseStreams.pullRequestNumber',
+          '=',
+          'pullRequests.number',
+        )
+        // 流れを選んでいなければ何にも合わない条件にして、行を増やさない
+        .on(
+          'pullRequestReleaseStreams.releaseStreamId',
+          '=',
+          releaseStreamId ?? '',
+        ),
+    )
+    .$if(releaseStreamId != null, (qb) =>
+      qb.where('pullRequestReleaseStreams.releaseStreamId', 'is not', null),
+    )
     .leftJoin('companyGithubUsers', (join) =>
       join.onRef(
         (eb) => eb.fn('lower', ['pullRequests.author']),
@@ -65,8 +102,8 @@ export const getCycleTimeRawData = async (
   query: CycleTimeQuery,
   normalizedPatterns: readonly PrFilterPattern[] = [],
   prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
-): Promise<CycleTimeRawRow[]> =>
-  await cycleTimeBase(query)
+): Promise<CycleTimeRawRow[]> => {
+  const rows = await cycleTimeBase(query)
     .where(excludePrTitleFilters(normalizedPatterns))
     .where(filterPrTypes(prTypes))
     .select([
@@ -86,8 +123,28 @@ export const getCycleTimeRawData = async (
       'pullRequests.reviewTime',
       'pullRequests.deployTime',
       'pullRequests.totalTime',
+      'pullRequests.firstCommittedAt',
+      'pullRequests.firstReviewedAt',
+      'pullRequestReleaseStreams.releasedAt as streamReleasedAt',
     ])
     .execute()
+  const hasStream = query.releaseStreamId != null
+  return rows.map(
+    ({ firstCommittedAt, firstReviewedAt, streamReleasedAt, ...row }) =>
+      hasStream
+        ? {
+            ...row,
+            ...releaseTimesForStream({
+              firstCommittedAt,
+              pullRequestCreatedAt: row.pullRequestCreatedAt,
+              firstReviewedAt,
+              mergedAt: row.mergedAt,
+              releasedAt: streamReleasedAt,
+            }),
+          }
+        : row,
+  )
+}
 
 export const countCycleTimePullRequests = async (
   query: CycleTimeQuery,
@@ -146,3 +203,15 @@ export const listCycleTimeRepositories = async (
     .orderBy('repo')
     .execute()
 }
+
+/** 選んだ repository に流れが 2 つ以上あるときだけ、その流れを返す */
+export const listCycleTimeReleaseStreams = async (
+  organizationId: OrganizationId,
+  repositoryId: string | null,
+): Promise<ReleaseStreamFilterOption[]> =>
+  repositoryId === null
+    ? []
+    : await listReleaseStreamFilterOptions(
+        getTenantDb(organizationId),
+        repositoryId,
+      )

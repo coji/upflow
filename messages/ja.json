@@ -159,6 +159,8 @@
   "ct_chip_release": "リリース",
   "ct_chip_author": "作成者",
   "ct_chip_repository": "リポジトリ",
+  "release_stream_filter_label": "リリースの流れ",
+  "release_stream_filter_all": "すべての流れ",
   "ct_comparison_previous": "その前の {period}",
   "ct_filters": "絞り込み",
   "ct_remove_filter": "{kind} の絞り込みを外す: {value}",

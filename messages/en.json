@@ -186,6 +186,8 @@
   "ct_chip_release": "Release",
   "ct_chip_author": "Author",
   "ct_chip_repository": "Repository",
+  "release_stream_filter_label": "Release stream",
+  "release_stream_filter_all": "All release streams",
   "ct_comparison_previous": "previous {period}",
   "ct_filters": "Filters",
   "ct_remove_filter": "Remove {kind} filter: {value}",
