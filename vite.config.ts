@@ -1,3 +1,4 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 import { reactRouter } from '@react-router/dev/vite'
 import { sentryReactRouter } from '@sentry/react-router/vite'
 import tailwindcss from '@tailwindcss/vite'
@@ -21,6 +22,12 @@ export default defineConfig(async (configEnv) => {
     plugins: [
       tailwindcss(),
       !isTest && reactRouter(),
+      // Options must match the `i18n:compile` script in package.json
+      paraglideVitePlugin({
+        project: './project.inlang',
+        outdir: './app/paraglide',
+        strategy: ['baseLocale'],
+      }),
       !isTest && mode !== 'production' && devtoolsJson(),
       ...(publishRelease
         ? await sentryReactRouter(

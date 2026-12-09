@@ -8,6 +8,7 @@ import {
 } from '~/app/components/ui'
 import { Progress } from '~/app/components/ui/progress'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 
 type Run = TypedClientRun<
   Record<string, unknown>,
@@ -66,7 +67,7 @@ function RunItem({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-muted-foreground text-xs">
-            {dayjs.utc(run.createdAt).fromNow()}
+            {dayjs.utc(run.createdAt).locale(getLocale()).fromNow()}
           </span>
           {isRunning && (
             <Button

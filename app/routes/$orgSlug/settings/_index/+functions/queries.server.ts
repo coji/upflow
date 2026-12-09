@@ -1,5 +1,6 @@
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { DEFAULT_LANGUAGE } from '~/app/libs/constants'
 
 export const getOrganizationSetting = async (
   organizationId: OrganizationId,
@@ -20,6 +21,7 @@ export const createDefaultOrganizationSetting = async (
     .insertInto('organizationSettings')
     .values({
       id,
+      language: DEFAULT_LANGUAGE,
       updatedAt: new Date().toISOString(),
     })
     .onConflict((oc) => oc.doNothing())

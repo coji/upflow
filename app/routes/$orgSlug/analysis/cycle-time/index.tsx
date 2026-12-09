@@ -17,7 +17,7 @@ import {
 import { Stack } from '~/app/components/ui/stack'
 import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import { calcSinceDate } from '~/app/libs/date-utils'
-import dayjs from '~/app/libs/dayjs'
+import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   filterCacheKeySuffix,
@@ -65,6 +65,7 @@ import {
   listCycleTimeRepositories,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { getLocale } from '~/app/libs/locale'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Cycle Time' }),
@@ -207,7 +208,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 }
 
 function formatDay(date: string): string {
-  return dayjs(date).format('MMM D')
+  return formatMonthDay(dayjs(date), getLocale())
 }
 
 export default function CycleTimePage({

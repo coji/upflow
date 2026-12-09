@@ -41,6 +41,7 @@ import {
   getUserProfile,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { getLocale } from '~/app/libs/locale'
 
 export const handle = {
   breadcrumb: (data: Awaited<ReturnType<typeof loader>>) => ({
@@ -296,7 +297,7 @@ export default function MemberWeeklyPage({
     return {
       date,
       dateStr,
-      label: date.format('ddd'),
+      label: date.locale(getLocale()).format('ddd'),
       dayNum: date.format('M/D'),
       holiday: holidays[dateStr] ?? null,
       created: createdPRs.filter(

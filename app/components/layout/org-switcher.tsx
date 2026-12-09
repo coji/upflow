@@ -13,6 +13,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '~/app/components/ui/sidebar'
+import { m } from '~/app/paraglide/messages'
 
 interface Org {
   id: string
@@ -67,7 +68,7 @@ export function OrgSwitcher({
             sideOffset={4}
           >
             <DropdownMenuLabel className="text-muted-foreground text-xs">
-              Organizations
+              {m.org_switcher_organizations()}
             </DropdownMenuLabel>
             {organizations.map((org) => (
               <DropdownMenuItem
@@ -87,7 +88,9 @@ export function OrgSwitcher({
                 </div>
                 <span className="flex-1 truncate">{org.name}</span>
                 {org.id === currentOrg.id && (
-                  <span className="text-muted-foreground text-xs">current</span>
+                  <span className="text-muted-foreground text-xs">
+                    {m.org_switcher_current()}
+                  </span>
                 )}
               </DropdownMenuItem>
             ))}

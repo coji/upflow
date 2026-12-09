@@ -1,7 +1,8 @@
 import { formatDuration } from '~/app/libs/format-duration'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
-import dayjs from '~/app/libs/dayjs'
+import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
 import { average, median, percentile } from '~/app/libs/stats'
+import { getLocale } from '~/app/libs/locale'
 
 export type MetricMode = 'median' | 'average'
 
@@ -279,7 +280,7 @@ export function computeWeeklyTrend(
     const stages = aggregateStages(partitionStageValues(bucket, basis), mode)
     return {
       weekStart: key,
-      weekLabel: dayjs(key).format('MMM D'),
+      weekLabel: formatMonthDay(dayjs(key), getLocale()),
       prCount: bucket.length,
       ...stages,
     }

@@ -16,6 +16,7 @@ import {
   countPullRequestsByType,
   listSignalConflictPullRequests,
 } from './queries.server'
+import { getLocale } from '~/app/libs/locale'
 
 export const handle = {
   breadcrumb: (_data: unknown, params: { orgSlug: string }) => ({
@@ -50,12 +51,13 @@ export default function PrTypesSettingsPage({
         <div className="flex flex-wrap gap-2">
           {PR_TYPES.map((type) => (
             <Badge key={type} variant="outline">
-              {PR_TYPE_LABELS[type]}: {countOf(type).toLocaleString()}
+              {PR_TYPE_LABELS[type]}:{' '}
+              {countOf(type).toLocaleString(getLocale())}
             </Badge>
           ))}
           {unclassified > 0 && (
             <Badge variant="secondary">
-              Not classified yet: {unclassified.toLocaleString()}
+              Not classified yet: {unclassified.toLocaleString(getLocale())}
             </Badge>
           )}
         </div>

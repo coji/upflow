@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/app/components/ui'
+import { m } from '~/app/paraglide/messages'
 
 interface Team {
   id: string
@@ -33,10 +34,10 @@ export function TeamFilter({ teams }: { teams: Team[] }) {
       }}
     >
       <SelectTrigger className="w-44">
-        <SelectValue placeholder="All Teams" />
+        <SelectValue placeholder={m.team_all_teams()} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="__all__">All Teams</SelectItem>
+        <SelectItem value="__all__">{m.team_all_teams()}</SelectItem>
         {teams.map((team) => (
           <SelectItem key={team.id} value={team.id}>
             {team.name}

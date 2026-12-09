@@ -12,6 +12,7 @@ import {
 
 import { Button, buttonVariants } from '~/app/components/ui/button'
 import { cn } from '~/app/libs/utils'
+import { getLocale } from '~/app/libs/locale'
 
 function Calendar({
   className,
@@ -39,7 +40,7 @@ function Calendar({
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: (date) =>
-          date.toLocaleString('default', { month: 'short' }),
+          date.toLocaleString(getLocale(), { month: 'short' }),
         ...formatters,
       }}
       classNames={{
@@ -195,7 +196,7 @@ function CalendarDayButton({
       ref={ref}
       variant="ghost"
       size="icon"
-      data-day={day.date.toLocaleDateString()}
+      data-day={day.date.toLocaleDateString(getLocale())}
       data-selected-single={
         modifiers.selected &&
         !modifiers.range_start &&

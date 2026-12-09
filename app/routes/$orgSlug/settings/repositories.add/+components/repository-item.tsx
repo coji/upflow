@@ -4,6 +4,7 @@ import { Button, HStack } from '~/app/components/ui'
 import dayjs from '~/app/libs/dayjs'
 import { cn } from '~/app/libs/utils'
 import type { Repository } from '../+functions/get-repositories-by-owner-and-keyword'
+import { getLocale } from '~/app/libs/locale'
 
 export const RepositoryItem = ({
   repo,
@@ -32,7 +33,9 @@ export const RepositoryItem = ({
       )}
       <div className="text-muted-foreground">·</div>
       <div className="text-muted-foreground text-xs">
-        {repo.pushedAt ? dayjs.utc(repo.pushedAt).fromNow() : '—'}
+        {repo.pushedAt
+          ? dayjs.utc(repo.pushedAt).locale(getLocale()).fromNow()
+          : '—'}
       </div>
 
       <div className="flex-1" />

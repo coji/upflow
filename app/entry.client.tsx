@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react-router'
 import { startTransition, StrictMode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { HydratedRouter } from 'react-router/dom'
+import { setClientLocale, toLocale } from '~/app/libs/locale'
 
 function parseSampleRate(raw: string | undefined): number {
   if (raw === undefined || raw === '') return 0
@@ -19,6 +20,9 @@ if (dsn) {
     ),
   })
 }
+
+// Render in the locale the server rendered, before the first message call.
+setClientLocale(toLocale(document.documentElement.lang))
 
 startTransition(() => {
   hydrateRoot(

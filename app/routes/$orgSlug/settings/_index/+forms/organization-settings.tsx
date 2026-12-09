@@ -26,6 +26,7 @@ import {
 import { DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import type { action } from '~/app/routes/$orgSlug/settings/_index/index'
 import { INTENTS, organizationSettingsSchema as schema } from '../+schema'
+import { m } from '~/app/paraglide/messages'
 
 const timezones = Intl.supportedValuesOf('timeZone')
 
@@ -137,24 +138,26 @@ export const OrganizationSettings = ({
         </fieldset>
 
         <fieldset className="space-y-1">
-          <Label htmlFor={fields.language.id}>Language</Label>
+          <Label htmlFor={fields.language.id}>
+            {m.settings_language_label()}
+          </Label>
           <Select
             name={fields.language.name}
             defaultValue={fields.language.initialValue}
           >
             <SelectTrigger className="w-full">
-              <SelectValue placeholder="Select a language" />
+              <SelectValue placeholder={m.settings_language_placeholder()} />
             </SelectTrigger>
             <SelectContent {...getSelectProps(fields.language)}>
               <SelectGroup>
                 <SelectItem value="en">English</SelectItem>
-                <SelectItem value="ja">Japanese</SelectItem>
+                {/* Each language in its own name, so anyone can find theirs */}
+                <SelectItem value="ja">日本語</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
           <p className="text-muted-foreground text-sm">
-            Language used for AI-generated content such as PR classification
-            reasons.
+            {m.settings_language_description()}
           </p>
           <div className="text-destructive">{fields.language.errors}</div>
         </fieldset>

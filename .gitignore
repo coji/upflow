@@ -74,3 +74,7 @@ data.db-wal
 
 /order.md
 /.sprite
+
+# Paraglide JS (i18n) generated output and inlang cache
+/app/paraglide
+/project.inlang/cache

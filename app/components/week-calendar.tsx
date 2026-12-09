@@ -1,5 +1,5 @@
 import holiday_jp from '@holiday-jp/holiday_jp'
-import { ja } from 'date-fns/locale'
+import { enUS, ja } from 'date-fns/locale'
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import * as React from 'react'
 import { useMemo } from 'react'
@@ -13,7 +13,9 @@ import {
 } from '~/app/components/ui'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import { cn } from '~/app/libs/utils'
+import { m } from '~/app/paraglide/messages'
 
 interface WeekInterval {
   start: Date
@@ -174,7 +176,7 @@ const WeeklyCalendar = ({
         size="icon"
         className="h-8 w-8"
         onClick={handlePrevWeek}
-        aria-label="Previous week"
+        aria-label={m.week_calendar_previous()}
       >
         <ChevronLeftIcon className="h-4 w-4" />
       </Button>
@@ -198,7 +200,7 @@ const WeeklyCalendar = ({
             defaultMonth={weekInterval.start}
             onSelect={handleDateSelect}
             weekStartsOn={startDay}
-            locale={ja}
+            locale={getLocale() === 'ja' ? ja : enUS}
             components={calendarComponents}
             className="p-1"
           />
@@ -214,7 +216,7 @@ const WeeklyCalendar = ({
                   setOpen(false)
                 }}
               >
-                This week
+                {m.week_calendar_this_week()}
               </Button>
             </div>
           )}
@@ -227,7 +229,7 @@ const WeeklyCalendar = ({
         size="icon"
         className="h-8 w-8"
         onClick={handleNextWeek}
-        aria-label="Next week"
+        aria-label={m.week_calendar_next()}
       >
         <ChevronRightIcon className="h-4 w-4" />
       </Button>
