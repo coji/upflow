@@ -1,6 +1,6 @@
 import { makeSignature } from 'better-auth/crypto'
 import { redirect } from 'react-router'
-import { auth } from '~/app/libs/auth.server'
+import { auth } from '~/app/services/auth.server'
 import type { Route } from './+types/test-login'
 
 const E2E_ADMIN_EMAIL = 'admin@example.com'

@@ -1,5 +1,5 @@
-import { requireOrgMember } from '~/app/libs/auth.server'
-import { getOrganizationDisplaySettings } from '~/app/libs/display-settings.server'
+import { requireOrgMember } from '~/app/services/auth.server'
+import { getOrganizationDisplaySettings } from '~/app/services/display-settings.server'
 import { runWithLocale } from '~/app/libs/locale.server'
 import { getSelectedTeam } from '~/app/libs/team-cookie.server'
 import { listTeams } from '~/app/services/team-queries.server'

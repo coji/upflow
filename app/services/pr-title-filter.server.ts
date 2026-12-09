@@ -8,10 +8,13 @@ import {
   HIDDEN_PR_REASONS,
   type HiddenPrReason,
   type HiddenPrSummary,
-} from './hidden-prs'
-import type { PrFilterPattern } from './pr-title-filter'
-import type { PrType } from './pr-type'
-import { parseIncludedPrTypes, toAllowedPrTypes } from './pr-type-filter'
+} from '~/app/libs/hidden-prs'
+import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
+import type { PrType } from '~/app/libs/pr-type'
+import {
+  parseIncludedPrTypes,
+  toAllowedPrTypes,
+} from '~/app/libs/pr-type-filter'
 
 export interface PrFilterLoaderState {
   showFiltered: boolean

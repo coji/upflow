@@ -14,7 +14,7 @@ database.exec(
 database.close()
 
 afterAll(async () => {
-  const { closeDb } = await import('../services/db.server')
+  const { closeDb } = await import('./db.server')
   await closeDb()
   rmSync(dataDir, { recursive: true, force: true })
 })

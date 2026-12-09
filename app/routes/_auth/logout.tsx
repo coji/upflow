@@ -1,6 +1,6 @@
 import { href, redirect, useFetcher } from 'react-router'
 import { DropdownMenuItem } from '~/app/components/ui'
-import { auth, requireUser } from '~/app/libs/auth.server'
+import { auth, requireUser } from '~/app/services/auth.server'
 import type { Route } from './+types/logout'
 import { m } from '~/app/paraglide/messages'
 

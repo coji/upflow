@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid'
 import { AppError } from '~/app/libs/app-error'
-import { isReservedSlug } from '~/app/libs/auth.server'
+import { isReservedSlug } from '~/app/libs/reserved-slugs'
 import { db, sql, type DB } from '~/app/services/db.server'
 import {
   createTenantDb,

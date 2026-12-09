@@ -1,7 +1,7 @@
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE } from './constants'
-import { toLocale, type Locale } from './locale'
+import { DEFAULT_LANGUAGE, DEFAULT_TIMEZONE } from '~/app/libs/constants'
+import { toLocale, type Locale } from '~/app/libs/locale'
 
 export interface OrganizationDisplaySettings {
   timezone: string
