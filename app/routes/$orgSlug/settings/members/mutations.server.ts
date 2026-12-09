@@ -2,6 +2,7 @@ import { AppError } from '~/app/libs/app-error'
 import { isOrgOwner, type MemberRole } from '~/app/libs/member-role'
 import { db } from '~/app/services/db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
 
 interface Actor {
   id: string
@@ -15,10 +16,10 @@ export const changeMemberRole = async (
   actor: Actor,
 ) => {
   if (memberId === actor.id) {
-    throw new AppError('Cannot change your own role')
+    throw new AppError((o) => m.members_cannot_change_own_role({}, o))
   }
   if (role === 'owner' && !isOrgOwner(actor.role)) {
-    throw new AppError('Only owners can grant the owner role')
+    throw new AppError((o) => m.members_owner_only_grant({}, o))
   }
 
   const target = await db
@@ -28,12 +29,12 @@ export const changeMemberRole = async (
     .where('organizationId', '=', organizationId)
     .executeTakeFirst()
   if (!target) {
-    throw new AppError('Member not found')
+    throw new AppError((o) => m.members_not_found({}, o))
   }
 
   if (target.role === 'owner') {
     if (!isOrgOwner(actor.role)) {
-      throw new AppError("Only owners can change an owner's role")
+      throw new AppError((o) => m.members_owner_only_change_owner({}, o))
     }
     const ownerCount = await db
       .selectFrom('members')
@@ -42,7 +43,7 @@ export const changeMemberRole = async (
       .where('role', '=', 'owner')
       .executeTakeFirstOrThrow()
     if (ownerCount.count <= 1) {
-      throw new AppError('Cannot change the role of the sole owner')
+      throw new AppError((o) => m.members_sole_owner_role({}, o))
     }
   }
 
@@ -60,7 +61,7 @@ export const removeMember = async (
   actor: Actor,
 ) => {
   if (memberId === actor.id) {
-    throw new AppError('Cannot remove yourself')
+    throw new AppError((o) => m.members_cannot_remove_yourself({}, o))
   }
 
   const member = await db
@@ -73,7 +74,7 @@ export const removeMember = async (
 
   if (member.role === 'owner') {
     if (!isOrgOwner(actor.role)) {
-      throw new AppError('Only owners can remove an owner')
+      throw new AppError((o) => m.members_owner_only_remove_owner({}, o))
     }
     const ownerCount = await db
       .selectFrom('members')
@@ -82,7 +83,7 @@ export const removeMember = async (
       .where('role', '=', 'owner')
       .executeTakeFirstOrThrow()
     if (ownerCount.count <= 1) {
-      throw new AppError('Cannot remove the sole owner of the organization')
+      throw new AppError((o) => m.members_sole_owner_remove({}, o))
     }
   }
 

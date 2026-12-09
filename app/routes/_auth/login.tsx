@@ -51,7 +51,7 @@ export const action = async ({ request }: Route.ActionArgs) => {
   })
 
   if (!response.ok) {
-    throw new Response('OAuth sign-in failed', { status: response.status })
+    throw new Response(m.login_oauth_failed(), { status: response.status })
   }
 
   const data = await response.json()

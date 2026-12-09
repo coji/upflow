@@ -2,6 +2,7 @@ import { AppError } from '~/app/libs/app-error'
 import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
 
 export const updateRepositoryTeam = async (
   organizationId: OrganizationId,
@@ -16,7 +17,7 @@ export const updateRepositoryTeam = async (
     .executeTakeFirst()
 
   if (Number(result.numUpdatedRows ?? 0) !== 1) {
-    throw new AppError('Repository not found')
+    throw new AppError((o) => m.repos_not_found({}, o))
   }
   clearOrgCache(organizationId)
 }
@@ -38,7 +39,7 @@ export const bulkUpdateRepositoryTeam = async (
       .executeTakeFirst()
 
     if (Number(result.numUpdatedRows ?? 0) !== uniqueIds.length) {
-      throw new AppError('Some repositories were not found')
+      throw new AppError((o) => m.repos_some_not_found({}, o))
     }
   })
   clearOrgCache(organizationId)

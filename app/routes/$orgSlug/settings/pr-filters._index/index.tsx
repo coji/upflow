@@ -15,7 +15,6 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
-import { getErrorMessage } from '~/app/libs/error-message'
 import {
   NativeSelect,
   NativeSelectOption,
@@ -25,7 +24,7 @@ import {
   PR_FILTER_TARGETS,
   type PrFilterTarget,
   prTitleFilterPatternSchema,
-  translatePrTitleFilterError,
+  prTitleFilterErrorMessage,
 } from '~/app/libs/pr-title-filter'
 import { orgContext } from '~/app/middleware/context'
 import {
@@ -98,7 +97,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         })
       } catch (e) {
         console.error('Failed to create pr-title-filter:', e)
-        const message = translatePrTitleFilterError(getErrorMessage(e))
+        const message = prTitleFilterErrorMessage(e)
         return dataWithError(
           {
             ok: false,
@@ -120,7 +119,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         })
       } catch (e) {
         console.error('Failed to toggle pr-title-filter:', e)
-        const message = translatePrTitleFilterError(getErrorMessage(e))
+        const message = prTitleFilterErrorMessage(e)
         return dataWithError(
           {
             ok: false,
@@ -142,7 +141,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         await deletePrTitleFilter(organization.id, id)
       } catch (e) {
         console.error('Failed to delete pr-title-filter:', e)
-        const message = translatePrTitleFilterError(getErrorMessage(e))
+        const message = prTitleFilterErrorMessage(e)
         return data(
           {
             ok: false,

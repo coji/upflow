@@ -1,6 +1,7 @@
 import { AppError } from '~/app/libs/app-error'
 import { db } from '~/app/services/db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
 
 const githubAppLinkColumns = [
   'organizationId',
@@ -77,14 +78,18 @@ export const assertInstallationBelongsToOrg = async (
     .executeTakeFirst()
 
   if (!link) {
-    throw new AppError(
-      `Installation ${installationId} does not belong to this organization`,
+    throw new AppError((o) =>
+      m.int_installation_not_in_org({ id: String(installationId) }, o),
     )
   }
   if (link.deletedAt !== null) {
-    throw new AppError(`Installation ${installationId} is disconnected`)
+    throw new AppError((o) =>
+      m.int_installation_disconnected({ id: String(installationId) }, o),
+    )
   }
   if (link.suspendedAt !== null) {
-    throw new AppError(`Installation ${installationId} is suspended`)
+    throw new AppError((o) =>
+      m.int_installation_suspended({ id: String(installationId) }, o),
+    )
   }
 }

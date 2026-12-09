@@ -21,17 +21,17 @@ import { requireSuperAdmin } from '~/app/libs/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { createOrganization } from './+create/mutations.server'
 import type { Route } from './+types/create'
+import { m } from '~/app/paraglide/messages'
 
-export const handle = { breadcrumb: () => ({ label: 'Create Organization' }) }
+export const handle = { breadcrumb: () => ({ label: m.admin_create_org() }) }
 
 export const schema = z.object({
   organizationSlug: z
     .string()
     .max(40)
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      'Must be lowercase alphanumeric with single hyphens, no leading/trailing hyphens',
-    ),
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+      error: () => m.admin_slug_invalid(),
+    }),
   organizationName: z.string().min(1).max(40),
 })
 
@@ -70,13 +70,13 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create a new organization</CardTitle>
+        <CardTitle>{m.admin_create_title()}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form method="POST" {...getFormProps(form)}>
           <Stack>
             <fieldset className="space-y-1">
-              <Label htmlFor={organizationSlug.id}>Organization Slug</Label>
+              <Label htmlFor={organizationSlug.id}>{m.admin_slug()}</Label>
               <Input
                 autoFocus
                 placeholder="my-team"
@@ -89,14 +89,14 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
             </fieldset>
 
             <fieldset className="space-y-1">
-              <Label htmlFor={organizationName.id}>Organization Name</Label>
+              <Label htmlFor={organizationName.id}>{m.admin_org_name()}</Label>
               <Input {...getInputProps(organizationName, { type: 'text' })} />
               <div className="text-destructive">{organizationName.errors}</div>
             </fieldset>
 
             {form.errors && (
               <Alert variant="destructive">
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>{m.admin_error()}</AlertTitle>
                 <AlertDescription>{form.errors?.join(', ')}</AlertDescription>
               </Alert>
             )}
@@ -106,11 +106,11 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
       <CardFooter>
         <HStack>
           <Button type="submit" form={form.id} loading={isSubmitting}>
-            Create
+            {m.admin_create()}
           </Button>
 
           <Button asChild type="button" variant="ghost">
-            <Link to={href('/admin')}>Cancel</Link>
+            <Link to={href('/admin')}>{m.common_cancel()}</Link>
           </Button>
         </HStack>
       </CardFooter>

@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from '~/app/components/ui/dialog'
 import { cn } from '~/app/libs/utils'
+import { m } from '~/app/paraglide/messages'
 
 function Command({
   className,
@@ -28,8 +29,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = 'Command Palette',
-  description = 'Search for a command to run...',
+  title = m.ui_command_palette(),
+  description = m.ui_command_description(),
   children,
   className,
   showCloseButton = true,

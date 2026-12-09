@@ -21,7 +21,7 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
   const { organization: org } = context.get(orgContext)
   const organization = await getOrganization(org.id)
   if (!organization) {
-    throw new Response('Organization not found', { status: 404 })
+    throw new Response(m.not_found_organization(), { status: 404 })
   }
   const organizationSetting =
     (await getOrganizationSetting(org.id)) ??

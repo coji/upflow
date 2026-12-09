@@ -23,7 +23,7 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
   const { organization: org, membership } = context.get(orgContext)
   const organization = await getOrganization(org.id)
   if (!organization) {
-    throw new Response('Organization not found', { status: 404 })
+    throw new Response(m.not_found_organization(), { status: 404 })
   }
   return { organization, canDeleteOrganization: isOrgOwner(membership.role) }
 }
@@ -31,7 +31,7 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
 export const action = async ({ request, context }: Route.ActionArgs) => {
   const { organization, membership } = context.get(orgContext)
   if (!isOrgOwner(membership.role)) {
-    throw new Response('Only the organization owner can delete it', {
+    throw new Response(m.danger_owner_only_action(), {
       status: 403,
     })
   }

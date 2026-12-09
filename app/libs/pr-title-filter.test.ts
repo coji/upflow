@@ -4,8 +4,9 @@ import {
   matchesPattern,
   normalizePattern,
   prTitleFilterPatternSchema,
-  translatePrTitleFilterError,
+  prTitleFilterErrorMessage,
 } from './pr-title-filter'
+import { AppError } from './app-error'
 
 describe('normalizePattern', () => {
   it('trims and lowercases', () => {
@@ -151,18 +152,26 @@ describe('extractPatternCandidates', () => {
   })
 })
 
-describe('translatePrTitleFilterError', () => {
-  it('translates SQLite UNIQUE constraint violation', () => {
+describe('prTitleFilterErrorMessage', () => {
+  it('turns a SQLite UNIQUE constraint violation into the duplicate message', () => {
     expect(
-      translatePrTitleFilterError(
-        'SQLITE_CONSTRAINT: UNIQUE constraint failed: pr_title_filters.normalized_pattern',
+      prTitleFilterErrorMessage(
+        new Error(
+          'SQLITE_CONSTRAINT: UNIQUE constraint failed: pr_title_filters.normalized_pattern',
+        ),
       ),
     ).toBe('This pattern is already registered for this target.')
   })
 
-  it('passes through unrelated errors unchanged', () => {
-    expect(translatePrTitleFilterError('some other error')).toBe(
-      'some other error',
+  it('shows an AppError as is', () => {
+    expect(
+      prTitleFilterErrorMessage(new AppError(() => 'Pattern is too short')),
+    ).toBe('Pattern is too short')
+  })
+
+  it('hides other errors behind the generic message', () => {
+    expect(prTitleFilterErrorMessage(new Error('some other error'))).toBe(
+      'An unexpected error occurred',
     )
   })
 })
