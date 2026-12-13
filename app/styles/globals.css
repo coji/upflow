@@ -34,6 +34,12 @@
   --stage-pickup: oklch(0.54 0.045 255);
   --stage-review: oklch(0.67 0.04 255);
   --stage-deploy: oklch(0.8 0.03 255);
+  /* The stage taking the most time is drawn in ink; the others step back to a light ramp (still in stage order) */
+  --stage-focus: oklch(0.32 0.06 255);
+  --stage-muted-coding: oklch(0.74 0.02 255);
+  --stage-muted-pickup: oklch(0.8 0.018 255);
+  --stage-muted-review: oklch(0.86 0.015 255);
+  --stage-muted-deploy: oklch(0.91 0.012 255);
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
@@ -74,6 +80,11 @@
   --stage-pickup: oklch(0.74 0.04 255);
   --stage-review: oklch(0.6 0.045 255);
   --stage-deploy: oklch(0.47 0.045 255);
+  --stage-focus: oklch(0.93 0.03 255);
+  --stage-muted-coding: oklch(0.5 0.02 255);
+  --stage-muted-pickup: oklch(0.44 0.018 255);
+  --stage-muted-review: oklch(0.38 0.015 255);
+  --stage-muted-deploy: oklch(0.33 0.012 255);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);

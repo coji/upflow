@@ -6,16 +6,26 @@ import {
   CardHeader,
   CardTitle,
 } from '~/app/components/ui/card'
-import type { BottleneckMix, MetricMode } from '../+functions/aggregate'
+import type {
+  BottleneckMix,
+  CycleStage,
+  MetricMode,
+} from '../+functions/aggregate'
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 import { m } from '~/app/paraglide/messages'
 
 interface BottleneckMixCardProps {
   mix: BottleneckMix
   mode: MetricMode
+  /** The stage taking the most time, drawn in ink and named in the legend */
+  focusStage: CycleStage | null
 }
 
-export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
+export function BottleneckMixCard({
+  mix,
+  mode,
+  focusStage,
+}: BottleneckMixCardProps) {
   const hasData = mix.sum > 0
   return (
     <Card>
@@ -58,6 +68,11 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
                   <div className="flex flex-col leading-tight">
                     <span className="font-medium">
                       {(s.ratio * 100).toFixed(0)}%
+                      {s.stage === focusStage && (
+                        <span className="text-muted-foreground ml-1.5 text-xs font-normal">
+                          {m.ct_mix_largest()}
+                        </span>
+                      )}
                     </span>
                     <span className="text-muted-foreground text-xs">
                       {STAGE_LABEL[s.stage]} · {formatDuration(s.value)}

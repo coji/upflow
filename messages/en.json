@@ -235,6 +235,7 @@
   "ct_previous": "Previous",
   "ct_next": "Next",
   "ct_mix_title": "Bottleneck Mix",
+  "ct_mix_largest": "Largest",
   "ct_mix_description_median": "Stage share by median time across the PRs shown.",
   "ct_mix_description_average": "Stage share by average time across the PRs shown.",
   "ct_mix_aria": "Cycle time stage composition",

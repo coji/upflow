@@ -260,14 +260,13 @@ function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
     return <span className="text-muted-foreground text-sm">—</span>
   }
   return (
-    <Badge
-      variant="outline"
-      className="font-normal"
-      style={{
-        borderColor: STAGE_COLOR_VAR[driver],
-        color: STAGE_COLOR_VAR[driver],
-      }}
-    >
+    // Plain text color: the stage swatch may be muted by the page's focus
+    <Badge variant="outline" className="font-normal">
+      <span
+        aria-hidden
+        className="size-2 rounded-[2px]"
+        style={{ backgroundColor: STAGE_COLOR_VAR[driver] }}
+      />
       {STAGE_LABEL[driver]}
     </Badge>
   )

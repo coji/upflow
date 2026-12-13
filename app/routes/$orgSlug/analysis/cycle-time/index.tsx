@@ -38,12 +38,13 @@ import { InsightsCard } from './+components/insights-card'
 import { KpiCards } from './+components/kpi-cards'
 import { PrTable } from './+components/pr-table'
 import { ReleaseTable } from './+components/release-table'
-import { basisCopy } from './+components/stage-config'
+import { basisCopy, stageFocusStyle } from './+components/stage-config'
 import { WeeklyTrendChart } from './+components/weekly-trend-chart'
 import {
   computeAuthorRows,
   computeAuthorTotals,
   computeBottleneckMix,
+  dominantStage,
   computeInsights,
   computeKpi,
   computePrRows,
@@ -377,8 +378,11 @@ export default function CycleTimePage({
     })
   }
 
+  // The stage taking the most time is highlighted everywhere on the page
+  const focusStage = dominantStage(view.mix)
+
   return (
-    <Stack gap="6">
+    <Stack gap="6" style={stageFocusStyle(focusStage)}>
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Cycle Time</PageHeaderTitle>
@@ -528,7 +532,11 @@ export default function CycleTimePage({
           />
         </div>
         <div className="min-w-0 space-y-4">
-          <BottleneckMixCard mix={view.mix} mode={metricMode} />
+          <BottleneckMixCard
+            mix={view.mix}
+            mode={metricMode}
+            focusStage={focusStage}
+          />
           <InsightsCard insights={view.insights} />
         </div>
       </div>
