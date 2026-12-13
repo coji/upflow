@@ -1,5 +1,6 @@
 import { sql, type Transaction } from 'kysely'
 import { AppError } from '~/app/libs/app-error'
+import { isUniqueViolation } from '~/app/libs/db-utils'
 import { membershipRun } from '~/app/libs/team-membership-run'
 import type { TeamRole } from '~/app/libs/team-roles'
 import { membershipActiveAt } from '~/app/services/pr-query/team-scope.server'
@@ -9,6 +10,13 @@ import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type * as TenantDB from '~/app/services/tenant-type'
 import type { OrganizationId } from '~/app/types/organization'
+
+const rethrowDuplicateName = (error: unknown, name: string): never => {
+  if (isUniqueViolation(error)) {
+    throw new AppError((o) => m.teams_duplicate_name({ name }, o))
+  }
+  throw error
+}
 
 export const addTeam = async (params: {
   organizationId: OrganizationId
@@ -26,6 +34,7 @@ export const addTeam = async (params: {
       personalLimit: params.personalLimit,
     })
     .execute()
+    .catch((e) => rethrowDuplicateName(e, params.name))
   clearOrgCache(params.organizationId)
 }
 
@@ -46,6 +55,7 @@ export const updateTeam = async (params: {
     })
     .where('id', '=', params.id)
     .execute()
+    .catch((e) => rethrowDuplicateName(e, params.name))
   clearOrgCache(params.organizationId)
 }
 

@@ -731,5 +731,18 @@
   "pr_types_unclassified_hint": "未分類の PR は、取り込み直後でまだ解析していないものです。「サイクルタイムを再計算」を実行すると分類されます:",
   "ct_kpi_no_previous_data": "前の期間に PR が無いので比較しません",
   "throughput_vs_prev_week": "(前週比)",
-  "repos_open_on_github": "{name} を GitHub で開く"
+  "repos_open_on_github": "{name} を GitHub で開く",
+  "validation_required": "入力してください",
+  "validation_invalid": "入力内容を確認してください",
+  "validation_number": "数値を入力してください",
+  "validation_too_short": "{minimum} 文字以上で入力してください",
+  "validation_too_long": "{maximum} 文字以内で入力してください",
+  "validation_number_min": "{minimum} 以上の数値を入力してください",
+  "validation_number_max": "{maximum} 以下の数値を入力してください",
+  "validation_email": "メールアドレスの形式で入力してください",
+  "teams_duplicate_name": "「{name}」という名前のチームはすでにあります",
+  "admin_slug_taken": "スラッグ「{slug}」はすでに使われています",
+  "int_no_changes": "変更はありません",
+  "nav_skip_to_main": "メインコンテンツへ移動",
+  "rv_size_axis_unclassified": "未分類"
 }

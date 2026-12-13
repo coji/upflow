@@ -57,6 +57,35 @@ describe('teams mutations', () => {
     await closeTenantDb(orgId)
   })
 
+  test('addTeam with a name already in use throws an AppError naming it', async () => {
+    await addTeam({ organizationId: orgId, name: 'Platform', displayOrder: 0 })
+    const error = await addTeam({
+      organizationId: orgId,
+      name: 'Platform',
+      displayOrder: 1,
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(AppError)
+    expect((error as AppError).localize({ locale: 'ja' })).toBe(
+      '「Platform」という名前のチームはすでにあります',
+    )
+  })
+
+  test('updateTeam to a name already in use throws an AppError', async () => {
+    await addTeam({ organizationId: orgId, name: 'Platform', displayOrder: 0 })
+    await addTeam({ organizationId: orgId, name: 'Mobile', displayOrder: 1 })
+    const mobile = (await listTeams(orgId)).find((t) => t.name === 'Mobile')
+    if (!mobile) throw new Error('team not found')
+    await expect(
+      updateTeam({
+        organizationId: orgId,
+        id: mobile.id,
+        name: 'Platform',
+        displayOrder: 1,
+        personalLimit: 2,
+      }),
+    ).rejects.toBeInstanceOf(AppError)
+  })
+
   test('addTeam inserts a new team', async () => {
     await addTeam({ organizationId: orgId, name: 'Frontend', displayOrder: 1 })
     const teams = await listTeams(orgId)

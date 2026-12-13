@@ -51,6 +51,13 @@ const timeConfig = {
   },
 } satisfies ChartConfig
 
+/**
+ * サイズ軸のラベル。狭い画面で recharts が目盛りを間引くと、XL の棒の下に
+ * 次の「Unclassified」が来て読み違えるので、全部出して未分類は短く書く。
+ */
+const sizeAxisLabel = (size: string) =>
+  size === 'Unclassified' ? m.rv_size_axis_unclassified() : size
+
 export function PRSizeChart({
   data,
   rawData,
@@ -112,7 +119,11 @@ export function PRSizeChart({
             >
               <BarChart data={countData} margin={{ top: 20 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="size" />
+                <XAxis
+                  dataKey="size"
+                  interval={0}
+                  tickFormatter={sizeAxisLabel}
+                />
                 <YAxis allowDecimals={false} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar isAnimationActive={false} dataKey="count" radius={4}>
@@ -140,7 +151,11 @@ export function PRSizeChart({
             >
               <BarChart data={timeData} margin={{ top: 20 }}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="size" />
+                <XAxis
+                  dataKey="size"
+                  interval={0}
+                  tickFormatter={sizeAxisLabel}
+                />
                 <YAxis
                   tickFormatter={(v: number) => formatDurationFromHours(v)}
                 />
