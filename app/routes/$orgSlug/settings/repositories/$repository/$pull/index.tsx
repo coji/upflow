@@ -5,11 +5,13 @@ import { href, useFetcher, useRevalidator } from 'react-router'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
 import { Badge, Button, HStack, Heading, Stack } from '~/app/components/ui'
+import { Separator } from '~/app/components/ui/separator'
 import {
   getErrorMessage,
   getErrorMessageForLog,
 } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
+import type { OrgContext } from '~/app/services/auth.server'
 import {
   getGithubAppLinks,
   getIntegration,
@@ -20,6 +22,7 @@ import { createFetcher } from '~/app/services/github-sync/fetcher'
 import { fetchAndSavePr } from '~/app/services/github-sync/fetch-and-save-pr'
 import { createStore } from '~/app/services/github-sync/store.server'
 import type { Route } from './+types/index'
+import { PullHeader, PullSummary } from './+components/pull-summary'
 import {
   getPullRequest,
   getPullRequestRawData,
@@ -43,8 +46,15 @@ export const handle = {
   }),
 }
 
+/**
+ * The raw GitHub payload and the GitHub comparison are for investigating sync
+ * problems: only super admins (system operators) get them. Org admins see the
+ * readable summary.
+ */
+const isSuperAdmin = (user: OrgContext['user']) => user.role === 'admin'
+
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
-  const { organization } = context.get(orgContext)
+  const { organization, user } = context.get(orgContext)
   const { repository: repositoryId, pull: pullId } = zx.parseParams(params, {
     repository: z.string(),
     pull: zx.NumAsString,
@@ -55,24 +65,27 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
     throw new Response(m.not_found_pull_request(), { status: 404 })
   }
 
-  const [rawData, processedReviews, processedReviewers] = await Promise.all([
-    getPullRequestRawData(organization.id, repositoryId, pullId),
+  const superAdmin = isSuperAdmin(user)
+  const [rawData, reviews, reviewers] = await Promise.all([
+    superAdmin
+      ? getPullRequestRawData(organization.id, repositoryId, pullId)
+      : null,
     getPullRequestReviews(organization.id, repositoryId, pullId),
     getPullRequestReviewers(organization.id, repositoryId, pullId),
   ])
 
   return {
     pull,
-    storeData: rawData
+    reviews,
+    reviewers,
+    storeData: superAdmin
       ? {
-          commits: rawData.commits as unknown[],
-          reviews: rawData.reviews as unknown[],
-          discussions: rawData.discussions as unknown[],
-          timelineItems: (rawData.timelineItems ?? []) as unknown[],
+          commits: (rawData?.commits ?? []) as unknown[],
+          reviews: (rawData?.reviews ?? []) as unknown[],
+          discussions: (rawData?.discussions ?? []) as unknown[],
+          timelineItems: (rawData?.timelineItems ?? []) as unknown[],
         }
-      : { commits: [], reviews: [], discussions: [], timelineItems: [] },
-    processedReviews,
-    processedReviewers,
+      : null,
   }
 }
 
@@ -83,7 +96,7 @@ export const action = async ({
   params,
   context,
 }: Route.ActionArgs) => {
-  const { organization } = context.get(orgContext)
+  const { organization, user } = context.get(orgContext)
   const { repository: repositoryId, pull: pullId } = zx.parseParams(params, {
     repository: z.string(),
     pull: zx.NumAsString,
@@ -91,6 +104,9 @@ export const action = async ({
 
   const formData = await request.formData()
   const intent = intentSchema.parse(formData.get('intent'))
+  if (intent === 'compare' && !isSuperAdmin(user)) {
+    throw new Response(m.pull_compare_forbidden(), { status: 403 })
+  }
 
   const [repository, pull, integration, githubAppLinks] = await Promise.all([
     getRepository(organization.id, repositoryId),
@@ -289,23 +305,10 @@ const ComparisonSection = ({
   )
 }
 
-const RepositoryPullsIndexPage = ({
-  loaderData: { pull, storeData, processedReviews, processedReviewers },
-}: Route.ComponentProps) => {
-  const compareFetcher = useFetcher<typeof action>()
+function RefreshForm() {
   const refreshFetcher = useFetcher<typeof action>()
   const revalidator = useRevalidator()
-
-  const isComparing =
-    compareFetcher.state !== 'idle' &&
-    compareFetcher.formData?.get('intent') === 'compare'
-  const isRefreshing =
-    refreshFetcher.state !== 'idle' &&
-    refreshFetcher.formData?.get('intent') === 'refresh'
-
-  const compareData =
-    compareFetcher.data?.intent === 'compare' ? compareFetcher.data : undefined
-
+  const isRefreshing = refreshFetcher.state !== 'idle'
   const refreshData =
     refreshFetcher.data?.intent === 'refresh' ? refreshFetcher.data : undefined
 
@@ -318,48 +321,79 @@ const RepositoryPullsIndexPage = ({
   }, [refreshData, revalidator])
 
   return (
-    <Stack gap="6">
-      <div className="space-y-1">
-        <Heading size="lg">{m.pull_details()}</Heading>
-        <details>
-          <summary className="text-muted-foreground cursor-pointer text-sm">
-            {m.pull_raw_json()}
-          </summary>
-          <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
-            {JSON.stringify(pull, null, 2)}
-          </pre>
-        </details>
-      </div>
-
-      <HStack>
-        <compareFetcher.Form method="post">
-          <input type="hidden" name="intent" value="compare" />
-          <Button type="submit" disabled={isComparing || isRefreshing}>
-            {isComparing ? m.pull_fetching() : m.pull_compare()}
-          </Button>
-        </compareFetcher.Form>
-
+    <div className="space-y-2">
+      <p className="text-muted-foreground text-sm">{m.pull_refresh_help()}</p>
+      <HStack className="flex-wrap">
         <refreshFetcher.Form method="post">
           <input type="hidden" name="intent" value="refresh" />
-          <Button
-            type="submit"
-            variant="secondary"
-            disabled={isComparing || isRefreshing}
-          >
+          <Button type="submit" variant="outline" disabled={isRefreshing}>
             {isRefreshing ? m.pull_refreshing() : m.pull_refresh()}
           </Button>
         </refreshFetcher.Form>
-
-        {refreshData?.success === true && (
-          <Badge variant="default">{m.pull_refreshed()}</Badge>
-        )}
-        {refreshData?.success === false && (
-          <p className="text-destructive text-sm">{refreshData.message}</p>
-        )}
+        <div aria-live="polite" className="text-sm">
+          {refreshData?.success === true && (
+            <span className="text-muted-foreground">{m.pull_refreshed()}</span>
+          )}
+          {refreshData?.success === false && (
+            <span className="text-destructive">{refreshData.message}</span>
+          )}
+        </div>
       </HStack>
+    </div>
+  )
+}
+
+/** Super admins only: the stored GitHub payload, the GitHub comparison and the processed rows */
+function RawDataSection({
+  pull,
+  storeData,
+  reviews,
+  reviewers,
+}: {
+  pull: unknown
+  storeData: {
+    commits: unknown[]
+    reviews: unknown[]
+    discussions: unknown[]
+    timelineItems: unknown[]
+  }
+  reviews: unknown[]
+  reviewers: unknown[]
+}) {
+  const compareFetcher = useFetcher<typeof action>()
+  const isComparing = compareFetcher.state !== 'idle'
+  const compareData =
+    compareFetcher.data?.intent === 'compare' ? compareFetcher.data : undefined
+
+  return (
+    <section className="space-y-4">
+      <div className="space-y-1">
+        <h3 className="text-base font-semibold">{m.pull_debug_title()}</h3>
+        <p className="text-muted-foreground text-sm">
+          {m.pull_debug_description()}
+        </p>
+      </div>
+
+      <compareFetcher.Form method="post">
+        <input type="hidden" name="intent" value="compare" />
+        <Button type="submit" variant="outline" disabled={isComparing}>
+          {isComparing ? m.pull_fetching() : m.pull_compare()}
+        </Button>
+      </compareFetcher.Form>
+
+      <details>
+        <summary className="text-muted-foreground cursor-pointer text-sm">
+          {m.pull_raw_json()}
+        </summary>
+        <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
+          {JSON.stringify(pull, null, 2)}
+        </pre>
+      </details>
 
       <Stack gap="4">
-        <Heading size="lg">{m.pull_raw_data()}</Heading>
+        <Heading as="h4" size="sm">
+          {m.pull_raw_data()}
+        </Heading>
         <ComparisonSection
           title={m.pull_section_commits()}
           storeItems={storeData.commits}
@@ -382,43 +416,54 @@ const RepositoryPullsIndexPage = ({
         />
       </Stack>
 
-      <Stack gap="4">
-        <Heading size="lg">{m.pull_processed()}</Heading>
-        <div className="space-y-2">
-          <HStack>
-            <Heading as="h3" size="sm">
-              {m.pull_section_pr_reviews()}
-            </Heading>
-            <Badge variant="secondary">{processedReviews.length}</Badge>
-          </HStack>
-          <details>
-            <summary className="text-muted-foreground cursor-pointer text-sm">
-              pullRequestReviews (JSON)
-            </summary>
-            <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
-              {JSON.stringify(processedReviews, null, 2)}
-            </pre>
-          </details>
-        </div>
-
-        <div className="space-y-2">
-          <HStack>
-            <Heading as="h3" size="sm">
-              {m.pull_section_pr_reviewers()}
-            </Heading>
-            <Badge variant="secondary">{processedReviewers.length}</Badge>
-          </HStack>
-          <details>
-            <summary className="text-muted-foreground cursor-pointer text-sm">
-              pullRequestReviewers (JSON)
-            </summary>
-            <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
-              {JSON.stringify(processedReviewers, null, 2)}
-            </pre>
-          </details>
-        </div>
+      <Stack gap="2">
+        <Heading as="h4" size="sm">
+          {m.pull_processed()}
+        </Heading>
+        <details>
+          <summary className="text-muted-foreground cursor-pointer text-sm">
+            pullRequestReviews (JSON): {reviews.length}
+          </summary>
+          <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
+            {JSON.stringify(reviews, null, 2)}
+          </pre>
+        </details>
+        <details>
+          <summary className="text-muted-foreground cursor-pointer text-sm">
+            pullRequestReviewers (JSON): {reviewers.length}
+          </summary>
+          <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
+            {JSON.stringify(reviewers, null, 2)}
+          </pre>
+        </details>
       </Stack>
+    </section>
+  )
+}
+
+export default function RepositoryPullPage({
+  loaderData: { pull, reviews, reviewers, storeData },
+}: Route.ComponentProps) {
+  return (
+    <Stack gap="6">
+      <PullHeader pull={pull} />
+      <PullSummary
+        pull={pull}
+        reviews={reviews}
+        requestedReviewers={reviewers}
+      />
+      <RefreshForm />
+      {storeData && (
+        <>
+          <Separator />
+          <RawDataSection
+            pull={pull}
+            storeData={storeData}
+            reviews={reviews}
+            reviewers={reviewers}
+          />
+        </>
+      )}
     </Stack>
   )
 }
-export default RepositoryPullsIndexPage

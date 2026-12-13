@@ -400,7 +400,6 @@
       }
     }
   ],
-  "common_update": "Update",
   "common_save": "Save",
   "common_cancel": "Cancel",
   "common_delete": "Delete",
@@ -667,7 +666,6 @@
   "pull_matches": "Matches",
   "pull_db_json": "DB data (JSON)",
   "pull_github_json": "GitHub data (JSON)",
-  "pull_details": "Pull Request Details",
   "pull_raw_json": "Raw PR data (JSON)",
   "pull_fetching": "Fetching from GitHub...",
   "pull_compare": "Compare with GitHub",
@@ -938,5 +936,22 @@
     }
   ],
   "general_timezone_search": "Search by city or region (e.g. Tokyo)",
-  "general_timezone_no_results": "No matching timezone"
+  "general_timezone_no_results": "No matching timezone",
+  "review_state_dismissed": "Dismissed",
+  "pull_dates_title": "Dates",
+  "pull_cycle_time_title": "Cycle Time",
+  "pull_coding_time": "Coding Time",
+  "pull_pickup_time": "Pickup Time",
+  "pull_review_time": "Review Time",
+  "pull_total_time": "Total",
+  "pull_size_title": "Change size",
+  "pull_diff_label": "Diff",
+  "pull_diff_stat": "+{additions} / −{deletions} lines · changed files: {files}",
+  "pull_reviews_title": "Reviews",
+  "pull_reviews_none": "No reviews yet.",
+  "pull_requested_reviewers": "Review requested from: {reviewers}",
+  "pull_refresh_help": "If a change on GitHub hasn't shown up here, fetch and recalculate just this pull request.",
+  "pull_debug_title": "Raw data (super admins only)",
+  "pull_debug_description": "For investigating sync problems. Organization admins don't see this section.",
+  "pull_compare_forbidden": "Only super admins can compare with GitHub."
 }
