@@ -12,7 +12,9 @@ import { m } from '~/app/paraglide/messages'
 
 const rethrowDuplicateAsAppError = (error: unknown): never => {
   if (isUniqueViolation(error)) {
-    throw new AppError((o) => m.pr_filters_duplicate({}, o))
+    throw new AppError((o) => m.pr_filters_duplicate({}, o), {
+      field: 'pattern',
+    })
   }
   throw error
 }

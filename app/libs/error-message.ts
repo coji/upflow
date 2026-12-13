@@ -7,6 +7,21 @@ export function getErrorMessage(error: unknown): string {
   return m.common_unexpected_error()
 }
 
+/**
+ * Conform の `submission.reply()` に渡すエラー。`field` の付いた `AppError`
+ * はその欄のエラーに、それ以外はフォーム全体のエラーにする。
+ */
+export function toErrorReply(error: unknown): {
+  formErrors?: string[]
+  fieldErrors?: Record<string, string[]>
+} {
+  const message = getErrorMessage(error)
+  if (error instanceof AppError && error.field) {
+    return { fieldErrors: { [error.field]: [message] } }
+  }
+  return { formErrors: [message] }
+}
+
 export function getErrorMessageForLog(error: unknown): string {
   if (error instanceof Error) return error.message
   if (typeof error === 'string') return error

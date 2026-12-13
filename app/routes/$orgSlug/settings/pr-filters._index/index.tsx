@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { PlusIcon, TrashIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
@@ -19,7 +19,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '~/app/components/ui/native-select'
-import { getErrorMessage } from '~/app/libs/error-message'
+import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import {
   PR_FILTER_TARGET_LABELS,
   PR_FILTER_TARGETS,
@@ -97,13 +97,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         })
       } catch (e) {
         console.error('Failed to create pr-title-filter:', e)
-        const message = getErrorMessage(e)
-        return dataWithError(
-          {
-            ok: false,
-            lastResult: submission.reply({ formErrors: [message] }),
-          },
-          { message },
+        return data(
+          { ok: false, lastResult: submission.reply(toErrorReply(e)) },
+          { status: 400 },
         )
       }
       return dataWithSuccess(
@@ -160,15 +156,20 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 }
 
 function AddFilterForm() {
-  const fetcher = useFetcher()
+  const fetcher = useFetcher<typeof action>()
   const [target, setTarget] = useState<PrFilterTarget>('title')
   const [pattern, setPattern] = useState('')
+  const errorId = useId()
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok) setPattern('')
   }, [fetcher.state, fetcher.data])
+  const patternError =
+    fetcher.state === 'idle'
+      ? fetcher.data?.lastResult?.error?.pattern?.[0]
+      : undefined
 
   return (
-    <fetcher.Form method="post">
+    <fetcher.Form method="post" className="space-y-1">
       <input type="hidden" name="intent" value="create" />
       <div className="flex flex-wrap items-center gap-2">
         <div className="shrink-0">
@@ -196,6 +197,8 @@ function AddFilterForm() {
           value={pattern}
           onChange={(e) => setPattern(e.target.value)}
           className="min-w-0 flex-1 basis-48 sm:max-w-sm"
+          aria-invalid={patternError ? true : undefined}
+          aria-describedby={patternError ? errorId : undefined}
           required
           minLength={2}
           maxLength={200}
@@ -210,6 +213,11 @@ function AddFilterForm() {
           {m.common_add()}
         </Button>
       </div>
+      {patternError && (
+        <p id={errorId} className="text-destructive text-sm">
+          {patternError}
+        </p>
+      )}
     </fetcher.Form>
   )
 }

@@ -197,6 +197,7 @@ describe('pr-title-filter mutations', () => {
     ).rejects.toSatisfy(
       (e) =>
         e instanceof AppError &&
+        e.field === 'pattern' &&
         e.message === 'This pattern is already registered for this target.',
     )
     await expect(

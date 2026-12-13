@@ -1,7 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { m } from '~/app/paraglide/messages'
 import { AppError } from './app-error'
-import { getErrorMessage, getErrorMessageForLog } from './error-message'
+import {
+  getErrorMessage,
+  getErrorMessageForLog,
+  toErrorReply,
+} from './error-message'
 import { runWithLocale } from './locale.server'
 
 const cannotDeleteYourself = () =>
@@ -39,6 +43,22 @@ describe('getErrorMessage', () => {
     expect(getErrorMessage(undefined)).toBe('An unexpected error occurred')
   })
 })
+describe('toErrorReply', () => {
+  test("an AppError about one field becomes that field's error", () => {
+    const error = new AppError(() => 'Taken', { field: 'name' })
+    expect(toErrorReply(error)).toEqual({ fieldErrors: { name: ['Taken'] } })
+  })
+
+  test('other errors become form errors', () => {
+    expect(toErrorReply(cannotDeleteYourself())).toEqual({
+      formErrors: ['Cannot delete yourself'],
+    })
+    expect(toErrorReply(new Error('SQLITE_CONSTRAINT: UNIQUE'))).toEqual({
+      formErrors: ['An unexpected error occurred'],
+    })
+  })
+})
+
 describe('getErrorMessageForLog', () => {
   test('returns Error message', () => {
     expect(getErrorMessageForLog(new Error('DB connection failed'))).toBe(

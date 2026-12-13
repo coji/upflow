@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
-import { getErrorMessage } from '~/app/libs/error-message'
+import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import { requireOrgAdmin } from '~/app/services/auth.server'
@@ -159,7 +159,7 @@ export const action = async ({
     return dataWithError(
       {
         ok: false,
-        lastResult: submission.reply({ formErrors: [message] }),
+        lastResult: submission.reply(toErrorReply(e)),
         preview: null,
         shouldConfirm,
       },
