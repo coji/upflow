@@ -6,7 +6,7 @@ import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
 import { ConfirmDialog } from '~/app/components/confirm-dialog'
-import { Button, HStack, Input, Stack, Switch } from '~/app/components/ui'
+import { Button, Input, Stack, Switch } from '~/app/components/ui'
 import {
   Table,
   TableBody,
