@@ -83,6 +83,11 @@ export function createColumns(
     },
     {
       id: 'actions',
+      // Phones: keep the row menu on screen while the table scrolls
+      meta: {
+        className:
+          'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',
+      },
       cell: ({ row, table }) => (
         <MemberRowActions
           row={row}

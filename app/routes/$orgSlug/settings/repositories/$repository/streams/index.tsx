@@ -461,7 +461,7 @@ function StreamRow({ stream }: { stream: Stream }) {
       <TableCell className="text-right tabular-nums">
         {Number(stream.assignedCount)}
       </TableCell>
-      <TableCell className="text-right">
+      <TableCell className="max-sm:bg-background text-right max-sm:sticky max-sm:right-0 max-sm:border-l">
         <HStack className="justify-end gap-1">
           <Button
             variant="ghost"
@@ -534,7 +534,7 @@ export default function ReleaseStreamsPage({
                   <TableHead className="text-right">
                     {m.streams_col_assigned()}
                   </TableHead>
-                  <TableHead />
+                  <TableHead className="max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l" />
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -504,8 +504,9 @@ export default function MemberWeeklyPage({
         </div>
       </div>
 
-      <div className="-mx-1 overflow-x-auto px-1">
-        <div className="grid min-w-[42rem] grid-cols-7 gap-1">
+      {/* Phones: the week reads top to bottom; wider screens get 7 columns */}
+      <div className="md:-mx-1 md:overflow-x-auto md:px-1">
+        <div className="grid gap-1 md:min-w-[42rem] md:grid-cols-7">
           {days.map((day) => {
             const isOff =
               day.date.day() === 0 ||
@@ -519,9 +520,9 @@ export default function MemberWeeklyPage({
             return (
               <div
                 key={day.dateStr}
-                className={`flex flex-col overflow-hidden rounded-lg border p-2 ${isOff ? 'bg-muted/50' : ''}`}
+                className={`flex gap-3 overflow-hidden rounded-lg border p-2 md:flex-col md:gap-0 ${isOff ? 'bg-muted/50' : ''} ${isOff && total === 0 ? 'max-md:hidden' : ''}`}
               >
-                <div className="mb-2 text-center">
+                <div className="w-14 shrink-0 text-center md:mb-2 md:w-auto">
                   <div className="text-muted-foreground text-xs">
                     {day.label}
                   </div>
@@ -537,11 +538,11 @@ export default function MemberWeeklyPage({
                   )}
                 </div>
                 {total === 0 ? (
-                  <div className="text-muted-foreground flex-1 py-2 text-center text-xs">
+                  <div className="text-muted-foreground flex flex-1 items-center py-2 text-xs md:justify-center">
                     -
                   </div>
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     {day.created.map((pr) => (
                       <CalendarItem
                         key={`c-${pr.repositoryId}:${pr.number}`}

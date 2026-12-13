@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 import {
   formatDuration,
   formatDurationFromHours,
+  durationScaleFor,
+  formatDurationScaled,
   formatDurationTick,
   formatSignedDuration,
 } from './format-duration'
@@ -64,5 +66,23 @@ describe('formatDurationTick', () => {
     expect(formatDurationTick(2)).toBe('2d')
     expect(formatDurationTick(1.5)).toBe('1.5d')
     expect(formatDurationTick(30 * MIN)).toBe('30m')
+  })
+})
+
+describe('durationScaleFor / formatDurationScaled', () => {
+  test('a column below a day keeps the automatic unit', () => {
+    const scale = durationScaleFor([0.25, 0.5, null])
+    expect(scale).toBe('auto')
+    expect(formatDurationScaled(0.25, scale)).toBe('6.0h')
+  })
+
+  test('a column that reaches a day is written in days throughout', () => {
+    const scale = durationScaleFor([0.9, 1.4, undefined])
+    expect(scale).toBe('days')
+    expect(formatDurationScaled(0.9, scale)).toBe('0.9d')
+    expect(formatDurationScaled(1.4, scale)).toBe('1.4d')
+    expect(formatDurationScaled(0, scale)).toBe('0.0d')
+    expect(formatDurationScaled(0.01, scale)).toBe('<0.1d')
+    expect(formatDurationScaled(null, scale)).toBe('—')
   })
 })

@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react'
-import { useFetcher } from 'react-router'
+import { Link, href, useFetcher } from 'react-router'
 import { match } from 'ts-pattern'
 import { ExternalLink } from '~/app/components/external-link'
 import {
@@ -145,14 +145,25 @@ export const createColumns = (
         .otherwise(() => '')
       const isBroken = isRepositoryBroken(row.original, integrationMethod)
       return (
-        <span className="inline-flex items-center gap-1">
-          <ExternalLink
-            href={repoUrl}
-            className="inline-flex items-center gap-1 font-medium hover:underline"
+        <span className="inline-flex items-center gap-1.5">
+          <Link
+            to={href('/:orgSlug/settings/repositories/:repository', {
+              orgSlug,
+              repository: id,
+            })}
+            className="font-medium hover:underline"
           >
             {owner}/{repo}
-            <ExternalLinkIcon className="h-3 w-3" />
-          </ExternalLink>
+          </Link>
+          {repoUrl && (
+            <ExternalLink
+              href={repoUrl}
+              aria-label={m.repos_open_on_github({ name: `${owner}/${repo}` })}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <ExternalLinkIcon className="size-3.5" />
+            </ExternalLink>
+          )}
           {isBroken && <NeedsReconnectionBadge repositoryId={id} />}
         </span>
       )
@@ -208,6 +219,11 @@ export const createColumns = (
   },
   {
     id: 'actions',
+    // Phones: keep the row menu on screen while the table scrolls
+    meta: {
+      className:
+        'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',
+    },
     cell: ({ row }) => <RepoRowActions row={row} orgSlug={orgSlug} />,
   },
 ]

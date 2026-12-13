@@ -597,7 +597,7 @@ export function PRBlock({
       <button
         type="button"
         data-pr-key={dataPrKey}
-        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none ${shape} ${isSmall ? '' : fillClass} ${opacityClass}`}
+        className={`relative flex size-4 shrink-0 items-center justify-center transition-[transform,opacity] before:absolute before:content-[''] hover:scale-150 focus-visible:scale-150 motion-reduce:transition-none pointer-coarse:before:-inset-1 ${shape} ${isSmall ? '' : fillClass} ${opacityClass}`}
         aria-label={ariaLabel}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}

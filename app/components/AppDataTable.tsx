@@ -32,6 +32,11 @@ interface AppDataTableProps<TData extends RowData, TValue> {
   optionsChildren?: React.ReactNode
   children?: React.ReactNode
   getRowId?: (row: TData) => string
+  /**
+   * Renders one row as a card on phones, where the table's columns do not
+   * fit. Without it the table scrolls sideways on phones too.
+   */
+  renderCard?: (row: TData) => React.ReactNode
 }
 
 /**
@@ -63,6 +68,7 @@ export function AppDataTable<TData extends RowData, TValue>({
   optionsChildren,
   children,
   getRowId,
+  renderCard,
 }: AppDataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnVisibility, setColumnVisibility] =
@@ -118,7 +124,26 @@ export function AppDataTable<TData extends RowData, TValue>({
         </AppDataTableViewOptions>
       </HStack>
       {children}
-      <div className="rounded-md border">
+      {renderCard && (
+        <ul className="divide-y rounded-md border sm:hidden">
+          {displayRows.length ? (
+            displayRows.map((row) => (
+              <li key={row.id} className="p-3">
+                {renderCard(row.original)}
+              </li>
+            ))
+          ) : (
+            <li className="text-muted-foreground p-6 text-center text-sm">
+              {m.table_no_results()}
+            </li>
+          )}
+        </ul>
+      )}
+      <div
+        className={
+          renderCard ? 'hidden rounded-md border sm:block' : 'rounded-md border'
+        }
+      >
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

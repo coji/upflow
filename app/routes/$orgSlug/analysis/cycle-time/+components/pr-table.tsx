@@ -1,4 +1,9 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import {
+  durationScaleFor,
+  formatDuration,
+  formatDurationScaled,
+  type DurationScale,
+} from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
 import { useState } from 'react'
 import { AuthorBadge } from '~/app/components/author-badge'
@@ -87,6 +92,17 @@ export function PrTable({
     currentPage * PAGE_SIZE,
     (currentPage + 1) * PAGE_SIZE,
   )
+  // One unit per column across all pages, so hours and days never mix
+  // and the unit does not change when paging
+  const scale = {
+    ...Object.fromEntries(
+      stages.map((stage) => [
+        stage,
+        durationScaleFor(sorted.map((r) => STAGE_VALUE[stage](r))),
+      ]),
+    ),
+    total: durationScaleFor(sorted.map((r) => r.totalTime)),
+  } as Record<CycleStage | 'total', DurationScale>
 
   const toggleSort = (key: PrSortKey) => {
     setSort((prev) =>
@@ -135,7 +151,88 @@ export function PrTable({
           <p className="text-muted-foreground text-sm">{copy.none}</p>
         ) : (
           <div className="space-y-2">
-            <div className="overflow-x-auto">
+            {/* Phones: one card per PR, since the columns do not fit */}
+            <ul className="divide-y sm:hidden">
+              {pageRows.map((row) => {
+                const authorSelected =
+                  selectedAuthor !== null &&
+                  row.author.toLowerCase() === selectedAuthor.toLowerCase()
+                const repositorySelected =
+                  row.repositoryId === selectedRepositoryId
+                return (
+                  <li
+                    key={`${row.repositoryId}:${row.number}`}
+                    className="space-y-2 py-3 first:pt-0"
+                  >
+                    <ExternalLink
+                      href={row.url}
+                      className="block text-sm hover:underline"
+                    >
+                      <span className="text-muted-foreground mr-1 text-xs tabular-nums">
+                        #{row.number}
+                      </span>
+                      <span className="text-primary font-medium text-pretty">
+                        {row.title}
+                      </span>
+                    </ExternalLink>
+                    <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                      <button
+                        type="button"
+                        aria-pressed={authorSelected}
+                        onClick={() =>
+                          onSelectAuthor(authorSelected ? null : row.author)
+                        }
+                        className={filterButtonClass}
+                      >
+                        <AuthorBadge
+                          login={row.author}
+                          displayName={row.authorDisplayName}
+                        />
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={repositorySelected}
+                        onClick={() =>
+                          onSelectRepository(
+                            repositorySelected ? null : row.repositoryId,
+                          )
+                        }
+                        className={filterButtonClass}
+                      >
+                        {row.repo}
+                      </button>
+                      <span className="tabular-nums">
+                        {formatMonthDay(
+                          dayjs.utc(row.eventAt).tz(timezone),
+                          getLocale(),
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-semibold tabular-nums">
+                        {formatDuration(row.totalTime)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <CompositionBar
+                          composition={compositionFromStageTimes(row, stages)}
+                        />
+                      </div>
+                    </div>
+                    <dl className="text-muted-foreground flex flex-wrap gap-x-3 text-xs tabular-nums">
+                      {stages.map((stage) => (
+                        <div key={stage} className="flex gap-1">
+                          <dt>{STAGE_LABEL[stage]}</dt>
+                          <dd className="text-foreground">
+                            {formatDuration(STAGE_VALUE[stage](row))}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -217,11 +314,14 @@ export function PrTable({
                             key={stage}
                             className="text-right tabular-nums"
                           >
-                            {formatDuration(STAGE_VALUE[stage](row))}
+                            {formatDurationScaled(
+                              STAGE_VALUE[stage](row),
+                              scale[stage],
+                            )}
                           </TableCell>
                         ))}
                         <TableCell className="text-right font-semibold tabular-nums">
-                          {formatDuration(row.totalTime)}
+                          {formatDurationScaled(row.totalTime, scale.total)}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm tabular-nums">
                           {formatMonthDay(
@@ -235,7 +335,7 @@ export function PrTable({
                 </TableBody>
               </Table>
             </div>
-            <div className="flex items-center justify-end gap-2 text-sm">
+            <div className="flex flex-wrap items-center justify-end gap-2 text-sm">
               <span className="text-muted-foreground tabular-nums">
                 {m.ct_page_range({
                   from: currentPage * PAGE_SIZE + 1,

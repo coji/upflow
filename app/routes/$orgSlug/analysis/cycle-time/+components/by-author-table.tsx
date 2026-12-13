@@ -1,6 +1,9 @@
 import {
+  durationScaleFor,
   formatDuration,
+  formatDurationScaled,
   formatSignedDuration,
+  type DurationScale,
 } from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import { AuthorBadge } from '~/app/components/author-badge'
@@ -59,6 +62,20 @@ export function ByAuthorTable({
 }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stages = BASIS_STAGES[basis]
+  // One unit per column, so hours and days never mix within a column
+  const scale = {
+    ...Object.fromEntries(
+      stages.map((stage) => [
+        stage,
+        durationScaleFor([
+          ...rows.map((r) => r.stages[stage]),
+          totals.stages[stage],
+        ]),
+      ]),
+    ),
+    total: durationScaleFor([...rows.map((r) => r.total), totals.total]),
+    reviewP75: durationScaleFor(rows.map((r) => r.reviewP75)),
+  } as Record<CycleStage | 'total' | 'reviewP75', DurationScale>
   return (
     <Card>
       <CardHeader>
@@ -71,103 +88,167 @@ export function ByAuthorTable({
             {basisCopy(basis).none}
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{m.ct_author()}</TableHead>
-                  <TableHead className="text-right">{m.ct_prs()}</TableHead>
-                  <TableHead className="min-w-[160px]">
-                    {m.ct_composition()}
-                  </TableHead>
-                  {stages.map((stage) => (
-                    <TableHead key={stage} className="text-right">
-                      {STAGE_LABEL[stage]}
-                    </TableHead>
-                  ))}
-                  <TableHead className="text-right">{totalLabel}</TableHead>
-                  <TableHead>{m.ct_main_driver()}</TableHead>
-                  <TableHead className="text-right">
-                    {m.ct_review_p75()}
-                  </TableHead>
-                  <TableHead className="text-right">{m.ct_vs_prev()}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => {
-                  const selected = row.author === selectedAuthor
-                  return (
-                    <TableRow
-                      key={row.author}
-                      data-state={selected ? 'selected' : undefined}
-                    >
-                      <TableCell className="font-medium">
-                        <button
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() =>
-                            onSelectAuthor(selected ? null : row.author)
-                          }
-                          className="hover:underline focus-visible:underline focus-visible:outline-none"
-                        >
-                          <AuthorBadge
-                            login={row.author}
-                            displayName={row.displayName}
-                          />
-                        </button>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {row.prCount}
-                      </TableCell>
-                      <TableCell>
-                        <CompositionBar composition={row.composition} />
-                      </TableCell>
-                      {stages.map((stage) => (
-                        <TableCell
-                          key={stage}
-                          className="text-right tabular-nums"
-                        >
-                          {formatDuration(row.stages[stage])}
-                        </TableCell>
-                      ))}
-                      <TableCell className="text-right font-semibold tabular-nums">
+          <>
+            {/* Phones: one card per author, since the columns do not fit */}
+            <ul className="divide-y sm:hidden">
+              {rows.map((row) => {
+                const selected = row.author === selectedAuthor
+                return (
+                  <li
+                    key={row.author}
+                    data-state={selected ? 'selected' : undefined}
+                    className="space-y-2 py-3 first:pt-0"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          onSelectAuthor(selected ? null : row.author)
+                        }
+                        className="text-sm font-medium hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:underline"
+                      >
+                        <AuthorBadge
+                          login={row.author}
+                          displayName={row.displayName}
+                        />
+                      </button>
+                      <span className="text-muted-foreground text-xs tabular-nums">
+                        {m.ct_prs()} {row.prCount}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-semibold tabular-nums">
                         {formatDuration(row.total)}
-                      </TableCell>
-                      <TableCell>
-                        <MainDriverPill driver={row.mainDriver} />
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatDuration(row.reviewP75)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <DeltaText delta={row.changeVsPrev} />
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-              <TableFooter>
-                <TableRow>
-                  <TableCell className="font-medium">
-                    {m.ct_all_authors()}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {totals.prCount}
-                  </TableCell>
-                  <TableCell />
-                  {stages.map((stage) => (
-                    <TableCell key={stage} className="text-right tabular-nums">
-                      {formatDuration(totals.stages[stage])}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <CompositionBar composition={row.composition} />
+                      </div>
+                      <MainDriverPill driver={row.mainDriver} />
+                    </div>
+                    <dl className="text-muted-foreground flex flex-wrap gap-x-3 text-xs tabular-nums">
+                      {stages.map((stage) => (
+                        <div key={stage} className="flex gap-1">
+                          <dt>{STAGE_LABEL[stage]}</dt>
+                          <dd className="text-foreground">
+                            {formatDuration(row.stages[stage])}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </li>
+                )
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{m.ct_author()}</TableHead>
+                    <TableHead className="text-right">{m.ct_prs()}</TableHead>
+                    <TableHead className="min-w-[160px]">
+                      {m.ct_composition()}
+                    </TableHead>
+                    {stages.map((stage) => (
+                      <TableHead key={stage} className="text-right">
+                        {STAGE_LABEL[stage]}
+                      </TableHead>
+                    ))}
+                    <TableHead className="text-right">{totalLabel}</TableHead>
+                    <TableHead>{m.ct_main_driver()}</TableHead>
+                    <TableHead className="text-right">
+                      {m.ct_review_p75()}
+                    </TableHead>
+                    <TableHead className="text-right">
+                      {m.ct_vs_prev()}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((row) => {
+                    const selected = row.author === selectedAuthor
+                    return (
+                      <TableRow
+                        key={row.author}
+                        data-state={selected ? 'selected' : undefined}
+                      >
+                        <TableCell className="font-medium">
+                          <button
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() =>
+                              onSelectAuthor(selected ? null : row.author)
+                            }
+                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                          >
+                            <AuthorBadge
+                              login={row.author}
+                              displayName={row.displayName}
+                            />
+                          </button>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {row.prCount}
+                        </TableCell>
+                        <TableCell>
+                          <CompositionBar composition={row.composition} />
+                        </TableCell>
+                        {stages.map((stage) => (
+                          <TableCell
+                            key={stage}
+                            className="text-right tabular-nums"
+                          >
+                            {formatDurationScaled(
+                              row.stages[stage],
+                              scale[stage],
+                            )}
+                          </TableCell>
+                        ))}
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {formatDurationScaled(row.total, scale.total)}
+                        </TableCell>
+                        <TableCell>
+                          <MainDriverPill driver={row.mainDriver} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatDurationScaled(row.reviewP75, scale.reviewP75)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <DeltaText delta={row.changeVsPrev} />
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+                <TableFooter>
+                  <TableRow>
+                    <TableCell className="font-medium">
+                      {m.ct_all_authors()}
                     </TableCell>
-                  ))}
-                  <TableCell className="text-right font-semibold tabular-nums">
-                    {formatDuration(totals.total)}
-                  </TableCell>
-                  <TableCell colSpan={3} />
-                </TableRow>
-              </TableFooter>
-            </Table>
-          </div>
+                    <TableCell className="text-right tabular-nums">
+                      {totals.prCount}
+                    </TableCell>
+                    <TableCell />
+                    {stages.map((stage) => (
+                      <TableCell
+                        key={stage}
+                        className="text-right tabular-nums"
+                      >
+                        {formatDurationScaled(
+                          totals.stages[stage],
+                          scale[stage],
+                        )}
+                      </TableCell>
+                    ))}
+                    <TableCell className="text-right font-semibold tabular-nums">
+                      {formatDurationScaled(totals.total, scale.total)}
+                    </TableCell>
+                    <TableCell colSpan={3} />
+                  </TableRow>
+                </TableFooter>
+              </Table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>
