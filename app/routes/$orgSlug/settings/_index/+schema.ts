@@ -8,10 +8,7 @@ const VALID_TIMEZONES = new Set(Intl.supportedValuesOf('timeZone'))
 
 export const organizationSettingsSchema = z
   .object({
-    name: z
-      .string()
-      .min(1, { error: () => m.general_name_required() })
-      .max(100),
+    name: z.string().trim().min(1).max(100),
     releaseDetectionMethod: z.enum(['branch', 'tags']),
     releaseDetectionKey: z.string().max(255),
     isActive: z

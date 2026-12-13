@@ -434,7 +434,6 @@
   "general_timezone_description": "Timezone used for displaying dates throughout the dashboard.",
   "general_scheduled_sync": "Scheduled sync",
   "general_scheduled_sync_description": "Fetch pull requests from GitHub every hour. Turning this off does not restrict member access.",
-  "general_name_required": "name is required",
   "general_invalid_timezone": "Invalid timezone",
   "pr_type_normal": "Normal",
   "pr_type_release": "Release",

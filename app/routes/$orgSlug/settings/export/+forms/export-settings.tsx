@@ -79,6 +79,10 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
     defaultValue: exportSetting && { sheetId: exportSetting.sheetId },
     onValidate: ({ formData }) => parseWithZod(formData, { schema }),
     shouldValidate: 'onBlur',
+    // Once a field shows an error, clear it as soon as it is fixed. Waiting
+    // for blur would drop the message only when Save is pressed, which moves
+    // the button out from under the pointer and loses the click.
+    shouldRevalidate: 'onInput',
   })
   const keyInput = useRef<HTMLInputElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)

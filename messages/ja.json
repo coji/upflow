@@ -322,7 +322,6 @@
   "general_timezone_description": "ダッシュボード全体で日時の表示に使うタイムゾーンです。",
   "general_scheduled_sync": "定期同期",
   "general_scheduled_sync_description": "1 時間ごとに GitHub から PR を取得します。オフにしてもメンバーのアクセスは制限されません。",
-  "general_name_required": "組織名を入力してください",
   "general_invalid_timezone": "タイムゾーンが正しくありません",
   "pr_type_normal": "通常",
   "pr_type_release": "リリース",
