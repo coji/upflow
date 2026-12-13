@@ -9,6 +9,7 @@ import {
 } from '~/app/components/layout/page-header'
 import { Stack } from '~/app/components/ui'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { durationUnitFor } from '~/app/libs/format-duration'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   orgContext,
@@ -89,9 +90,15 @@ export default function MergedPage({
   params: { orgSlug },
 }: Route.ComponentProps) {
   const timezone = useTimezone()
+  const unit = durationUnitFor([
+    ...pullRequests.map((pr) => pr.createAndMergeDiff),
+    objective,
+    stats.median,
+    prev.median,
+  ])
   const columns = useMemo(
-    () => createColumns(timezone, orgSlug, isAdmin),
-    [timezone, orgSlug, isAdmin],
+    () => createColumns(timezone, orgSlug, isAdmin, unit),
+    [timezone, orgSlug, isAdmin, unit],
   )
 
   return (
@@ -120,6 +127,7 @@ export default function MergedPage({
             isAdmin={isAdmin}
             durationLabel={m.col_time_to_merge()}
             duration={pr.createAndMergeDiff}
+            unit={unit}
             overGoal={!pr.achievement}
           />
         )}
@@ -128,6 +136,7 @@ export default function MergedPage({
           stats={stats}
           prev={prev}
           objective={objective}
+          unit={unit}
           countLabel={m.throughput_stat_merged()}
           medianLabel={m.throughput_stat_median_time_to_merge()}
         />

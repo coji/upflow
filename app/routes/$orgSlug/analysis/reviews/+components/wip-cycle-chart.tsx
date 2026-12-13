@@ -1,4 +1,9 @@
-import { formatDurationFromHours } from '~/app/libs/format-duration'
+import {
+  durationTicks,
+  formatDuration,
+  formatDurationTick,
+  type DurationUnit,
+} from '~/app/libs/format-duration'
 import { useState } from 'react'
 import {
   Bar,
@@ -30,9 +35,9 @@ import { m } from '~/app/paraglide/messages'
 type WipLabeledRow = WipRawRow & { wipLabel: string }
 
 const chartConfig = {
-  medianHours: {
+  medianDays: {
     get label() {
-      return m.rv_median_review_hours()
+      return m.rv_median_review_time()
     },
     color: 'var(--color-stage-review)',
   },
@@ -48,9 +53,11 @@ function getBarColor(label: string): string {
 export function WipCycleChart({
   data,
   rawData,
+  unit,
 }: {
   data: WipAggregation
   rawData: WipLabeledRow[]
+  unit: DurationUnit
 }) {
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null)
   const { groups, insight } = data
@@ -82,6 +89,10 @@ export function WipCycleChart({
           riskAreas: pr.riskAreas,
         }))
     : []
+  const yTicks = durationTicks(
+    Math.max(...groups.map((g) => g.medianDays)),
+    unit,
+  )
 
   return (
     <Card>
@@ -97,17 +108,19 @@ export function WipCycleChart({
           <BarChart data={groups}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="label" />
-            <YAxis tickFormatter={(v: number) => formatDurationFromHours(v)} />
+            <YAxis
+              ticks={yTicks}
+              domain={[0, yTicks.at(-1) ?? 0]}
+              tickFormatter={(v: number) => formatDurationTick(v, unit)}
+            />
             <ChartTooltip
               content={
                 <ChartTooltipContent
-                  formatter={(value) =>
-                    formatDurationFromHours(value as number)
-                  }
+                  formatter={(value) => formatDuration(Number(value), unit)}
                 />
               }
             />
-            <Bar isAnimationActive={false} dataKey="medianHours" radius={4}>
+            <Bar isAnimationActive={false} dataKey="medianDays" radius={4}>
               {groups.map((entry) => (
                 <Cell
                   key={entry.label}
@@ -117,10 +130,10 @@ export function WipCycleChart({
                 />
               ))}
               <LabelList
-                dataKey="medianHours"
+                dataKey="medianDays"
                 position="top"
                 fill="var(--foreground)"
-                formatter={(v) => formatDurationFromHours(Number(v))}
+                formatter={(v) => formatDuration(Number(v), unit)}
               />
             </Bar>
           </BarChart>
@@ -148,6 +161,7 @@ export function WipCycleChart({
           label: selectedLabel ?? '',
         })}
         prs={selectedPRs}
+        unit={unit}
       />
     </Card>
   )

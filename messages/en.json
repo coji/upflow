@@ -293,7 +293,7 @@
   "rv_size_median_by_size": "Median Review Time by Size",
   "rv_prs": "PRs",
   "pr_size_unclassified": "Unclassified",
-  "rv_median_review_hours": "Median Review Time (h)",
+  "rv_median_review_time": "Median review time",
   "rv_size_insight": "{pct}% of PRs are XS/S ({count} PRs), with a median review time of {median}. Worth discussing whether small PRs could get a lighter review (auto-merge, pairing).",
   "rv_drill_size_title": "{size} PRs",
   "rv_drill_size_description": [

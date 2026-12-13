@@ -1,9 +1,7 @@
 import {
-  durationScaleFor,
   formatDuration,
-  formatDurationScaled,
   formatSignedDuration,
-  type DurationScale,
+  type DurationUnit,
 } from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import { AuthorBadge } from '~/app/components/author-badge'
@@ -47,6 +45,7 @@ interface ByAuthorTableProps {
   totals: StageSummary
   mode: MetricMode
   basis: Basis
+  unit: DurationUnit
   selectedAuthor: string | null
   onSelectAuthor: (author: string | null) => void
 }
@@ -56,24 +55,12 @@ export function ByAuthorTable({
   totals,
   mode,
   basis,
+  unit,
   selectedAuthor,
   onSelectAuthor,
 }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stages = BASIS_STAGES[basis]
-  const scale = {
-    ...Object.fromEntries(
-      stages.map((stage) => [
-        stage,
-        durationScaleFor([
-          ...rows.map((r) => r.stages[stage]),
-          totals.stages[stage],
-        ]),
-      ]),
-    ),
-    total: durationScaleFor([...rows.map((r) => r.total), totals.total]),
-    reviewP75: durationScaleFor(rows.map((r) => r.reviewP75)),
-  } as Record<CycleStage | 'total' | 'reviewP75', DurationScale>
   return (
     <Card>
       <CardHeader>
@@ -116,7 +103,7 @@ export function ByAuthorTable({
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-semibold tabular-nums">
-                        {formatDuration(row.total)}
+                        {formatDuration(row.total, unit)}
                       </span>
                       <div className="min-w-0 flex-1">
                         <CompositionBar composition={row.composition} />
@@ -128,7 +115,7 @@ export function ByAuthorTable({
                         <div key={stage} className="flex gap-1">
                           <dt>{STAGE_LABEL[stage]}</dt>
                           <dd className="text-foreground">
-                            {formatDuration(row.stages[stage])}
+                            {formatDuration(row.stages[stage], unit)}
                           </dd>
                         </div>
                       ))}
@@ -195,23 +182,20 @@ export function ByAuthorTable({
                             key={stage}
                             className="text-right tabular-nums"
                           >
-                            {formatDurationScaled(
-                              row.stages[stage],
-                              scale[stage],
-                            )}
+                            {formatDuration(row.stages[stage], unit)}
                           </TableCell>
                         ))}
                         <TableCell className="text-right font-semibold tabular-nums">
-                          {formatDurationScaled(row.total, scale.total)}
+                          {formatDuration(row.total, unit)}
                         </TableCell>
                         <TableCell>
                           <MainDriverPill driver={row.mainDriver} />
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
-                          {formatDurationScaled(row.reviewP75, scale.reviewP75)}
+                          {formatDuration(row.reviewP75, unit)}
                         </TableCell>
                         <TableCell className="text-right">
-                          <DeltaText delta={row.changeVsPrev} />
+                          <DeltaText delta={row.changeVsPrev} unit={unit} />
                         </TableCell>
                       </TableRow>
                     )
@@ -231,14 +215,11 @@ export function ByAuthorTable({
                         key={stage}
                         className="text-right tabular-nums"
                       >
-                        {formatDurationScaled(
-                          totals.stages[stage],
-                          scale[stage],
-                        )}
+                        {formatDuration(totals.stages[stage], unit)}
                       </TableCell>
                     ))}
                     <TableCell className="text-right font-semibold tabular-nums">
-                      {formatDurationScaled(totals.total, scale.total)}
+                      {formatDuration(totals.total, unit)}
                     </TableCell>
                     <TableCell colSpan={3} />
                   </TableRow>
@@ -268,7 +249,13 @@ function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
   )
 }
 
-function DeltaText({ delta }: { delta: CycleTimeDelta }) {
+function DeltaText({
+  delta,
+  unit,
+}: {
+  delta: CycleTimeDelta
+  unit: DurationUnit
+}) {
   if (delta.diff === null) {
     return <span className="text-muted-foreground text-sm">—</span>
   }
@@ -278,7 +265,7 @@ function DeltaText({ delta }: { delta: CycleTimeDelta }) {
   return (
     <span className="text-muted-foreground inline-flex items-center justify-end gap-1 text-xs font-medium tabular-nums">
       <Icon className="size-3" />
-      <span>{formatSignedDuration(delta.diff)}</span>
+      <span>{formatSignedDuration(delta.diff, unit)}</span>
       {delta.pct !== null && (
         <span className="text-muted-foreground">
           ({formatSignedPct(delta.pct)})

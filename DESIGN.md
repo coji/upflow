@@ -158,6 +158,8 @@ These are semantic, not decorative. Each one always means the same thing.
 
 **The Numbers Align Rule.** Counts that change or sit in a column use tabular figures (`tabular-nums`), so a count of 8 and a count of 23 line up.
 
+**The One Unit Rule.** Durations shown together on a screen share one unit, picked by the largest of them (days once any reaches a day, then hours, then minutes), so the same PR never reads 0.7d on a desktop and 17.3h on a phone and a row never mixes h and d. Axis ticks are round steps in that unit. Write every duration through `formatDuration` (`app/libs/format-duration.ts`) with the screen's `durationUnitFor`.
+
 ## Layout
 
 An inset sidebar on the left (a floating, rounded panel on `paper-raised`) and a single content column on the right. Each page opens with a page header: title and one-line description on the left, actions on the right (filters, the hidden-PRs menu, period pickers); the two wrap onto separate lines on narrow screens.

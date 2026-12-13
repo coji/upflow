@@ -1,4 +1,9 @@
-import { formatDurationFromHours } from '~/app/libs/format-duration'
+import {
+  durationTicks,
+  formatDuration,
+  formatDurationTick,
+  type DurationUnit,
+} from '~/app/libs/format-duration'
 import { useState } from 'react'
 import {
   Bar,
@@ -44,9 +49,9 @@ const countConfig = {
 } satisfies ChartConfig
 
 const timeConfig = {
-  medianHours: {
+  medianDays: {
     get label() {
-      return m.rv_median_review_hours()
+      return m.rv_median_review_time()
     },
     color: 'var(--color-stage-review)',
   },
@@ -62,9 +67,11 @@ const sizeAxisLabel = (size: string) =>
 export function PRSizeChart({
   data,
   rawData,
+  unit,
 }: {
   data: PRSizeAggregation
   rawData: PRSizeRawRow[]
+  unit: DurationUnit
 }) {
   const [selectedSize, setSelectedSize] = useState<PRSizeLabel | null>(null)
   const { countData, timeData, insight } = data
@@ -96,6 +103,11 @@ export function PRSizeChart({
           riskAreas: pr.riskAreas,
         }))
     : []
+
+  const yTicks = durationTicks(
+    Math.max(...timeData.map((d) => d.medianDays)),
+    unit,
+  )
 
   const handleSizeClick = (size: PRSizeLabel) => {
     const count = countData.find((d) => d.size === size)?.count ?? 0
@@ -170,7 +182,9 @@ export function PRSizeChart({
                   tickFormatter={sizeAxisLabel}
                 />
                 <YAxis
-                  tickFormatter={(v: number) => formatDurationFromHours(v)}
+                  ticks={yTicks}
+                  domain={[0, yTicks.at(-1) ?? 0]}
+                  tickFormatter={(v: number) => formatDurationTick(v, unit)}
                 />
                 <ChartTooltip
                   content={
@@ -178,13 +192,11 @@ export function PRSizeChart({
                       labelFormatter={(v) =>
                         prSizeDisplayLabel(v as PRSizeLabel)
                       }
-                      formatter={(value) =>
-                        formatDurationFromHours(value as number)
-                      }
+                      formatter={(value) => formatDuration(Number(value), unit)}
                     />
                   }
                 />
-                <Bar isAnimationActive={false} dataKey="medianHours" radius={4}>
+                <Bar isAnimationActive={false} dataKey="medianDays" radius={4}>
                   {timeData.map((entry) => (
                     <Cell
                       key={entry.size}
@@ -194,10 +206,10 @@ export function PRSizeChart({
                     />
                   ))}
                   <LabelList
-                    dataKey="medianHours"
+                    dataKey="medianDays"
                     position="top"
                     fill="var(--foreground)"
-                    formatter={(v) => formatDurationFromHours(Number(v))}
+                    formatter={(v) => formatDuration(Number(v), unit)}
                   />
                 </Bar>
               </BarChart>
@@ -229,6 +241,7 @@ export function PRSizeChart({
           </>
         }
         prs={selectedPRs}
+        unit={unit}
       />
     </Card>
   )

@@ -78,8 +78,8 @@ describe('throughput columns', () => {
     ['ongoing', ongoingColumns],
   ] as const)('%s', (_, create) => {
     expect({
-      member: describeColumns(create('Asia/Tokyo', 'acme', false)),
-      admin: describeColumns(create('Asia/Tokyo', 'acme', true)).map(
+      member: describeColumns(create('Asia/Tokyo', 'acme', false, 'd')),
+      admin: describeColumns(create('Asia/Tokyo', 'acme', true, 'd')).map(
         (c) => c.id,
       ),
     }).toMatchSnapshot()

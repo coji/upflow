@@ -1,6 +1,7 @@
 import {
   formatDuration,
   formatSignedDuration,
+  type DurationUnit,
 } from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import {
@@ -22,10 +23,11 @@ import { m } from '~/app/paraglide/messages'
 interface KpiCardsProps {
   kpi: CycleTimeKpi
   mode: MetricMode
+  unit: DurationUnit
   comparison: { label: string } | { none: string }
 }
 
-export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
+export function KpiCards({ kpi, mode, unit, comparison }: KpiCardsProps) {
   const comparisonLabel = 'label' in comparison ? comparison.label : null
   const noComparison = 'none' in comparison ? comparison.none : null
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
@@ -34,8 +36,9 @@ export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
     <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <KpiCard
         label={totalLabel}
-        value={formatDuration(kpi.total)}
+        value={formatDuration(kpi.total, unit)}
         delta={kpi.totalDelta}
+        unit={unit}
         deltaInversed
         comparisonLabel={comparisonLabel}
         noComparison={noComparison}
@@ -44,6 +47,7 @@ export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
         label={m.ct_kpi_prs()}
         value={kpi.prCount.toString()}
         delta={kpi.prCountDelta}
+        unit={unit}
         countMode
         comparisonLabel={comparisonLabel}
         noComparison={noComparison}
@@ -54,8 +58,9 @@ export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
             ? m.ct_kpi_focus_median({ stage: focusLabel })
             : m.ct_kpi_focus_average({ stage: focusLabel })
         }
-        value={formatDuration(kpi.focus)}
+        value={formatDuration(kpi.focus, unit)}
         delta={kpi.focusDelta}
+        unit={unit}
         deltaInversed
         comparisonLabel={comparisonLabel}
         noComparison={noComparison}
@@ -68,6 +73,7 @@ interface KpiCardProps {
   label: string
   value: string
   delta: CycleTimeDelta
+  unit: DurationUnit
   deltaInversed?: boolean
   countMode?: boolean
   comparisonLabel: string | null
@@ -78,6 +84,7 @@ function KpiCard({
   label,
   value,
   delta,
+  unit,
   deltaInversed,
   countMode,
   comparisonLabel,
@@ -106,6 +113,7 @@ function KpiCard({
             </div>
             <DeltaBadge
               delta={delta}
+              unit={unit}
               deltaInversed={deltaInversed}
               countMode={countMode}
             />
@@ -118,10 +126,12 @@ function KpiCard({
 
 function DeltaBadge({
   delta,
+  unit,
   deltaInversed,
   countMode,
 }: {
   delta: CycleTimeDelta
+  unit: DurationUnit
   deltaInversed?: boolean
   countMode?: boolean
 }) {
@@ -144,7 +154,7 @@ function DeltaBadge({
 
   const diffText = countMode
     ? `${delta.diff > 0 ? '+' : ''}${delta.diff.toFixed(0)}`
-    : formatSignedDuration(delta.diff)
+    : formatSignedDuration(delta.diff, unit)
   const pctText = formatSignedPct(delta.pct)
 
   return (

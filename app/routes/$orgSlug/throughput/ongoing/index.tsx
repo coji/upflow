@@ -1,4 +1,4 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import { durationUnitFor, formatDuration } from '~/app/libs/format-duration'
 import { useMemo } from 'react'
 import { AppDataTable } from '~/app/components/AppDataTable'
 import {
@@ -81,9 +81,10 @@ export default function OngoingPage({
   params: { orgSlug },
 }: Route.ComponentProps) {
   const timezone = useTimezone()
+  const unit = durationUnitFor(pullRequests.map((pr) => pr.createAndNowDiff))
   const columns = useMemo(
-    () => createColumns(timezone, orgSlug, isAdmin),
-    [timezone, orgSlug, isAdmin],
+    () => createColumns(timezone, orgSlug, isAdmin, unit),
+    [timezone, orgSlug, isAdmin, unit],
   )
 
   return (
@@ -111,6 +112,7 @@ export default function OngoingPage({
             isAdmin={isAdmin}
             durationLabel={m.col_duration()}
             duration={pr.createAndNowDiff}
+            unit={unit}
           />
         )}
       >
@@ -120,7 +122,7 @@ export default function OngoingPage({
             label={m.throughput_stat_ongoing()}
           />
           <StatCard
-            value={formatDuration(median)}
+            value={formatDuration(median, unit)}
             label={m.throughput_stat_median_age()}
           />
         </div>

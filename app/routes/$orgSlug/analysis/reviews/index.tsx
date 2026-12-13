@@ -15,6 +15,7 @@ import {
 } from '~/app/components/ui/select'
 import { Stack } from '~/app/components/ui/stack'
 import { calcSinceDate } from '~/app/libs/date-utils'
+import { durationUnitFor } from '~/app/libs/format-duration'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   loadPrScope,
@@ -124,6 +125,9 @@ export const clientLoader = async ({
   } = await serverLoader()
 
   const wipCounts = computeWipCounts(wipCycleRaw)
+  const unit = durationUnitFor(
+    [...wipCycleRaw, ...prSizesRaw].map((r) => r.reviewTime),
+  )
 
   return {
     queueTrend: aggregateWeeklyQueueTrend(
@@ -132,10 +136,11 @@ export const clientLoader = async ({
       ),
       sinceDate,
     ),
-    wipCycle: aggregateWipCycle(wipCycleRaw, wipCounts),
+    wipCycle: aggregateWipCycle(wipCycleRaw, unit, wipCounts),
     wipCycleLabeled: computeWipLabels(wipCycleRaw, wipCounts),
-    prSizes: aggregatePRSize(prSizesRaw),
+    prSizes: aggregatePRSize(prSizesRaw, unit),
     prSizesRaw,
+    unit,
     periodMonths,
     hiddenPrs,
     isAdmin,
@@ -163,6 +168,7 @@ export default function ReviewsPage({
     wipCycleLabeled,
     prSizes,
     prSizesRaw,
+    unit,
     periodMonths,
     hiddenPrs,
     isAdmin,
@@ -209,8 +215,8 @@ export default function ReviewsPage({
 
       <div className="space-y-6">
         <QueueTrendChart data={queueTrend} />
-        <WipCycleChart data={wipCycle} rawData={wipCycleLabeled} />
-        <PRSizeChart data={prSizes} rawData={prSizesRaw} />
+        <WipCycleChart data={wipCycle} rawData={wipCycleLabeled} unit={unit} />
+        <PRSizeChart data={prSizes} rawData={prSizesRaw} unit={unit} />
       </div>
     </Stack>
   )

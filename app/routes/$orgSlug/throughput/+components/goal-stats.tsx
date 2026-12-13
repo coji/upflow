@@ -1,7 +1,8 @@
 import {
-  DURATION_DISPLAY_PRECISION_DAYS,
+  durationPrecision,
   formatDuration,
   formatSignedDuration,
+  type DurationUnit,
 } from '~/app/libs/format-duration'
 import { m } from '~/app/paraglide/messages'
 import { DiffBadge } from './diff-badge'
@@ -21,12 +22,14 @@ export function GoalStats({
   stats,
   prev,
   objective,
+  unit,
   countLabel,
   medianLabel,
 }: {
   stats: WeekStats
   prev: WeekStats
   objective: number
+  unit: DurationUnit
   countLabel: string
   medianLabel: string
 }) {
@@ -41,13 +44,13 @@ export function GoalStats({
           neutral
         />
       </StatCard>
-      <StatCard value={formatDuration(median)} label={medianLabel}>
+      <StatCard value={formatDuration(median, unit)} label={medianLabel}>
         {median !== null && (
           <DiffBadge
             value={median}
             prevValue={prev.median}
-            format={formatSignedDuration}
-            precision={DURATION_DISPLAY_PRECISION_DAYS}
+            format={(d) => formatSignedDuration(d, unit)}
+            precision={durationPrecision(unit)}
             invertColor
           />
         )}
@@ -63,7 +66,7 @@ export function GoalStats({
         />
         <div className="text-muted-foreground text-xs text-balance">
           {m.throughput_stat_goal({
-            duration: formatDuration(objective),
+            duration: formatDuration(objective, unit),
             count,
           })}
         </div>

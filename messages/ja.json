@@ -244,7 +244,7 @@
   "rv_size_median_by_size": "サイズ別のレビュー時間の中央値",
   "rv_prs": "PR 数",
   "pr_size_unclassified": "未分類",
-  "rv_median_review_hours": "レビュー時間の中央値 (時間)",
+  "rv_median_review_time": "レビュー時間の中央値",
   "rv_size_insight": "PR の {pct}% が XS/S ({count} 件) で、レビュー時間の中央値は {median} です。小さい PR のレビューを軽くできないか (自動マージ、ペアでの確認など) を話し合う材料になります。",
   "rv_drill_size_title": "{size} の PR",
   "rv_drill_size_description": "{count} 件の PR がこのサイズに分類されています:",

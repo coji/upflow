@@ -1,4 +1,4 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import { durationUnitFor, formatDuration } from '~/app/libs/format-duration'
 import holiday_jp from '@holiday-jp/holiday_jp'
 import {
   GitMergeIcon,
@@ -194,6 +194,7 @@ export default function MemberWeeklyPage({
   const [searchParams, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
   const durationBasis = useDurationBasis()
+  const mergedUnit = durationUnitFor(mergedPRs.map((pr) => pr.totalTime))
 
   const viewParam = searchParams.get('view')
   const colorMode = viewParam === 'size' ? 'size' : 'age'
@@ -672,7 +673,9 @@ export default function MemberWeeklyPage({
                 getLocale(),
               )}
               extra={
-                pr.totalTime != null ? formatDuration(pr.totalTime) : undefined
+                pr.totalTime != null
+                  ? formatDuration(pr.totalTime, mergedUnit)
+                  : undefined
               }
             />
           ))}

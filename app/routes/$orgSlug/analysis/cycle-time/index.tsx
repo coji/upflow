@@ -19,6 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import { calcSinceDate } from '~/app/libs/date-utils'
 import { formatDate, formatDateRange } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { durationUnitFor } from '~/app/libs/format-duration'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   loadPrScope,
@@ -51,6 +52,7 @@ import {
   computePrRows,
   computeReleaseDays,
   computeWeeklyTrend,
+  rowTotal,
   type MetricMode,
 } from './+functions/aggregate'
 import {
@@ -242,6 +244,9 @@ export default function CycleTimePage({
     setParams({ [key]: value })
 
   const view = useMemo(() => {
+    // Every PR in the period, filtered or not, so the unit stays put while
+    // the viewer clicks through weeks and authors.
+    const unit = durationUnitFor(currentRows.map((r) => rowTotal(r, basis)))
     const filtered = applyCrossFilter(currentRows, filter, timezone, basis)
     const comparable = isComparableToPrevious(filter)
     const prevFiltered = comparable
@@ -267,6 +272,7 @@ export default function CycleTimePage({
       'release',
     )
     return {
+      unit,
       filtered,
       comparable,
       hasPrevious: prevFiltered !== null && prevFiltered.length > 0,
@@ -287,6 +293,7 @@ export default function CycleTimePage({
         prevMix,
         mode: metricMode,
         basis,
+        unit,
       }),
       authors: computeAuthorRows(
         exceptAuthor,
@@ -506,6 +513,7 @@ export default function CycleTimePage({
       <KpiCards
         kpi={view.kpi}
         mode={metricMode}
+        unit={view.unit}
         comparison={
           !view.comparable
             ? { none: m.ct_kpi_no_comparison() }
@@ -518,6 +526,7 @@ export default function CycleTimePage({
       <BottleneckMixCard
         mix={view.mix}
         mode={metricMode}
+        unit={view.unit}
         focusStage={focusStage}
       />
 
@@ -527,6 +536,7 @@ export default function CycleTimePage({
             weeks={view.weekly}
             mode={metricMode}
             basis={basis}
+            unit={view.unit}
             selectedWeek={filter.week}
             onSelectWeek={(week) => setFilter('week', week)}
           />
@@ -541,6 +551,7 @@ export default function CycleTimePage({
           days={view.releaseDays}
           totals={view.releaseTotals}
           mode={metricMode}
+          unit={view.unit}
           selectedDate={filter.release}
           onSelectDate={(date) => setFilter('release', date)}
         />
@@ -551,6 +562,7 @@ export default function CycleTimePage({
         totals={view.authorTotals}
         mode={metricMode}
         basis={basis}
+        unit={view.unit}
         selectedAuthor={
           view.authors.find(
             (a) => a.author.toLowerCase() === filter.author?.toLowerCase(),
@@ -562,6 +574,7 @@ export default function CycleTimePage({
         key={`${basis}:${repositoryId ?? ''}:${releaseStreamId ?? ''}:${filter.week ?? ''}:${filter.author ?? ''}:${filter.release ?? ''}`}
         rows={view.prs}
         basis={basis}
+        unit={view.unit}
         selectedAuthor={filter.author}
         selectedRepositoryId={repositoryId}
         onSelectAuthor={(author) => setFilter('author', author)}

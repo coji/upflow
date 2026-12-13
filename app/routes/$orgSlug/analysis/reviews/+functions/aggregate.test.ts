@@ -91,14 +91,14 @@ describe('aggregateWipCycle', () => {
       }),
     ]
 
-    const result = aggregateWipCycle(data)
+    const result = aggregateWipCycle(data, 'd')
     expect(result.groups.length).toBeGreaterThan(0)
     expect(result.groups.every((g) => g.count > 0)).toBe(true)
-    expect(result.groups.every((g) => g.medianHours > 0)).toBe(true)
+    expect(result.groups.every((g) => g.medianDays > 0)).toBe(true)
   })
 
   test('returns empty groups for empty data', () => {
-    const result = aggregateWipCycle([])
+    const result = aggregateWipCycle([], 'd')
     expect(result.groups).toEqual([])
     expect(result.insight).toBeNull()
   })
@@ -109,7 +109,7 @@ describe('aggregateWipCycle', () => {
       wipRow({ number: 2, reviewTime: 0 }),
     ]
 
-    const result = aggregateWipCycle(data)
+    const result = aggregateWipCycle(data, 'd')
     expect(result.groups).toEqual([])
   })
 })
@@ -303,7 +303,7 @@ describe('aggregatePRSize', () => {
       sizeRow({ number: 3, complexity: 'M', reviewTime: 2 }),
     ]
 
-    const result = aggregatePRSize(data)
+    const result = aggregatePRSize(data, 'd')
     expect(result.countData.find((d) => d.size === 'XS')?.count).toBe(1)
     expect(result.countData.find((d) => d.size === 'S')?.count).toBe(1)
     expect(result.countData.find((d) => d.size === 'M')?.count).toBe(1)
@@ -312,14 +312,14 @@ describe('aggregatePRSize', () => {
   test('marks unclassified PRs when complexity is null', () => {
     const data = [sizeRow({ complexity: null })]
 
-    const result = aggregatePRSize(data)
+    const result = aggregatePRSize(data, 'd')
     expect(result.countData.find((d) => d.size === 'Unclassified')?.count).toBe(
       1,
     )
   })
 
   test('returns zero counts for empty data', () => {
-    const result = aggregatePRSize([])
+    const result = aggregatePRSize([], 'd')
     expect(result.countData.every((d) => d.count === 0)).toBe(true)
     expect(result.insight).toBeNull()
   })
@@ -331,8 +331,17 @@ describe('aggregatePRSize', () => {
       sizeRow({ number: 3, complexity: 'L', reviewTime: 3 }),
     ]
 
-    const result = aggregatePRSize(data)
+    const result = aggregatePRSize(data, 'd')
     expect(result.insight).not.toBeNull()
     expect(result.insight).toContain('XS/S')
+  })
+
+  test('writes the median in the unit the rest of the screen uses', () => {
+    const data = [
+      sizeRow({ complexity: 'XS', reviewTime: 0.5 }),
+      sizeRow({ number: 2, complexity: 'L', reviewTime: 3 }),
+    ]
+    expect(aggregatePRSize(data, 'd').insight).toContain('0.5d')
+    expect(aggregatePRSize(data, 'h').insight).toContain('12.0h')
   })
 })

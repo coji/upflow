@@ -1,9 +1,4 @@
-import {
-  durationScaleFor,
-  formatDuration,
-  formatDurationScaled,
-  type DurationScale,
-} from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
 import { useState } from 'react'
 import { AuthorBadge } from '~/app/components/author-badge'
@@ -54,6 +49,7 @@ const STAGE_VALUE: Record<CycleStage, (row: PrRow) => number | null> = {
 interface PrTableProps {
   rows: PrRow[]
   basis: Basis
+  unit: DurationUnit
   selectedAuthor: string | null
   selectedRepositoryId: string | null
   onSelectAuthor: (author: string | null) => void
@@ -73,6 +69,7 @@ const filterButtonClass =
 export function PrTable({
   rows,
   basis,
+  unit,
   selectedAuthor,
   selectedRepositoryId,
   onSelectAuthor,
@@ -93,15 +90,6 @@ export function PrTable({
     currentPage * PAGE_SIZE,
     (currentPage + 1) * PAGE_SIZE,
   )
-  const scale = {
-    ...Object.fromEntries(
-      stages.map((stage) => [
-        stage,
-        durationScaleFor(sorted.map((r) => STAGE_VALUE[stage](r))),
-      ]),
-    ),
-    total: durationScaleFor(sorted.map((r) => r.totalTime)),
-  } as Record<CycleStage | 'total', DurationScale>
 
   const toggleSort = (key: PrSortKey) => {
     setSort((prev) =>
@@ -209,7 +197,7 @@ export function PrTable({
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-semibold tabular-nums">
-                        {formatDuration(row.totalTime)}
+                        {formatDuration(row.totalTime, unit)}
                       </span>
                       <div className="min-w-0 flex-1">
                         <CompositionBar
@@ -222,7 +210,7 @@ export function PrTable({
                         <div key={stage} className="flex gap-1">
                           <dt>{STAGE_LABEL[stage]}</dt>
                           <dd className="text-foreground">
-                            {formatDuration(STAGE_VALUE[stage](row))}
+                            {formatDuration(STAGE_VALUE[stage](row), unit)}
                           </dd>
                         </div>
                       ))}
@@ -316,14 +304,11 @@ export function PrTable({
                             key={stage}
                             className="text-right tabular-nums"
                           >
-                            {formatDurationScaled(
-                              STAGE_VALUE[stage](row),
-                              scale[stage],
-                            )}
+                            {formatDuration(STAGE_VALUE[stage](row), unit)}
                           </TableCell>
                         ))}
                         <TableCell className="text-right font-semibold tabular-nums">
-                          {formatDurationScaled(row.totalTime, scale.total)}
+                          {formatDuration(row.totalTime, unit)}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm tabular-nums">
                           {formatDate(

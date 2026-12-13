@@ -1,4 +1,9 @@
-import { formatDuration, formatDurationTick } from '~/app/libs/format-duration'
+import {
+  durationTicks,
+  formatDuration,
+  formatDurationTick,
+  type DurationUnit,
+} from '~/app/libs/format-duration'
 import {
   Bar,
   CartesianGrid,
@@ -50,6 +55,7 @@ interface WeeklyTrendChartProps {
   weeks: WeeklyTrendPoint[]
   mode: MetricMode
   basis: Basis
+  unit: DurationUnit
   selectedWeek: string | null
   onSelectWeek: (weekStart: string | null) => void
 }
@@ -58,6 +64,7 @@ export function WeeklyTrendChart({
   weeks,
   mode,
   basis,
+  unit,
   selectedWeek,
   onSelectWeek,
 }: WeeklyTrendChartProps) {
@@ -77,6 +84,13 @@ export function WeeklyTrendChart({
       </Card>
     )
   }
+
+  const yTicks = durationTicks(
+    Math.max(
+      ...weeks.map((w) => stages.reduce((sum, s) => sum + (w[s] ?? 0), 0)),
+    ),
+    unit,
+  )
 
   // recharts 3 removed activePayload from chart click state; resolve the
   // clicked week via the tooltip index into the data array instead.
@@ -112,7 +126,9 @@ export function WeeklyTrendChart({
             />
             <YAxis
               yAxisId="left"
-              tickFormatter={formatDurationTick}
+              ticks={yTicks}
+              domain={[0, yTicks.at(-1) ?? 0]}
+              tickFormatter={(v: number) => formatDurationTick(v, unit)}
               width={40}
             />
             <YAxis
@@ -148,7 +164,7 @@ export function WeeklyTrendChart({
                       ? '—'
                       : name === 'prCount'
                         ? `${numeric}`
-                        : formatDuration(numeric)
+                        : formatDuration(numeric, unit)
                     return (
                       <div className="flex flex-1 justify-between gap-4">
                         <span className="text-muted-foreground">{label}</span>

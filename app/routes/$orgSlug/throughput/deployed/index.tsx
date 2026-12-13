@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '~/app/components/ui/select'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { durationUnitFor } from '~/app/libs/format-duration'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   orgContext,
@@ -115,9 +116,15 @@ export default function DeployedPage({
 }: Route.ComponentProps) {
   const [, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
+  const unit = durationUnitFor([
+    ...pullRequests.flatMap((pr) => [pr.createAndDeployDiff, pr.deployTime]),
+    objective,
+    stats.median,
+    prev.median,
+  ])
   const columns = useMemo(
-    () => createColumns(timezone, orgSlug, isAdmin),
-    [timezone, orgSlug, isAdmin],
+    () => createColumns(timezone, orgSlug, isAdmin, unit),
+    [timezone, orgSlug, isAdmin, unit],
   )
 
   return (
@@ -178,6 +185,7 @@ export default function DeployedPage({
             isAdmin={isAdmin}
             durationLabel={m.col_time_to_deploy()}
             duration={pr.createAndDeployDiff}
+            unit={unit}
             overGoal={!pr.achievement}
           />
         )}
@@ -186,6 +194,7 @@ export default function DeployedPage({
           stats={stats}
           prev={prev}
           objective={objective}
+          unit={unit}
           countLabel={m.throughput_stat_deployed()}
           medianLabel={m.throughput_stat_median_time_to_deploy()}
         />
