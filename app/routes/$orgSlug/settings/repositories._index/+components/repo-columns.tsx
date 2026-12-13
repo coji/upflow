@@ -172,6 +172,7 @@ export const createColumns = (
   },
   {
     accessorKey: 'teamName',
+    meta: { label: m.repos_col_team() },
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title={m.repos_col_team()} />
     ),
@@ -186,6 +187,7 @@ export const createColumns = (
   },
   {
     id: 'releaseStreams',
+    meta: { label: m.repos_col_release_streams() },
     header: () => m.repos_col_release_streams(),
     cell: ({ row }) => {
       const {
@@ -219,10 +221,6 @@ export const createColumns = (
   },
   {
     id: 'actions',
-    meta: {
-      className:
-        'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',
-    },
     cell: ({ row }) => <RepoRowActions row={row} orgSlug={orgSlug} />,
   },
 ]

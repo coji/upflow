@@ -47,6 +47,7 @@ export function createColumns(
     },
     {
       accessorKey: 'email',
+      meta: { label: m.members_col_email() },
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={m.members_col_email()} />
       ),
@@ -56,6 +57,7 @@ export function createColumns(
     },
     {
       accessorKey: 'role',
+      meta: { label: m.members_role() },
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={m.members_role()} />
       ),
@@ -71,6 +73,7 @@ export function createColumns(
     },
     {
       accessorKey: 'createdAt',
+      meta: { label: m.members_col_joined() },
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={m.members_col_joined()} />
       ),
@@ -86,10 +89,6 @@ export function createColumns(
     },
     {
       id: 'actions',
-      meta: {
-        className:
-          'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',
-      },
       cell: ({ row, table }) => (
         <MemberRowActions
           row={row}

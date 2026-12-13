@@ -170,6 +170,7 @@ export function createColumns(
     },
     {
       accessorKey: 'displayName',
+      meta: { label: m.gh_users_col_display_name() },
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -185,6 +186,7 @@ export function createColumns(
     },
     {
       accessorKey: 'type',
+      meta: { label: m.gh_users_col_type() },
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={m.gh_users_col_type()} />
       ),
@@ -194,6 +196,7 @@ export function createColumns(
     },
     {
       accessorKey: 'isActive',
+      meta: { label: m.gh_users_col_login_status() },
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -213,6 +216,7 @@ export function createColumns(
     },
     {
       accessorKey: 'teams',
+      meta: { label: m.gh_users_col_teams() },
       header: ({ column }) => (
         <DataTableColumnHeader column={column} title={m.gh_users_col_teams()} />
       ),
@@ -237,6 +241,7 @@ export function createColumns(
     },
     {
       accessorKey: 'lastActivityAt',
+      meta: { label: m.gh_users_col_last_activity() },
       header: ({ column }) => (
         <DataTableColumnHeader
           column={column}
@@ -256,10 +261,6 @@ export function createColumns(
     },
     {
       id: 'actions',
-      meta: {
-        className:
-          'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',
-      },
       cell: ({ row, table }) => (
         <GithubUserRowActions
           row={row}
