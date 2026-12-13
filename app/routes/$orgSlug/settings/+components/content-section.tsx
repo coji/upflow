@@ -1,4 +1,3 @@
-import { ScrollArea } from '~/app/components/ui/scroll-area'
 import { Separator } from '~/app/components/ui/separator'
 
 interface ContentSectionProps {
@@ -21,13 +20,9 @@ export default function ContentSection({
         <p className="text-muted-foreground text-sm">{desc}</p>
       </div>
       <Separator className="my-4 flex-none" />
-      {fullWidth ? (
-        <div className="-mx-4 flex-1 overflow-auto px-4">{children}</div>
-      ) : (
-        <ScrollArea className="-mx-4 flex-1 scroll-smooth px-4 md:pb-16">
-          <div className="-mx-1 px-1.5 lg:max-w-xl">{children}</div>
-        </ScrollArea>
-      )}
+      <div className={fullWidth ? 'min-w-0' : 'min-w-0 lg:max-w-xl'}>
+        {children}
+      </div>
     </div>
   )
 }

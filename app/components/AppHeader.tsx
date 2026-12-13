@@ -29,10 +29,13 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
   const user = session?.user
 
   return (
-    <header className="flex items-center px-4 py-1">
-      <HStack>
+    <header className="flex items-center gap-2 px-4 py-1">
+      <HStack className="min-w-0">
         <Heading>
-          <Link to={isAdmin ? href('/admin') : href('/')}>
+          <Link
+            to={isAdmin ? href('/admin') : href('/')}
+            className="whitespace-nowrap"
+          >
             Upflow{' '}
             {isAdmin && (
               <span className="text-destructive">{m.header_admin()}</span>

@@ -1,7 +1,6 @@
 import type { JSX } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { buttonVariants } from '~/app/components/ui/button'
-import { ScrollArea, ScrollBar } from '~/app/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -41,59 +40,51 @@ export default function SidebarNav({
     items[0]?.href ??
     ''
 
+  // Below lg the 11 items don't fit in a row, so they collapse into one select; from lg they are a vertical list
   return (
-    <>
-      <div className="p-1 md:hidden">
+    <nav aria-label={m.settings_title()} className={className} {...props}>
+      <div className="lg:hidden">
         <Select value={activeHref} onValueChange={navigate}>
-          <SelectTrigger className="h-12 sm:w-48">
+          <SelectTrigger
+            aria-label={m.settings_title()}
+            className="h-10 w-full sm:w-64"
+          >
             <SelectValue placeholder={m.settings_title()} />
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (
               <SelectItem key={item.href} value={item.href}>
-                <div className="flex gap-x-4 px-2 py-1">
-                  <span className="scale-125">{item.icon}</span>
-                  <span className="text-md">{item.title}</span>
-                </div>
+                <span className="flex items-center gap-2">
+                  {item.icon}
+                  {item.title}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
-      <ScrollArea
-        type="always"
-        className="bg-background hidden w-full min-w-40 px-1 py-2 md:block"
-      >
-        <nav
-          className={cn(
-            'flex space-x-2 py-1 lg:flex-col lg:space-y-1 lg:space-x-0',
-            className,
-          )}
-          {...props}
-        >
-          {items.map((item) => (
-            <NavLink
-              key={item.href}
-              to={item.href}
-              end={isEndHref(item.href)}
-              className={({ isActive }) =>
-                cn(
-                  buttonVariants({ variant: 'ghost' }),
-                  isActive
-                    ? 'bg-muted hover:bg-muted'
-                    : 'hover:bg-transparent hover:underline',
-                  'justify-start',
-                )
-              }
-            >
-              <span>{item.icon}</span>
-              {item.title}
-            </NavLink>
-          ))}
-        </nav>
-        <ScrollBar orientation="horizontal" />
-      </ScrollArea>
-    </>
+      <div className="hidden flex-col gap-1 lg:flex">
+        {items.map((item) => (
+          <NavLink
+            key={item.href}
+            to={item.href}
+            end={isEndHref(item.href)}
+            className={({ isActive }) =>
+              cn(
+                buttonVariants({ variant: 'ghost' }),
+                isActive
+                  ? 'bg-muted hover:bg-muted'
+                  : 'hover:bg-transparent hover:underline',
+                'justify-start',
+              )
+            }
+          >
+            {item.icon}
+            {item.title}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
   )
 }

@@ -513,7 +513,7 @@ export default function CycleTimePage({
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <WeeklyTrendChart
             weeks={view.weekly}
             mode={metricMode}
@@ -522,7 +522,7 @@ export default function CycleTimePage({
             onSelectWeek={(week) => setFilter('week', week)}
           />
         </div>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <BottleneckMixCard mix={view.mix} mode={metricMode} />
           <InsightsCard insights={view.insights} />
         </div>

@@ -134,7 +134,8 @@ function MemberLink({
   return (
     <Link
       to={linkTo}
-      className="flex w-28 shrink-0 items-center gap-2 hover:underline"
+      className="flex w-28 shrink-0 items-center gap-2 hover:underline lg:w-36"
+      title={displayName}
     >
       <Avatar className="size-6">
         <AvatarImage src={`https://github.com/${login}.png`} alt={login} />
@@ -445,41 +446,50 @@ function Legend({
 }) {
   // Two groups (color scale, then shapes) that wrap as whole groups
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-xs">
-      <div className="flex items-center gap-x-3">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-xs">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {mode === 'size' ? (
           <>
             {PR_SIZE_LABELS.map((label) => (
-              <div key={label} className="flex items-center gap-1">
+              <div
+                key={label}
+                className="flex items-center gap-1 whitespace-nowrap"
+              >
                 <div
                   className={`size-3 rounded-sm ${SIZE_BLOCK_COLORS[label].bg}`}
                 />
                 <span className="text-muted-foreground">{label}</span>
               </div>
             ))}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 whitespace-nowrap">
               <div className={`size-3 rounded-sm ${UNKNOWN_COLOR.bg}`} />
               <span className="text-muted-foreground">?</span>
             </div>
           </>
         ) : (
           AGE_THRESHOLDS.map((t) => (
-            <div key={t.label} className="flex items-center gap-1">
+            <div
+              key={t.label}
+              className="flex items-center gap-1 whitespace-nowrap"
+            >
               <div className={`size-3 rounded-sm ${t.bg}`} />
               <span className="text-muted-foreground">{t.label}</span>
             </div>
           ))
         )}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 whitespace-nowrap">
           <div className="h-4 w-px border-l-2 border-dashed border-red-400" />
           <span className="text-muted-foreground">
             {m.workload_legend_limit()}
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-x-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {SHAPE_LEGEND_ENTRIES.map((entry) => (
-          <div key={entry.label} className="flex items-center gap-1">
+          <div
+            key={entry.label}
+            className="flex items-center gap-1 whitespace-nowrap"
+          >
             <div
               className={`flex items-center justify-center ${entry.legendSwatch}`}
             >
@@ -492,7 +502,7 @@ function Legend({
             <span className="text-muted-foreground">{entry.label}</span>
           </div>
         ))}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 whitespace-nowrap">
           <div className="relative size-3.5 rounded-full bg-gray-400 opacity-75 dark:bg-gray-500">
             <span className="absolute -top-[2px] -right-[2px] flex size-2.5 items-center justify-center rounded-full bg-gray-500 text-[6px] font-bold text-white dark:bg-gray-400 dark:text-gray-900">
               D
@@ -501,7 +511,7 @@ function Legend({
           <span className="text-muted-foreground">{m.pr_draft()}</span>
         </div>
         {showOtherTeam && (
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 whitespace-nowrap">
             {/* Same size as the dot drawn for another team's PR; color still means age */}
             <div className="flex size-3.5 items-center justify-center">
               <div className="size-2.5 rounded-full bg-gray-400 dark:bg-gray-500" />
@@ -633,7 +643,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <ToggleGroup
                         type="single"
                         value={colorMode}
