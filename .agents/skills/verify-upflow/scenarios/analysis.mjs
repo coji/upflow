@@ -10,9 +10,7 @@ export default async ({ page, expect, capture }) => {
     page.getByRole('heading', { name: 'Cycle Time', level: 1 }),
   ).toBeVisible()
   await expect(page.getByText('Weekly Cycle Time Trend')).toBeVisible()
-  await expect(
-    page.getByRole('img', { name: 'Cycle time stage composition' }),
-  ).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Time per stage' })).toBeVisible()
   await expect(
     // 作者の表の行。頭は avatar (alt の login か、画像が読めないときの頭 2 文字)
     page.getByRole('row', { name: /^\S+ Alice Chen \d/ }),
