@@ -340,6 +340,14 @@ export default function MemberWeeklyPage({
       reviewed: groupedReviews.filter((r) => r.dayKey === dateStr),
     }
   })
+  const weekHasActivity = days.some(
+    (day) =>
+      day.created.length +
+        day.merged.length +
+        day.closed.length +
+        day.reviewed.length >
+      0,
+  )
 
   return (
     <Stack>
@@ -509,7 +517,19 @@ export default function MemberWeeklyPage({
       </div>
 
       <div className="md:-mx-1 md:overflow-x-auto md:px-1">
-        <div className="grid gap-1 md:min-w-[42rem] md:grid-cols-7">
+        {!weekHasActivity && (
+          <p className="text-muted-foreground rounded-lg border p-3 text-sm md:hidden">
+            {m.workload_member_week_empty()}
+          </p>
+        )}
+        {/* Phones: one bordered list, a hairline between days. md+: a row of
+            seven day cards. */}
+        <div
+          className={cn(
+            'bg-border grid gap-px overflow-hidden rounded-lg border md:min-w-[42rem] md:grid-cols-7 md:gap-1 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent',
+            !weekHasActivity && 'max-md:hidden',
+          )}
+        >
           {days.map((day) => {
             const isOff =
               day.date.day() === 0 ||
@@ -523,7 +543,12 @@ export default function MemberWeeklyPage({
             return (
               <div
                 key={day.dateStr}
-                className={`flex gap-3 overflow-hidden rounded-lg border p-2 md:flex-col md:gap-0 ${isOff ? 'bg-muted/50' : ''} ${isOff && total === 0 ? 'max-md:hidden' : ''}`}
+                className={cn(
+                  'flex gap-3 overflow-hidden p-2 md:flex-col md:gap-0 md:rounded-lg md:border',
+                  isOff ? 'bg-muted md:bg-muted/50' : 'bg-background',
+                  isOff && total === 0 && 'max-md:hidden',
+                  total === 0 && 'max-md:py-1',
+                )}
               >
                 <div className="w-14 shrink-0 text-center md:mb-2 md:w-auto">
                   <div className="text-muted-foreground text-xs">
@@ -541,7 +566,7 @@ export default function MemberWeeklyPage({
                   )}
                 </div>
                 {total === 0 ? (
-                  <div className="text-muted-foreground flex flex-1 items-center py-2 text-xs md:justify-center">
+                  <div className="text-muted-foreground flex flex-1 items-center text-xs md:justify-center md:py-2">
                     -
                   </div>
                 ) : (

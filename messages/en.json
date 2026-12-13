@@ -155,6 +155,7 @@
   "workload_member_reviewed_unique": "PRs reviewed",
   "workload_member_closed": "Closed",
   "workload_member_stat": "{label} {count}",
+  "workload_member_week_empty": "No PR activity this week.",
   "period_months": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

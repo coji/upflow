@@ -137,6 +137,7 @@
   "workload_member_reviewed_unique": "レビューした PR",
   "workload_member_closed": "クローズ",
   "workload_member_stat": "{label} {count}",
+  "workload_member_week_empty": "この週の PR の動きはありません。",
   "period_months": "{count} か月",
   "period_one_year": "1 年",
   "period_all_time": "全期間",
