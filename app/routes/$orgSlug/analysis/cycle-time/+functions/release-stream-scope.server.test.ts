@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_ALLOWED_PR_TYPES } from '~/app/libs/tenant-query.server'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
+import { fixtureScope } from '~/test/pr-scope-fixture'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
 import { getDeployedPullRequestReport } from '../../../throughput/deployed/+functions/queries.server'
 import {
@@ -134,8 +135,7 @@ describe('release stream scope on dashboards', () => {
     releaseStreamId: string | null,
   ) =>
     (
-      await getCycleTimeRawData({
-        organizationId: orgId,
+      await getCycleTimeRawData(fixtureScope(orgId), {
         basis,
         sinceDate: '2026-01-01T00:00:00Z',
         untilDate: null,
@@ -195,8 +195,7 @@ describe('release stream scope on dashboards', () => {
   })
 
   test('the release period is cut by the stream release time', async () => {
-    const rows = await getCycleTimeRawData({
-      organizationId: orgId,
+    const rows = await getCycleTimeRawData(fixtureScope(orgId), {
       basis: 'release',
       sinceDate: '2026-03-04T00:00:00Z',
       untilDate: null,
@@ -204,8 +203,7 @@ describe('release stream scope on dashboards', () => {
       releaseStreamId: 's-api',
     })
     expect(rows.map((r) => r.number).sort()).toEqual([2, 3])
-    const all = await getCycleTimeRawData({
-      organizationId: orgId,
+    const all = await getCycleTimeRawData(fixtureScope(orgId), {
       basis: 'release',
       sinceDate: '2026-03-04T00:00:00Z',
       untilDate: null,
