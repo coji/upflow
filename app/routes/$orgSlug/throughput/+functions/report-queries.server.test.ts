@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
-import { PR_TYPES } from '~/app/libs/pr-type'
+import { PR_TYPES, type PrType } from '~/app/libs/pr-type'
 import type { HiddenPrBreakdownInput } from '~/app/libs/tenant-query.server'
+import type { PrScope } from '~/app/services/pr-query/scope.server'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
@@ -35,6 +36,24 @@ const FROM = '2026-03-09T00:00:00Z'
 const TO = '2026-03-15T23:59:59Z'
 const WIP: PrFilterPattern[] = [{ target: 'title', pattern: 'wip' }]
 const ALL_TYPES = [...PR_TYPES]
+function scope(
+  teamId: string | null = null,
+  patterns: readonly PrFilterPattern[] = [],
+  prTypes: readonly PrType[] = ['normal'],
+): PrScope {
+  return {
+    organizationId: orgId,
+    teamId,
+    filter: {
+      showFiltered: false,
+      normalizedPatterns: patterns,
+      enabledPatterns: patterns,
+      filterActive: patterns.length > 0,
+      prTypes,
+    },
+  }
+}
+
 const BREAKDOWN: HiddenPrBreakdownInput = {
   prTypes: ['normal'],
   typesApplicable: true,
@@ -308,80 +327,56 @@ describe('throughput report queries', () => {
   })
 
   test('Merged', async () => {
+    const range = { from: FROM, to: TO }
+    const options = { objective: 2, businessDaysOnly: true }
     expect({
-      default: await getMergedPullRequestReport(orgId, FROM, TO, 2),
-      teamA: await getMergedPullRequestReport(orgId, FROM, TO, 2, 'team-a'),
-      teamB: await getMergedPullRequestReport(orgId, FROM, TO, 2, 'team-b'),
-      calendarDays: await getMergedPullRequestReport(
-        orgId,
-        FROM,
-        TO,
-        2,
-        null,
-        false,
-      ),
+      default: await getMergedPullRequestReport(scope(), range, options),
+      teamA: await getMergedPullRequestReport(scope('team-a'), range, options),
+      teamB: await getMergedPullRequestReport(scope('team-b'), range, options),
+      calendarDays: await getMergedPullRequestReport(scope(), range, {
+        objective: 2,
+        businessDaysOnly: false,
+      }),
       wipHiddenAllTypes: await getMergedPullRequestReport(
-        orgId,
-        FROM,
-        TO,
-        2,
-        null,
-        true,
-        WIP,
-        ALL_TYPES,
+        scope(null, WIP, ALL_TYPES),
+        range,
+        options,
       ),
-      count: await countMergedPullRequests(orgId, FROM, TO, null, BREAKDOWN),
+      count: await countMergedPullRequests(scope(), range, BREAKDOWN),
       countTeamA: await countMergedPullRequests(
-        orgId,
-        FROM,
-        TO,
-        'team-a',
+        scope('team-a'),
+        range,
         BREAKDOWN,
       ),
     }).toMatchSnapshot()
   })
 
   test('Deployed', async () => {
+    const range = { from: FROM, to: TO, releaseStreamId: null }
+    const streamRange = { ...range, releaseStreamId: 'stream-1' }
+    const options = { objective: 3, businessDaysOnly: true }
     expect({
-      default: await getDeployedPullRequestReport(orgId, FROM, TO, 3),
-      teamB: await getDeployedPullRequestReport(orgId, FROM, TO, 3, 'team-b'),
-      calendarDays: await getDeployedPullRequestReport(
-        orgId,
-        FROM,
-        TO,
-        3,
-        null,
-        false,
+      default: await getDeployedPullRequestReport(scope(), range, options),
+      teamB: await getDeployedPullRequestReport(
+        scope('team-b'),
+        range,
+        options,
       ),
+      calendarDays: await getDeployedPullRequestReport(scope(), range, {
+        objective: 3,
+        businessDaysOnly: false,
+      }),
       wipHiddenAllTypes: await getDeployedPullRequestReport(
-        orgId,
-        FROM,
-        TO,
-        3,
-        null,
-        true,
-        WIP,
-        ALL_TYPES,
+        scope(null, WIP, ALL_TYPES),
+        range,
+        options,
       ),
-      stream: await getDeployedPullRequestReport(
-        orgId,
-        FROM,
-        TO,
-        3,
-        null,
-        true,
-        [],
-        ['normal'],
-        'stream-1',
-      ),
-      count: await countDeployedPullRequests(orgId, FROM, TO, null, BREAKDOWN),
+      stream: await getDeployedPullRequestReport(scope(), streamRange, options),
+      count: await countDeployedPullRequests(scope(), range, BREAKDOWN),
       countStream: await countDeployedPullRequests(
-        orgId,
-        FROM,
-        TO,
-        null,
+        scope(),
+        streamRange,
         BREAKDOWN,
-        'stream-1',
       ),
     }).toMatchSnapshot()
   })
@@ -392,16 +387,13 @@ describe('throughput report queries', () => {
       toFake: ['Date'],
     })
     expect({
-      default: await getOngoingPullRequestReport(orgId, FROM, TO),
-      teamB: await getOngoingPullRequestReport(orgId, null, TO, 'team-b'),
-      calendarDays: await getOngoingPullRequestReport(
-        orgId,
-        null,
-        TO,
-        null,
-        false,
-      ),
-      count: await countOngoingPullRequests(orgId, null, TO, null, BREAKDOWN),
+      teamB: await getOngoingPullRequestReport(scope('team-b'), TO, {
+        businessDaysOnly: true,
+      }),
+      calendarDays: await getOngoingPullRequestReport(scope(), TO, {
+        businessDaysOnly: false,
+      }),
+      count: await countOngoingPullRequests(scope(), TO, BREAKDOWN),
     }).toMatchSnapshot()
     vi.useRealTimers()
   })

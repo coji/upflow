@@ -30,10 +30,8 @@ import { useTimezone } from '~/app/hooks/use-timezone'
 import { parseDateRange } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
-import {
-  loadHiddenPrSummary,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+import { loadPrScope } from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -81,8 +79,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const prevFrom = fromDate.subtract(7, 'day')
   const prevTo = toDate.subtract(7, 'day')
 
-  const [filter, releaseStreams] = await Promise.all([
-    loadPrFilterState(url, organization.id),
+  const [scope, releaseStreams] = await Promise.all([
+    loadPrScope(url, organization.id, teamParam || null),
     listDeployedReleaseStreams(organization.id),
   ])
   const streamParam = url.searchParams.get('stream')
@@ -90,41 +88,23 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ? streamParam
     : null
 
-  const fromIso = fromDate.utc().toISOString()
-  const toIso = toDate.utc().toISOString()
+  const range = {
+    from: fromDate.utc().toISOString(),
+    to: toDate.utc().toISOString(),
+    releaseStreamId,
+  }
+  const prevRange = {
+    from: prevFrom.utc().toISOString(),
+    to: prevTo.utc().toISOString(),
+    releaseStreamId,
+  }
+  const options = { objective, businessDaysOnly }
 
   const [pullRequests, prevPullRequests, hiddenPrs] = await Promise.all([
-    getDeployedPullRequestReport(
-      organization.id,
-      fromIso,
-      toIso,
-      objective,
-      teamParam || undefined,
-      businessDaysOnly,
-      filter.normalizedPatterns,
-      filter.prTypes,
-      releaseStreamId,
-    ),
-    getDeployedPullRequestReport(
-      organization.id,
-      prevFrom.utc().toISOString(),
-      prevTo.utc().toISOString(),
-      objective,
-      teamParam || undefined,
-      businessDaysOnly,
-      filter.normalizedPatterns,
-      filter.prTypes,
-      releaseStreamId,
-    ),
-    loadHiddenPrSummary(filter, (breakdown) =>
-      countDeployedPullRequests(
-        organization.id,
-        fromIso,
-        toIso,
-        teamParam || undefined,
-        breakdown,
-        releaseStreamId,
-      ),
+    getDeployedPullRequestReport(scope, range, options),
+    getDeployedPullRequestReport(scope, prevRange, options),
+    loadHiddenPrSummary(scope.filter, (breakdown) =>
+      countDeployedPullRequests(scope, range, breakdown),
     ),
   ])
 

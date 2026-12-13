@@ -23,10 +23,8 @@ import { useTimezone } from '~/app/hooks/use-timezone'
 import { parseDateRange } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
-import {
-  loadHiddenPrSummary,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+import { loadPrScope } from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -73,40 +71,22 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const prevFrom = fromDate.subtract(7, 'day')
   const prevTo = toDate.subtract(7, 'day')
 
-  const filter = await loadPrFilterState(url, organization.id)
-
-  const fromIso = fromDate.utc().toISOString()
-  const toIso = toDate.utc().toISOString()
+  const scope = await loadPrScope(url, organization.id, teamParam || null)
+  const range = {
+    from: fromDate.utc().toISOString(),
+    to: toDate.utc().toISOString(),
+  }
+  const prevRange = {
+    from: prevFrom.utc().toISOString(),
+    to: prevTo.utc().toISOString(),
+  }
+  const options = { objective, businessDaysOnly }
 
   const [pullRequests, prevPullRequests, hiddenPrs] = await Promise.all([
-    getMergedPullRequestReport(
-      organization.id,
-      fromIso,
-      toIso,
-      objective,
-      teamParam || undefined,
-      businessDaysOnly,
-      filter.normalizedPatterns,
-      filter.prTypes,
-    ),
-    getMergedPullRequestReport(
-      organization.id,
-      prevFrom.utc().toISOString(),
-      prevTo.utc().toISOString(),
-      objective,
-      teamParam || undefined,
-      businessDaysOnly,
-      filter.normalizedPatterns,
-      filter.prTypes,
-    ),
-    loadHiddenPrSummary(filter, (breakdown) =>
-      countMergedPullRequests(
-        organization.id,
-        fromIso,
-        toIso,
-        teamParam || undefined,
-        breakdown,
-      ),
+    getMergedPullRequestReport(scope, range, options),
+    getMergedPullRequestReport(scope, prevRange, options),
+    loadHiddenPrSummary(scope.filter, (breakdown) =>
+      countMergedPullRequests(scope, range, breakdown),
     ),
   ])
 

@@ -1,49 +1,28 @@
-import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
-import type { PrType } from '~/app/libs/pr-type'
 import {
-  DEFAULT_ALLOWED_PR_TYPES,
-  excludeBots,
-  excludePrTitleFilters,
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-  filterPrTypes,
 } from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
-import { getTenantDb } from '~/app/services/tenant-db.server'
-import type { OrganizationId } from '~/app/types/organization'
+import {
+  type DateTimeRange,
+  type PrScope,
+  scopedPullRequests,
+  visiblePullRequests,
+} from '~/app/services/pr-query/scope.server'
 
 export const getMergedPullRequestReport = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  objective: number,
-  teamId?: string | null,
-  businessDaysOnly = true,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
+  scope: PrScope,
+  range: DateTimeRange,
+  {
+    objective,
+    businessDaysOnly,
+  }: { objective: number; businessDaysOnly: boolean },
 ) => {
-  const tenantDb = getTenantDb(organizationId)
-  const pullrequests = await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where('mergedAt', '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) => qb.where('mergedAt', '<=', toDateTime))
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
+  const pullrequests = await visiblePullRequests(scope)
+    .where('mergedAt', '>=', range.from)
+    .where('mergedAt', '<=', range.to)
     .leftJoin('pullRequestFeedbacks', (join) =>
       join
         .onRef(
@@ -101,30 +80,13 @@ export const getMergedPullRequestReport = async (
   )
 }
 
-export const countMergedPullRequests = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  teamId: string | null | undefined,
+export const countMergedPullRequests = (
+  scope: PrScope,
+  range: DateTimeRange,
   breakdown: HiddenPrBreakdownInput,
-): Promise<HiddenPrBreakdownRow> => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where('mergedAt', '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) => qb.where('mergedAt', '<=', toDateTime))
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
+): Promise<HiddenPrBreakdownRow> =>
+  scopedPullRequests(scope)
+    .where('mergedAt', '>=', range.from)
+    .where('mergedAt', '<=', range.to)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
-}
