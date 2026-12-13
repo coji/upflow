@@ -37,8 +37,14 @@ export default async ({
   })
 
   await page.goto('/techtalk/settings/teams')
+  // 行はチーム名のその場編集の button (「チーム名を編集: <名前>」) で見分ける
   const teamRow = (name) =>
-    page.getByRole('row', { name: new RegExp(`^${name}`) })
+    page.getByRole('row').filter({
+      has: page.getByRole('button', {
+        name: `チーム名を編集: ${name}`,
+        exact: true,
+      }),
+    })
   for (const name of [WEB, PLATFORM]) {
     await page.getByRole('textbox', { name: 'チーム名' }).fill(name)
     await page.getByRole('button', { name: '追加', exact: true }).click()
@@ -128,7 +134,8 @@ export default async ({
   ).toBeVisible()
   const bobRow = page.getByRole('link', { name: /Bob Smith/ }).locator('..')
   await expect(bobRow.getByRole('button')).toHaveCount(2)
-  await expect(bobRow.getByText('+1 件 (他チーム)')).toBeVisible()
+  // 他チームの #104 は bob が依頼のあとに修正依頼のレビューを出し済みなので、もう待ちに数えない
+  await expect(bobRow.getByText(/件 \(他チーム\)/)).toHaveCount(0)
   await expect(bobRow.getByRole('separator')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Evan/ })).toHaveCount(0)
   await expect(page.getByText('他チームの PR', { exact: true })).toBeVisible()
