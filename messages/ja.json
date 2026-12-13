@@ -788,5 +788,7 @@
   "common_search": "検索",
   "repo_pulls_none": "このリポジトリの PR はまだ取り込んでいません。",
   "repo_pulls_no_match": "「{query}」に当たる PR はありません。",
-  "repo_pulls_total": "全 {count} 件の PR"
+  "repo_pulls_total": "全 {count} 件の PR",
+  "general_timezone_search": "都市名や地域で検索 (例: Tokyo)",
+  "general_timezone_no_results": "当てはまるタイムゾーンがありません"
 }

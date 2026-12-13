@@ -936,5 +936,7 @@
         "countPlural=*": "{count} pull requests total."
       }
     }
-  ]
+  ],
+  "general_timezone_search": "Search by city or region (e.g. Tokyo)",
+  "general_timezone_no_results": "No matching timezone"
 }
