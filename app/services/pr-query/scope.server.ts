@@ -42,11 +42,10 @@ export const prScopeCacheKey = (scope: PrScope): string =>
   `team=${scope.teamId ?? 'all'}:${filterCacheKeySuffix(scope.filter)}`
 
 /**
- * PRs of the scope's team, without bot authors, joined with their repository
- * and author. Title patterns and PR types are not applied, so the hidden-PR
- * counts can be taken from the same rows.
+ * PRs of the scope's team, joined with their repository and author. Nothing
+ * else is filtered: most screens want `scopedPullRequests`.
  */
-export const scopedPullRequests = (scope: PrScope) =>
+export const teamPullRequests = (scope: PrScope) =>
   getTenantDb(scope.organizationId)
     .selectFrom('pullRequests')
     .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
@@ -58,12 +57,22 @@ export const scopedPullRequests = (scope: PrScope) =>
       ),
     )
     .where(prInTeam(scope.teamId, 'prCreatedAt'))
-    .where(excludeBots)
 
-export type ScopedPullRequestQuery = ReturnType<typeof scopedPullRequests>
+/**
+ * `teamPullRequests` without bot authors. Title patterns and PR types are not
+ * applied, so the hidden-PR counts can be taken from the same rows.
+ */
+export const scopedPullRequests = (scope: PrScope) =>
+  teamPullRequests(scope).where(excludeBots)
+
+export type ScopedPullRequestQuery = ReturnType<typeof teamPullRequests>
 
 /** `scopedPullRequests` with the scope's title patterns and PR types applied. */
 export const visiblePullRequests = (scope: PrScope) =>
-  scopedPullRequests(scope)
+  withFilter(scopedPullRequests(scope), scope)
+
+/** Applies the scope's title patterns and PR types to `prs`. */
+export const withFilter = (prs: ScopedPullRequestQuery, scope: PrScope) =>
+  prs
     .where(excludePrTitleFilters(scope.filter.normalizedPatterns))
     .where(filterPrTypes(scope.filter.prTypes))
