@@ -724,5 +724,6 @@
   "gh_users_type_label": "{login} の種別",
   "pr_types_unclassified_hint": "未分類の PR は、取り込み直後でまだ解析していないものです。「サイクルタイムを再計算」を実行すると分類されます:",
   "ct_kpi_no_previous_data": "前の期間に PR が無いので比較しません",
-  "throughput_vs_prev_week": "(前週比)"
+  "throughput_vs_prev_week": "(前週比)",
+  "repos_open_on_github": "{name} を GitHub で開く"
 }

@@ -27,3 +27,29 @@ export function formatSignedDuration(days: number | null | undefined): string {
 export function formatDurationTick(days: number): string {
   return formatDuration(days).replace(/\.0(?=[hd]$)/, '')
 }
+
+/**
+ * How a column of durations is written. A column whose values reach a day
+ * is written in days throughout, so "21.6h" never sits above "1.4d".
+ */
+export type DurationScale = 'auto' | 'days'
+
+export function durationScaleFor(
+  values: ReadonlyArray<number | null | undefined>,
+): DurationScale {
+  return values.some((v) => v != null && Number.isFinite(v) && Math.abs(v) >= 1)
+    ? 'days'
+    : 'auto'
+}
+
+export function formatDurationScaled(
+  days: number | null | undefined,
+  scale: DurationScale,
+): string {
+  if (scale === 'auto') return formatDuration(days)
+  if (days == null || !Number.isFinite(days)) return '—'
+  const sign = days < 0 ? '-' : ''
+  const abs = Math.abs(days)
+  if (abs > 0 && abs < 0.05) return `${sign}<0.1d`
+  return `${sign}${abs.toFixed(1)}d`
+}

@@ -43,6 +43,7 @@ import {
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
 import { DurationBasisNote } from '../+components/duration-basis-note'
+import { PrCard } from '../+components/pr-card'
 import { m } from '~/app/paraglide/messages'
 
 export const handle = {
@@ -186,6 +187,16 @@ export default function OrganizationIndex({
         columns={columns}
         data={pullRequests}
         getRowId={(row) => `${row.repositoryId}:${row.number}`}
+        renderCard={(pr) => (
+          <PrCard
+            pr={pr}
+            orgSlug={orgSlug}
+            isAdmin={isAdmin}
+            durationLabel={m.col_time_to_merge()}
+            duration={pr.createAndMergeDiff}
+            overGoal={!pr.achievement}
+          />
+        )}
         optionsChildren={
           <>
             <DropdownMenuLabel>

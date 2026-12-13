@@ -850,5 +850,6 @@
   "gh_users_type_label": "Type for {login}",
   "pr_types_unclassified_hint": "Unclassified PRs have not been analyzed since they were fetched. Run \"Recalculate cycle time\" to classify them:",
   "ct_kpi_no_previous_data": "No PRs in the previous period to compare with",
-  "throughput_vs_prev_week": "(vs previous week)"
+  "throughput_vs_prev_week": "(vs previous week)",
+  "repos_open_on_github": "Open {name} on GitHub"
 }
