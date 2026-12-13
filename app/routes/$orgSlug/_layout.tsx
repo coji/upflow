@@ -1,3 +1,4 @@
+import type { TimezoneLoaderData } from '~/app/hooks/use-timezone'
 import { useCallback, useState } from 'react'
 import { Outlet, href, useMatches } from 'react-router'
 import { AppSidebar } from '~/app/components/layout/app-sidebar'
@@ -59,7 +60,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
 
   const teams = await listTeams(organization.id)
 
-  return {
+  const data = {
     user,
     organization,
     membership,
@@ -70,6 +71,7 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
     selectedTeamId,
     isAdmin: isOrgAdmin(membership.role),
   }
+  return data satisfies TimezoneLoaderData
 }
 
 export default function OrgLayout({
