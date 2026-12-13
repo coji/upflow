@@ -5,7 +5,6 @@ import {
 } from '~/app/libs/format-duration'
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
 import { AuthorBadge } from '~/app/components/author-badge'
-import { Badge } from '~/app/components/ui/badge'
 import {
   Card,
   CardContent,
@@ -108,14 +107,18 @@ export function ByAuthorTable({
                       <div className="min-w-0 flex-1">
                         <CompositionBar composition={row.composition} />
                       </div>
-                      <MainDriverPill driver={row.mainDriver} />
                     </div>
                     <dl className="text-muted-foreground flex flex-wrap gap-x-3 text-xs tabular-nums">
                       {stages.map((stage) => (
                         <div key={stage} className="flex gap-1">
                           <dt>{STAGE_LABEL[stage]}</dt>
                           <dd className="text-foreground">
-                            {formatDuration(row.stages[stage], unit)}
+                            <StageValue
+                              value={row.stages[stage]}
+                              unit={unit}
+                              driver={row.mainDriver === stage}
+                              stage={stage}
+                            />
                           </dd>
                         </div>
                       ))}
@@ -139,7 +142,6 @@ export function ByAuthorTable({
                       </TableHead>
                     ))}
                     <TableHead className="text-right">{totalLabel}</TableHead>
-                    <TableHead>{m.ct_main_driver()}</TableHead>
                     <TableHead className="text-right">
                       {m.ct_review_p75()}
                     </TableHead>
@@ -182,14 +184,16 @@ export function ByAuthorTable({
                             key={stage}
                             className="text-right tabular-nums"
                           >
-                            {formatDuration(row.stages[stage], unit)}
+                            <StageValue
+                              value={row.stages[stage]}
+                              unit={unit}
+                              driver={row.mainDriver === stage}
+                              stage={stage}
+                            />
                           </TableCell>
                         ))}
                         <TableCell className="text-right font-semibold tabular-nums">
                           {formatDuration(row.total, unit)}
-                        </TableCell>
-                        <TableCell>
-                          <MainDriverPill driver={row.mainDriver} />
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {formatDuration(row.reviewP75, unit)}
@@ -221,7 +225,7 @@ export function ByAuthorTable({
                     <TableCell className="text-right font-semibold tabular-nums">
                       {formatDuration(totals.total, unit)}
                     </TableCell>
-                    <TableCell colSpan={3} />
+                    <TableCell colSpan={2} />
                   </TableRow>
                 </TableFooter>
               </Table>
@@ -233,19 +237,33 @@ export function ByAuthorTable({
   )
 }
 
-function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
-  if (driver === null) {
-    return <span className="text-muted-foreground text-sm">—</span>
-  }
+/**
+ * A stage's time in an author row. The stage that takes the longest for that
+ * author is drawn bold with its stage swatch, in place of a separate column
+ * that would repeat the same stage on most rows.
+ */
+function StageValue({
+  value,
+  unit,
+  stage,
+  driver,
+}: {
+  value: number | null
+  unit: DurationUnit
+  stage: CycleStage
+  driver: boolean
+}) {
+  if (!driver) return <>{formatDuration(value, unit)}</>
   return (
-    <Badge variant="outline" className="font-normal">
+    <span className="inline-flex items-center gap-1 font-semibold">
       <span
         aria-hidden
         className="size-2 rounded-[2px]"
-        style={{ backgroundColor: STAGE_COLOR_VAR[driver] }}
+        style={{ backgroundColor: STAGE_COLOR_VAR[stage] }}
       />
-      {STAGE_LABEL[driver]}
-    </Badge>
+      {formatDuration(value, unit)}
+      <span className="sr-only">{m.ct_main_driver_sr()}</span>
+    </span>
   )
 }
 
