@@ -17,10 +17,10 @@ import { Stack } from '~/app/components/ui/stack'
 import { calcSinceDate } from '~/app/libs/date-utils'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
-  loadHiddenPrSummary,
-  filterCacheKeySuffix,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+  loadPrScope,
+  prScopeCacheKey,
+} from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -76,9 +76,9 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
 
   const sinceDate = calcSinceDate(periodMonths, timezone)
 
-  const filter = await loadPrFilterState(url, organization.id)
+  const scope = await loadPrScope(url, organization.id, teamParam)
 
-  const cacheKey = `reviews:${teamParam ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
+  const cacheKey = `reviews:${periodMonths}:${prScopeCacheKey(scope)}`
   const FIVE_MINUTES = 5 * 60 * 1000
 
   const [[queueHistoryRaw, wipCycleRaw, prSizesRaw], hiddenPrs] =
@@ -88,37 +88,14 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
         cacheKey,
         () =>
           Promise.all([
-            getQueueHistoryRawData(
-              organization.id,
-              sinceDate,
-              teamParam,
-              filter.normalizedPatterns,
-              filter.prTypes,
-            ),
-            getWipCycleRawData(
-              organization.id,
-              sinceDate,
-              teamParam,
-              filter.normalizedPatterns,
-              filter.prTypes,
-            ),
-            getPRSizeDistribution(
-              organization.id,
-              sinceDate,
-              teamParam,
-              filter.normalizedPatterns,
-              filter.prTypes,
-            ),
+            getQueueHistoryRawData(scope, sinceDate),
+            getWipCycleRawData(scope, sinceDate),
+            getPRSizeDistribution(scope, sinceDate),
           ]),
         FIVE_MINUTES,
       ),
-      loadHiddenPrSummary(filter, (breakdown) =>
-        countWipCyclePullRequests(
-          organization.id,
-          sinceDate,
-          teamParam,
-          breakdown,
-        ),
+      loadHiddenPrSummary(scope.filter, (breakdown) =>
+        countWipCyclePullRequests(scope, sinceDate, breakdown),
       ),
     ])
 

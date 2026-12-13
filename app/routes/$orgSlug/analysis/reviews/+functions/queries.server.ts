@@ -1,27 +1,28 @@
-import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import { sql } from 'kysely'
-import type { PrType } from '~/app/libs/pr-type'
 import {
-  DEFAULT_ALLOWED_PR_TYPES,
-  excludeBots,
   excludePrTitleFilters,
+  filterPrTypes,
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-  filterPrTypes,
 } from '~/app/libs/tenant-query.server'
 import { prInTeam } from '~/app/libs/team-scope.server'
+import {
+  type PrScope,
+  scopedPullRequests,
+  visiblePullRequests,
+} from '~/app/services/pr-query/scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
-import type { OrganizationId } from '~/app/types/organization'
 
+/**
+ * Review requests and when each was first resolved. Rooted at the reviewers,
+ * so bot-authored PRs are not excluded here.
+ */
 export const getQueueHistoryRawData = async (
-  organizationId: OrganizationId,
+  scope: PrScope,
   sinceDate: string,
-  teamId?: string | null,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
 ) => {
-  const tenantDb = getTenantDb(organizationId)
+  const tenantDb = getTenantDb(scope.organizationId)
   return await tenantDb
     .selectFrom('pullRequestReviewers')
     .innerJoin('pullRequests', (join) =>
@@ -92,9 +93,9 @@ export const getQueueHistoryRawData = async (
         eb('pullRequests.mergedAt', '>=', sinceDate),
       ]),
     )
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
+    .where(prInTeam(scope.teamId, 'prCreatedAt'))
+    .where(excludePrTitleFilters(scope.filter.normalizedPatterns))
+    .where(filterPrTypes(scope.filter.prTypes))
     .select([
       'pullRequestReviewers.requestedAt',
       'resolvedReview.firstResolvedAt as resolvedAt',
@@ -104,31 +105,11 @@ export const getQueueHistoryRawData = async (
     .execute()
 }
 
-export const getWipCycleRawData = async (
-  organizationId: OrganizationId,
-  sinceDate: string,
-  teamId?: string | null,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
-) => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
+export const getWipCycleRawData = async (scope: PrScope, sinceDate: string) =>
+  await visiblePullRequests(scope)
     .where('pullRequests.mergedAt', 'is not', null)
     .where('pullRequests.reviewTime', 'is not', null)
     .where('pullRequests.mergedAt', '>=', sinceDate)
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
     .leftJoin('pullRequestFeedbacks', (join) =>
       join
         .onRef(
@@ -161,34 +142,16 @@ export const getWipCycleRawData = async (
       'pullRequestFeedbacks.correctedComplexity',
     ])
     .execute()
-}
 
 export const getPRSizeDistribution = async (
-  organizationId: OrganizationId,
+  scope: PrScope,
   sinceDate: string,
-  teamId?: string | null,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
-) => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
+) =>
+  await visiblePullRequests(scope)
     .where('pullRequests.mergedAt', 'is not', null)
     .where('pullRequests.mergedAt', '>=', sinceDate)
     .where('pullRequests.additions', 'is not', null)
     .where('pullRequests.deletions', 'is not', null)
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
     .leftJoin('pullRequestFeedbacks', (join) =>
       join
         .onRef(
@@ -220,30 +183,15 @@ export const getPRSizeDistribution = async (
       'pullRequestFeedbacks.correctedComplexity',
     ])
     .execute()
-}
 
 export const countWipCyclePullRequests = async (
-  organizationId: OrganizationId,
+  scope: PrScope,
   sinceDate: string,
-  teamId: string | null | undefined,
   breakdown: HiddenPrBreakdownInput,
-): Promise<HiddenPrBreakdownRow> => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
+): Promise<HiddenPrBreakdownRow> =>
+  await scopedPullRequests(scope)
     .where('pullRequests.mergedAt', 'is not', null)
     .where('pullRequests.reviewTime', 'is not', null)
     .where('pullRequests.mergedAt', '>=', sinceDate)
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
-}
