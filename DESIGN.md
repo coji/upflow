@@ -210,7 +210,8 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 
 ### Hidden-PRs menu
 
-- An outline-small button reading "N PRs hidden" with a filter icon, opening a checkbox list of reasons with right-aligned tabular counts, then "Show all PRs" and, for admins, "Manage filters…". Disappears when nothing is hidden.
+- An outline-small button reading "N PRs hidden" with a filter icon, opening a checkbox list of reasons with right-aligned tabular counts, then "Show all PRs" and, for admins, "Manage filters…". It keeps its label while the viewer has shown something hidden by default, so they can undo it.
+- With nothing hidden it never claims "No PRs hidden": it shrinks to the bare filter icon while something could still be hidden (drafts on Review Stacks), and disappears otherwise.
 
 ### Navigation
 
