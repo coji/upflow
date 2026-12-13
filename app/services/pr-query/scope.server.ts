@@ -1,9 +1,9 @@
-import { prInTeam } from '~/app/libs/team-scope.server'
+import { prInTeam } from '~/app/services/pr-query/team-scope.server'
 import {
   excludeBots,
   excludePrTitleFilters,
   filterPrTypes,
-} from '~/app/libs/tenant-query.server'
+} from '~/app/services/pr-query/conditions.server'
 import {
   filterCacheKeySuffix,
   loadPrFilterState,

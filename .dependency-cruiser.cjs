@@ -100,6 +100,15 @@ module.exports = {
       },
     },
     {
+      name: 'no-query-builder-in-libs',
+      severity: 'error',
+      comment:
+        'SQL の条件式やクエリの部品は app/services/pr-query などに置く。' +
+        'app/libs と app/types は DB に依存しない土台の層なので、kysely を import しない。',
+      from: { path: '^app/(libs|types)/' },
+      to: { path: '/node_modules/kysely/' },
+    },
+    {
       name: 'no-shared-to-routes',
       severity: 'error',
       comment:

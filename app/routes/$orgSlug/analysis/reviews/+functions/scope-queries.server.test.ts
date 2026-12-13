@@ -4,7 +4,7 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import type { PrType } from '~/app/libs/pr-type'
-import type { HiddenPrBreakdownInput } from '~/app/libs/tenant-query.server'
+import type { HiddenPrBreakdownInput } from '~/app/services/pr-query/conditions.server'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import {

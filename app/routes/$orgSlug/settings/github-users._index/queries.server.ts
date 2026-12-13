@@ -1,7 +1,7 @@
 import { sql, type SqlBool } from 'kysely'
 import { jsonArrayFrom } from 'kysely/helpers/sqlite'
 import { calcPagination, escapeLike } from '~/app/libs/db-utils'
-import { membershipActiveAt } from '~/app/libs/team-scope.server'
+import { membershipActiveAt } from '~/app/services/pr-query/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

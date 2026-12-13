@@ -1,8 +1,8 @@
 import { sql } from 'kysely'
 import { membershipSince } from '~/app/libs/team-membership-run'
-import { membershipActiveAt } from '~/app/libs/team-scope.server'
+import { membershipActiveAt } from '~/app/services/pr-query/team-scope.server'
 import { TEAM_ROLES } from '~/app/libs/team-roles'
-import { excludeBots } from '~/app/libs/tenant-query.server'
+import { excludeBots } from '~/app/services/pr-query/conditions.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

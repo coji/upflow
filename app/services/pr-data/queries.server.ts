@@ -1,5 +1,5 @@
 import { db } from '~/app/services/db.server'
-import { prTeamNames } from '~/app/libs/team-scope.server'
+import { prTeamNames } from '~/app/services/pr-query/team-scope.server'
 import { listReleaseStreamsByRepository } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
