@@ -41,7 +41,7 @@ export function DataTableToolbar() {
           }}
         >
           <SelectTrigger
-            className="h-8 w-32"
+            className="h-8 w-auto min-w-32"
             aria-label={m.members_role_filter_label()}
           >
             <SelectValue placeholder={m.members_role()} />

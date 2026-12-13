@@ -2,18 +2,10 @@ import {
   type ColumnDef,
   type RowData,
   type ColumnVisibilityState,
-  flexRender,
   useTable,
 } from '@tanstack/react-table'
 import { useState } from 'react'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '~/app/components/ui/table'
+import { ResponsiveDataTable } from '~/app/components/responsive-data-table'
 import {
   appTableFeatures,
   type AppTableFeatures,
@@ -61,58 +53,21 @@ export function GithubUsersTable({
   return (
     <div className="space-y-4">
       <DataTableToolbar table={table} />
-      <div className="rounded-md border">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className="group/row">
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    className={header.column.columnDef.meta?.className ?? ''}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="group/row">
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cell.column.columnDef.meta?.className ?? ''}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  {m.table_no_results()}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <ResponsiveDataTable
+        table={table}
+        card={{
+          title: ['login'],
+          actions: 'actions',
+          details: [
+            'displayName',
+            'type',
+            'isActive',
+            'teams',
+            'lastActivityAt',
+          ],
+        }}
+        emptyMessage={m.table_no_results()}
+      />
       <DataTablePagination pagination={pagination} />
     </div>
   )

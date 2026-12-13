@@ -2,7 +2,7 @@ import { AuthorBadge } from '~/app/components/author-badge'
 import { ExternalLink } from '~/app/components/external-link'
 import { SizeBadgePopover } from '~/app/components/size-badge-popover'
 import { Badge } from '~/app/components/ui'
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { HidePRsByTitleMenu } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import { m } from '~/app/paraglide/messages'
 
@@ -30,6 +30,7 @@ export function PrCard({
   isAdmin,
   durationLabel,
   duration,
+  unit,
   overGoal = false,
 }: {
   pr: PrCardData
@@ -37,6 +38,7 @@ export function PrCard({
   isAdmin: boolean
   durationLabel: string
   duration: number | null
+  unit: DurationUnit
   overGoal?: boolean
 }) {
   return (
@@ -72,7 +74,7 @@ export function PrCard({
       <div className="flex items-center gap-2 text-sm">
         <span className="text-muted-foreground">{durationLabel}</span>
         <span className="font-medium tabular-nums">
-          {formatDuration(duration)}
+          {formatDuration(duration, unit)}
         </span>
         {overGoal && <Badge variant="destructive">{m.badge_over_goal()}</Badge>}
       </div>

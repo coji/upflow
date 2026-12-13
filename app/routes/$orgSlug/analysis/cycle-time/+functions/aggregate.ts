@@ -1,4 +1,4 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
 import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
@@ -236,6 +236,8 @@ export function computeKpi(
 export interface WeeklyTrendPoint {
   weekStart: string
   weekLabel: string
+  /** The week runs past the end of the period, so its count is not final */
+  inProgress: boolean
   prCount: number
   coding: number | null
   pickup: number | null
@@ -280,6 +282,7 @@ export function computeWeeklyTrend(
     return {
       weekStart: key,
       weekLabel: formatDate(dayjs(key), 'monthDay', getLocale()),
+      inProgress: dayjs.tz(key, timezone).add(7, 'day').isAfter(until),
       prCount: bucket.length,
       ...stages,
     }
@@ -375,8 +378,10 @@ export function computeInsights(args: {
   prevMix: BottleneckMix | null
   mode: MetricMode
   basis?: Basis
+  /** The unit the rest of the screen writes durations in */
+  unit: DurationUnit
 }): string[] {
-  const { current, previous, mix, prevMix, mode, basis = 'merge' } = args
+  const { current, previous, mix, prevMix, mode, basis = 'merge', unit } = args
   const insights: string[] = []
 
   if (current.length === 0) return insights
@@ -415,7 +420,7 @@ export function computeInsights(args: {
           m.ct_insight_driver_up({
             stage: stageLabel,
             pct: pctText,
-            diff: formatDuration(diff),
+            diff: formatDuration(diff, unit),
             delta: formatPct(pctDelta),
           }),
         )
@@ -424,7 +429,7 @@ export function computeInsights(args: {
           m.ct_insight_driver_down({
             stage: stageLabel,
             pct: pctText,
-            diff: formatDuration(Math.abs(diff)),
+            diff: formatDuration(Math.abs(diff), unit),
             delta: formatPct(pctDelta),
           }),
         )
@@ -447,7 +452,7 @@ export function computeInsights(args: {
       insights.push(
         m.ct_insight_improved({
           stage: stageLabel,
-          value: formatDuration(cur),
+          value: formatDuration(cur, unit),
           delta: formatPct(pctDelta),
         }),
       )

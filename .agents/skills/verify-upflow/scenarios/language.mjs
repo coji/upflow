@@ -99,9 +99,8 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText(/^全 \d+ 件のリポジトリ$/)).toBeVisible()
   await capture('after-ja-settings-repositories')
   await page.goto('/techtalk/settings/teams')
-  await expect(
-    page.getByRole('cell', { name: '並び順' }).or(page.getByText('並び順')),
-  ).toBeVisible()
+  // 列見出しで見る。チームがあるとスマホ用のカード (非表示) にも同じ語が出る
+  await expect(page.getByRole('columnheader', { name: '並び順' })).toBeVisible()
   await page.goto('/techtalk/settings/pr-filters')
   await expect(page.getByText('最終更新者')).toBeVisible()
   await page.goto('/techtalk/settings/data-management')

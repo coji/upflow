@@ -36,6 +36,8 @@ export function stageFocusStyle(
 }
 
 interface BasisCopy {
+  /** Page title, matching the sidebar entry for this basis. */
+  title: string
   span: string
   emptyMessage: string
   dateColumnLabel: string
@@ -48,6 +50,7 @@ interface BasisCopy {
 export function basisCopy(basis: Basis): BasisCopy {
   return basis === 'merge'
     ? {
+        title: 'Cycle Time',
         span: m.ct_span_merge(),
         emptyMessage: m.ct_none_merge(),
         dateColumnLabel: m.ct_event_merge(),
@@ -57,6 +60,7 @@ export function basisCopy(basis: Basis): BasisCopy {
           m.ct_trend_description_merge({ aggregate }),
       }
     : {
+        title: 'Release Cycle Time',
         span: m.ct_span_release(),
         emptyMessage: m.ct_none_release(),
         dateColumnLabel: m.ct_event_release(),

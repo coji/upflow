@@ -133,6 +133,21 @@ describe('computeWeeklyTrend', () => {
     expect(trend[2].coding).toBeNull()
   })
 
+  test('marks the week the period ends inside as in progress', () => {
+    const trend = (until: string) =>
+      computeWeeklyTrend(
+        [],
+        '2026-03-02T00:00:00.000Z',
+        until,
+        'Asia/Tokyo',
+        'median',
+      ).map((w) => w.inProgress)
+    // Wednesday 2026-03-11 12:00 JST: the second week is still running
+    expect(trend('2026-03-11T03:00:00.000Z')).toEqual([false, true])
+    // Monday 2026-03-16 00:00 JST: both weeks are complete
+    expect(trend('2026-03-15T15:00:00.000Z')).toEqual([false, false])
+  })
+
   test('week start follows Asia/Tokyo when timezone shifts the day', () => {
     const since = '2026-03-02T00:00:00.000Z'
     const until = '2026-03-09T00:00:00.000Z'
@@ -570,6 +585,7 @@ describe('computeInsights', () => {
       mix,
       prevMix,
       mode,
+      unit: 'd',
     })
     expect(out.length).toBeLessThanOrEqual(3)
   })
@@ -599,8 +615,32 @@ describe('computeInsights', () => {
       mix,
       prevMix,
       mode,
+      unit: 'd',
     })
     expect(out[0]).toMatch(/^Review time is the main driver/)
+  })
+
+  test('writes the change in the unit the rest of the screen uses', () => {
+    const rows = [baseRow({ codingTime: 0.1, pickupTime: 0.1, reviewTime: 1 })]
+    const prev = [
+      baseRow({
+        number: 11,
+        codingTime: 0.1,
+        pickupTime: 0.1,
+        reviewTime: 0.5,
+      }),
+    ]
+    const insights = (unit: 'd' | 'h') =>
+      computeInsights({
+        current: rows,
+        previous: prev,
+        mix: computeBottleneckMix(rows, mode),
+        prevMix: computeBottleneckMix(prev, mode),
+        mode,
+        unit,
+      })
+    expect(insights('d')[0]).toContain('increased 0.5d')
+    expect(insights('h')[0]).toContain('increased 12.0h')
   })
 
   test('main driver follows the actual largest stage (not hardcoded review)', () => {
@@ -628,6 +668,7 @@ describe('computeInsights', () => {
       mix,
       prevMix,
       mode,
+      unit: 'd',
     })
     expect(out[0]).toMatch(/^Pickup time is the main driver/)
     expect(out.some((s) => /Review time is the main driver/.test(s))).toBe(
@@ -660,6 +701,7 @@ describe('computeInsights', () => {
       mix,
       prevMix,
       mode,
+      unit: 'd',
     })
     expect(out.filter((s) => /^Pickup time/.test(s))).toHaveLength(1)
   })
@@ -671,6 +713,7 @@ describe('computeInsights', () => {
       mix: computeBottleneckMix([], mode),
       prevMix: computeBottleneckMix([], mode),
       mode,
+      unit: 'd',
     })
     expect(out).toEqual([])
   })
@@ -785,6 +828,7 @@ describe('insights without a comparable previous period', () => {
         mix,
         prevMix: null,
         mode: 'median',
+        unit: 'd',
       }),
     ).toEqual(['Review accounts for 75% of cycle time in this selection.'])
   })

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest'
 import { HIDDEN_PR_REASONS } from '~/app/libs/hidden-prs'
-import { setReasonHidden, visibleReasons } from './hidden-prs-menu'
+import {
+  hiddenPrsMenuTrigger,
+  setReasonHidden,
+  visibleReasons,
+} from './hidden-prs-menu'
 
 const apply = (
   search: string,
@@ -63,5 +67,56 @@ describe('visibleReasons', () => {
       'draft',
       'filter',
     ])
+  })
+})
+
+describe('hiddenPrsMenuTrigger', () => {
+  test('a labelled button while some PR is hidden', () => {
+    expect(
+      hiddenPrsMenuTrigger({
+        hiddenCount: 2,
+        reasons: [{ reason: 'dependency', active: true, count: 2 }],
+      }),
+    ).toBe('labelled')
+  })
+
+  test('a labelled button when the viewer showed hidden PRs, to undo it', () => {
+    expect(
+      hiddenPrsMenuTrigger({
+        hiddenCount: 0,
+        reasons: [{ reason: 'filter', active: false, count: 4 }],
+      }),
+    ).toBe('labelled')
+    expect(
+      hiddenPrsMenuTrigger({
+        hiddenCount: 0,
+        reasons: [{ reason: 'release', active: false, count: 1 }],
+      }),
+    ).toBe('labelled')
+  })
+
+  test('only its icon when nothing is hidden but drafts could be', () => {
+    expect(
+      hiddenPrsMenuTrigger({
+        hiddenCount: 0,
+        reasons: [
+          { reason: 'release', active: true, count: 0 },
+          { reason: 'draft', active: false, count: 2 },
+          { reason: 'filter', active: true, count: 0 },
+        ],
+      }),
+    ).toBe('icon')
+  })
+
+  test('no button when nothing is hidden and nothing could be', () => {
+    expect(
+      hiddenPrsMenuTrigger({
+        hiddenCount: 0,
+        reasons: [
+          { reason: 'draft', active: false, count: 0 },
+          { reason: 'filter', active: true, count: 0 },
+        ],
+      }),
+    ).toBe('none')
   })
 })

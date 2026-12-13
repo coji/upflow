@@ -48,12 +48,22 @@ const REVIEWER_STATE_SORT_ORDER: Record<PRReviewerState, number> = {
   REQUESTED: 3,
 }
 
-const SUBMITTED_REVIEW_STATES = new Set<PRReviewerState>([
+/** Review states that answer a review request */
+export const SUBMITTED_REVIEW_STATES = [
   'APPROVED',
   'CHANGES_REQUESTED',
   'COMMENTED',
-])
+] as const satisfies readonly PRReviewerState[]
 
+const isSubmittedReviewState = (state: string): state is PRReviewerState =>
+  (SUBMITTED_REVIEW_STATES as readonly string[]).includes(state)
+
+/**
+ * Each reviewer's current state per PR: their latest submitted review, or
+ * REQUESTED when they still owe one. `pendingReviews` must hold only requests
+ * still owed (read through `reviewRequestPending`), so a pending request is
+ * newer than any review from that reviewer and wins: it is a re-request.
+ */
 export function buildPRReviewerStatesMap(
   reviews: SubmittedReviewRow[],
   pendingReviews: PendingReviewerRow[],
@@ -69,8 +79,8 @@ export function buildPRReviewerStatesMap(
   }
 
   for (const r of reviews) {
-    const state = r.state as PRReviewerState
-    if (!SUBMITTED_REVIEW_STATES.has(state)) continue
+    const state = r.state
+    if (!isSubmittedReviewState(state)) continue
     const prKey = `${r.repositoryId}:${r.number}`
     const reviewerKey = r.reviewer.toLowerCase()
     const bucket = getBucket(prKey)
@@ -88,9 +98,7 @@ export function buildPRReviewerStatesMap(
   for (const p of pendingReviews) {
     const prKey = `${p.repositoryId}:${p.number}`
     const reviewerKey = p.reviewer.toLowerCase()
-    const bucket = getBucket(prKey)
-    if (bucket.has(reviewerKey)) continue
-    bucket.set(reviewerKey, {
+    getBucket(prKey).set(reviewerKey, {
       login: p.reviewer,
       displayName: p.reviewerDisplayName ?? p.reviewer,
       state: 'REQUESTED',

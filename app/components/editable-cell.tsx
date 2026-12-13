@@ -1,10 +1,12 @@
-import { LoaderIcon } from 'lucide-react'
+import { LoaderIcon, PencilIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Input } from '~/app/components/ui/input'
 import { m } from '~/app/paraglide/messages'
 
 interface EditableCellProps {
   value: string
+  /** What the value is, for the button's accessible name ("Edit Order: 2") */
+  label: string
   onSave: (newValue: string) => void
   pending?: boolean
   error?: boolean
@@ -14,6 +16,7 @@ interface EditableCellProps {
 
 export function EditableCell({
   value,
+  label,
   onSave,
   pending = false,
   error = false,
@@ -62,6 +65,7 @@ export function EditableCell({
           }
         }}
         className={`h-7 ${className ?? ''}`}
+        aria-label={label}
         autoFocus
       />
     )
@@ -74,14 +78,22 @@ export function EditableCell({
         setDraft(displayValue)
         setEditing(true)
       }}
-      className="hover:bg-muted flex h-7 cursor-pointer items-center gap-1 rounded px-2 text-left"
+      className="group/editable hover:bg-muted hover:border-input focus-visible:border-input flex h-7 cursor-pointer items-center gap-1.5 rounded border border-dashed border-transparent px-2 text-left"
       title={m.editable_cell_click_to_edit()}
+      aria-label={m.editable_cell_edit({ label, value: displayValue })}
     >
-      <span className={isSaving ? 'text-muted-foreground' : undefined}>
+      <span
+        className={`decoration-muted-foreground/50 underline decoration-dashed underline-offset-4 ${isSaving ? 'text-muted-foreground' : ''}`}
+      >
         {displayValue}
       </span>
-      {isSaving && (
+      {isSaving ? (
         <LoaderIcon className="text-muted-foreground size-3 animate-spin" />
+      ) : (
+        <PencilIcon
+          aria-hidden
+          className="text-muted-foreground size-3 opacity-60 group-hover/editable:opacity-100 group-focus-visible/editable:opacity-100"
+        />
       )}
     </button>
   )

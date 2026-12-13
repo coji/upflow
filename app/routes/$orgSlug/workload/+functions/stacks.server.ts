@@ -10,6 +10,7 @@ import {
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
   filterPrTypes,
+  reviewRequestPending,
 } from '~/app/services/pr-query/conditions.server'
 import {
   membershipActiveAt,
@@ -144,7 +145,7 @@ export const getPendingReviewAssignments = async (
     )
     .where('pullRequests.mergedAt', 'is', null)
     .where('pullRequests.closedAt', 'is', null)
-    .where('pullRequestReviewers.requestedAt', 'is not', null)
+    .where(reviewRequestPending)
     .where(excludeBots)
     .where(filterPrTypes(prTypes))
     .where(excludePrTitleFilters(normalizedPatterns))

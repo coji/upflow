@@ -26,11 +26,24 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '~/app/components/ui/sidebar'
+import { isNavUrlActive, type NavLocation } from './nav-active'
 import type { NavCollapsible, NavGroupProps, NavItem, NavLink } from './types'
+
+/** The current location plus every link in the group, to pick the one to light. */
+interface Here extends NavLocation {
+  urls: readonly string[]
+}
 
 export function NavGroup({ title, items }: NavGroupProps) {
   const { state } = useSidebar()
-  const { pathname: href } = useLocation()
+  const { pathname, search } = useLocation()
+  const here: Here = {
+    pathname,
+    search,
+    urls: items.flatMap((item) =>
+      item.items ? item.items.map((sub) => sub.url) : [item.url],
+    ),
+  }
 
   return (
     <SidebarGroup>
@@ -40,14 +53,14 @@ export function NavGroup({ title, items }: NavGroupProps) {
           const key = `${item.title}-${item.url}`
 
           if (!item.items)
-            return <SidebarMenuLink key={key} item={item} href={href} />
+            return <SidebarMenuLink key={key} item={item} here={here} />
 
           if (state === 'collapsed')
             return (
-              <SidebarMenuCollapsedDropdown key={key} item={item} href={href} />
+              <SidebarMenuCollapsedDropdown key={key} item={item} here={here} />
             )
 
-          return <SidebarMenuCollapsible key={key} item={item} href={href} />
+          return <SidebarMenuCollapsible key={key} item={item} here={here} />
         })}
       </SidebarMenu>
     </SidebarGroup>
@@ -58,12 +71,12 @@ const NavBadge = ({ children }: { children: ReactNode }) => (
   <Badge className="rounded-full px-1 py-0 text-xs">{children}</Badge>
 )
 
-const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
+const SidebarMenuLink = ({ item, here }: { item: NavLink; here: Here }) => {
   const { setOpenMobile } = useSidebar()
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={checkIsActive(href, item)}
+        isActive={checkIsActive(here, item)}
         tooltip={item.title}
         render={<Link to={item.url} onClick={() => setOpenMobile(false)} />}
       >
@@ -77,15 +90,15 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
 
 const SidebarMenuCollapsible = ({
   item,
-  href,
+  here,
 }: {
   item: NavCollapsible
-  href: string
+  here: Here
 }) => {
   const { setOpenMobile } = useSidebar()
   return (
     <Collapsible
-      defaultOpen={checkIsActive(href, item, true)}
+      defaultOpen={checkIsActive(here, item)}
       className="group/collapsible"
       render={<SidebarMenuItem />}
     >
@@ -100,7 +113,7 @@ const SidebarMenuCollapsible = ({
           {item.items.map((subItem) => (
             <SidebarMenuSubItem key={subItem.title}>
               <SidebarMenuSubButton
-                isActive={checkIsActive(href, subItem)}
+                isActive={checkIsActive(here, subItem)}
                 render={
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)} />
                 }
@@ -119,10 +132,10 @@ const SidebarMenuCollapsible = ({
 
 const SidebarMenuCollapsedDropdown = ({
   item,
-  href,
+  here,
 }: {
   item: NavCollapsible
-  href: string
+  here: Here
 }) => {
   return (
     <SidebarMenuItem>
@@ -131,7 +144,7 @@ const SidebarMenuCollapsedDropdown = ({
           render={
             <SidebarMenuButton
               tooltip={item.title}
-              isActive={checkIsActive(href, item)}
+              isActive={checkIsActive(here, item)}
             />
           }
         >
@@ -151,7 +164,7 @@ const SidebarMenuCollapsedDropdown = ({
               render={
                 <Link
                   to={sub.url}
-                  className={`${checkIsActive(href, sub) ? 'bg-secondary' : ''}`}
+                  className={`${checkIsActive(here, sub) ? 'bg-secondary' : ''}`}
                 />
               }
             >
@@ -168,11 +181,9 @@ const SidebarMenuCollapsedDropdown = ({
   )
 }
 
-function checkIsActive(href: string, item: NavItem, mainNav = false) {
-  return (
-    href === item.url ||
-    href.split('?')[0] === item.url ||
-    !!item?.items?.filter((i) => i.url === href).length ||
-    (mainNav && item.url != null && href.startsWith(item.url))
-  )
+function checkIsActive(here: Here, item: NavItem): boolean {
+  if (item.items) {
+    return item.items.some((sub) => isNavUrlActive(here, sub.url, here.urls))
+  }
+  return isNavUrlActive(here, item.url, here.urls)
 }

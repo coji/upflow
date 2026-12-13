@@ -1,6 +1,7 @@
 import type { Expression, ExpressionBuilder, SqlBool } from 'kysely'
 import type { HiddenPrReason } from '~/app/libs/hidden-prs'
 import { PR_TYPES, type PrType } from '~/app/libs/pr-type'
+import { SUBMITTED_REVIEW_STATES } from '~/app/libs/review-status'
 import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import type * as TenantDB from '~/app/services/tenant-type'
 
@@ -15,6 +16,51 @@ export function excludeBots(
   return eb.or([
     eb('companyGithubUsers.type', 'is', null),
     eb('companyGithubUsers.type', '!=', 'Bot'),
+  ])
+}
+
+/**
+ * A review request the reviewer still owes: requested, and no review from
+ * that reviewer since. GitHub drops a request once the reviewer submits a
+ * review, so a request older than the reviewer's latest review is stale and a
+ * newer one is a re-request. Every screen that lists who is waiting to review
+ * reads requests through this, so they agree on who owes a review.
+ */
+export function reviewRequestPending(
+  eb: ExpressionBuilder<TenantDB.DB, 'pullRequestReviewers'>,
+) {
+  return eb.and([
+    eb('pullRequestReviewers.requestedAt', 'is not', null),
+    eb.not(
+      eb.exists(
+        eb
+          .selectFrom('pullRequestReviews as answeringReview')
+          .select(eb.lit(1).as('answered'))
+          .whereRef(
+            'answeringReview.pullRequestNumber',
+            '=',
+            'pullRequestReviewers.pullRequestNumber',
+          )
+          .whereRef(
+            'answeringReview.repositoryId',
+            '=',
+            'pullRequestReviewers.repositoryId',
+          )
+          .where((reb) =>
+            reb(
+              reb.fn('lower', ['answeringReview.reviewer']),
+              '=',
+              reb.fn('lower', ['pullRequestReviewers.reviewer']),
+            ),
+          )
+          .where('answeringReview.state', 'in', [...SUBMITTED_REVIEW_STATES])
+          .whereRef(
+            'answeringReview.submittedAt',
+            '>=',
+            'pullRequestReviewers.requestedAt',
+          ),
+      ),
+    ),
   ])
 }
 

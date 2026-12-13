@@ -144,7 +144,9 @@ function MemberLink({
         </AvatarFallback>
       </Avatar>
       <span className="min-w-0">
-        <span className="block truncate text-sm">{displayName}</span>
+        <span className="line-clamp-2 text-sm leading-tight break-words">
+          {displayName}
+        </span>
         {role && LABELED_ROLES.has(role) && (
           <span className="text-muted-foreground block text-[10px] leading-tight">
             {teamRoleLabel(role)}

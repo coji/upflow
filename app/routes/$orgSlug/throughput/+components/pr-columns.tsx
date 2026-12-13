@@ -9,7 +9,7 @@ import { Badge, HStack } from '~/app/components/ui'
 import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
 import { getLocale } from '~/app/libs/locale'
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { complexitySortingFn } from '~/app/libs/pr-classify'
 import { m } from '~/app/paraglide/messages'
 
@@ -138,13 +138,16 @@ export function durationAgainstGoalColumn<
 >(
   accessorKey: KeysOfType<T, number | null>,
   label: string,
+  unit: DurationUnit,
 ): ThroughputColumn<T> {
   return {
     accessorKey,
     header: ({ column }) => <AppSortableHeader column={column} title={label} />,
     cell: ({ row }) => (
       <HStack>
-        <div>{formatDuration(row.original[accessorKey] as number | null)}</div>
+        <div>
+          {formatDuration(row.original[accessorKey] as number | null, unit)}
+        </div>
         {!row.original.achievement && (
           <Badge variant="destructive">{m.badge_over_goal()}</Badge>
         )}

@@ -158,6 +158,8 @@ These are semantic, not decorative. Each one always means the same thing.
 
 **The Numbers Align Rule.** Counts that change or sit in a column use tabular figures (`tabular-nums`), so a count of 8 and a count of 23 line up.
 
+**The One Unit Rule.** Durations shown together on a screen share one unit, picked by the largest of them (days once any reaches a day, then hours, then minutes), so the same PR never reads 0.7d on a desktop and 17.3h on a phone and a row never mixes h and d. Axis ticks are round steps in that unit. Write every duration through `formatDuration` (`app/libs/format-duration.ts`) with the screen's `durationUnitFor`.
+
 ## Layout
 
 An inset sidebar on the left (a floating, rounded panel on `paper-raised`) and a single content column on the right. Each page opens with a page header: title and one-line description on the left, actions on the right (filters, the hidden-PRs menu, period pickers); the two wrap onto separate lines on narrow screens.
@@ -203,12 +205,15 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 ### Stat card
 
 - Hairline border, 10px radius, 16px padding, centered metric over a Graphite label. No fill, no shadow.
-- On phones the three cards stay in one row: metric `text-2xl` (Cycle Time `text-xl`), label `text-xs` balanced, padding 12px.
+- Every screen uses the one `StatCard` (`app/components/stat-card.tsx`); there is no second card style for KPIs or summaries.
+- On phones the three cards stay in one row: metric `text-2xl`, label `text-xs` balanced, padding 12px.
 - The change against the previous period is an arrow plus the signed value. Green or red only where up or down is good or bad (durations, rates); a count of PRs stays Graphite. Rate changes are in `pt`.
+- What the change is measured against, or why there is none, is written once under the row of cards, never repeated in each card.
 
 ### Hidden-PRs menu
 
-- An outline-small button reading "N PRs hidden" with a filter icon, opening a checkbox list of reasons with right-aligned tabular counts, then "Show all PRs" and, for admins, "Manage filters…". Disappears when nothing is hidden.
+- An outline-small button reading "N PRs hidden" with a filter icon, opening a checkbox list of reasons with right-aligned tabular counts, then "Show all PRs" and, for admins, "Manage filters…". It keeps its label while the viewer has shown something hidden by default, so they can undo it.
+- With nothing hidden it never claims "No PRs hidden": it shrinks to the bare filter icon while something could still be hidden (drafts on Review Stacks), and disappears otherwise.
 
 ### Navigation
 

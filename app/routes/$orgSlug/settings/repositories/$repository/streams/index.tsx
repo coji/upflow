@@ -430,9 +430,83 @@ function StreamFormDialog({
   )
 }
 
-function StreamRow({ stream }: { stream: Stream }) {
+function StreamActions({ stream }: { stream: Stream }) {
   const [editing, setEditing] = useState(false)
   const deleteFetcher = useFetcher<typeof action>()
+  return (
+    <>
+      <HStack className="justify-end gap-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={m.common_edit()}
+          onClick={() => setEditing(true)}
+        >
+          <PencilIcon className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={m.common_delete()}
+          onClick={() =>
+            deleteFetcher.submit(
+              { intent: 'confirm-delete', id: stream.id },
+              { method: 'POST' },
+            )
+          }
+        >
+          <TrashIcon className="h-4 w-4" />
+        </Button>
+      </HStack>
+      <StreamFormDialog
+        stream={stream}
+        open={editing}
+        onOpenChange={setEditing}
+      />
+      <ConfirmDialog
+        title={m.streams_delete_title()}
+        desc={m.streams_delete_confirm({ name: stream.name })}
+        confirmText={m.common_delete()}
+        destructive
+        fetcher={deleteFetcher}
+      >
+        <input type="hidden" name="intent" value="delete" />
+        <input type="hidden" name="id" value={stream.id} />
+      </ConfirmDialog>
+    </>
+  )
+}
+
+function PathFilters({ stream }: { stream: Stream }) {
+  const patterns = splitPathFilter(stream.pathFilter)
+  if (patterns.length === 0) {
+    return (
+      <span className="text-muted-foreground text-sm">
+        {m.streams_all_files()}
+      </span>
+    )
+  }
+  return (
+    <ul className="space-y-0.5">
+      {patterns.map((pattern) => (
+        <li key={pattern}>
+          <code className="text-sm break-all">{pattern}</code>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function StreamDetection({ stream }: { stream: Stream }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <Badge variant="outline">{methodLabel(stream.detectionMethod)}</Badge>
+      <code className="text-sm break-all">{stream.detectionKey}</code>
+    </span>
+  )
+}
+
+function StreamRow({ stream }: { stream: Stream }) {
   return (
     <TableRow>
       <TableCell className="font-medium">{stream.name}</TableCell>
@@ -443,64 +517,45 @@ function StreamRow({ stream }: { stream: Stream }) {
         <code className="text-sm">{stream.detectionKey}</code>
       </TableCell>
       <TableCell className="max-w-64">
-        {splitPathFilter(stream.pathFilter).length > 0 ? (
-          <ul className="space-y-0.5">
-            {splitPathFilter(stream.pathFilter).map((pattern) => (
-              <li key={pattern}>
-                <code className="text-sm break-all">{pattern}</code>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <span className="text-muted-foreground text-sm">
-            {m.streams_all_files()}
-          </span>
-        )}
+        <PathFilters stream={stream} />
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {Number(stream.assignedCount)}
       </TableCell>
-      <TableCell className="max-sm:bg-background text-right max-sm:sticky max-sm:right-0 max-sm:border-l">
-        <HStack className="justify-end gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.common_edit()}
-            onClick={() => setEditing(true)}
-          >
-            <PencilIcon className="h-4 w-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={m.common_delete()}
-            onClick={() =>
-              deleteFetcher.submit(
-                { intent: 'confirm-delete', id: stream.id },
-                { method: 'POST' },
-              )
-            }
-          >
-            <TrashIcon className="h-4 w-4" />
-          </Button>
-        </HStack>
-        <StreamFormDialog
-          stream={stream}
-          open={editing}
-          onOpenChange={setEditing}
-        />
-        <ConfirmDialog
-          title={m.streams_delete_title()}
-          desc={m.streams_delete_confirm({ name: stream.name })}
-          confirmText={m.common_delete()}
-          destructive
-          fetcher={deleteFetcher}
-        >
-          <input type="hidden" name="intent" value="delete" />
-          <input type="hidden" name="id" value={stream.id} />
-        </ConfirmDialog>
+      <TableCell className="text-right">
+        <StreamActions stream={stream} />
       </TableCell>
     </TableRow>
+  )
+}
+
+/** A stream on phones: the name and actions, then each setting on its own line */
+function StreamCard({ stream }: { stream: Stream }) {
+  return (
+    <li className="space-y-2 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 font-medium break-words">{stream.name}</span>
+        <StreamActions stream={stream} />
+      </div>
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1.5 text-sm">
+        <dt className="text-muted-foreground text-xs leading-5">
+          {m.repos_col_method()}
+        </dt>
+        <dd className="min-w-0">
+          <StreamDetection stream={stream} />
+        </dd>
+        <dt className="text-muted-foreground text-xs leading-5">
+          {m.streams_col_path_filter()}
+        </dt>
+        <dd className="min-w-0">
+          <PathFilters stream={stream} />
+        </dd>
+        <dt className="text-muted-foreground text-xs leading-5">
+          {m.streams_col_assigned()}
+        </dt>
+        <dd className="tabular-nums">{Number(stream.assignedCount)}</dd>
+      </dl>
+    </li>
   )
 }
 
@@ -523,7 +578,18 @@ export default function ReleaseStreamsPage({
               {m.streams_add()}
             </Button>
           </div>
-          <div className="rounded-md border">
+          <ul className="divide-y rounded-md border sm:hidden">
+            {streams.length === 0 ? (
+              <li className="text-muted-foreground p-6 text-center text-sm">
+                {m.streams_empty()}
+              </li>
+            ) : (
+              streams.map((stream) => (
+                <StreamCard key={stream.id} stream={stream} />
+              ))
+            )}
+          </ul>
+          <div className="hidden rounded-md border sm:block">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -534,7 +600,7 @@ export default function ReleaseStreamsPage({
                   <TableHead className="text-right">
                     {m.streams_col_assigned()}
                   </TableHead>
-                  <TableHead className="max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l" />
+                  <TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>

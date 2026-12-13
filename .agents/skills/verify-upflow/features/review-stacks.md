@@ -39,7 +39,7 @@ Preconditions: 上と同じに加えて `teams` が空、組織の言語が `en`
 
 - **日本語にしてチームを作る。** [Teams](./teams.md) のメンバーの journey と同じ操作で `Verify Web` (alice リーダー、charlie メンバー、diana オブザーバー) と `Verify Platform` (bob、evan メンバー) を作る。DB の `team_memberships` が 5 行。
 - **チームの人。** `/techtalk/workload?team=<Verify Web の id>`。レビュー待ちの列の alice の行に `リーダー` と件数 `4`、button `techtalk/backend#102 (レビュー中)、他チームの PR (Verify Platform)` と `techtalk/backend#104 (レビュー中)、他チームの PR` (#104 の作成者 diana はオブザーバーだけなので、どのチームにも入らない)。separator `上限` はページに 1 つで、alice の行にある。diana の行に `オブザーバー` と、`他チームの PR` の付いた button が 2 つ。
-- **チーム外のレビュアー。** heading `チーム外のレビュアー`。bob の行に button が 2 つ (#101、#108) と `+1 件 (他チーム)`、separator は無い。evan (Verify Web の PR に依頼が無い) の link は無い。凡例に `他チームの PR`。
+- **チーム外のレビュアー。** heading `チーム外のレビュアー`。bob の行に button が 2 つ (#101、#108)、separator は無い。他チームの #104 は bob が依頼のあとにレビュー (修正依頼) を出しているので待ちに数えず、`+N 件 (他チーム)` も出ない。evan (Verify Web の PR に依頼が無い) の link は無い。凡例に `他チームの PR`。
 - **popover。** button `techtalk/backend#102 (レビュー中)、他チームの PR (Verify Platform)` を押す。dialog の先頭に `他チームの PR (Verify Platform)`、続いて `Implement SSO login flow`。
 - **すべてのチーム。** `/techtalk/workload`。heading `チーム外のレビュアー` も、`他チームの PR` の付いた button も無い。
 - **後片付け。** 2 つのチームを削除 (所属も消える) し、言語を `English` に戻す。

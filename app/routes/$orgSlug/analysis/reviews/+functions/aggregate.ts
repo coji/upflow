@@ -1,6 +1,6 @@
 import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
-import { formatDurationFromHours } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { getLocale } from '~/app/libs/locale'
 import { getPRComplexity, type PRSizeLabel } from '~/app/libs/pr-classify'
 import { median } from '~/app/libs/stats'
@@ -27,7 +27,7 @@ export interface WipRawRow {
 
 export interface WipGroup {
   label: string
-  medianHours: number
+  medianDays: number
   count: number
 }
 
@@ -91,6 +91,7 @@ export function computeWipCounts(data: WipRawRow[]): Map<PRKey, number> {
 
 export function aggregateWipCycle(
   data: WipRawRow[],
+  unit: DurationUnit,
   wipCounts?: Map<PRKey, number>,
 ): WipAggregation {
   const counts = wipCounts ?? computeWipCounts(data)
@@ -106,15 +107,13 @@ export function aggregateWipCycle(
     if (pr.reviewTime === null || pr.reviewTime <= 0) continue
     const key: PRKey = `${pr.repositoryId}:${pr.number}`
     const wipCount = counts.get(key) ?? 0
-    const hours = pr.reviewTime * 24
-    const label = getWipLabel(wipCount)
-    reviewTimes[label].push(hours)
+    reviewTimes[getWipLabel(wipCount)].push(pr.reviewTime)
   }
 
   const groups: WipGroup[] = Object.entries(reviewTimes)
     .map(([label, times]) => ({
       label,
-      medianHours: median(times) ?? 0,
+      medianDays: median(times) ?? 0,
       count: times.length,
     }))
     .filter((g) => g.count > 0)
@@ -127,8 +126,8 @@ export function aggregateWipCycle(
   if (lowMedian && highMedian && lowMedian > 0) {
     const ratio = (highMedian / lowMedian).toFixed(1)
     insight = m.rv_wip_insight({
-      low: formatDurationFromHours(lowMedian),
-      high: formatDurationFromHours(highMedian),
+      low: formatDuration(lowMedian, unit),
+      high: formatDuration(highMedian, unit),
       ratio,
     })
   }
@@ -266,7 +265,7 @@ export interface SizeCountItem {
 
 export interface SizeTimeItem {
   size: PRSizeLabel
-  medianHours: number
+  medianDays: number
 }
 
 export interface PRSizeAggregation {
@@ -275,7 +274,10 @@ export interface PRSizeAggregation {
   insight: string | null
 }
 
-export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
+export function aggregatePRSize(
+  data: PRSizeRawRow[],
+  unit: DurationUnit,
+): PRSizeAggregation {
   const bySize: Record<PRSizeLabel, { count: number; reviewTimes: number[] }> =
     {
       XS: { count: 0, reviewTimes: [] },
@@ -290,7 +292,7 @@ export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
     const size = getPRComplexity(pr)
     bySize[size].count++
     if (pr.reviewTime !== null && pr.reviewTime > 0) {
-      bySize[size].reviewTimes.push(pr.reviewTime * 24)
+      bySize[size].reviewTimes.push(pr.reviewTime)
     }
   }
 
@@ -301,7 +303,7 @@ export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
 
   const timeData = SIZE_ORDER.map((size) => ({
     size,
-    medianHours: median(bySize[size].reviewTimes) ?? 0,
+    medianDays: median(bySize[size].reviewTimes) ?? 0,
   }))
 
   const total = data.length
@@ -314,7 +316,7 @@ export function aggregatePRSize(data: PRSizeRawRow[]): PRSizeAggregation {
     insight = m.rv_size_insight({
       pct: xsSPct,
       count: xsS,
-      median: formatDurationFromHours(xsSMedian),
+      median: formatDuration(xsSMedian, unit),
     })
   }
 

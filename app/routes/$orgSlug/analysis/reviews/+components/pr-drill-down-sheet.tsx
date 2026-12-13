@@ -1,4 +1,4 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { ExternalLinkIcon } from 'lucide-react'
 import { ExternalLink } from '~/app/components/external-link'
 import { SizeBadge } from '~/app/components/size-badge'
@@ -35,6 +35,7 @@ interface PRDrillDownSheetProps {
   title: string
   description?: React.ReactNode
   prs: DrillDownPR[]
+  unit: DurationUnit
 }
 
 export function PRDrillDownSheet({
@@ -43,6 +44,7 @@ export function PRDrillDownSheet({
   title,
   description,
   prs,
+  unit,
 }: PRDrillDownSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -85,7 +87,7 @@ export function PRDrillDownSheet({
                   <div className="ml-auto flex items-center gap-2">
                     {pr.reviewTime != null && pr.reviewTime > 0 && (
                       <span className="text-muted-foreground text-xs">
-                        {formatDuration(pr.reviewTime)}
+                        {formatDuration(pr.reviewTime, unit)}
                       </span>
                     )}
                     <HidePRsByTitleMenu title={pr.title} />

@@ -32,7 +32,12 @@ function PageHeaderDescription({
   className,
   ...props
 }: React.ComponentProps<'p'>) {
-  return <p className={cn('text-muted-foreground', className)} {...props} />
+  return (
+    <p
+      className={cn('text-muted-foreground max-w-prose text-pretty', className)}
+      {...props}
+    />
+  )
 }
 
 function PageHeaderActions({

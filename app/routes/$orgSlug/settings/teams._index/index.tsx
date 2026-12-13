@@ -345,11 +345,7 @@ function AddTeamForm() {
   )
 }
 
-function TeamRow({
-  team,
-  members,
-  candidates,
-}: {
+interface TeamRowProps {
   team: {
     id: string
     name: string
@@ -358,11 +354,18 @@ function TeamRow({
   }
   members: CurrentTeamMembership[]
   candidates: MemberCandidate[]
-}) {
+}
+
+/**
+ * The controls of one team (in-place edits, members sheet, delete with
+ * confirm). The table row and the phone card lay out the same controls.
+ */
+function useTeamControls({ team, members, candidates }: TeamRowProps) {
   const updateFetcher = useFetcher()
   const deleteFetcher = useFetcher()
   const [membersOpen, setMembersOpen] = useState(false)
   const updateError = hasFetcherError(updateFetcher)
+  const pending = updateFetcher.state !== 'idle'
 
   const submitUpdate = (
     fields: Partial<{
@@ -386,37 +389,40 @@ function TeamRow({
     updateFetcher.submit(formData, { method: 'post' })
   }
 
-  return (
-    <TableRow>
-      <TableCell>
-        <EditableCell
-          value={team.name}
-          pending={updateFetcher.state !== 'idle'}
-          error={updateError}
-          onSave={(newValue) => submitUpdate({ name: newValue })}
-        />
-      </TableCell>
-      <TableCell>
-        <EditableCell
-          value={String(team.displayOrder)}
-          pending={updateFetcher.state !== 'idle'}
-          error={updateError}
-          onSave={(newValue) => submitUpdate({ displayOrder: newValue })}
-          type="number"
-          className="w-20"
-        />
-      </TableCell>
-      <TableCell>
-        <EditableCell
-          value={String(team.personalLimit)}
-          pending={updateFetcher.state !== 'idle'}
-          error={updateError}
-          onSave={(newValue) => submitUpdate({ personalLimit: newValue })}
-          type="number"
-          className="w-20"
-        />
-      </TableCell>
-      <TableCell>
+  return {
+    name: (
+      <EditableCell
+        value={team.name}
+        label={m.teams_col_name()}
+        pending={pending}
+        error={updateError}
+        onSave={(newValue) => submitUpdate({ name: newValue })}
+      />
+    ),
+    order: (
+      <EditableCell
+        value={String(team.displayOrder)}
+        label={m.teams_col_order()}
+        pending={pending}
+        error={updateError}
+        onSave={(newValue) => submitUpdate({ displayOrder: newValue })}
+        type="number"
+        className="w-20"
+      />
+    ),
+    limit: (
+      <EditableCell
+        value={String(team.personalLimit)}
+        label={m.teams_col_limit()}
+        pending={pending}
+        error={updateError}
+        onSave={(newValue) => submitUpdate({ personalLimit: newValue })}
+        type="number"
+        className="w-20"
+      />
+    ),
+    members: (
+      <>
         <Button
           type="button"
           size="sm"
@@ -434,8 +440,10 @@ function TeamRow({
           open={membersOpen}
           onOpenChange={setMembersOpen}
         />
-      </TableCell>
-      <TableCell>
+      </>
+    ),
+    remove: (
+      <>
         <Button
           type="button"
           size="sm"
@@ -460,8 +468,44 @@ function TeamRow({
           <input type="hidden" name="intent" value="delete" />
           <input type="hidden" name="id" value={team.id} />
         </ConfirmDialog>
-      </TableCell>
+      </>
+    ),
+  }
+}
+
+function TeamRow(props: TeamRowProps) {
+  const controls = useTeamControls(props)
+  return (
+    <TableRow>
+      <TableCell>{controls.name}</TableCell>
+      <TableCell>{controls.order}</TableCell>
+      <TableCell>{controls.limit}</TableCell>
+      <TableCell>{controls.members}</TableCell>
+      <TableCell>{controls.remove}</TableCell>
     </TableRow>
+  )
+}
+
+/** Below sm the four columns do not fit, so each team stacks as a card. */
+function TeamCard(props: TeamRowProps) {
+  const controls = useTeamControls(props)
+  return (
+    <li className="space-y-2 p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 font-medium">{controls.name}</div>
+        {controls.remove}
+      </div>
+      <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 text-sm">
+        <dt className="text-muted-foreground text-xs">{m.teams_col_order()}</dt>
+        <dd>{controls.order}</dd>
+        <dt className="text-muted-foreground text-xs">{m.teams_col_limit()}</dt>
+        <dd>{controls.limit}</dd>
+        <dt className="text-muted-foreground text-xs">
+          {m.teams_col_members()}
+        </dt>
+        <dd>{controls.members}</dd>
+      </dl>
+    </li>
   )
 }
 
@@ -480,7 +524,24 @@ export default function TeamsPage({
         </p>
         <AddTeamForm />
 
-        <div className="rounded-md border">
+        {teams.length > 0 ? (
+          <ul className="divide-y rounded-md border sm:hidden">
+            {teams.map((team) => (
+              <TeamCard
+                key={team.id}
+                team={team}
+                members={memberships.filter((mb) => mb.teamId === team.id)}
+                candidates={candidates}
+              />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground rounded-md border p-6 text-center text-sm sm:hidden">
+            {m.teams_none()}
+          </p>
+        )}
+
+        <div className="hidden rounded-md border sm:block">
           <Table>
             <TableHeader>
               <TableRow>

@@ -7,6 +7,7 @@ import {
   NotebookPenIcon,
   RocketIcon,
   SettingsIcon,
+  TagIcon,
   TimerIcon,
 } from 'lucide-react'
 import { href } from 'react-router'
@@ -52,6 +53,11 @@ export function getNavConfig(orgSlug: string): NavGroupProps[] {
           title: 'Cycle Time',
           url: href('/:orgSlug/analysis/cycle-time', { orgSlug }),
           icon: TimerIcon,
+        },
+        {
+          title: 'Release Cycle Time',
+          url: `${href('/:orgSlug/analysis/cycle-time', { orgSlug })}?basis=release`,
+          icon: TagIcon,
         },
         {
           title: 'Review Bottleneck',

@@ -60,7 +60,7 @@ export function DataTableFloatingBar({
 
         <div className="flex shrink-0 items-center gap-1">
           <Select onValueChange={handleBulkUpdateTeam} disabled={isSubmitting}>
-            <SelectTrigger className="h-8 w-32">
+            <SelectTrigger aria-label={m.repos_set_team()} className="h-8 w-32">
               {isSubmitting ? (
                 <LoaderIcon className="h-4 w-4 animate-spin" />
               ) : (

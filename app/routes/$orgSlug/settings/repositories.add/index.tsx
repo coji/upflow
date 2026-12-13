@@ -455,7 +455,10 @@ export default function AddRepositoryPage({
                 )
               }}
             >
-              <SelectTrigger className="h-9">
+              <SelectTrigger
+                aria-label={m.repos_add_organization()}
+                className="h-9"
+              >
                 <SelectValue placeholder={m.repos_add_select_org()} />
               </SelectTrigger>
               <SelectContent>

@@ -1,4 +1,4 @@
-import { formatDuration } from '~/app/libs/format-duration'
+import { durationUnitFor, formatDuration } from '~/app/libs/format-duration'
 import holiday_jp from '@holiday-jp/holiday_jp'
 import {
   GitMergeIcon,
@@ -194,6 +194,7 @@ export default function MemberWeeklyPage({
   const [searchParams, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
   const durationBasis = useDurationBasis()
+  const mergedUnit = durationUnitFor(mergedPRs.map((pr) => pr.totalTime))
 
   const viewParam = searchParams.get('view')
   const colorMode = viewParam === 'size' ? 'size' : 'age'
@@ -339,6 +340,14 @@ export default function MemberWeeklyPage({
       reviewed: groupedReviews.filter((r) => r.dayKey === dateStr),
     }
   })
+  const weekHasActivity = days.some(
+    (day) =>
+      day.created.length +
+        day.merged.length +
+        day.closed.length +
+        day.reviewed.length >
+      0,
+  )
 
   return (
     <Stack>
@@ -508,7 +517,19 @@ export default function MemberWeeklyPage({
       </div>
 
       <div className="md:-mx-1 md:overflow-x-auto md:px-1">
-        <div className="grid gap-1 md:min-w-[42rem] md:grid-cols-7">
+        {!weekHasActivity && (
+          <p className="text-muted-foreground rounded-lg border p-3 text-sm md:hidden">
+            {m.workload_member_week_empty()}
+          </p>
+        )}
+        {/* Phones: one bordered list, a hairline between days. md+: a row of
+            seven day cards. */}
+        <div
+          className={cn(
+            'bg-border grid gap-px overflow-hidden rounded-lg border md:min-w-[42rem] md:grid-cols-7 md:gap-1 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent',
+            !weekHasActivity && 'max-md:hidden',
+          )}
+        >
           {days.map((day) => {
             const isOff =
               day.date.day() === 0 ||
@@ -522,16 +543,25 @@ export default function MemberWeeklyPage({
             return (
               <div
                 key={day.dateStr}
-                className={`flex gap-3 overflow-hidden rounded-lg border p-2 md:flex-col md:gap-0 ${isOff ? 'bg-muted/50' : ''} ${isOff && total === 0 ? 'max-md:hidden' : ''}`}
+                className={cn(
+                  'flex gap-3 overflow-hidden p-2 md:flex-col md:gap-0 md:rounded-lg md:border',
+                  isOff ? 'bg-muted md:bg-muted/50' : 'bg-background',
+                  isOff && total === 0 && 'max-md:hidden',
+                  total === 0 && 'max-md:py-1',
+                )}
               >
-                <div className="w-14 shrink-0 text-center md:mb-2 md:w-auto">
-                  <div className="text-muted-foreground text-xs">
-                    {day.label}
-                  </div>
-                  <div
-                    className={`text-sm font-medium ${day.holiday ? 'text-muted-foreground' : ''}`}
-                  >
-                    {day.dayNum}
+                <div className="w-20 shrink-0 md:mb-2 md:w-auto md:text-center">
+                  {/* Phones: "月 12/7" on one line, so an empty day is one
+                      short row. md+: weekday over date. */}
+                  <div className="flex items-baseline gap-1.5 md:block">
+                    <div className="text-muted-foreground text-xs">
+                      {day.label}
+                    </div>
+                    <div
+                      className={`text-sm font-medium ${day.holiday ? 'text-muted-foreground' : ''}`}
+                    >
+                      {day.dayNum}
+                    </div>
                   </div>
                   {day.holiday && (
                     <div className="text-muted-foreground text-xs">
@@ -540,7 +570,7 @@ export default function MemberWeeklyPage({
                   )}
                 </div>
                 {total === 0 ? (
-                  <div className="text-muted-foreground flex flex-1 items-center py-2 text-xs md:justify-center">
+                  <div className="text-muted-foreground flex flex-1 items-center text-xs md:justify-center md:py-2">
                     -
                   </div>
                 ) : (
@@ -672,7 +702,9 @@ export default function MemberWeeklyPage({
                 getLocale(),
               )}
               extra={
-                pr.totalTime != null ? formatDuration(pr.totalTime) : undefined
+                pr.totalTime != null
+                  ? formatDuration(pr.totalTime, mergedUnit)
+                  : undefined
               }
             />
           ))}
@@ -813,7 +845,8 @@ function CalendarItem({
       className="group flex min-w-0 items-start gap-1 text-left"
     >
       <ActivityIcon kind={kind} className="mt-0.5 size-3 shrink-0" />
-      <span className="min-w-0 text-[10px] leading-tight">
+      {/* The phone list has the width for 12px; the seven md+ columns do not. */}
+      <span className="min-w-0 text-xs leading-tight md:text-[10px]">
         <span className="text-muted-foreground group-hover:text-foreground">
           {label}
         </span>

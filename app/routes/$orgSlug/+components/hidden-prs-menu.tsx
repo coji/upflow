@@ -63,6 +63,26 @@ export const visibleReasons = (summary: HiddenPrSummary) =>
       r.active !== DEFAULT_HIDDEN[r.reason],
   )
 
+/**
+ * How the menu's button shows. The menu says what is hidden and undoes it,
+ * so it is a labelled button while some PR is hidden or a reason is off its
+ * default (the viewer showed something and needs the way back). With nothing
+ * hidden it would only claim "No PRs hidden": it shrinks to its icon while
+ * there is still something to hide (drafts), and is gone otherwise.
+ */
+export function hiddenPrsMenuTrigger(
+  summary: HiddenPrSummary,
+): 'labelled' | 'icon' | 'none' {
+  const rows = visibleReasons(summary)
+  if (
+    summary.hiddenCount > 0 ||
+    rows.some((r) => r.active !== DEFAULT_HIDDEN[r.reason])
+  ) {
+    return 'labelled'
+  }
+  return rows.some((r) => r.count > 0) ? 'icon' : 'none'
+}
+
 export function HiddenPrsMenu({
   summary,
   isAdmin,
@@ -73,10 +93,9 @@ export function HiddenPrsMenu({
   const { orgSlug } = useParams<{ orgSlug: string }>()
   const [searchParams, setSearchParams] = useSearchParams()
 
+  const trigger = hiddenPrsMenuTrigger(summary)
+  if (trigger === 'none') return null
   const rows = visibleReasons(summary)
-  if (rows.length === 0) {
-    return null
-  }
 
   const label =
     summary.hiddenCount > 0
@@ -88,15 +107,18 @@ export function HiddenPrsMenu({
       <DropdownMenuTrigger
         render={
           <Button
-            size="sm"
+            size={trigger === 'icon' ? 'icon' : 'sm'}
             variant="outline"
-            className="h-8 gap-1.5 tabular-nums"
+            className={
+              trigger === 'icon' ? 'size-8' : 'h-8 gap-1.5 tabular-nums'
+            }
             aria-label={m.hidden_prs_button_label({ label })}
+            title={trigger === 'icon' ? label : undefined}
           />
         }
       >
         <ListFilterIcon size={14} />
-        {label}
+        {trigger === 'labelled' && label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>{m.hidden_prs_on_this_page()}</DropdownMenuLabel>

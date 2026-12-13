@@ -43,7 +43,6 @@ describe('buildPRReviewerStatesMap', () => {
   const prKey = 'repo-1:1'
 
   test('attaches latest state per reviewer from review history', () => {
-    const pendingReviews = [makeReview({ reviewer: 'bob', number: 1 })]
     const reviewHistory = [
       makeReviewHistory({
         reviewer: 'bob',
@@ -56,7 +55,7 @@ describe('buildPRReviewerStatesMap', () => {
         submittedAt: '2026-03-05T00:00:00Z',
       }),
     ]
-    const map = buildPRReviewerStatesMap(reviewHistory, pendingReviews)
+    const map = buildPRReviewerStatesMap(reviewHistory, [])
     const states = map.get(prKey)
     expect(states).toHaveLength(1)
     expect(states?.[0]).toMatchObject({
@@ -78,19 +77,19 @@ describe('buildPRReviewerStatesMap', () => {
     ])
   })
 
-  test('reviewer with submitted review overrides REQUESTED from pending list', () => {
+  test('a still-pending request wins over an earlier review: the reviewer was asked again', () => {
     const pendingReviews = [makeReview({ reviewer: 'bob', number: 1 })]
     const reviewHistory = [
       makeReviewHistory({
         reviewer: 'bob',
-        state: 'CHANGES_REQUESTED',
+        state: 'APPROVED',
         submittedAt: '2026-03-03T00:00:00Z',
       }),
     ]
     const map = buildPRReviewerStatesMap(reviewHistory, pendingReviews)
-    const states = map.get(prKey)
-    expect(states).toHaveLength(1)
-    expect(states?.[0].state).toBe('CHANGES_REQUESTED')
+    expect(map.get(prKey)).toEqual([
+      { login: 'bob', displayName: 'bob', state: 'REQUESTED' },
+    ])
   })
 
   test('multiple reviewers sorted by state priority', () => {
@@ -155,6 +154,6 @@ describe('buildPRReviewerStatesMap', () => {
     const map = buildPRReviewerStatesMap(reviewHistory, pendingReviews)
     const states = map.get(prKey)
     expect(states).toHaveLength(1)
-    expect(states?.[0].state).toBe('APPROVED')
+    expect(states?.[0].state).toBe('REQUESTED')
   })
 })

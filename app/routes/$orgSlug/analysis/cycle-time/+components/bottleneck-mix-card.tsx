@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '~/app/components/ui/card'
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { cn } from '~/app/libs/utils'
 import type {
   BottleneckMix,
@@ -28,12 +28,14 @@ const STAGE_SPAN: Record<CycleStage, () => string> = {
 interface BottleneckMixCardProps {
   mix: BottleneckMix
   mode: MetricMode
+  unit: DurationUnit
   focusStage: CycleStage | null
 }
 
 export function BottleneckMixCard({
   mix,
   mode,
+  unit,
   focusStage,
 }: BottleneckMixCardProps) {
   const hasData = mix.sum > 0
@@ -87,7 +89,7 @@ export function BottleneckMixCard({
                     </p>
                     <div className="mt-auto flex items-baseline gap-2 pt-1">
                       <span className="text-xl font-semibold tabular-nums">
-                        {formatDuration(s.value)}
+                        {formatDuration(s.value, unit)}
                       </span>
                       <span className="text-muted-foreground text-sm tabular-nums">
                         {(s.ratio * 100).toFixed(0)}%

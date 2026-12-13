@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import { AppSortableHeader } from '~/app/components/AppSortableHeader'
 import type { AppTableFeatures } from '~/app/components/table-features'
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { m } from '~/app/paraglide/messages'
 import { hidePrActionsColumn } from '~/app/routes/$orgSlug/+components/hide-prs-by-title-menu'
 import {
@@ -15,6 +15,7 @@ export function createColumns(
   timezone: string,
   orgSlug: string,
   isAdmin: boolean,
+  unit: DurationUnit,
 ): ColumnDef<AppTableFeatures, PullRequest, any>[] {
   return [
     ...prIdentityColumns<PullRequest>(orgSlug),
@@ -49,12 +50,13 @@ export function createColumns(
       ),
       cell: ({ row }) =>
         row.original.deployTime != null ? (
-          <div>{formatDuration(row.original.deployTime)}</div>
+          <div>{formatDuration(row.original.deployTime, unit)}</div>
         ) : null,
     },
     durationAgainstGoalColumn<PullRequest>(
       'createAndDeployDiff',
       m.col_time_to_deploy(),
+      unit,
     ),
     ...hidePrActionsColumn<PullRequest>(isAdmin, (r) => r.title),
   ]

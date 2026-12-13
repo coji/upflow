@@ -1,6 +1,6 @@
 import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
-import { formatDuration } from '~/app/libs/format-duration'
+import { formatDuration, type DurationUnit } from '~/app/libs/format-duration'
 import { getLocale } from '~/app/libs/locale'
 import {
   Card,
@@ -45,6 +45,7 @@ interface ReleaseTableProps {
   days: ReleaseDayRow[]
   totals: StageSummary
   mode: MetricMode
+  unit: DurationUnit
   selectedDate: string | null
   onSelectDate: (date: string | null) => void
 }
@@ -53,6 +54,7 @@ export function ReleaseTable({
   days,
   totals,
   mode,
+  unit,
   selectedDate,
   onSelectDate,
 }: ReleaseTableProps) {
@@ -100,7 +102,7 @@ export function ReleaseTable({
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="text-sm font-semibold tabular-nums">
-                        {formatDuration(day.total)}
+                        {formatDuration(day.total, unit)}
                       </span>
                       <div className="min-w-0 flex-1">
                         <CompositionBar
@@ -113,7 +115,7 @@ export function ReleaseTable({
                         <div key={stage} className="flex gap-1">
                           <dt>{STAGE_LABEL[stage]}</dt>
                           <dd className="text-foreground">
-                            {formatDuration(day.stages[stage])}
+                            {formatDuration(day.stages[stage], unit)}
                           </dd>
                         </div>
                       ))}
@@ -130,7 +132,7 @@ export function ReleaseTable({
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-3 tabular-nums">
                   <span className="font-semibold">
-                    {totalLabel} {formatDuration(totals.total)}
+                    {totalLabel} {formatDuration(totals.total, unit)}
                   </span>
                 </div>
               </li>
@@ -188,11 +190,11 @@ export function ReleaseTable({
                               ),
                             }}
                           >
-                            {formatDuration(day.stages[stage])}
+                            {formatDuration(day.stages[stage], unit)}
                           </TableCell>
                         ))}
                         <TableCell className="text-right font-semibold tabular-nums">
-                          {formatDuration(day.total)}
+                          {formatDuration(day.total, unit)}
                         </TableCell>
                       </TableRow>
                     )
@@ -211,11 +213,11 @@ export function ReleaseTable({
                         key={stage}
                         className="text-right tabular-nums"
                       >
-                        {formatDuration(totals.stages[stage])}
+                        {formatDuration(totals.stages[stage], unit)}
                       </TableCell>
                     ))}
                     <TableCell className="text-right font-semibold tabular-nums">
-                      {formatDuration(totals.total)}
+                      {formatDuration(totals.total, unit)}
                     </TableCell>
                   </TableRow>
                 </TableFooter>

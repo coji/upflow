@@ -14,7 +14,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   record('db-team', teamRows())
 
   await page.goto('/techtalk')
-  await page.getByRole('link', { name: 'Cycle Time' }).click()
+  await page.getByRole('link', { name: 'Cycle Time', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Cycle Time', level: 1 }),
   ).toBeVisible()
