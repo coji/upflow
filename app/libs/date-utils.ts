@@ -14,9 +14,13 @@ export function calcSinceDate(
     .toISOString()
 }
 
-export const parseDate = (date: string | null, timeZone: string) => {
-  const dt = date ? dayjs(date, 'YYYY-MM-DD') : dayjs()
-  return dt.tz(timeZone).startOf('day')
+/**
+ * 00:00 on `date` (`YYYY-MM-DD`) as a calendar day in `timeZone`, or null when
+ * `date` is not a real calendar date.
+ */
+export function parseDate(date: string, timeZone: string): dayjs.Dayjs | null {
+  if (!isCalendarDate(date)) return null
+  return dayjs.tz(date, timeZone)
 }
 
 export function startOfWeekMonday(d: dayjs.Dayjs): dayjs.Dayjs {
@@ -43,6 +47,27 @@ export function getStartOfWeek(now = new Date(), timezone: string) {
 export function getEndOfWeek(now = new Date(), timezone: string) {
   const startOfWeek = getStartOfWeek(now, timezone)
   return startOfWeek.add(7, 'day').subtract(1, 'second')
+}
+
+/**
+ * The days `from` to `to` (`YYYY-MM-DD`, both inclusive) in `timeZone`, ending
+ * one second before the day after `to`. The current week when either is
+ * missing or not a calendar date.
+ */
+export function parseDateRange(
+  from: string | null,
+  to: string | null,
+  timeZone: string,
+): { from: dayjs.Dayjs; to: dayjs.Dayjs } {
+  const start = from === null ? null : parseDate(from, timeZone)
+  const end = to === null ? null : parseDate(to, timeZone)
+  if (start === null || end === null) {
+    return {
+      from: getStartOfWeek(undefined, timeZone),
+      to: getEndOfWeek(undefined, timeZone),
+    }
+  }
+  return { from: start, to: end.add(1, 'day').subtract(1, 'second') }
 }
 
 /** True for a real calendar date written as `YYYY-MM-DD` (rejects `2026-02-30`). */
