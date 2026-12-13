@@ -114,14 +114,11 @@ module.exports = {
       comment:
         '共有層 (components / hooks / libs / middleware / services / types) は ' +
         'routes に依存しない。複数画面で使うものは共有層に置き、routes から使う。' +
-        '型だけの import (useRouteLoaderData<typeof loader> など) は対象外。' +
-        'ローダーと UI を 1 ファイルにまとめた resource route の部品 ' +
-        '(ログアウトメニュー、組織スイッチャー) は例外。',
+        '型だけの import も含む: 共有部品が route の loader の型を必要とするなら、' +
+        '型を共有層に置き、route 側で satisfies して合わせる。',
       from: { path: '^app/(components|hooks|libs|middleware|services|types)/' },
       to: {
         path: '^app/routes/',
-        pathNot: '^app/routes/(_auth/logout|resources/organization)\\.tsx$',
-        dependencyTypesNot: ['type-only', 'type-import'],
       },
     },
     {

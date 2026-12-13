@@ -15,8 +15,8 @@ import {
   Spacer,
 } from '~/app/components/ui'
 import { authClient } from '~/app/libs/auth-client'
-import { DropdownMenuLogout } from '~/app/routes/_auth/logout'
-import { OrganizationSwitcher } from '~/app/routes/resources/organization'
+import { DropdownMenuLogout } from '~/app/components/logout-menu-item'
+import { OrganizationSwitcher } from '~/app/components/organization-switcher'
 import { m } from '~/app/paraglide/messages'
 
 interface AppHeaderProps {
