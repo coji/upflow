@@ -81,7 +81,15 @@ export default function ExportSettingsPage({
       title={m.settings_nav_export()}
       desc={m.export_description()}
     >
-      <ExportSettings exportSetting={exportSetting} />
+      {/*
+        A save resets the form (the key must not stay in the input), and a
+        reset goes back to the values the form was mounted with. Remount when
+        the saved values change so the reset lands on what was just saved.
+      */}
+      <ExportSettings
+        key={`${exportSetting?.sheetId ?? ''}\n${exportSetting?.clientEmail ?? ''}`}
+        exportSetting={exportSetting}
+      />
     </ContentSection>
   )
 }
