@@ -66,7 +66,7 @@ interface SortState {
 const DEFAULT_SORT: SortState = { key: 'total', direction: 'desc' }
 
 const filterButtonClass =
-  'rounded-sm text-left hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:font-medium'
+  'rounded-sm text-left hover:underline focus-visible:underline aria-pressed:font-medium'
 
 export function PrTable({
   rows,
@@ -261,7 +261,7 @@ export function PrTable({
                           <ExternalLink
                             href={row.url}
                             aria-label={`Open ${row.repo}#${row.number}: ${row.title}`}
-                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                            className="hover:underline focus-visible:underline"
                           >
                             <div className="text-muted-foreground text-xs tabular-nums">
                               #{row.number}

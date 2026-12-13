@@ -87,7 +87,7 @@ export function ReleaseTable({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => onSelectDate(selected ? null : day.date)}
-                        className="text-sm font-medium tabular-nums hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:underline"
+                        className="text-sm font-medium tabular-nums hover:underline focus-visible:underline aria-pressed:underline"
                       >
                         {day.date}
                       </button>
@@ -161,7 +161,7 @@ export function ReleaseTable({
                             onClick={() =>
                               onSelectDate(selected ? null : day.date)
                             }
-                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                            className="hover:underline focus-visible:underline"
                           >
                             {day.date}
                           </button>

@@ -109,21 +109,6 @@
           "oklch(0.95 0.000 0)"
         ]
       },
-      "focus-haze": {
-        "role": "neutral",
-        "displayName": "Focus Haze",
-        "canonical": "oklch(0.205 0 0)",
-        "tonalRamp": [
-          "oklch(0.15 0.000 0)",
-          "oklch(0.26 0.000 0)",
-          "oklch(0.37 0.000 0)",
-          "oklch(0.48 0.000 0)",
-          "oklch(0.60 0.000 0)",
-          "oklch(0.72 0.000 0)",
-          "oklch(0.84 0.000 0)",
-          "oklch(0.95 0.000 0)"
-        ]
-      },
       "alarm-red": {
         "role": "error",
         "displayName": "Alarm Red",
@@ -314,7 +299,7 @@
       "refersTo": "button-default",
       "description": "Primary action, e.g. form submit.",
       "html": "<button class=\"ds-btn\">Add</button>",
-      "css": ".ds-btn{background:var(--primary,oklch(0.205 0 0));color:var(--primary-foreground,oklch(0.985 0 0));height:36px;padding:8px 16px;border:none;border-radius:8px;font:500 14px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn:hover{background:oklch(0.205 0 0 / .9)}.ds-btn:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)}"
+      "css": ".ds-btn{background:var(--primary,oklch(0.205 0 0));color:var(--primary-foreground,oklch(0.985 0 0));height:36px;padding:8px 16px;border:none;border-radius:8px;font:500 14px/1 ui-sans-serif,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn:hover{background:oklch(0.205 0 0 / .9)}.ds-btn:focus-visible{outline:2px solid oklch(0.145 0 0);outline-offset:2px}"
     },
     {
       "name": "Hidden-PRs Button",
@@ -322,7 +307,7 @@
       "refersTo": "button-outline-sm",
       "description": "Outline small button used for page-header filter actions.",
       "html": "<button class=\"ds-btn-outline\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18\"/><path d=\"M7 12h10\"/><path d=\"M10 18h4\"/></svg><span>3 PRs hidden</span></button>",
-      "css": ".ds-btn-outline{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:oklch(1 0 0);color:oklch(0.145 0 0);border:1px solid oklch(0.922 0 0);border-radius:8px;box-shadow:0 1px 2px 0 rgb(0 0 0 / .05);font:500 14px/1 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s}.ds-btn-outline:hover{background:oklch(0.97 0 0)}.ds-btn-outline:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)}"
+      "css": ".ds-btn-outline{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:oklch(1 0 0);color:oklch(0.145 0 0);border:1px solid oklch(0.922 0 0);border-radius:8px;box-shadow:0 1px 2px 0 rgb(0 0 0 / .05);font:500 14px/1 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s}.ds-btn-outline:hover{background:oklch(0.97 0 0)}.ds-btn-outline:focus-visible{outline:2px solid oklch(0.145 0 0);outline-offset:2px}"
     },
     {
       "name": "PR Block Row",
@@ -345,7 +330,7 @@
       "kind": "nav",
       "description": "Navigation item in the inset sidebar; active item gets the Wash fill.",
       "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-group\">Workload</span><a class=\"ds-nav-item is-active\" href=\"#\">Review Stacks</a><a class=\"ds-nav-item\" href=\"#\">Cycle Time</a></nav>",
-      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:oklch(0.985 0 0);border:1px solid oklch(0.922 0 0);border-radius:10px;font:14px ui-sans-serif,system-ui,sans-serif}.ds-nav-group{padding:6px 8px;font-size:12px;color:oklch(0.556 0 0)}.ds-nav-item{padding:6px 8px;border-radius:6px;color:oklch(0.145 0 0);text-decoration:none}.ds-nav-item:hover,.ds-nav-item.is-active{background:oklch(0.97 0 0)}.ds-nav-item:focus-visible{outline:none;box-shadow:0 0 0 3px oklch(0.87 0 0 / .5)}"
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:oklch(0.985 0 0);border:1px solid oklch(0.922 0 0);border-radius:10px;font:14px ui-sans-serif,system-ui,sans-serif}.ds-nav-group{padding:6px 8px;font-size:12px;color:oklch(0.556 0 0)}.ds-nav-item{padding:6px 8px;border-radius:6px;color:oklch(0.145 0 0);text-decoration:none}.ds-nav-item:hover,.ds-nav-item.is-active{background:oklch(0.97 0 0)}.ds-nav-item:focus-visible{outline:2px solid oklch(0.145 0 0);outline-offset:2px}"
     }
   ],
   "narrative": {

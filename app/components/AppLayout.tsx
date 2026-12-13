@@ -1,4 +1,5 @@
 import type React from 'react'
+import { MAIN_CONTENT_ID, SkipLink } from '~/app/components/layout/skip-link'
 
 interface AppLayoutProps {
   header?: React.ReactNode
@@ -12,9 +13,14 @@ const AppLayout = ({ header, breadcrumbs, children }: AppLayoutProps) => {
         header ? 'grid-rows-[auto_1fr]' : 'grid-rows-[1fr_auto]'
       }`}
     >
+      <SkipLink />
       {header}
 
-      <main className="bg-background flex flex-col overflow-auto py-4">
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className="bg-background flex flex-col overflow-auto py-4"
+      >
         <div className="flex flex-1 flex-col px-4 md:px-6">
           {breadcrumbs}
           <div className="flex-1">{children}</div>

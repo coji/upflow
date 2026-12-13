@@ -103,7 +103,7 @@ export function ByAuthorTable({
                         onClick={() =>
                           onSelectAuthor(selected ? null : row.author)
                         }
-                        className="text-sm font-medium hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:underline"
+                        className="text-sm font-medium hover:underline focus-visible:underline aria-pressed:underline"
                       >
                         <AuthorBadge
                           login={row.author}
@@ -176,7 +176,7 @@ export function ByAuthorTable({
                             onClick={() =>
                               onSelectAuthor(selected ? null : row.author)
                             }
-                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                            className="hover:underline focus-visible:underline"
                           >
                             <AuthorBadge
                               login={row.author}

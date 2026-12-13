@@ -36,7 +36,7 @@ export const AppSortableHeader = <TData extends RowData>({
       type="button"
       onClick={handleSort}
       className={cn(
-        'hover:text-foreground focus-visible:ring-ring/50 -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap outline-none select-none focus-visible:ring-3',
+        'hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none',
         className,
       )}
     >

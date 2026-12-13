@@ -9,7 +9,6 @@ colors:
   wash: 'oklch(0.97 0 0)'
   graphite: 'oklch(0.556 0 0)'
   hairline: 'oklch(0.922 0 0)'
-  focus-haze: 'oklch(0.205 0 0)'
   alarm-red: 'oklch(0.577 0.245 27.325)'
   age-fresh: 'oklch(0.623 0.214 259.815)'
   age-settling: 'oklch(0.696 0.17 162.48)'
@@ -117,7 +116,7 @@ A neutral grayscale shell with a fixed set of data colors whose meaning never ch
 - **Wash** (`wash`): hover fill for outline and ghost buttons, muted and secondary surfaces.
 - **Graphite** (`graphite`): secondary text such as descriptions, counts and legends.
 - **Hairline** (`hairline`): every border and divider, and input strokes.
-- **Focus Haze** (`focus-haze`): focus ring, applied at 50% opacity. It is Ink Strong (Paper Raised-like oklch 0.922 in dark) so the ring stays at least 3:1 against Paper and Wash (WCAG 1.4.11); a lighter gray made it nearly invisible.
+- **Focus** (`--ring`, Ink): the focus outline. See Components > Focus.
 - **Alarm Red** (`alarm-red`): destructive actions and errors only.
 
 ### Data colors
@@ -191,7 +190,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - **Default:** Ink Strong fill, Paper Raised text, 36px high.
 - **Outline small:** the workhorse for page-header actions. Paper fill, Hairline border, 32px high, 14px text with a 14px Lucide icon on the left. Hover fills with Wash.
 - **Ghost:** no border; Wash on hover. Used for icon-only actions such as delete.
-- **Focus:** a 3px Focus Haze ring.
+- **Focus:** every focusable element shares one indicator, set once in `globals.css`: a 2px Ink outline drawn 2px outside the element, so it reaches at least 3:1 on Paper, Wash and the sidebar and never sits on the element's own fill. Components do not draw their own ring (`tests/structural/one-focus-indicator.test.ts`). The first Tab stop on every page is a "Skip to main content" link. Menus, selects and command lists move a Wash highlight between items; when the keyboard moves it, the highlighted item also gets the Ink outline, drawn 2px inside so the popup does not clip it. A pointer highlight stays Wash only.
 
 ### PR block (signature component)
 

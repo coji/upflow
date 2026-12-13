@@ -24,7 +24,8 @@
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.205 0 0);
+  /* Focus outline: ink, so it reaches at least 3:1 on every surface (paper, wash, sidebar) */
+  --ring: oklch(0.145 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -49,7 +50,6 @@
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.205 0 0);
 }
 
 .dark {
@@ -71,7 +71,7 @@
   --destructive-foreground: oklch(0.637 0.237 25.331);
   --border: oklch(0.269 0 0);
   --input: oklch(0.269 0 0);
-  --ring: oklch(0.922 0 0);
+  --ring: oklch(0.985 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -93,7 +93,6 @@
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.922 0 0);
 }
 
 @theme inline {
@@ -136,12 +135,36 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    /* The focus outline's shape and color sit on every element, so taking
+       focus only switches outline-style on: transition-colors / transition-all
+       have nothing to animate and the ring never flashes in the text color */
+    outline-width: 2px;
+    outline-color: var(--ring);
+    outline-offset: 2px;
+  }
+  /* The one focus indicator: components do not draw their own ring */
+  :focus-visible {
+    outline-style: solid;
+  }
+  /* <main> takes focus only as the skip link's target; it is a landmark, not a control */
+  main[tabindex='-1']:focus-visible {
+    outline-style: none;
+  }
+  /* Menus, selects and command lists move a highlight between items, and the
+     popup says which input moved it last (data-modality). Outline the item
+     when the keyboard moved it, inside the item so the popup does not clip it;
+     a pointer highlight stays a background only. */
+  [data-modality='keyboard'] [data-highlighted] {
+    outline-style: solid;
+    outline-offset: -2px;
+  }
+  [data-modality='pointer'] :focus-visible {
+    outline-style: none;
   }
   body {
     @apply bg-background text-foreground;

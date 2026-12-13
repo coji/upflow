@@ -5,7 +5,7 @@ import { Outlet, href, useMatches } from 'react-router'
 import { AppSidebar } from '~/app/components/layout/app-sidebar'
 import { Header } from '~/app/components/layout/header'
 import { Main } from '~/app/components/layout/main'
-import { MAIN_CONTENT_ID, SkipLink } from '~/app/components/layout/skip-link'
+import { SkipLink } from '~/app/components/layout/skip-link'
 import { SidebarProvider } from '~/app/components/ui/sidebar'
 import { useBreadcrumbs } from '~/app/hooks/use-breadcrumbs'
 import { getUserOrganizations } from '~/app/services/auth.server'
@@ -130,12 +130,7 @@ export default function OrgLayout({
         <Header fixed={mergedHandle.headerFixed}>
           <Breadcrumbs />
         </Header>
-        <Main
-          id={MAIN_CONTENT_ID}
-          tabIndex={-1}
-          className="outline-hidden"
-          fixed={mergedHandle.mainFixed}
-        >
+        <Main fixed={mergedHandle.mainFixed}>
           <PRHideByTitleFilterContext.Provider value={openSheet}>
             <Outlet />
             {isAdmin && (

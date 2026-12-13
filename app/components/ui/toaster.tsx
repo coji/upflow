@@ -57,7 +57,7 @@ function Toaster() {
           </div>
           <ToastClose
             aria-label={m.ui_close()}
-            className="focus-visible:ring-ring absolute top-3 right-3 rounded-xs opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:outline-hidden"
+            className="absolute top-3 right-3 rounded-xs opacity-70 hover:opacity-100"
           >
             <XIcon className="size-4" />
           </ToastClose>
