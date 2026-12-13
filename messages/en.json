@@ -758,7 +758,7 @@
   "admin_col_slug": "Slug",
   "admin_col_action": "Action",
   "admin_create_new": "Create New",
-  "org_switcher_select": "Select a team",
+  "org_switcher_select": "Select an organization",
   "not_found_organization": "Organization not found",
   "not_found_repository": "Repository not found",
   "not_found_pull_request": "Pull request not found",

@@ -34,11 +34,21 @@ export function FilterBar({
       aria-label={m.ct_filters()}
       className="flex min-h-8 flex-wrap items-center gap-2 text-sm"
     >
-      <ListFilterIcon className="text-muted-foreground size-4" aria-hidden />
       {chips.length === 0 ? (
-        <span className="text-muted-foreground">{hint}</span>
+        // One text run, so on a phone the hint wraps under its icon instead of leaving the icon alone on a line
+        <span className="text-muted-foreground">
+          <ListFilterIcon
+            className="mr-2 inline size-4 align-[-3px]"
+            aria-hidden
+          />
+          {hint}
+        </span>
       ) : (
         <>
+          <ListFilterIcon
+            className="text-muted-foreground size-4"
+            aria-hidden
+          />
           {chips.map((chip) => (
             <Button
               key={chip.key}

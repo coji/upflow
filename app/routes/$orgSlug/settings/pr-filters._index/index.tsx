@@ -167,19 +167,21 @@ function AddFilterForm() {
   return (
     <fetcher.Form method="post" onSubmit={() => setPattern('')}>
       <input type="hidden" name="intent" value="create" />
-      <HStack>
-        <NativeSelect
-          name="target"
-          aria-label={m.pr_filters_match_against()}
-          value={target}
-          onChange={(e) => setTarget(e.target.value as PrFilterTarget)}
-        >
-          {PR_FILTER_TARGETS.map((t) => (
-            <NativeSelectOption key={t} value={t}>
-              {PR_FILTER_TARGET_LABELS[t]()}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="shrink-0">
+          <NativeSelect
+            name="target"
+            aria-label={m.pr_filters_match_against()}
+            value={target}
+            onChange={(e) => setTarget(e.target.value as PrFilterTarget)}
+          >
+            {PR_FILTER_TARGETS.map((t) => (
+              <NativeSelectOption key={t} value={t}>
+                {PR_FILTER_TARGET_LABELS[t]()}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
         <Input
           name="pattern"
           placeholder={
@@ -189,7 +191,7 @@ function AddFilterForm() {
           }
           value={pattern}
           onChange={(e) => setPattern(e.target.value)}
-          className="max-w-sm"
+          className="min-w-0 flex-1 basis-48 sm:max-w-sm"
           required
           minLength={2}
           maxLength={200}
@@ -203,7 +205,7 @@ function AddFilterForm() {
           <PlusIcon size={16} />
           {m.common_add()}
         </Button>
-      </HStack>
+      </div>
     </fetcher.Form>
   )
 }

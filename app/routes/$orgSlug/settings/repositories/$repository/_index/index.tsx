@@ -36,7 +36,7 @@ export default function RepositoryPullsIndexPage({
       desc={m.repo_pulls_description()}
       fullWidth
     >
-      <div className="rounded-lg border shadow-xs">
+      <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -54,6 +54,7 @@ export default function RepositoryPullsIndexPage({
                   <TableCell>{pull.state}</TableCell>
                   <TableCell>{pull.author}</TableCell>
                   <TableCell
+                    className="min-w-48 whitespace-normal"
                     style={{
                       lineBreak: 'strict',
                       wordBreak: 'normal',

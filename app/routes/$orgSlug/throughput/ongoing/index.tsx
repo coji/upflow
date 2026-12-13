@@ -24,7 +24,7 @@ import {
 import { median as calcMedian } from '~/app/libs/stats'
 import { orgContext, teamContext } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
-import { StatCard } from '../+components/stat-card'
+import { StatCard, formatRate } from '../+components/stat-card'
 import { createColumns } from './+columns'
 import {
   countOngoingPullRequests,
@@ -139,7 +139,7 @@ export default function OngoingPage({
           </>
         }
       >
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-4">
           <StatCard value={pullRequests.length} label="Ongoing" />
           <StatCard
             value={formatDuration(median)}

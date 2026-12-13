@@ -41,7 +41,7 @@ import {
 } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
 import { DiffBadge } from '../+components/diff-badge'
-import { StatCard } from '../+components/stat-card'
+import { StatCard, formatRate } from '../+components/stat-card'
 import { calcStats } from '../+functions/calc-stats'
 import { createColumns } from './+columns'
 import {
@@ -262,7 +262,7 @@ export default function DeployedPage({
           </>
         }
       >
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
           <StatCard value={count} label="Deployed">
             <DiffBadge
               value={count}
@@ -285,15 +285,15 @@ export default function DeployedPage({
             )}
           </StatCard>
           <StatCard
-            value={`${achievementRate.toFixed(1)}%`}
+            value={formatRate(achievementRate)}
             label={m.throughput_stat_achievement()}
           >
             <DiffBadge
               value={achievementRate}
               prevValue={prev.achievementRate}
-              format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`}
+              format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}pt`}
             />
-            <div className="text-muted-foreground/70 text-xs">
+            <div className="text-muted-foreground text-xs text-balance">
               {m.throughput_stat_goal({
                 duration: formatDuration(objective),
               })}

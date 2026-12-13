@@ -43,27 +43,27 @@ export default function SettingsLayout({
   const sidebarNavItems = [
     {
       title: m.settings_nav_general(),
-      icon: <SettingsIcon size={18} />,
+      icon: <SettingsIcon size={16} />,
       href: href('/:orgSlug/settings', { orgSlug }),
     },
     {
       title: m.settings_nav_integration(),
-      icon: <PlugIcon size={18} />,
+      icon: <PlugIcon size={16} />,
       href: href('/:orgSlug/settings/integration', { orgSlug }),
     },
     {
       title: m.settings_nav_members(),
-      icon: <UsersIcon size={18} />,
+      icon: <UsersIcon size={16} />,
       href: href('/:orgSlug/settings/members', { orgSlug }),
     },
     {
       title: m.settings_nav_repositories(),
-      icon: <GitPullRequestIcon size={18} />,
+      icon: <GitPullRequestIcon size={16} />,
       href: href('/:orgSlug/settings/repositories', { orgSlug }),
     },
     {
       title: m.settings_nav_teams(),
-      icon: <GroupIcon size={18} />,
+      icon: <GroupIcon size={16} />,
       href: href('/:orgSlug/settings/teams', { orgSlug }),
     },
     {
@@ -85,27 +85,27 @@ export default function SettingsLayout({
     },
     {
       title: m.settings_nav_pr_filters(),
-      icon: <FilterIcon size={18} />,
+      icon: <FilterIcon size={16} />,
       href: href('/:orgSlug/settings/pr-filters', { orgSlug }),
     },
     {
       title: m.settings_nav_pr_types(),
-      icon: <TagsIcon size={18} />,
+      icon: <TagsIcon size={16} />,
       href: href('/:orgSlug/settings/pr-types', { orgSlug }),
     },
     {
       title: m.settings_nav_export(),
-      icon: <FileSpreadsheetIcon size={18} />,
+      icon: <FileSpreadsheetIcon size={16} />,
       href: href('/:orgSlug/settings/export', { orgSlug }),
     },
     {
       title: m.settings_nav_data_management(),
-      icon: <DatabaseIcon size={18} />,
+      icon: <DatabaseIcon size={16} />,
       href: href('/:orgSlug/settings/data-management', { orgSlug }),
     },
     {
       title: m.settings_nav_danger_zone(),
-      icon: <AlertTriangleIcon size={18} />,
+      icon: <AlertTriangleIcon size={16} />,
       href: href('/:orgSlug/settings/danger', { orgSlug }),
     },
   ]
@@ -120,12 +120,12 @@ export default function SettingsLayout({
           </PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>
-      <Separator className="my-0 lg:my-2" />
-      <div className="flex flex-1 flex-col space-y-2 overflow-hidden md:space-y-2 lg:flex-row lg:space-y-0 lg:space-x-12">
-        <aside className="top-0 lg:sticky lg:w-52">
+      <Separator className="my-2" />
+      <div className="flex flex-1 flex-col gap-4 lg:flex-row lg:gap-12">
+        <aside className="lg:sticky lg:top-4 lg:w-52 lg:shrink-0 lg:self-start">
           <SidebarNav items={sidebarNavItems} />
         </aside>
-        <div className="flex min-w-0 flex-1 overflow-y-hidden p-1 pr-4">
+        <div className="flex min-w-0 flex-1 pb-8">
           <Outlet />
         </div>
       </div>

@@ -102,7 +102,7 @@ export function PRSizeChart({
       </CardHeader>
       <CardContent>
         <div className="grid gap-6 md:grid-cols-2">
-          <div>
+          <div className="min-w-0">
             <p className="mb-2 text-center text-sm font-medium">
               {m.rv_size_count_by_size()}
             </p>
@@ -110,7 +110,7 @@ export function PRSizeChart({
               config={countConfig}
               style={{ height: 250, width: '100%' }}
             >
-              <BarChart data={countData}>
+              <BarChart data={countData} margin={{ top: 20 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="size" />
                 <YAxis allowDecimals={false} />
@@ -130,7 +130,7 @@ export function PRSizeChart({
             </ChartContainer>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <p className="mb-2 text-center text-sm font-medium">
               {m.rv_size_median_by_size()}
             </p>
@@ -138,7 +138,7 @@ export function PRSizeChart({
               config={timeConfig}
               style={{ height: 250, width: '100%' }}
             >
-              <BarChart data={timeData}>
+              <BarChart data={timeData} margin={{ top: 20 }}>
                 <CartesianGrid vertical={false} />
                 <XAxis dataKey="size" />
                 <YAxis

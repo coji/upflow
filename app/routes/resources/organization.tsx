@@ -50,13 +50,13 @@ export const OrganizationSwitcher = ({
           variant="outline"
           aria-expanded={open}
           aria-label={m.org_switcher_select()}
-          className={cn('w-40 justify-between md:w-48', className)}
+          className={cn('w-40 min-w-0 justify-between md:w-48', className)}
         >
-          <div>
+          <span className="min-w-0 truncate">
             {currentOrganization
               ? currentOrganization.name
-              : 'Select Organization...'}
-          </div>
+              : m.org_switcher_select()}
+          </span>
           <ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
