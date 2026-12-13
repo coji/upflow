@@ -39,6 +39,7 @@ export default function RepositoryPullsIndexPage({
 }: Route.ComponentProps) {
   return (
     <ContentSection
+      level={2}
       title={m.repos_pull_requests()}
       desc={m.repo_pulls_description()}
       fullWidth

@@ -60,9 +60,12 @@ export default function RepositoryLayout({
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-4">
       <div className="min-w-0 space-y-2">
-        <p className="truncate text-sm font-medium" title={repoName}>
+        <h1
+          className="truncate text-2xl font-bold tracking-tight"
+          title={repoName}
+        >
           {repoName}
-        </p>
+        </h1>
         <nav aria-label={repoName} className="border-b">
           <ul className="-mb-px flex gap-4 overflow-x-auto">
             {tabs.map((tab) => {

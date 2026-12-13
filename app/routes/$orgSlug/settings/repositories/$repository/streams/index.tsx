@@ -511,6 +511,7 @@ export default function ReleaseStreamsPage({
   return (
     <Stack gap="6" className="min-w-0 flex-1">
       <ContentSection
+        level={2}
         title={m.streams_title()}
         desc={m.streams_description()}
         fullWidth
@@ -578,6 +579,7 @@ export default function ReleaseStreamsPage({
 
       {unassigned.count > 0 && (
         <ContentSection
+          level={2}
           title={m.streams_unassigned_title()}
           desc={m.streams_unassigned_description({
             count: unassigned.count,

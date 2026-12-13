@@ -222,6 +222,7 @@ function DangerZone({
 
   return (
     <ContentSection
+      level={2}
       title={m.settings_nav_danger_zone()}
       desc={m.repo_danger_description()}
     >
@@ -263,6 +264,7 @@ export default function EditRepositoryPage({
   return (
     <Stack gap="6">
       <ContentSection
+        level={2}
         title={m.repo_edit_title()}
         desc={m.repo_edit_description()}
       >
