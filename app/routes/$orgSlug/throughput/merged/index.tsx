@@ -42,6 +42,7 @@ import {
   getMergedPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { DurationBasisNote } from '../+components/duration-basis-note'
 import { m } from '~/app/paraglide/messages'
 
 export const handle = {
@@ -249,6 +250,7 @@ export default function OrganizationIndex({
             </div>
           </StatCard>
         </div>
+        <DurationBasisNote businessDaysOnly={businessDaysOnly} />
       </AppDataTable>
     </Stack>
   )

@@ -31,6 +31,7 @@ import {
   getOngoingPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
+import { DurationBasisNote } from '../+components/duration-basis-note'
 import { m } from '~/app/paraglide/messages'
 
 export const handle = {
@@ -146,6 +147,7 @@ export default function OngoingPage({
             label={m.throughput_stat_median_age()}
           />
         </div>
+        <DurationBasisNote businessDaysOnly={businessDaysOnly} />
       </AppDataTable>
     </Stack>
   )

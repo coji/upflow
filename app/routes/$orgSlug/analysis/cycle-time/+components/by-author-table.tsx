@@ -21,8 +21,6 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
-import { heatBackground } from '~/app/libs/heat-background'
-import { cn } from '~/app/libs/utils'
 import {
   BASIS_STAGES,
   type AuthorRow,
@@ -61,12 +59,6 @@ export function ByAuthorTable({
 }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stages = BASIS_STAGES[basis]
-  const stageMax = Object.fromEntries(
-    stages.map((stage) => [
-      stage,
-      Math.max(0, ...rows.map((r) => r.stages[stage] ?? 0)),
-    ]),
-  ) as Record<CycleStage, number>
   return (
     <Card>
       <CardHeader>
@@ -134,13 +126,6 @@ export function ByAuthorTable({
                         <TableCell
                           key={stage}
                           className="text-right tabular-nums"
-                          style={{
-                            backgroundColor: heatBackground(
-                              STAGE_COLOR_VAR[stage],
-                              row.stages[stage],
-                              stageMax[stage],
-                            ),
-                          }}
                         >
                           {formatDuration(row.stages[stage])}
                         </TableCell>
@@ -207,6 +192,7 @@ function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
   )
 }
 
+/** A person's change vs the previous period, without a good/bad color. */
 function DeltaText({ delta }: { delta: CycleTimeDelta }) {
   if (delta.diff === null) {
     return <span className="text-muted-foreground text-sm">—</span>
@@ -216,12 +202,9 @@ function DeltaText({ delta }: { delta: CycleTimeDelta }) {
     sign === 'up' ? ArrowUpIcon : sign === 'down' ? ArrowDownIcon : MinusIcon
   return (
     <span
-      className={cn(
-        'inline-flex items-center justify-end gap-1 text-xs font-medium tabular-nums',
-        sign === 'up' && 'text-rose-600 dark:text-rose-400',
-        sign === 'down' && 'text-emerald-600 dark:text-emerald-400',
-        sign === 'flat' && 'text-muted-foreground',
-      )}
+      // Neutral on purpose: this table is about where time goes, not about
+      // ranking people, so a person's change is neither good nor bad
+      className="text-muted-foreground inline-flex items-center justify-end gap-1 text-xs font-medium tabular-nums"
     >
       <Icon className="size-3" />
       <span>{formatSignedDuration(delta.diff)}</span>
