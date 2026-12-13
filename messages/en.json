@@ -20,6 +20,7 @@
   "org_switcher_organizations": "Organizations",
   "org_switcher_current": "current",
   "team_all_teams": "All Teams",
+  "team_switcher_label": "Team shown",
   "team_filter_label": "Filter by team",
   "week_calendar_previous": "Previous week",
   "week_calendar_next": "Next week",
