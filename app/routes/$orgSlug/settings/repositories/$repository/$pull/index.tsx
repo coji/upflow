@@ -13,7 +13,7 @@ import { orgContext } from '~/app/middleware/context'
 import {
   getGithubAppLinks,
   getIntegration,
-} from '~/app/services/github-integration-queries.server'
+} from '~/app/services/github-app/integration-queries.server'
 import { resolveOctokitForRepository } from '~/app/services/github-octokit.server'
 import { processConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import { createFetcher } from '~/app/services/github-sync/fetcher'

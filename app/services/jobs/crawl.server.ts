@@ -6,13 +6,13 @@ import {
 } from '~/app/libs/error-message'
 import { clearOrgCache } from '~/app/services/cache.server'
 import { db } from '~/app/services/db.server'
-import { tryLogGithubAppLinkEvent } from '~/app/services/github-app-link-events.server'
+import { tryLogGithubAppLinkEvent } from '~/app/services/github-app/link-events.server'
 import {
   initializeMembershipsForInstallation,
   reassignCanonicalAfterLinkLoss,
   reconcileMembershipSnapshot,
-} from '~/app/services/github-app-membership.server'
-import { fetchInstallationRepositories } from '~/app/services/github-installation-repos.server'
+} from '~/app/services/github-app/membership.server'
+import { fetchInstallationRepositories } from '~/app/services/github-app/installation-repos.server'
 import { resolveOctokitForRepository } from '~/app/services/github-octokit.server'
 import { processConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import { shouldTriggerFullOrgProcessJob } from '~/app/services/jobs/crawl-process-handoff.server'

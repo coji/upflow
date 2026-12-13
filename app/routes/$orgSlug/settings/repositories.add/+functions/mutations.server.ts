@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid'
 import { db, sql } from '~/app/services/db.server'
-import { upsertRepositoryMembership } from '~/app/services/github-app-membership.server'
+import { upsertRepositoryMembership } from '~/app/services/github-app/membership.server'
 import { upsertDefaultReleaseStream } from '~/app/services/release-streams.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'

@@ -5,7 +5,7 @@ import {
   getAuthorizedInstallStateOrganization,
   InstallStateError,
   releaseConsumedInstallState,
-} from '~/app/services/github-app-state.server'
+} from '~/app/services/github-app/state.server'
 import { db } from '~/app/services/db.server'
 import {
   completeGithubAppSetup,
@@ -13,7 +13,7 @@ import {
   GithubInstallationAuthorizationError,
   verifyGithubInstallation,
   verifyUserCanManageGithubInstallation,
-} from '~/app/services/github-app-setup.server'
+} from '~/app/services/github-app/setup.server'
 import type { OrganizationId } from '~/app/types/organization'
 import type { Route } from './+types/api.github.setup'
 

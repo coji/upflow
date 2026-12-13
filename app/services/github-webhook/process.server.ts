@@ -1,7 +1,7 @@
 import { clearOrgCache } from '~/app/services/cache.server'
-import { runInstallationWebhookInTransaction } from '~/app/services/github-webhook-installation.server'
-import { handlePullWebhookEvent } from '~/app/services/github-webhook-pull.server'
-import { isRecord } from '~/app/services/github-webhook-shared.server'
+import { runInstallationWebhookInTransaction } from '~/app/services/github-webhook/installation.server'
+import { handlePullWebhookEvent } from '~/app/services/github-webhook/pull.server'
+import { isRecord } from '~/app/services/github-webhook/shared.server'
 
 export async function processGithubWebhookPayload(
   event: string | null,

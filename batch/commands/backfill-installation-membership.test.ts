@@ -20,7 +20,7 @@ type ApiRepo = { owner: string; name: string }
 const fetchInstallationRepositoriesMock = vi.fn<() => Promise<ApiRepo[]>>(
   async () => [],
 )
-vi.mock('~/app/services/github-installation-repos.server', () => ({
+vi.mock('~/app/services/github-app/installation-repos.server', () => ({
   fetchInstallationRepositories: () => fetchInstallationRepositoriesMock(),
 }))
 

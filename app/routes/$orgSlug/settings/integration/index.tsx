@@ -4,18 +4,18 @@ import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
 import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
-import { generateInstallState } from '~/app/services/github-app-state.server'
+import { generateInstallState } from '~/app/services/github-app/state.server'
 import { orgContext } from '~/app/middleware/context'
-import { reassignCanonicalAfterLinkLoss } from '~/app/services/github-app-membership.server'
+import { reassignCanonicalAfterLinkLoss } from '~/app/services/github-app/membership.server'
 import {
   revertGithubAppToToken,
   disconnectGithubAppLink,
-} from '~/app/services/github-app-mutations.server'
+} from '~/app/services/github-app/mutations.server'
 import {
   assertInstallationBelongsToOrg,
   getGithubAppLinks,
   getIntegration,
-} from '~/app/services/github-integration-queries.server'
+} from '~/app/services/github-app/integration-queries.server'
 import { getGithubAppSlug } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
 import ContentSection from '../+components/content-section'

@@ -1,5 +1,5 @@
 import { verifyWebhookSignature } from '~/app/libs/webhook-verify.server'
-import { processGithubWebhookPayload } from '~/app/services/github-webhook.server'
+import { processGithubWebhookPayload } from '~/app/services/github-webhook/process.server'
 import type { Route } from './+types/api.github.webhook'
 
 export const loader = () => {

@@ -8,7 +8,7 @@ import {
   filterCacheKeySuffix,
   loadPrFilterState,
   type PrFilterLoaderState,
-} from '~/app/services/pr-title-filter.server'
+} from '~/app/services/pr-title-filter/filter-state.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

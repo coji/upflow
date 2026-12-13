@@ -22,7 +22,7 @@ import {
   loadPrScope,
   prScopeCacheKey,
 } from '~/app/services/pr-query/scope.server'
-import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state.server'
 import {
   orgContext,
   teamContext,

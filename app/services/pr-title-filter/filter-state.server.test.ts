@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { AppError } from '~/app/libs/app-error'
-import { createPrTitleFilter } from '~/app/services/pr-title-filter-mutations.server'
+import { createPrTitleFilter } from '~/app/services/pr-title-filter/mutations.server'
 import { closeTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { toHiddenPrSummary, loadPrFilterState } from './pr-title-filter.server'
+import { toHiddenPrSummary, loadPrFilterState } from './filter-state.server'
 
 const testDir = path.join(tmpdir(), `pr-filter-server-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

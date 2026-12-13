@@ -7,13 +7,13 @@ import {
   type GithubAppLinkEventSource,
   logGithubAppLinkEvent,
   tryLogGithubAppLinkEvent,
-} from '~/app/services/github-app-link-events.server'
+} from '~/app/services/github-app/link-events.server'
 import {
   initializeMembershipsForInstallation,
   reassignCanonicalAfterLinkLoss,
   reconcileMembershipSnapshot,
-} from '~/app/services/github-app-membership.server'
-import { fetchInstallationRepositories } from '~/app/services/github-installation-repos.server'
+} from '~/app/services/github-app/membership.server'
+import { fetchInstallationRepositories } from '~/app/services/github-app/installation-repos.server'
 import {
   createAppOctokit,
   resolveOctokitForInstallation,

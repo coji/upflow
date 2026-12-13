@@ -13,7 +13,7 @@ import {
 } from 'vitest'
 import * as cache from '~/app/services/cache.server'
 import { closeDb, db } from '~/app/services/db.server'
-import { processGithubWebhookPayload } from './github-webhook.server'
+import { processGithubWebhookPayload } from './process.server'
 
 const mockTenantRepoLookup = vi.fn()
 

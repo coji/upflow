@@ -4,12 +4,12 @@ import {
   claimInstallStateForUser,
   getInstallStateTarget,
   InstallStateError,
-} from '~/app/services/github-app-state.server'
+} from '~/app/services/github-app/state.server'
 import { getGithubAppSlug } from '~/app/services/github-octokit.server'
 import { action, loader } from './api.github.install'
 
 vi.mock('~/app/services/auth.server', () => ({ getSession: vi.fn() }))
-vi.mock('~/app/services/github-app-state.server', async (importOriginal) => ({
+vi.mock('~/app/services/github-app/state.server', async (importOriginal) => ({
   ...(await importOriginal()),
   claimInstallStateForUser: vi.fn(),
   getInstallStateTarget: vi.fn(),

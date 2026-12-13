@@ -34,7 +34,7 @@ import { durably } from '~/app/services/durably.server'
 import {
   assertInstallationBelongsToOrg,
   getActiveInstallationOptions,
-} from '~/app/services/github-integration-queries.server'
+} from '~/app/services/github-app/integration-queries.server'
 import { resolveOctokitForInstallation } from '~/app/services/github-octokit.server'
 import { crawlRepoConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import type { OrganizationId } from '~/app/types/organization'

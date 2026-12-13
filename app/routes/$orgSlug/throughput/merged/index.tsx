@@ -24,7 +24,7 @@ import { parseDateRange } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { loadPrScope } from '~/app/services/pr-query/scope.server'
-import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state.server'
 import {
   orgContext,
   teamContext,

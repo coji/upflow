@@ -37,7 +37,7 @@ import {
 import {
   loadHiddenPrSummary,
   loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+} from '~/app/services/pr-title-filter/filter-state.server'
 import { orgContext, timezoneContext } from '~/app/middleware/context'
 import {
   PRBlock,

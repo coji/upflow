@@ -3,13 +3,13 @@ import { clearOrgCache } from '~/app/services/cache.server'
 import {
   logGithubAppLinkEvent,
   tryLogGithubAppLinkEvent,
-} from '~/app/services/github-app-link-events.server'
+} from '~/app/services/github-app/link-events.server'
 import {
   initializeMembershipsForInstallation,
   reassignCanonicalAfterLinkLoss,
   reconcileMembershipSnapshot,
-} from '~/app/services/github-app-membership.server'
-import { fetchInstallationRepositories } from '~/app/services/github-installation-repos.server'
+} from '~/app/services/github-app/membership.server'
+import { fetchInstallationRepositories } from '~/app/services/github-app/installation-repos.server'
 import {
   createAppOctokit,
   resolveOctokitForInstallation,
@@ -19,21 +19,21 @@ import {
   GithubInstallationAlreadyLinkedError,
   verifyGithubInstallation,
   verifyUserCanManageGithubInstallation,
-} from './github-app-setup.server'
+} from './setup.server'
 
 const dbMocks = vi.hoisted(() => ({ executeTakeFirst: vi.fn() }))
 
 vi.mock('~/app/services/cache.server', () => ({ clearOrgCache: vi.fn() }))
-vi.mock('~/app/services/github-app-link-events.server', () => ({
+vi.mock('~/app/services/github-app/link-events.server', () => ({
   logGithubAppLinkEvent: vi.fn(),
   tryLogGithubAppLinkEvent: vi.fn(),
 }))
-vi.mock('~/app/services/github-app-membership.server', () => ({
+vi.mock('~/app/services/github-app/membership.server', () => ({
   initializeMembershipsForInstallation: vi.fn(),
   reassignCanonicalAfterLinkLoss: vi.fn(),
   reconcileMembershipSnapshot: vi.fn(),
 }))
-vi.mock('~/app/services/github-installation-repos.server', () => ({
+vi.mock('~/app/services/github-app/installation-repos.server', () => ({
   fetchInstallationRepositories: vi.fn(),
 }))
 vi.mock('~/app/services/github-octokit.server', () => ({
