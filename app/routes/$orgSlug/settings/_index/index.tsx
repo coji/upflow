@@ -1,10 +1,11 @@
 import { parseWithZod } from '@conform-to/zod/v4'
-import { dataWithError, dataWithSuccess } from 'remix-toast'
+import { dataWithError, dataWithInfo, dataWithSuccess } from 'remix-toast'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
 import { getOrganization } from '../+functions/organization-queries.server'
 import { OrganizationSettings } from './+forms/organization-settings'
+import { hasOrganizationSettingsChanges } from './+functions/settings-changes'
 import {
   updateOrganization,
   updateOrganizationSetting,
@@ -50,6 +51,27 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     language,
     durationBasis,
   } = submission.value
+
+  const [current, currentSetting] = await Promise.all([
+    getOrganization(organization.id),
+    getOrganizationSetting(organization.id),
+  ])
+  if (
+    current &&
+    currentSetting &&
+    !hasOrganizationSettingsChanges(
+      { ...currentSetting, name: current.name },
+      submission.value,
+    )
+  ) {
+    return dataWithInfo(
+      {
+        intent: 'organization-settings' as const,
+        lastResult: submission.reply(),
+      },
+      { message: m.settings_no_changes() },
+    )
+  }
 
   try {
     await updateOrganization(organization.id, { name })

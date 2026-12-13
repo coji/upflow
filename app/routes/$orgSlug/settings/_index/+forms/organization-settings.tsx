@@ -249,7 +249,7 @@ export const OrganizationSettings = ({
             value={INTENTS.organizationSettings}
             loading={isSubmitting}
           >
-            {m.common_update()}
+            {m.common_save()}
           </Button>
         </div>
       </Stack>

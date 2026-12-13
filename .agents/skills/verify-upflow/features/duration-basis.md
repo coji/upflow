@@ -12,7 +12,7 @@
 
 ## How to get to it (user POV)
 
-- sidebar の `Settings` → General の `Count elapsed time in` (日本語では `経過時間の数え方`) → `Update`
+- sidebar の `Settings` → General の `Count elapsed time in` (日本語では `経過時間の数え方`) → `Save`
 - Throughput の注記の `Change in organization settings` (admin のみ)
 
 ## Driving it with upflow-verify
@@ -25,9 +25,9 @@ Preconditions:
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/duration-basis.mjs`
 
 - **既定。** `/techtalk/workload` に `Age (business days)`。先頭の PR ブロック (`techtalk/...`) の popover に `open … (business days)`。`/techtalk/throughput/ongoing` に `Durations count business days` と link `Change in organization settings`。
-- **暦日にする。** Settings の combobox `Count elapsed time in` → option `Calendar days (weekends and holidays included)` → `Update`。`sql('tenant', 'select duration_basis from organization_settings')` が `calendar`。
+- **暦日にする。** Settings の combobox `Count elapsed time in` → option `Calendar days (weekends and holidays included)` → `Save`。`sql('tenant', 'select duration_basis from organization_settings')` が `calendar`。
 - **ほかの画面。** workload の凡例が `Age (calendar days)`、popover が `(calendar days)`、Merged の注記が `Durations count calendar days`、Inventory に `Age is counted in calendar days.`。
-- **元に戻す。** option `Business days (weekends and holidays excluded)` → `Update`。DB が `business`。
+- **元に戻す。** option `Business days (weekends and holidays excluded)` → `Save`。DB が `business`。
 - **証拠。** `business-workload-popover`、`business-ongoing`、`settings-calendar`、`calendar-workload-popover`、`calendar-merged`、`calendar-inventory`、`before.json`、`after-calendar.json`、`after-restore.json`。
 
 ## Gotchas

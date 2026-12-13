@@ -426,7 +426,7 @@
   "settings_nav_data_management": "Data Management",
   "settings_nav_danger_zone": "Danger Zone",
   "general_description": "Manage your organization settings.",
-  "general_updated": "Organization updated successfully",
+  "general_updated": "Organization settings saved",
   "general_org_name": "Organization Name",
   "general_release_method": "Release Detection Method",
   "general_select_method": "Select a method",
@@ -910,5 +910,6 @@
   "pr_elapsed": "open {duration} ({basis})",
   "throughput_basis_change_in_settings": "Change in organization settings",
   "inv_age_basis": "Age is counted in {basis}.",
-  "analysis_basis_calendar": "Durations count calendar days (weekends and holidays included)."
+  "analysis_basis_calendar": "Durations count calendar days (weekends and holidays included).",
+  "settings_no_changes": "Nothing changed. The values are the same as before."
 }

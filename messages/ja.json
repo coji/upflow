@@ -314,7 +314,7 @@
   "settings_nav_data_management": "データ管理",
   "settings_nav_danger_zone": "危険な操作",
   "general_description": "組織の基本設定です。",
-  "general_updated": "組織の設定を更新しました",
+  "general_updated": "組織の設定を保存しました",
   "general_org_name": "組織名",
   "general_release_method": "リリースの判定方法",
   "general_select_method": "方法を選択",
@@ -771,5 +771,6 @@
   "pr_elapsed": "経過 {duration} ({basis})",
   "throughput_basis_change_in_settings": "組織の設定で変更",
   "inv_age_basis": "経過日数は{basis}で数えています。",
-  "analysis_basis_calendar": "期間は暦日 (土日と祝日も含む) で数えています。"
+  "analysis_basis_calendar": "期間は暦日 (土日と祝日も含む) で数えています。",
+  "settings_no_changes": "変更はありません。保存する値はいまと同じです。"
 }

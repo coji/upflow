@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { DURATION_BASES } from '~/app/libs/duration-basis'
 import { SUPPORTED_LANGUAGES } from '~/app/libs/pr-size-prompt'
-import { compileTagPattern } from '~/app/services/github-sync/release-detect'
+import { compileTagPattern } from '~/app/libs/tag-pattern'
 import { m } from '~/app/paraglide/messages'
 
 const VALID_TIMEZONES = new Set(Intl.supportedValuesOf('timeZone'))
@@ -36,6 +36,10 @@ export const organizationSettingsSchema = z
       })
     }
   })
+
+export type OrganizationSettingsInput = z.output<
+  typeof organizationSettingsSchema
+>
 
 export enum INTENTS {
   organizationSettings = 'organization-settings',

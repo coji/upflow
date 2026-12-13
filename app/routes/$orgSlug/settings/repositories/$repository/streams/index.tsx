@@ -40,7 +40,7 @@ import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import { requireOrgAdmin } from '~/app/services/auth.server'
-import { compileTagPattern } from '~/app/services/github-sync/release-detect'
+import { compileTagPattern } from '~/app/libs/tag-pattern'
 import { getRepository } from '../queries.server'
 import {
   createReleaseStream,

@@ -7,10 +7,8 @@ const setBasis = async (page, expect, option) => {
   await page.goto('/techtalk/settings')
   await basisSelect(page).click()
   await page.getByRole('option', { name: option }).click()
-  await page.getByRole('button', { name: 'Update' }).click()
-  await expect(
-    page.getByText('Organization updated successfully'),
-  ).toBeVisible()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('Organization settings saved')).toBeVisible()
 }
 
 export default async ({ page, expect, capture, sql, record }) => {
