@@ -8,7 +8,6 @@ export interface OrganizationDisplaySettings {
   locale: Locale
 }
 
-/** Timezone and UI locale of an organization, read from its tenant DB. */
 export async function getOrganizationDisplaySettings(
   organizationId: OrganizationId,
 ): Promise<OrganizationDisplaySettings> {

@@ -26,8 +26,5 @@ export const orgMemberMiddleware: Route.MiddlewareFunction = async (
     ) ?? null
   context.set(teamContext, selectedTeamId)
 
-  // Everything below an org route (loaders, actions, SSR) renders in the
-  // organization's language, overriding the Accept-Language guess made by
-  // the root middleware.
   return runWithLocale(locale, next)
 }

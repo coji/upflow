@@ -252,7 +252,6 @@ describe('release stream settings', () => {
       ]),
     ).toEqual({ scanned: 3, count: 1, pulls: [{ number: 2, title: 'PR 2' }] })
 
-    // A stream without a path filter takes every pull request.
     expect(
       await listUnassignedPullRequests(orgId, 'repo-1', ['apps/web/**', null]),
     ).toEqual({ scanned: 0, count: 0, pulls: [] })

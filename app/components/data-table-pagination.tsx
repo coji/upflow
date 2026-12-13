@@ -23,10 +23,6 @@ export interface PaginationProps {
 
 export const PAGINATION_PER_PAGE_ITEMS = ['10', '20', '30', '40', '50'] as const
 
-/**
- * 一覧表の下のページ送り。件数の文言 (`totalLabel`) とページの変え方
- * (`onChange`) は表ごとに渡す。
- */
 export function DataTablePagination({
   pagination: { currentPage, pageSize, totalPages, totalItems },
   totalLabel,

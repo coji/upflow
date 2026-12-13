@@ -4,7 +4,6 @@ import { m } from '~/app/paraglide/messages'
 
 export interface FilterChip {
   key: string
-  /** 何で絞っているか (Week, Author など) */
   kind: string
   value: string
   onRemove: () => void
@@ -18,10 +17,6 @@ interface FilterBarProps {
   onClearAll: () => void
 }
 
-/**
- * クリックで付けた絞り込みを並べる。何も絞っていないときは、どこを
- * クリックすれば絞れるかを示す。
- */
 export function FilterBar({
   chips,
   shownCount,
@@ -35,7 +30,6 @@ export function FilterBar({
       className="flex min-h-8 flex-wrap items-center gap-2 text-sm"
     >
       {chips.length === 0 ? (
-        // One text run, so on a phone the hint wraps under its icon instead of leaving the icon alone on a line
         <span className="text-muted-foreground">
           <ListFilterIcon
             className="mr-2 inline size-4 align-[-3px]"

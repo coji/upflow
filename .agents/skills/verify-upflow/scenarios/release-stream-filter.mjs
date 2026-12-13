@@ -5,7 +5,6 @@ export default async ({ page, expect, capture, sql }) => {
     'tenant',
     "select id from repositories where repo = 'frontend'",
   )[0].id
-  // Cycle Time with the repository selected: one stream → no stream select
   await page.goto(
     `/techtalk/analysis/cycle-time?repository=${repoId}&basis=release`,
   )
@@ -21,7 +20,6 @@ export default async ({ page, expect, capture, sql }) => {
     page.getByRole('combobox', { name: 'Release stream' }),
   ).toHaveCount(0)
 
-  // Add a second stream through the settings page
   await page.goto(`/techtalk/settings/repositories/${repoId}/streams`)
   await page.getByRole('button', { name: 'Add stream' }).click()
   const dialog = page.getByRole('dialog')
@@ -32,7 +30,6 @@ export default async ({ page, expect, capture, sql }) => {
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 
-  // Cycle Time: the stream select appears and filters
   await page.goto(
     `/techtalk/analysis/cycle-time?repository=${repoId}&basis=release`,
   )
@@ -46,13 +43,11 @@ export default async ({ page, expect, capture, sql }) => {
     page.getByText('Release stream', { exact: true }).first(),
   ).toBeVisible()
   await capture('cycle-time-stream-selected')
-  // changing the repository clears the stream
   await page.goto(`/techtalk/analysis/cycle-time?basis=release`)
   await expect(
     page.getByRole('combobox', { name: 'Release stream' }),
   ).toHaveCount(0)
 
-  // Deployed: the select lists streams of multi-stream repositories
   await page.goto('/techtalk/throughput/deployed')
   const dsel = page.getByRole('combobox', { name: 'Release stream' })
   await expect(dsel).toBeVisible()

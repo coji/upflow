@@ -8,7 +8,6 @@ export default async ({ page, expect, capture, sql, record }) => {
     )
   record('db-before', streams())
 
-  // Repository list: streams column and the row action
   await page.goto('/techtalk/settings/repositories')
   const row = page.getByRole('row', { name: /techtalk\/frontend/ })
   await expect(row).toContainText('production')
@@ -20,7 +19,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   ).toBeVisible()
   await capture('streams-page')
 
-  // Add with preview
   await page.getByRole('button', { name: 'Add stream' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Name').fill('web')
@@ -31,7 +29,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await dialog.getByRole('button', { name: 'Preview' }).click()
   await expect(dialog.getByText('Tags have not been fetched')).toBeVisible()
   await capture('add-preview')
-  // invalid regex is rejected
   await dialog.getByLabel('Tag pattern (regular expression)').fill('(')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog.getByText('not a valid regular expression')).toBeVisible()
@@ -50,7 +47,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect.poll(() => streams().length).toBe(2)
   record('db-after-add', streams())
 
-  // Duplicate name error
   await page.getByRole('button', { name: 'Add stream' }).click()
   await page.getByRole('dialog').getByLabel('Name').fill('web')
   await page.getByRole('dialog').getByRole('combobox').selectOption('branch')
@@ -62,7 +58,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await capture('duplicate')
   await page.keyboard.press('Escape')
 
-  // Edit
   await webRow.getByRole('button', { name: 'Edit' }).click()
   await page.getByRole('dialog').getByLabel('Name').fill('frontend-web')
   await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
@@ -73,14 +68,12 @@ export default async ({ page, expect, capture, sql, record }) => {
     .toContain('frontend-web')
   record('db-after-edit', streams())
 
-  // Repository list shows +1 more
   await page.goto('/techtalk/settings/repositories')
   await expect(
     page.getByRole('row', { name: /techtalk\/frontend/ }),
   ).toContainText('+1 more')
   await capture('repo-list-after-add')
 
-  // Delete
   await page.goBack()
   const editedRow = page.getByRole('row', { name: /frontend-web/ })
   await editedRow.getByRole('button', { name: 'Delete' }).click()

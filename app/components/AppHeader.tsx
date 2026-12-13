@@ -30,7 +30,6 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
   return (
     <header className="flex items-center gap-2 px-4 py-1">
       <HStack className="min-w-0">
-        {/* The wordmark is not a heading: each page brings its own h1 */}
         <div className="flex items-center gap-2 text-2xl font-bold">
           <Link
             to={isAdmin ? href('/admin') : href('/')}

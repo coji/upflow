@@ -214,7 +214,6 @@ describe('TeamStacksChart', () => {
           login: 'bob',
           displayName: 'Bob',
           prs: [
-            // Older, so it would sort first by age alone
             { ...pr, number: 2, createdAt: older, otherTeamNames: ['Team B'] },
             { ...pr, number: 3 },
           ],
@@ -229,7 +228,6 @@ describe('TeamStacksChart', () => {
     const labels = Array.from(bobRow?.querySelectorAll('button') ?? []).map(
       (b) => b.getAttribute('aria-label'),
     )
-    // Names carry title, age and size after the status; the order is what matters here
     expect(labels).toEqual([
       expect.stringMatching(/^acme\/widget#3 \(In review\) /),
       expect.stringMatching(

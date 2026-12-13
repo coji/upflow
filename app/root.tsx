@@ -36,11 +36,8 @@ export const loader = async ({ request }: Route.LoaderArgs) => {
 }
 
 export const Layout = ({ children }: { children: React.ReactNode }) => {
-  // Falls back to the locale the browser was seeded with (entry.client.tsx)
-  // when the root loader has no data, e.g. while rendering an error.
   const locale =
     useRouteLoaderData<typeof loader>('root')?.locale ?? getLocale()
-  // Keep message functions in the browser on the locale the server used.
   setClientLocale(locale)
   return (
     <html lang={locale}>

@@ -61,7 +61,6 @@ const SetSelectedContext = createContext<
 >(() => {})
 const ColorModeContext = createContext<ColorMode>('age')
 
-/** This team's PRs first, then other teams' (shown smaller), each by status */
 function sortPRs(prs: StackPR[], mode: ColorMode): StackPR[] {
   return [...prs].sort((a, b) => {
     const oa = a.otherTeamNames ? 1 : 0
@@ -113,7 +112,6 @@ function useScrollIntoColumn(
   }, [ref, active, sourceColumn, selection])
 }
 
-/** Roles worth a label next to the name; a plain member needs none */
 const LABELED_ROLES: ReadonlySet<TeamRole> = new Set(['leader', 'observer'])
 
 function MemberLink({
@@ -161,7 +159,6 @@ function StackRow({
   otherTeamCount = 0,
 }: {
   stack: ReviewerStack
-  /** Omitted for a row that shows only part of the person's load */
   personalLimit?: number
   otherTeamCount?: number
 }) {
@@ -204,7 +201,6 @@ function StackRow({
       >
         {stack.prs.length}
       </span>
-      {/* Red says "over the limit" visually; this says it to a screen reader */}
       {isOver && (
         <span className="sr-only">
           {m.workload_over_limit_sr({ limit: personalLimit })}
@@ -247,7 +243,6 @@ const PRBlock = memo(function PRBlock({
 }: {
   pr: StackPR
   showLimitLine: boolean
-  /** Leaves a gap between this team's PRs and other teams' */
   startsOtherTeams?: boolean
 }) {
   const colorMode = useContext(ColorModeContext)
@@ -337,7 +332,6 @@ function StackColumn({
         className="divide-y overflow-y-auto"
         style={{ maxHeight: 'calc(100vh - 320px)' }}
       >
-        {/* Named only when outside reviewers follow, so the two groups read apart */}
         {outsideStacks.length > 0 && stacks.length > 0 && (
           <h3 className="text-muted-foreground pb-1 text-xs font-medium">
             {m.workload_team_people()}
@@ -450,7 +444,6 @@ function Legend({
   mode: ColorMode
   showOtherTeam: boolean
 }) {
-  // Two groups (color scale, then shapes) that wrap as whole groups
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-xs">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -518,7 +511,6 @@ function Legend({
         </div>
         {showOtherTeam && (
           <div className="flex items-center gap-1 whitespace-nowrap">
-            {/* Same size as the dot drawn for another team's PR; color still means age */}
             <div className="flex size-3.5 items-center justify-center">
               <div className="size-2.5 rounded-full bg-gray-400 dark:bg-gray-500" />
             </div>

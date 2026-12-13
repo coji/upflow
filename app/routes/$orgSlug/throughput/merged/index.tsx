@@ -253,7 +253,6 @@ export default function OrganizationIndex({
               format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}pt`}
             />
             <div className="text-muted-foreground text-xs text-balance">
-              {/* The count tells how much weight the rate can bear (100% of 1 PR is not 100% of 40) */}
               {m.throughput_stat_goal({
                 duration: formatDuration(objective),
                 count,

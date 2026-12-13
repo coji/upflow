@@ -1,5 +1,3 @@
-/** PR サイズ (順序付き 5 段階) の評価指標 */
-
 export function exactRate(pairs: [number, number][]) {
   return pairs.filter(([a, b]) => a === b).length / Math.max(1, pairs.length)
 }

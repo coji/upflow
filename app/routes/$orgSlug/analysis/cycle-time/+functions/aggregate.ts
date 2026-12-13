@@ -51,7 +51,6 @@ const STAGE_KEY: Record<
   deploy: 'deployTime',
 }
 
-/** 基準となる日時 (merge 基準なら mergedAt、release 基準なら releasedAt) */
 export function eventAtOf(row: CycleTimeRawRow, basis: Basis): string | null {
   return basis === 'merge' ? row.mergedAt : row.releasedAt
 }
@@ -106,7 +105,6 @@ function partitionStageValues(
   return out
 }
 
-/** 基準に含まれない段階は常に null */
 function aggregateStages(
   buckets: StageValues,
   mode: MetricMode,
@@ -171,7 +169,6 @@ export interface CycleTimeDelta {
 export interface CycleTimeKpi {
   total: number | null
   prCount: number
-  /** KPI に出す段階 (merge 基準は review、release 基準は deploy) */
   focusStage: CycleStage
   focus: number | null
   totalDelta: CycleTimeDelta
@@ -210,7 +207,6 @@ export function computeKpi(
   const cur = aggregateStages(partitionStageValues(rows, basis), mode)
   const total = aggregateValue(nonNullTotals(rows, basis), mode)
 
-  // An empty previous period is "nothing to compare", not "+N PRs"
   if (prevRows === null || prevRows.length === 0) {
     return {
       total,

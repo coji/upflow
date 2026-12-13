@@ -83,7 +83,6 @@ export interface SampleRow {
 interface CachedResult {
   key: string
   method: 'decisions' | 'flash'
-  /** decisions は質問のバージョン、flash はモデルとプロンプトのハッシュ */
   version: string
   answers?: DecisionAnswers
   label?: string
@@ -135,7 +134,6 @@ function loadResults(samplePath: string): CachedResult[] {
     .map((l) => JSON.parse(l) as CachedResult)
 }
 
-/** 現在の質問 / プロンプトのバージョンに一致する結果だけを key で引けるようにする */
 function indexResults(results: CachedResult[]) {
   const dv = DECISIONS_QUESTIONS_VERSION
   const fv = flashVersion()
@@ -147,8 +145,6 @@ function indexResults(results: CachedResult[]) {
   }
   return { decisions, flash }
 }
-
-// ---------- sample ----------
 
 /** tenant DB から評価用 PR を抜く SQL。本番で直接流す場合も同じものを使う (--print-sql) */
 export function buildSampleSql(opts: {
@@ -201,8 +197,6 @@ function sample(opts: {
   fs.writeFileSync(out, JSON.stringify(rows))
   console.log(`Wrote ${rows.length} PRs to ${out}`)
 }
-
-// ---------- run ----------
 
 async function runFlash(apiKey: string, pr: PRInput) {
   const ai = createGeminiClient(apiKey)
@@ -305,13 +299,10 @@ async function run(opts: {
   }
 }
 
-// ---------- train / report の共通 ----------
-
 interface Example {
   row: SampleRow
   features: number[]
   answers: DecisionAnswers
-  /** 学習の正解: 人の修正があればそれ、なければ保存済みラベル */
   target: number
   stored: number
   human: number | null
@@ -362,7 +353,6 @@ function sizeRow(label: string, pairs: [number, number][], extra = '') {
   return `| ${label} | ${pairs.length} | ${pct(exactRate(pairs))} | ${pct(within1Rate(pairs))} | ${quadraticKappa(pairs).toFixed(3)} |${extra}`
 }
 
-/** 予測 (確率) と flash 結果から、閾値ごとのハイブリッドの成績を表にする */
 function hybridTable(
   examples: Example[],
   probs: number[][],
@@ -450,7 +440,6 @@ function storedRisk(e: Example, area: string) {
   return (JSON.parse(e.row.risk_areas ?? '[]') as string[]).includes(area)
 }
 
-/** リスク領域ごとに、保存済みラベルとの F1 が最大になる yes の閾値を選ぶ */
 function fitRiskThresholds(examples: Example[]): Record<string, number> {
   const out: Record<string, number> = {}
   for (const area of RISK_AREA_VALUES) {
@@ -502,8 +491,6 @@ function riskTable(
   }
   return lines
 }
-
-// ---------- train ----------
 
 function train(opts: {
   samples: string[]
@@ -571,7 +558,6 @@ function train(opts: {
       classes: [...SIZES],
       confidenceThreshold: opts.threshold,
       riskThresholds,
-      // 学習データ由来の件数・一致率は顧客データなのでリポジトリに残さない
       training: { c: opts.c, previousVersion: prev?.version ?? null },
       weights: full.weights.map((r) => r.map((w) => Number(w.toFixed(6)))),
       bias: full.bias.map((b) => Number(b.toFixed(6))),
@@ -580,8 +566,6 @@ function train(opts: {
     console.log(`\nWrote ${MODEL_PATH} (${model.version})`)
   }
 }
-
-// ---------- report ----------
 
 function report(opts: { samples: string[] }) {
   const model = loadSizeModel(JSON.parse(fs.readFileSync(MODEL_PATH, 'utf8')))
@@ -628,8 +612,6 @@ function report(opts: { samples: string[] }) {
   ]
   console.log(lines.join('\n'))
 }
-
-// ---------- main ----------
 
 async function main() {
   const { positionals, values } = parseArgs({

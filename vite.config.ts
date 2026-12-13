@@ -22,7 +22,6 @@ export default defineConfig(async (configEnv) => {
     plugins: [
       tailwindcss(),
       !isTest && reactRouter(),
-      // Options must match the `i18n:compile` script in package.json
       paraglideVitePlugin({
         project: './project.inlang',
         outdir: './app/paraglide',

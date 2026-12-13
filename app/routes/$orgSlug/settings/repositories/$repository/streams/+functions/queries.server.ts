@@ -7,7 +7,6 @@ import { createPathMatcher } from '~/app/services/github-sync/release-streams'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
-/** 試しや未割り当ての一覧で見る、直近のマージ済み PR の数 */
 export const RECENT_PR_SCAN_LIMIT = 500
 const SAMPLE_SIZE = 5
 

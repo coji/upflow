@@ -1,15 +1,3 @@
-/**
- * Gemini Decisions API (`gemini-decision-1`) で PR サイズ判定に使う質問を組み立てて呼ぶ。
- *
- * Decisions API は 1 リクエストで複数の質問 (choice / score / yes-no) に確率で答える分類専用 API。
- * 出力トークンが無く入力課金のみで、1 回の prefill で全質問に答えるので generateContent より速くて安い。
- * ここで得た回答の確率を `features.ts` で特徴量にし、`size-model.ts` の小さな分類器で最終サイズを決める。
- *
- * 質問の文面を変えたら回答の分布が変わるので、`DECISIONS_QUESTIONS_VERSION` を上げて
- * `lab/classify/decisions.ts train` で分類器を学習し直すこと (手順は lab/README.md)。
- *
- * API: https://aistudio.google.com/api-reference/decisions
- */
 import { getErrorMessageForLog } from '~/app/libs/error-message'
 import {
   DECISION_PROCEDURE,
@@ -66,7 +54,6 @@ Release/merge PRs are XS: branch patterns like main → production, develop → 
 
 Discount lock files, auto-generated code (codegen, snapshots) and vendored dependencies when assessing cognitive load.`
 
-/** SIZE_DEFINITIONS を "XS — ..." の段落ごとに分けて、各サイズの説明にする */
 export function sizeCriteria(): Record<Size, string> {
   const out: Partial<Record<Size, string>> = {}
   for (const block of SIZE_DEFINITIONS.split(/\n\n+/)) {
@@ -97,12 +84,6 @@ const RISK_DESCRIPTIONS: Record<RiskArea, string> = {
 export const riskQuestionId = (area: RiskArea) =>
   `risk_${area.replace(/[^a-z]+/gi, '_').toLowerCase()}`
 
-/**
- * サイズを 3 通りの聞き方 (choice / 長い説明の score / 短い説明の score) で聞き、
- * 判定手順の各ステップ (リリースか・機械的か・リスク領域) を yes/no で聞く。
- * 質問を増やしてもレイテンシはほぼ変わらず、増えるのは質問文の入力トークンだけ。
- * どの回答をどう組み合わせるかは分類器が学習する。
- */
 export function buildSizeQuestions(): Record<string, DecisionQuestion> {
   const criteria = sizeCriteria()
   const questions: Record<string, DecisionQuestion> = {

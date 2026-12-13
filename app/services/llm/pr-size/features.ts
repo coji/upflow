@@ -1,7 +1,3 @@
-/**
- * Decisions API の回答と PR の規模から、サイズ分類器の特徴量ベクトルを作る。
- * 並び順は FEATURE_NAMES と一致させる (size-model.json に名前ごと保存して照合する)。
- */
 import { RISK_AREA_VALUES } from '~/app/libs/pr-size-prompt'
 import type { PRInput } from '~/app/services/llm/pr-xml'
 import {
@@ -21,7 +17,6 @@ const NOUL_QUESTIONS = [
   'is_mechanical',
   ...RISK_AREA_VALUES.map(riskQuestionId),
 ]
-/** 確率 0 で log が -Infinity にならないための下駄 */
 const EPS = 1e-4
 
 export const FEATURE_NAMES: readonly string[] = [

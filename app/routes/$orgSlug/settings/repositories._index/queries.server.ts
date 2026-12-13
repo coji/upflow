@@ -28,7 +28,6 @@ export const listFilteredRepositories = async ({
     .leftJoin('teams', 'repositories.teamId', 'teams.id')
     .selectAll('repositories')
     .select((eb) => {
-      // The list shows the first stream in display order and how many there are.
       const firstStream = eb
         .selectFrom('releaseStreams')
         .whereRef('releaseStreams.repositoryId', '=', 'repositories.id')

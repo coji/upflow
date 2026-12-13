@@ -114,10 +114,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     .otherwise(() => data({ error: 'Invalid intent' }, { status: 400 }))
 }
 
-/**
- * One data operation: what it does on the left, its options under the
- * description, and the action on the right (stacked on phones).
- */
 function OperationRow({
   title,
   description,

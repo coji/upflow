@@ -10,8 +10,10 @@ import {
 import { makeAnswers } from './test-answers'
 
 const pr = { additions: 10, deletions: 2, changedFiles: 3 }
+const noBias = () => SIZES.map(() => 0)
+const leaningTo = (size: (typeof SIZES)[number]) =>
+  SIZES.map((s) => (s === size ? 5 : 0))
 
-/** 特徴量を無視して bias だけでクラスを決めるモデル */
 function biasModel(bias: number[]): SizeModel {
   return {
     version: 'test',
@@ -36,14 +38,14 @@ describe('loadSizeModel', () => {
 
   test('refuses a model trained for other questions', () => {
     expect(() =>
-      loadSizeModel({ ...biasModel([0, 0, 0, 0, 0]), questionsVersion: 'old' }),
+      loadSizeModel({ ...biasModel(noBias()), questionsVersion: 'old' }),
     ).toThrow(/Retrain/)
   })
 
   test('refuses a model whose features do not match', () => {
     expect(() =>
       loadSizeModel({
-        ...biasModel([0, 0, 0, 0, 0]),
+        ...biasModel(noBias()),
         featureNames: FEATURE_NAMES.slice(1),
       }),
     ).toThrow(/feature names/)
@@ -58,14 +60,14 @@ describe('loadSizeModel', () => {
 
 describe('predictSize', () => {
   test('picks the most probable class and reports its probability', () => {
-    const p = predictSize(biasModel([0, 0, 0, 5, 0]), makeAnswers(), pr)
+    const p = predictSize(biasModel(leaningTo('L')), makeAnswers(), pr)
     expect(p.size).toBe('L')
     expect(p.confidence).toBeGreaterThan(0.9)
   })
 
   test('applies per-area risk thresholds, defaulting to 0.5', () => {
     const p = predictSize(
-      biasModel([0, 0, 0, 0, 0]),
+      biasModel(noBias()),
       makeAnswers({
         risk: {
           auth: 0.45,
@@ -82,9 +84,9 @@ describe('predictSize', () => {
 
 describe('acceptedPrediction', () => {
   test('keeps confident predictions and drops the rest', () => {
-    const confident = predictSize(biasModel([0, 0, 0, 5, 0]), makeAnswers(), pr)
-    const unsure = predictSize(biasModel([0, 0, 0, 0, 0]), makeAnswers(), pr)
-    const model = biasModel([0, 0, 0, 0, 0])
+    const confident = predictSize(biasModel(leaningTo('L')), makeAnswers(), pr)
+    const unsure = predictSize(biasModel(noBias()), makeAnswers(), pr)
+    const model = biasModel(noBias())
     expect(acceptedPrediction(model, confident)).toBe(confident)
     expect(acceptedPrediction(model, unsure)).toBeNull()
   })

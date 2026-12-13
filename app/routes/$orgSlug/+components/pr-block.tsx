@@ -160,7 +160,6 @@ function getAgeColor(createdAt: string): BlockColor {
   }
 }
 
-/** The age bucket the block's color stands for (e.g. "3-7d"), so a screen reader gets what the color says */
 export function getAgeLabel(createdAt: string, now = dayjs()): string {
   const days = now.diff(dayjs.utc(createdAt), 'day', true)
   return (
@@ -457,7 +456,6 @@ export function PRPopover({
   prKey: { repositoryId: string; number: number }
   reviewState?: string
   fallback?: { title?: string; url?: string; repo?: string; isDraft?: boolean }
-  /** A line shown above the PR details */
   note?: string
   children: React.ReactElement
 }) {
@@ -565,7 +563,6 @@ export function PRBlock({
   const notedLabel = mutedReason
     ? m.pr_aria_with_note({ label: baseAriaLabel, note: mutedReason })
     : baseAriaLabel
-  // The color carries age (or size), so the name says both, plus the title
   const ariaLabel = m.pr_aria_details({
     label: notedLabel,
     title: pr.title ?? '',
@@ -578,7 +575,6 @@ export function PRBlock({
     pr.reviewStatus === 'changes-pending'
   const fillClass = isHollow ? `ring-[2px] ring-inset ${ring} ${bgFaint}` : bg
   const opacityClass = pr.isDraft ? 'opacity-75' : ''
-  // The button keeps its size so the hit area and row rhythm stay the same
   const isSmall = mutedReason !== undefined
 
   return (

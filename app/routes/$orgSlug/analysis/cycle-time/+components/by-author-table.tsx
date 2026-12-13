@@ -47,7 +47,6 @@ interface ByAuthorTableProps {
   totals: StageSummary
   mode: MetricMode
   basis: Basis
-  /** 選択中の作成者の login。null なら未選択 */
   selectedAuthor: string | null
   onSelectAuthor: (author: string | null) => void
 }
@@ -62,7 +61,6 @@ export function ByAuthorTable({
 }: ByAuthorTableProps) {
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const stages = BASIS_STAGES[basis]
-  // One unit per column, so hours and days never mix within a column
   const scale = {
     ...Object.fromEntries(
       stages.map((stage) => [
@@ -85,11 +83,10 @@ export function ByAuthorTable({
       <CardContent>
         {rows.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            {basisCopy(basis).none}
+            {basisCopy(basis).emptyMessage}
           </p>
         ) : (
           <>
-            {/* Phones: one card per author, since the columns do not fit */}
             <ul className="divide-y sm:hidden">
               {rows.map((row) => {
                 const selected = row.author === selectedAuthor
@@ -260,7 +257,6 @@ function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
     return <span className="text-muted-foreground text-sm">—</span>
   }
   return (
-    // Plain text color: the stage swatch may be muted by the page's focus
     <Badge variant="outline" className="font-normal">
       <span
         aria-hidden
@@ -272,7 +268,6 @@ function MainDriverPill({ driver }: { driver: AuthorRow['mainDriver'] }) {
   )
 }
 
-/** A person's change vs the previous period, without a good/bad color. */
 function DeltaText({ delta }: { delta: CycleTimeDelta }) {
   if (delta.diff === null) {
     return <span className="text-muted-foreground text-sm">—</span>
@@ -281,11 +276,7 @@ function DeltaText({ delta }: { delta: CycleTimeDelta }) {
   const Icon =
     sign === 'up' ? ArrowUpIcon : sign === 'down' ? ArrowDownIcon : MinusIcon
   return (
-    <span
-      // Neutral on purpose: this table is about where time goes, not about
-      // ranking people, so a person's change is neither good nor bad
-      className="text-muted-foreground inline-flex items-center justify-end gap-1 text-xs font-medium tabular-nums"
-    >
+    <span className="text-muted-foreground inline-flex items-center justify-end gap-1 text-xs font-medium tabular-nums">
       <Icon className="size-3" />
       <span>{formatSignedDuration(delta.diff)}</span>
       {delta.pct !== null && (

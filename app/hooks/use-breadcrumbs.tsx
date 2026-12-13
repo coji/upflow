@@ -61,7 +61,6 @@ export const useBreadcrumbs = () => {
                       {item.label}
                     </BreadcrumbLink>
                   ) : (
-                    // A group name (e.g. Analysis) with no page of its own
                     <span>{item.label}</span>
                   )}
                 </BreadcrumbItem>

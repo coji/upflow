@@ -26,7 +26,6 @@ const icons = {
   loading: <Loader2Icon className="size-4 animate-spin" />,
 } as const
 
-// Tinted by type, as Sonner's richColors were, so an error reads as one at a glance
 const tones: Record<string, string> = {
   success:
     'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
@@ -37,7 +36,6 @@ const tones: Record<string, string> = {
   info: 'border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-900 dark:bg-sky-950 dark:text-sky-200',
 }
 
-/** The app's toast stack, bottom right. Call `toast()` from anywhere. */
 function Toaster() {
   return (
     <ToastRegion side="bottom" align="end" className="upflow-toasts">

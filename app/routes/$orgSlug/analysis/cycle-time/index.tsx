@@ -192,11 +192,6 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   }
 }
 
-/**
- * 週・作成者・リリース日の絞り込みは読み込んだ行をブラウザで絞るだけなので、
- * それだけが変わったときはサーバーに取りに行かない。URL が変わらない再読み込み
- * (チーム切り替えは cookie を書き換えて revalidate する) は必ず取りに行く。
- */
 export const shouldRevalidate: ShouldRevalidateFunction = ({
   currentUrl,
   nextUrl,
@@ -255,7 +250,6 @@ export default function CycleTimePage({
     setParams({ [key]: value })
 
   const view = useMemo(() => {
-    // 各パネルは自分の軸以外の絞り込みで集計し、自分の軸は選択の強調で示す
     const filtered = applyCrossFilter(currentRows, filter, timezone, basis)
     const comparable = isComparableToPrevious(filter)
     const prevFiltered = comparable
@@ -339,7 +333,7 @@ export default function CycleTimePage({
     const week = filter.week
     chips.push({
       key: 'week',
-      kind: copy.weekKind,
+      kind: copy.weekChipLabel,
       value: `${formatDay(week)} – ${formatDay(dayjs(week).add(6, 'day').format('YYYY-MM-DD'))}`,
       onRemove: () => setFilter('week', null),
     })
@@ -378,7 +372,6 @@ export default function CycleTimePage({
     })
   }
 
-  // The stage taking the most time is highlighted everywhere on the page
   const focusStage = dominantStage(view.mix)
 
   return (
@@ -519,7 +512,6 @@ export default function CycleTimePage({
         }
       />
 
-      {/* The process first: where in the PR's path does the time go */}
       <BottleneckMixCard
         mix={view.mix}
         mode={metricMode}

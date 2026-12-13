@@ -24,11 +24,6 @@ export interface PrCardData {
   feedbackAt?: string | null
 }
 
-/**
- * One PR as a card, for phones where the table's columns do not fit.
- * Shows what the table's key columns say: title, who, where, size, and
- * the page's one duration.
- */
 export function PrCard({
   pr,
   orgSlug,

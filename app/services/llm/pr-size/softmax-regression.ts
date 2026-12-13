@@ -1,9 +1,3 @@
-/**
- * 多クラスのロジスティック回帰 (softmax 回帰)。
- * Decisions API の回答確率をまとめて最終サイズを決める小さな分類器で、推論は行列積 1 回で済む。
- * 学習は lab/classify/decisions.ts から呼び、重みを size-model.json に保存する。
- */
-
 export interface SoftmaxWeights {
   /** [クラス][特徴量] */
   weights: number[][]
@@ -47,7 +41,6 @@ export function trainSoftmaxRegression(
     Array.from({ length: d }, () => 0),
   )
   const b = Array.from({ length: numClasses }, () => 0)
-  // Adam のモーメント
   const mW = W.map((r) => r.map(() => 0))
   const vW = W.map((r) => r.map(() => 0))
   const mb = b.map(() => 0)
@@ -55,7 +48,6 @@ export function trainSoftmaxRegression(
   const beta1 = 0.9
   const beta2 = 0.999
   const eps = 1e-8
-  // 目的関数を n で割ったもの: mean logloss + ||W||² / (2 C n)
   const l2 = 1 / (c * n)
 
   for (let t = 1; t <= iterations; t++) {

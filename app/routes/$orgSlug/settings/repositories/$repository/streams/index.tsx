@@ -217,7 +217,6 @@ export const action = async ({
 
 type Stream = Route.ComponentProps['loaderData']['streams'][number]
 
-/** 保存した path_filter を 1 パターンずつに分ける (改行かカンマ区切り) */
 const splitPathFilter = (pathFilter: string | null) =>
   (pathFilter ?? '')
     .split(/[\n,]/)

@@ -308,7 +308,6 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 function AddTeamForm() {
   const fetcher = useFetcher()
   const [name, setName] = useState('')
-  // Clear only after the server accepted it, so a rejected entry (e.g. a duplicate) stays editable
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok) setName('')
   }, [fetcher.state, fetcher.data])

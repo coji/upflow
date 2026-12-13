@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { m } from '~/app/paraglide/messages'
-import { getErrorMessage, getErrorMessageForLog } from './error-message'
 
 export const PR_FILTER_TARGETS = ['title', 'branch'] as const
 export type PrFilterTarget = (typeof PR_FILTER_TARGETS)[number]
@@ -38,17 +37,6 @@ export const matchesPattern = (
   title: string,
   normalizedPattern: string,
 ): boolean => title.toLowerCase().includes(normalizedPattern)
-
-/**
- * PR フィルタの保存に失敗したときに画面に出す文。DB の一意制約違反は
- * `AppError` ではないので、元の文を見て「登録済み」と言い換える。
- */
-export const prTitleFilterErrorMessage = (error: unknown): string => {
-  if (/UNIQUE\s+constraint\s+failed/i.test(getErrorMessageForLog(error))) {
-    return m.pr_filters_duplicate()
-  }
-  return getErrorMessage(error)
-}
 
 export interface PatternCandidate {
   value: string

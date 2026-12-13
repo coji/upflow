@@ -25,11 +25,6 @@ function createFreshOrg(): OrganizationId {
 
 const MERGED_AT = '2026-03-02T00:00:00Z'
 
-/**
- * mono: web (PR 1, 2) と api (PR 2, 3) の 2 つの流れ。PR 2 は両方に属し、
- * web では 1 日後、api では 3 日後にリリースされた。PR 全体の releasedAt は早い方。
- * single: 流れが 1 つだけの repository。
- */
 async function seed(orgId: OrganizationId) {
   const tenantDb = getTenantDb(orgId)
   await tenantDb

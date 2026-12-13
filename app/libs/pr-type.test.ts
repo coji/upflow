@@ -14,7 +14,6 @@ describe('PR type and filter target labels', () => {
     expect(en).toContain('Template merge')
     expect(ja).toContain('テンプレートのマージ')
     expect(ja).toContain('ブランチ')
-    // 言語ごとにすべて埋まっていて、英語のまま残った名前がない
     expect(ja.every((label, i) => label !== en[i])).toBe(true)
   })
 })

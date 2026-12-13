@@ -169,7 +169,6 @@ export const OrganizationSettings = ({
             <SelectContent>
               <SelectGroup>
                 <SelectItem value="en">English</SelectItem>
-                {/* Each language in its own name, so anyone can find theirs */}
                 <SelectItem value="ja">日本語</SelectItem>
               </SelectGroup>
             </SelectContent>

@@ -13,6 +13,7 @@ import {
 } from '~/app/libs/tenant-query.server'
 import { prInTeam } from '~/app/libs/team-scope.server'
 import {
+  joinChosenReleaseStream,
   listReleaseStreamFilterOptions,
   type ReleaseStreamFilterOption,
 } from '~/app/services/release-streams.server'
@@ -47,24 +48,9 @@ export const getDeployedPullRequestReport = async (
         (eb) => eb.fn('lower', ['companyGithubUsers.login']),
       ),
     )
-    .leftJoin('pullRequestReleaseStreams', (join) =>
-      join
-        .onRef(
-          'pullRequestReleaseStreams.repositoryId',
-          '=',
-          'pullRequests.repositoryId',
-        )
-        .onRef(
-          'pullRequestReleaseStreams.pullRequestNumber',
-          '=',
-          'pullRequests.number',
-        )
-        // 流れを選んでいなければ何にも合わない条件にして、行を増やさない
-        .on(
-          'pullRequestReleaseStreams.releaseStreamId',
-          '=',
-          releaseStreamId ?? '',
-        ),
+    .leftJoin(
+      'pullRequestReleaseStreams',
+      joinChosenReleaseStream(releaseStreamId ?? null),
     )
     .where(releasedAtColumn(releaseStreamId), 'is not', null)
     .$if(fromDateTime !== null, (qb) =>
@@ -164,24 +150,9 @@ export const countDeployedPullRequests = async (
         (eb) => eb.fn('lower', ['companyGithubUsers.login']),
       ),
     )
-    .leftJoin('pullRequestReleaseStreams', (join) =>
-      join
-        .onRef(
-          'pullRequestReleaseStreams.repositoryId',
-          '=',
-          'pullRequests.repositoryId',
-        )
-        .onRef(
-          'pullRequestReleaseStreams.pullRequestNumber',
-          '=',
-          'pullRequests.number',
-        )
-        // 流れを選んでいなければ何にも合わない条件にして、行を増やさない
-        .on(
-          'pullRequestReleaseStreams.releaseStreamId',
-          '=',
-          releaseStreamId ?? '',
-        ),
+    .leftJoin(
+      'pullRequestReleaseStreams',
+      joinChosenReleaseStream(releaseStreamId ?? null),
     )
     .where(releasedAtColumn(releaseStreamId), 'is not', null)
     .$if(fromDateTime !== null, (qb) =>

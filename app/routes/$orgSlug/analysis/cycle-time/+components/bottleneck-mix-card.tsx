@@ -18,7 +18,6 @@ import type {
 import { STAGE_COLOR_VAR, STAGE_LABEL } from './stage-config'
 import { m } from '~/app/paraglide/messages'
 
-/** What starts and ends each stage, so the steps read as one process */
 const STAGE_SPAN: Record<CycleStage, () => string> = {
   coding: m.ct_stage_span_coding,
   pickup: m.ct_stage_span_pickup,
@@ -29,15 +28,9 @@ const STAGE_SPAN: Record<CycleStage, () => string> = {
 interface BottleneckMixCardProps {
   mix: BottleneckMix
   mode: MetricMode
-  /** The stage taking the most time: marked as the bottleneck */
   focusStage: CycleStage | null
 }
 
-/**
- * The PR's path as a row of steps in order (Coding → Pickup → Review →
- * Deploy), each with its time and share, and the bottleneck marked in
- * place. The order is the mental model; the bottleneck is read inside it.
- */
 export function BottleneckMixCard({
   mix,
   mode,

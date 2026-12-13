@@ -52,7 +52,6 @@ export const HStack = React.forwardRef<HTMLDivElement, HStackProps>(
   ({ className, ...props }, ref) => (
     <Stack
       ref={ref}
-      // items-center is only the default; a caller's items-* wins
       className={cn(
         'items-center',
         stackVariants({ direction: 'row', className }),

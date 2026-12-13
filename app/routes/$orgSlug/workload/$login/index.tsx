@@ -340,7 +340,6 @@ export default function MemberWeeklyPage({
 
   return (
     <Stack>
-      {/* Keeps the team filter (backQuery), which the breadcrumb link would drop */}
       <Link
         to={`${href('/:orgSlug/workload', { orgSlug: params.orgSlug })}${backQuery}`}
         className="text-muted-foreground hover:text-foreground w-fit text-sm"
@@ -503,7 +502,6 @@ export default function MemberWeeklyPage({
         </div>
       </div>
 
-      {/* Phones: the week reads top to bottom; wider screens get 7 columns */}
       <div className="md:-mx-1 md:overflow-x-auto md:px-1">
         <div className="grid gap-1 md:min-w-[42rem] md:grid-cols-7">
           {days.map((day) => {
@@ -746,10 +744,6 @@ function BlockRow({
 
 type ActivityKind = 'created' | 'merged' | 'reviewed' | 'closed'
 
-/**
- * Activity is told by shape (Lucide icon) in graphite, not by blue/green/purple:
- * on this page those hues already mean PR age in the blocks above.
- */
 const ACTIVITY_ICONS = {
   created: GitPullRequestIcon,
   merged: GitMergeIcon,

@@ -8,7 +8,6 @@ import {
 export type { Locale }
 export { getLocale } from '~/app/paraglide/runtime'
 
-/** Narrows an organization's `language` setting to a supported locale. */
 export function toLocale(value: string | null | undefined): Locale {
   return value && isLocale(value) ? value : baseLocale
 }
@@ -39,12 +38,6 @@ export function negotiateLocale(acceptLanguage: string | null): Locale {
   return baseLocale
 }
 
-/**
- * Browser-side locale. The server resolves the locale per request
- * (see `locale.server.ts`); the browser follows what the server rendered:
- * `entry.client.tsx` seeds it from `<html lang>` before hydration and the
- * root `Layout` keeps it in sync with the root loader on navigation.
- */
 let clientLocale: Locale = baseLocale
 
 export function setClientLocale(locale: Locale) {

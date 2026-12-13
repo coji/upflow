@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { AppError } from '~/app/libs/app-error'
 import { getOrgCachedData } from '~/app/services/cache.server'
 import {
   createPrTitleFilter,
@@ -66,14 +67,14 @@ describe('pr-title-filter mutations', () => {
     await createPrTitleFilter(orgId, { pattern: '[WIP]', userId: 'u1' })
     await expect(
       createPrTitleFilter(orgId, { pattern: '[wip]', userId: 'u2' }),
-    ).rejects.toThrow(/UNIQUE/i)
+    ).rejects.toBeInstanceOf(AppError)
   })
 
   test('createPrTitleFilter rejects Unicode-equivalent duplicate (NFC)', async () => {
     await createPrTitleFilter(orgId, { pattern: 'Caf\u00e9', userId: 'u1' })
     await expect(
       createPrTitleFilter(orgId, { pattern: 'Cafe\u0301', userId: 'u2' }),
-    ).rejects.toThrow(/UNIQUE/i)
+    ).rejects.toBeInstanceOf(AppError)
   })
 
   test('createPrTitleFilter supports explicit isEnabled=false', async () => {
@@ -182,5 +183,36 @@ describe('pr-title-filter mutations', () => {
     )
     expect(afterDelete).toBe('fresh-after-delete')
     expect(loaderCalls).toBe(4)
+  })
+
+  test('a pattern already registered for the target becomes a user-facing duplicate error', async () => {
+    await createPrTitleFilter(orgId, { pattern: '[WIP]', userId: 'user-1' })
+    const { id } = await createPrTitleFilter(orgId, {
+      pattern: 'draft',
+      userId: 'user-1',
+    })
+
+    await expect(
+      createPrTitleFilter(orgId, { pattern: ' [wip] ', userId: 'user-1' }),
+    ).rejects.toSatisfy(
+      (e) =>
+        e instanceof AppError &&
+        e.message === 'This pattern is already registered for this target.',
+    )
+    await expect(
+      updatePrTitleFilter(orgId, id, { pattern: '[Wip]', userId: 'user-1' }),
+    ).rejects.toBeInstanceOf(AppError)
+  })
+
+  test('other database errors are not reported as duplicates', async () => {
+    const { id } = await createPrTitleFilter(orgId, {
+      pattern: '[WIP]',
+      userId: 'user-1',
+    })
+    await getTenantDb(orgId).schema.dropTable('prTitleFilters').execute()
+
+    await expect(
+      updatePrTitleFilter(orgId, id, { pattern: 'x', userId: 'user-1' }),
+    ).rejects.not.toBeInstanceOf(AppError)
   })
 })

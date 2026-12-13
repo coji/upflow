@@ -244,7 +244,6 @@ describe('computeAuthorTotals', () => {
     ]
     const totals = computeAuthorTotals(rows, 'average')
     expect(totals.prCount).toBe(4)
-    // 作成者ごとの平均 (1 と 9) を平均すると 5 になるが、PR 全体では 3
     expect(totals.stages.review).toBe(3)
     expect(totals.total).toBe(5)
   })

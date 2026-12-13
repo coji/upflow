@@ -100,7 +100,6 @@ export const addTeamMembership = async (params: {
       throw new AppError((o) => m.teams_members_error_user_not_found({}, o))
     }
 
-    // [effectiveFrom, ∞) overlaps a non-empty [from, to) when to > effectiveFrom
     const overlapping = await trx
       .selectFrom('teamMemberships')
       .select('id')
@@ -276,7 +275,6 @@ export const endTeamMembership = async (params: {
   return ended
 }
 
-/** The name shown for a login in the GitHub users list, else the login */
 const displayNameOf = async (trx: Transaction<TenantDB.DB>, login: string) => {
   const user = await trx
     .selectFrom('companyGithubUsers')

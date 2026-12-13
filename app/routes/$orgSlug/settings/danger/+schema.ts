@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { m } from '~/app/paraglide/messages'
 
-/** The user confirms by typing the organization's slug exactly (surrounding spaces ignored) */
 export const isDeleteConfirmed = (input: string, slug: string) =>
   input.trim() === slug
 

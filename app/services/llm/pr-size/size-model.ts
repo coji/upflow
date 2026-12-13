@@ -1,7 +1,3 @@
-/**
- * Decisions API の回答から PR サイズとリスク領域を決める。
- * 分類器の確信度が閾値未満なら null を返し、呼び出し側は generateContent (flash) にフォールバックする。
- */
 import { RISK_AREA_VALUES, type RiskArea } from '~/app/libs/pr-size-prompt'
 import type { PRInput } from '~/app/services/llm/pr-xml'
 import {

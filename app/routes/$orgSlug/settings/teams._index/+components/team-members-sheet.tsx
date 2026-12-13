@@ -216,7 +216,6 @@ function AddMemberForm({
           />
         </div>
         <HStack className="items-end gap-2">
-          {/* grid, not space-y: the Select's hidden native select would take a margin */}
           <div className="grid gap-1">
             <Label htmlFor={ids.role}>{m.teams_members_col_role()}</Label>
             <RoleSelect

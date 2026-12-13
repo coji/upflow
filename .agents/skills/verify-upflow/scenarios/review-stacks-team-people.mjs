@@ -9,7 +9,6 @@ import path from 'node:path'
 const WEB = 'Verify Web'
 const PLATFORM = 'Verify Platform'
 
-// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
   page.getByRole('combobox', { name: label, exact: true })
 
@@ -37,9 +36,6 @@ export default async ({
     lang: 'ja',
   })
 
-  // チームを 2 つ作り、人を入れる
-  //   Verify Web:      alice (リーダー), charlie (メンバー), diana (オブザーバー)
-  //   Verify Platform: bob (メンバー), evan (メンバー)
   await page.goto('/techtalk/settings/teams')
   const teamRow = (name) =>
     page.getByRole('row', { name: new RegExp(`^${name}`) })
@@ -54,7 +50,6 @@ export default async ({
     await teamRow(team).getByRole('button', { name: '0 人' }).click()
     const sheet = page.getByRole('dialog', { name: `${team} のメンバー` })
     await expect(sheet).toBeVisible()
-    // 役割の Select は前に選んだ値が残るので、毎回選ぶ
     for (const { search, option, role } of members) {
       await sheet.getByRole('combobox', { name: 'GitHub ユーザー' }).click()
       await page.getByPlaceholder('名前かログイン名で検索').fill(search)
@@ -91,22 +86,18 @@ export default async ({
     [WEB, 'diana', 'observer'],
   ])
 
-  // Verify Web で Review Stacks を開く
   const [{ id: webId }] = sql('tenant', 'select id from teams where name = ?', [
     WEB,
   ])
   await page.goto(`/techtalk/workload?team=${webId}`)
   await expect(page.getByText('作成した PR (オープン)')).toBeVisible()
 
-  // 作成した PR は Web の人 (alice, charlie) の PR だけ。他チームの印は付かない
   for (const pr of ['frontend#101', 'backend#106', 'backend#108']) {
     await expect(
       page.getByRole('button', { name: `techtalk/${pr} (レビュー中)` }).first(),
     ).toBeVisible()
   }
 
-  // チームの人: alice は Platform の PR (#102, #105) とどこにも属さない #104 も含めて 4 件。
-  // 上限 (2) の破線は alice の行にだけ引かれる
   await expect(
     page.getByRole('button', {
       name: `techtalk/backend#102 (レビュー中)、他チームの PR (${PLATFORM})`,
@@ -126,15 +117,12 @@ export default async ({
   await expect(page.getByRole('separator', { name: '上限' })).toHaveCount(1)
   await expect(aliceRow.getByRole('separator', { name: '上限' })).toHaveCount(1)
 
-  // オブザーバーの diana もチームの人。依頼は 2 件とも Platform の PR
   const dianaRow = page.getByRole('link', { name: /Diana/ }).locator('..')
   await expect(dianaRow.getByText('オブザーバー')).toBeVisible()
   await expect(
     dianaRow.getByRole('button', { name: /他チームの PR/ }),
   ).toHaveCount(2)
 
-  // チーム外のレビュアー: bob は Web の PR (#101, #108) だけが出て、残りの #104 は件数だけ。
-  // evan は Web の PR に依頼が無いので出ない
   await expect(
     page.getByRole('heading', { name: 'チーム外のレビュアー' }),
   ).toBeVisible()
@@ -146,7 +134,6 @@ export default async ({
   await expect(page.getByText('他チームの PR', { exact: true })).toBeVisible()
   await capture('review-stacks-web')
 
-  // 他チームの PR の popover の先頭に、その PR のチームが出る
   await page
     .getByRole('button', {
       name: `techtalk/backend#102 (レビュー中)、他チームの PR (${PLATFORM})`,
@@ -161,7 +148,6 @@ export default async ({
   await capture('other-team-popover')
   await page.keyboard.press('Escape')
 
-  // すべてのチームでは今までどおり: 印も「チーム外」の見出しも無い
   await page.goto('/techtalk/workload')
   await expect(page.getByText('作成した PR (オープン)')).toBeVisible()
   await expect(
@@ -172,7 +158,6 @@ export default async ({
   )
   await capture('review-stacks-all-teams')
 
-  // 説明用の screenshot (deviceScaleFactor 2)
   const shotsDir = process.env.SHOTS_DIR
   if (shotsDir) {
     mkdirSync(shotsDir, { recursive: true })
@@ -208,7 +193,6 @@ export default async ({
     await hiContext.close()
   }
 
-  // 後片付け: チームを消す (所属も消える) と、言語を英語に戻す
   await page.goto('/techtalk/settings/teams')
   for (const name of [WEB, PLATFORM]) {
     await teamRow(name).getByRole('button').last().click()

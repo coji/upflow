@@ -698,9 +698,12 @@ async function seed() {
     },
   ]
 
-  // 週 1 回 (今日、7 日前、14 日前 …) リリースしている想定。直近 2 日以内のマージはまだ出ていない
+  const NOT_YET_RELEASED_WITHIN_DAYS = 2
+  const RELEASE_EVERY_DAYS = 7
   const releasedDaysAgoOf = (mergedDaysAgo: number) =>
-    mergedDaysAgo < 2 ? null : Math.floor(mergedDaysAgo / 7) * 7
+    mergedDaysAgo < NOT_YET_RELEASED_WITHIN_DAYS
+      ? null
+      : Math.floor(mergedDaysAgo / RELEASE_EVERY_DAYS) * RELEASE_EVERY_DAYS
 
   for (const pr of mergedPRs) {
     const repoData = pr.repo
