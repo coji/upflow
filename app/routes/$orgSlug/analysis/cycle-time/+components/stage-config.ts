@@ -16,6 +16,26 @@ export const STAGE_COLOR_VAR: Record<CycleStage, string> = {
   deploy: 'var(--color-stage-deploy)',
 }
 
+const STAGES: CycleStage[] = ['coding', 'pickup', 'review', 'deploy']
+
+/**
+ * CSS variable overrides that light up the dominant stage and mute the
+ * rest. Set on a wrapper: every chart, bar and legend inside reads
+ * `--color-stage-*`, so all of them follow without knowing about it.
+ * With no dominant stage the plain ramp is kept.
+ */
+export function stageFocusStyle(
+  dominant: CycleStage | null,
+): Record<string, string> {
+  if (dominant === null) return {}
+  return Object.fromEntries(
+    STAGES.map((stage) => [
+      `--color-stage-${stage}`,
+      stage === dominant ? 'var(--stage-focus)' : `var(--stage-muted-${stage})`,
+    ]),
+  )
+}
+
 interface BasisCopy {
   /** 計測区間 ("first commit → merge") */
   span: string

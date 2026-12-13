@@ -322,6 +322,21 @@ export function computeBottleneckMix(
 }
 
 const DOMINANT_THRESHOLD = 0.3
+
+/**
+ * The stage that takes the largest share of the time shown, or null when
+ * there is no data or no stage reaches DOMINANT_THRESHOLD. The screen
+ * highlights this stage, so the bottleneck is whatever the data says it is
+ * (it differs between teams and over time), never a fixed stage.
+ */
+export function dominantStage(mix: BottleneckMix): CycleStage | null {
+  if (mix.sum <= 0) return null
+  let best: BottleneckMixSlice | null = null
+  for (const slice of mix.slices) {
+    if (best === null || slice.ratio > best.ratio) best = slice
+  }
+  return best !== null && best.ratio >= DOMINANT_THRESHOLD ? best.stage : null
+}
 const STAGE_IMPROVEMENT_THRESHOLD = 0.85
 
 const STAGE_LABEL_NICE: Record<CycleStage, string> = {

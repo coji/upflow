@@ -199,6 +199,7 @@
   "ct_previous": "前へ",
   "ct_next": "次へ",
   "ct_mix_title": "ボトルネックの内訳",
+  "ct_mix_largest": "最大",
   "ct_mix_description_median": "表示中の PR について、ステージごとの時間 (中央値) の割合です。",
   "ct_mix_description_average": "表示中の PR について、ステージごとの時間 (平均) の割合です。",
   "ct_mix_aria": "サイクルタイムのステージ別内訳",
