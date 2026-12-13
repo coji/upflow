@@ -6,13 +6,15 @@ import type {
   ShapedTimelineItem,
 } from './model'
 
+export type TagRangeCommits = readonly string[] | 'unusable'
+
 export interface PullRequestLoaders {
   commits: (number: number) => Promise<ShapedGitHubCommit[]>
   reviews: (number: number) => Promise<ShapedGitHubReview[]>
   discussions: (number: number) => Promise<ShapedGitHubReviewComment[]>
   tags: () => Promise<ShapedGitHubTag[]>
-  /** 保存済みのタグ間のコミット。キーは tagRangeKey(base, head)、値 null は大きすぎて取らなかった範囲 */
-  tagRanges: () => Promise<Map<string, string[] | null>>
+  /** 保存済みのタグ間のコミット。キーは tagRangeKey(base, head) */
+  tagRanges: () => Promise<Map<string, TagRangeCommits>>
   timelineItems: (number: number) => Promise<ShapedTimelineItem[]>
 }
 

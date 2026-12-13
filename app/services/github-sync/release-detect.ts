@@ -1,6 +1,6 @@
 import { logger } from '~/app/libs/logger'
 import type { ShapedGitHubPullRequest, ShapedGitHubTag } from './model'
-import type { PullRequestLoaders } from './types'
+import type { PullRequestLoaders, TagRangeCommits } from './types'
 
 type BranchEdge = { targetBranch: string; mergedAt: string }
 type AdjacencyList = Map<string, BranchEdge[]>
@@ -199,7 +199,7 @@ export function listTagRanges(
  */
 export function buildTagReleaseResolver(
   sortedTags: readonly ShapedGitHubTag[],
-  ranges: ReadonlyMap<string, string[] | null>,
+  ranges: ReadonlyMap<string, TagRangeCommits>,
 ): (
   pr: Pick<ShapedGitHubPullRequest, 'mergedAt' | 'mergeCommitSha'>,
 ) => string | null {
@@ -214,7 +214,7 @@ export function buildTagReleaseResolver(
     const prev = sortedTags[i - 1]
     if (prev.sha === tag.sha) continue
     const commits = ranges.get(tagRangeKey(prev.sha, tag.sha))
-    if (!commits) {
+    if (commits === undefined || commits === 'unusable') {
       timeOnlyTags.push(tag)
       continue
     }

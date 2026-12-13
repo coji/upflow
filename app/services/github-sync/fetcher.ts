@@ -3,6 +3,7 @@ import type { Octokit } from 'octokit'
 import dayjs from '~/app/libs/dayjs'
 import { logger } from '~/app/libs/logger'
 import { graphql, type ResultOf } from './graphql'
+import type { TagRangeCommits } from './types'
 import type {
   ShapedGitHubCommit,
   ShapedGitHubIssueComment,
@@ -1464,15 +1465,12 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
     return allFiles
   }
 
-  /**
-   * base から head までに入ったコミット (git log base..head)。
-   * maxCommits を超える範囲は null を返す (呼び出し側で「大きすぎて判定に使わない」扱いにする)。
-   */
+  /** base から head までに入ったコミット (git log base..head)。maxCommits を超える範囲は使わない */
   const compareCommits = async (
     base: string,
     head: string,
     maxCommits = COMPARE_MAX_COMMITS,
-  ): Promise<string[] | null> => {
+  ): Promise<TagRangeCommits> => {
     const shas: string[] = []
     for (let page = 1; ; page++) {
       const { data } = await octokit.rest.repos.compareCommitsWithBasehead({
@@ -1482,7 +1480,7 @@ export const createFetcher = ({ owner, repo, octokit }: createFetcherProps) => {
         per_page: 100,
         page,
       })
-      if (data.total_commits > maxCommits) return null
+      if (data.total_commits > maxCommits) return 'unusable'
       for (const c of data.commits) shas.push(c.sha)
       if (data.commits.length < 100 || shas.length >= data.total_commits) {
         return shas

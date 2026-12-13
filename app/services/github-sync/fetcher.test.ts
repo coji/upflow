@@ -497,11 +497,11 @@ describe('compareCommits', () => {
     })
   })
 
-  test('returns null without reading further when the range is too large', async () => {
+  test('marks a too-large range unusable without reading further', async () => {
     const compare = vi.fn().mockResolvedValue(page(['c0'], 6000))
 
     await expect(makeFetcher(compare).compareCommits('a', 'b')).resolves.toBe(
-      null,
+      'unusable',
     )
     expect(compare).toHaveBeenCalledTimes(1)
   })

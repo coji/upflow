@@ -23,6 +23,7 @@ import type {
   ShapedTimelineItem,
 } from './model'
 import { createStore, nextFetchedAt } from './store.server'
+import type { TagRangeCommits } from './types'
 
 const testDir = path.join(tmpdir(), `store-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })
@@ -266,14 +267,14 @@ describe('store', () => {
   test('saveTagRange and loader.tagRanges round-trip, overwriting the same range', async () => {
     const store = createStore({ organizationId: orgId, repositoryId })
 
-    await store.saveTagRange({ base: 'a', head: 'b', commitShas: ['x'] })
-    await store.saveTagRange({ base: 'b', head: 'c', commitShas: null })
-    await store.saveTagRange({ base: 'a', head: 'b', commitShas: ['x', 'y'] })
+    await store.saveTagRange({ base: 'a', head: 'b', commits: ['x'] })
+    await store.saveTagRange({ base: 'b', head: 'c', commits: 'unusable' })
+    await store.saveTagRange({ base: 'a', head: 'b', commits: ['x', 'y'] })
 
     expect(await store.loader.tagRanges()).toEqual(
-      new Map<string, string[] | null>([
+      new Map<string, TagRangeCommits>([
         ['a...b', ['x', 'y']],
-        ['b...c', null],
+        ['b...c', 'unusable'],
       ]),
     )
   })
