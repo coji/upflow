@@ -6,7 +6,8 @@ import {
 } from '~/app/libs/format-duration'
 import { m } from '~/app/paraglide/messages'
 import { DiffBadge } from './diff-badge'
-import { StatCard, formatRate } from './stat-card'
+import { StatCard } from '~/app/components/stat-card'
+import { formatRate } from '../+functions/format-rate'
 
 interface WeekStats {
   count: number

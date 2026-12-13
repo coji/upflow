@@ -22,7 +22,7 @@ import {
   timezoneContext,
 } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
-import { StatCard, formatRate } from '../+components/stat-card'
+import { StatCard } from '~/app/components/stat-card'
 import { createColumns } from './+columns'
 import {
   countOngoingPullRequests,

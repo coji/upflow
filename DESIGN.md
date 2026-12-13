@@ -205,8 +205,10 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 ### Stat card
 
 - Hairline border, 10px radius, 16px padding, centered metric over a Graphite label. No fill, no shadow.
-- On phones the three cards stay in one row: metric `text-2xl` (Cycle Time `text-xl`), label `text-xs` balanced, padding 12px.
+- Every screen uses the one `StatCard` (`app/components/stat-card.tsx`); there is no second card style for KPIs or summaries.
+- On phones the three cards stay in one row: metric `text-2xl`, label `text-xs` balanced, padding 12px.
 - The change against the previous period is an arrow plus the signed value. Green or red only where up or down is good or bad (durations, rates); a count of PRs stays Graphite. Rate changes are in `pt`.
+- What the change is measured against, or why there is none, is written once under the row of cards, never repeated in each card.
 
 ### Hidden-PRs menu
 
