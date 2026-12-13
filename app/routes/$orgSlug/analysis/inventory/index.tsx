@@ -19,10 +19,10 @@ import { calcSinceDate } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
-  loadHiddenPrSummary,
-  filterCacheKeySuffix,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+  loadPrScope,
+  prScopeCacheKey,
+} from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -72,9 +72,10 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
 
   const now = dayjs.utc().toISOString()
 
-  const filter = await loadPrFilterState(url, organization.id)
+  const scope = await loadPrScope(url, organization.id, teamParam)
+  const query = { sinceDate, now, excludeBots }
 
-  const cacheKey = `inventory:${teamParam ?? 'all'}:${periodMonths}:${excludeBots ? 'exclude-bots' : 'include-bots'}:${filterCacheKeySuffix(filter)}`
+  const cacheKey = `inventory:${periodMonths}:${excludeBots ? 'exclude-bots' : 'include-bots'}:${prScopeCacheKey(scope)}`
 
   const FIVE_MINUTES = 5 * 60 * 1000
 
@@ -82,27 +83,11 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     getOrgCachedData(
       organization.id,
       cacheKey,
-      () =>
-        getOpenPRInventoryRawData(
-          organization.id,
-          sinceDate,
-          now,
-          teamParam,
-          excludeBots,
-          filter.normalizedPatterns,
-          filter.prTypes,
-        ),
+      () => getOpenPRInventoryRawData(scope, query),
       FIVE_MINUTES,
     ),
-    loadHiddenPrSummary(filter, (breakdown) =>
-      countOpenPRInventory(
-        organization.id,
-        sinceDate,
-        now,
-        teamParam,
-        excludeBots,
-        breakdown,
-      ),
+    loadHiddenPrSummary(scope.filter, (breakdown) =>
+      countOpenPRInventory(scope, query, breakdown),
     ),
   ])
 
