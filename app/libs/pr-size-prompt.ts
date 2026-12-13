@@ -1,19 +1,45 @@
-export const SIZE_DEFINITIONS = `Classification is based on reviewer cognitive load and impact scope — NOT diff line count.
+import { PR_SIZE_LABELS, type PRSize } from './pr-classify'
 
-XS — Near-zero cognitive load. Mechanical, localized. No need to understand intent.
-  Examples: typo fixes, config value changes, lock file updates, version bumps, dependency updates, bot-generated releases, pure file moves/renames, removing unused code in bulk, revert PRs, release/merge PRs (pre-reviewed code being merged between branches).
+export const SIZE_LEVELS: Record<
+  PRSize,
+  { summary: string; examples: string }
+> = {
+  XS: {
+    summary:
+      'Near-zero cognitive load. Mechanical, localized. No need to understand intent.',
+    examples:
+      'typo fixes, config value changes, lock file updates, version bumps, dependency updates, bot-generated releases, pure file moves/renames, removing unused code in bulk, revert PRs, release/merge PRs (pre-reviewed code being merged between branches).',
+  },
+  S: {
+    summary: 'Low cognitive load. Single concern, straightforward to verify.',
+    examples:
+      'small bug fixes, adding a test for existing behavior, doc/README updates, feature flag toggles, minor dependency updates requiring small code adjustments.',
+  },
+  M: {
+    summary:
+      "Moderate cognitive load. One component's context needed. Change boundaries are clear.",
+    examples:
+      'scoped new feature (1 endpoint, 1 component), module-internal refactor, multi-file changes with a single purpose.',
+  },
+  L: {
+    summary:
+      'High cognitive load. Multiple components OR risky area (DB schema, auth, payment, security).',
+    examples:
+      'cross-cutting changes (DB + API + UI), auth/payment/security logic, new subsystem, changes requiring understanding of dependencies between multiple modules.',
+  },
+  XL: {
+    summary: 'Very high cognitive load. System-level understanding required.',
+    examples: 'architecture overhauls, framework migrations, major rewrites.',
+  },
+}
 
-S — Low cognitive load. Single concern, straightforward to verify.
-  Examples: small bug fixes, adding a test for existing behavior, doc/README updates, feature flag toggles, minor dependency updates requiring small code adjustments.
-
-M — Moderate cognitive load. One component's context needed. Change boundaries are clear.
-  Examples: scoped new feature (1 endpoint, 1 component), module-internal refactor, multi-file changes with a single purpose.
-
-L — High cognitive load. Multiple components OR risky area (DB schema, auth, payment, security).
-  Examples: cross-cutting changes (DB + API + UI), auth/payment/security logic, new subsystem, changes requiring understanding of dependencies between multiple modules.
-
-XL — Very high cognitive load. System-level understanding required.
-  Examples: architecture overhauls, framework migrations, major rewrites.`
+export const SIZE_DEFINITIONS = [
+  'Classification is based on reviewer cognitive load and impact scope — NOT diff line count.',
+  ...PR_SIZE_LABELS.map((size) => {
+    const { summary, examples } = SIZE_LEVELS[size]
+    return `${size} — ${summary}\n  Examples: ${examples}`
+  }),
+].join('\n\n')
 
 export const DECISION_PROCEDURE = `Step 1: Is the change MECHANICAL? (version bump, rename, revert, release, merge between branches, lock file updates, codegen)
   → Yes: classify as XS (no intent to read) or S (minimal intent to verify).
