@@ -422,7 +422,8 @@ function RawDataSection({
         </Heading>
         <details>
           <summary className="text-muted-foreground cursor-pointer text-sm">
-            pullRequestReviews (JSON): {reviews.length}
+            pullRequestReviews (JSON){' '}
+            <Badge variant="secondary">{reviews.length}</Badge>
           </summary>
           <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
             {JSON.stringify(reviews, null, 2)}
@@ -430,7 +431,8 @@ function RawDataSection({
         </details>
         <details>
           <summary className="text-muted-foreground cursor-pointer text-sm">
-            pullRequestReviewers (JSON): {reviewers.length}
+            pullRequestReviewers (JSON){' '}
+            <Badge variant="secondary">{reviewers.length}</Badge>
           </summary>
           <pre className="bg-muted max-h-64 overflow-auto rounded p-2 text-xs">
             {JSON.stringify(reviewers, null, 2)}
