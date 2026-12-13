@@ -20,9 +20,9 @@ import type { OrganizationId } from '~/app/types/organization'
 import { getOrganization } from '~/app/services/pr-data/queries.server'
 import {
   createFetcher,
-  GraphQLResourceMissingError,
   isPermanentCompareError,
 } from '~/app/services/github-sync/fetcher'
+import { GraphQLResourceMissingError } from '~/app/services/github-sync/graphql-pagination'
 import { fetchAndSavePr } from '~/app/services/github-sync/fetch-and-save-pr'
 import { createStore } from '~/app/services/github-sync/store.server'
 import { listMissingTagRanges } from '~/app/services/github-sync/release-streams'
