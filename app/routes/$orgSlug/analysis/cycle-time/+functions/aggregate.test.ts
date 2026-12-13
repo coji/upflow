@@ -133,6 +133,21 @@ describe('computeWeeklyTrend', () => {
     expect(trend[2].coding).toBeNull()
   })
 
+  test('marks the week the period ends inside as in progress', () => {
+    const trend = (until: string) =>
+      computeWeeklyTrend(
+        [],
+        '2026-03-02T00:00:00.000Z',
+        until,
+        'Asia/Tokyo',
+        'median',
+      ).map((w) => w.inProgress)
+    // Wednesday 2026-03-11 12:00 JST: the second week is still running
+    expect(trend('2026-03-11T03:00:00.000Z')).toEqual([false, true])
+    // Monday 2026-03-16 00:00 JST: both weeks are complete
+    expect(trend('2026-03-15T15:00:00.000Z')).toEqual([false, false])
+  })
+
   test('week start follows Asia/Tokyo when timezone shifts the day', () => {
     const since = '2026-03-02T00:00:00.000Z'
     const until = '2026-03-09T00:00:00.000Z'

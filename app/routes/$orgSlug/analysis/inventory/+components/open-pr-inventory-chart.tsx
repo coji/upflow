@@ -1,6 +1,6 @@
 import { useDurationBasis } from '~/app/hooks/use-duration-basis'
 import { durationBasisLabel } from '~/app/libs/duration-basis'
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from 'recharts'
 import {
   Card,
   CardContent,
@@ -22,7 +22,10 @@ import dayjs from '~/app/libs/dayjs'
 import { getLocale } from '~/app/libs/locale'
 import { AGE_THRESHOLDS } from '~/app/routes/$orgSlug/+components/pr-block'
 
-import type { OpenPRInventoryAggregation } from '../+functions/aggregate'
+import type {
+  InventoryWeekPoint,
+  OpenPRInventoryAggregation,
+} from '../+functions/aggregate'
 import { m } from '~/app/paraglide/messages'
 
 const AGE_BUCKET_KEYS = [
@@ -48,11 +51,9 @@ export function OpenPRInventoryChart({
 }) {
   const timezone = useTimezone()
   const durationBasis = useDurationBasis()
-  const { weeks } = data
+  const firstOpen = data.weeks.findIndex((w) => w.total > 0)
 
-  const hasAnyTotal = weeks.some((w) => w.total > 0)
-
-  if (weeks.length === 0 || !hasAnyTotal) {
+  if (firstOpen === -1) {
     return (
       <Card>
         <CardHeader>
@@ -63,13 +64,18 @@ export function OpenPRInventoryChart({
     )
   }
 
+  // Weeks before the first open PR would only stretch the axis.
+  const weeks = data.weeks.slice(firstOpen)
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{m.inv_chart_title()}</CardTitle>
         <CardDescription>
           {m.inv_chart_description()}{' '}
-          {m.inv_age_basis({ basis: durationBasisLabel(durationBasis) })}
+          {m.inv_age_basis({ basis: durationBasisLabel(durationBasis) })}{' '}
+          {firstOpen > 0 && m.inv_chart_starts({ date: weeks[0].weekLabel })}{' '}
+          {weeks.at(-1)?.inProgress && m.chart_last_week_in_progress()}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -77,7 +83,7 @@ export function OpenPRInventoryChart({
           config={chartConfig}
           style={{ height: 320, width: '100%' }}
         >
-          <AreaChart data={weeks}>
+          <BarChart data={weeks}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="weekLabel" tick={{ fontSize: 12 }} />
             <YAxis allowDecimals={false} />
@@ -85,18 +91,18 @@ export function OpenPRInventoryChart({
               content={
                 <ChartTooltipContent
                   labelFormatter={(_, payload) => {
-                    const snapshotAt = payload?.[0]?.payload?.snapshotAt as
-                      | string
+                    const point = payload?.[0]?.payload as
+                      | InventoryWeekPoint
                       | undefined
-                    return snapshotAt
-                      ? m.inv_week_ending({
-                          date: formatDate(
-                            dayjs.utc(snapshotAt).tz(timezone),
-                            'monthDay',
-                            getLocale(),
-                          ),
-                        })
-                      : ''
+                    if (!point) return ''
+                    const date = formatDate(
+                      dayjs.utc(point.snapshotAt).tz(timezone),
+                      'monthDay',
+                      getLocale(),
+                    )
+                    return point.inProgress
+                      ? m.inv_week_now({ date })
+                      : m.inv_week_ending({ date })
                   }}
                 />
               }
@@ -105,18 +111,23 @@ export function OpenPRInventoryChart({
               itemSorter={null}
               content={<ChartLegendContent className="flex-wrap" />}
             />
-            {Object.keys(chartConfig).map((key) => (
-              <Area
+            {AGE_BUCKET_KEYS.map((key) => (
+              <Bar
                 isAnimationActive={false}
                 key={key}
-                type="linear"
                 dataKey={key}
                 stackId="inventory"
                 fill={`var(--color-${key})`}
-                stroke={`var(--color-${key})`}
-              />
+              >
+                {weeks.map((w) => (
+                  <Cell
+                    key={w.snapshotAt}
+                    fillOpacity={w.inProgress ? 0.45 : 1}
+                  />
+                ))}
+              </Bar>
             ))}
-          </AreaChart>
+          </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>

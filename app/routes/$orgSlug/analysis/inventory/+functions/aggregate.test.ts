@@ -159,6 +159,17 @@ describe('aggregateWeeklyOpenPRInventory', () => {
     expect(weeks).toHaveLength(1)
     expect(weeks[0]?.snapshotAt).toBe(now)
     expect(weeks[0]?.total).toBe(1)
+    expect(weeks[0]?.inProgress).toBe(true)
+  })
+
+  test('only the current week is marked in progress', () => {
+    const { weeks } = aggregateWeeklyOpenPRInventory(
+      [],
+      '2024-05-20T00:00:00.000Z',
+      '2024-06-05T15:00:00.000Z',
+      tz,
+    )
+    expect(weeks.map((w) => w.inProgress)).toEqual([false, false, true])
   })
 
   test('a past week ends at local Sunday midnight across a DST change', () => {

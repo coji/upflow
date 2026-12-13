@@ -16,6 +16,8 @@ export interface OpenPRInventoryRawRow {
 export interface InventoryWeekPoint {
   weekLabel: string
   snapshotAt: string
+  /** This week: counted now, not at the end of the week */
+  inProgress: boolean
   daysUnder1: number
   days1to3: number
   days3to7: number
@@ -102,6 +104,7 @@ export function aggregateWeeklyOpenPRInventory(
       const point: InventoryWeekPoint = {
         weekLabel: formatDate(weekStart, 'monthDay', getLocale()),
         snapshotAt,
+        inProgress: snapshotAt === now,
         daysUnder1: 0,
         days1to3: 0,
         days3to7: 0,

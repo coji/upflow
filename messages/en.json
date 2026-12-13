@@ -195,8 +195,11 @@
       }
     }
   ],
-  "ct_trend_description_merge": "Stacked stage breakdown ({aggregate} days), by week merged. The line shows the PR count (right axis).",
-  "ct_trend_description_release": "Stacked stage breakdown ({aggregate} days), by week released. The line shows the PR count (right axis).",
+  "ct_trend_description_merge": "Stacked stage breakdown ({aggregate}), by week merged. The bars below count the PRs merged each week.",
+  "ct_trend_description_release": "Stacked stage breakdown ({aggregate}), by week released. The bars below count the PRs released each week.",
+  "chart_starts_at_first_data": "The chart starts at the week of {date}, the first with PRs.",
+  "chart_last_week_in_progress": "The lighter last bar is this week, still in progress.",
+  "chart_week_in_progress": "this week, in progress",
   "ct_all_repositories": "All repositories",
   "ct_repository_filter_label": "Filter by repository",
   "ct_measure_until": "Measure cycle time until",
@@ -337,6 +340,8 @@
   "inv_chart_none": "No open pull requests match the selected filters for this period.",
   "inv_chart_description": "Stacked open PR counts by age (days open), measured at each week end (or now for the current week). Shows where review backlog builds up.",
   "inv_week_ending": "Week ending {date}",
+  "inv_week_now": "Now ({date}), week in progress",
+  "inv_chart_starts": "The chart starts at the week of {date}, the first with an open PR.",
   "fb_description": "Corrections team members made to PR size classifications.",
   "fb_none": "No feedbacks found.",
   "fb_total": "Total",

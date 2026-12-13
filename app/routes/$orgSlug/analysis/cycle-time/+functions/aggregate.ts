@@ -236,6 +236,8 @@ export function computeKpi(
 export interface WeeklyTrendPoint {
   weekStart: string
   weekLabel: string
+  /** The week runs past the end of the period, so its count is not final */
+  inProgress: boolean
   prCount: number
   coding: number | null
   pickup: number | null
@@ -280,6 +282,7 @@ export function computeWeeklyTrend(
     return {
       weekStart: key,
       weekLabel: formatDate(dayjs(key), 'monthDay', getLocale()),
+      inProgress: dayjs.tz(key, timezone).add(7, 'day').isAfter(until),
       prCount: bucket.length,
       ...stages,
     }
