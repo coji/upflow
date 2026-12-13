@@ -921,5 +921,20 @@
   "pr_filters_restored": "Restored the filter “{pattern}”",
   "common_undo": "Undo",
   "repo_identity_title": "GitHub repository",
-  "repo_identity_description": "Upflow fetches pull requests from GitHub under this name. It can't be changed here."
+  "repo_identity_description": "Upflow fetches pull requests from GitHub under this name. It can't be changed here.",
+  "repo_pulls_search_label": "Search pull requests",
+  "repo_pulls_search_placeholder": "Title, author or number",
+  "common_search": "Search",
+  "repo_pulls_none": "No pull requests have been fetched for this repository yet.",
+  "repo_pulls_no_match": "No pull requests match “{query}”.",
+  "repo_pulls_total": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} pull request total.",
+        "countPlural=*": "{count} pull requests total."
+      }
+    }
+  ]
 }

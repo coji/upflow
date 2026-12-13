@@ -782,5 +782,11 @@
   "pr_filters_restored": "フィルタ「{pattern}」を元に戻しました",
   "common_undo": "元に戻す",
   "repo_identity_title": "GitHub のリポジトリ",
-  "repo_identity_description": "Upflow はこの名前で GitHub から PR を取り込みます。ここでは変えられません。"
+  "repo_identity_description": "Upflow はこの名前で GitHub から PR を取り込みます。ここでは変えられません。",
+  "repo_pulls_search_label": "PR を検索",
+  "repo_pulls_search_placeholder": "タイトル、作成者、番号",
+  "common_search": "検索",
+  "repo_pulls_none": "このリポジトリの PR はまだ取り込んでいません。",
+  "repo_pulls_no_match": "「{query}」に当たる PR はありません。",
+  "repo_pulls_total": "全 {count} 件の PR"
 }
