@@ -17,10 +17,8 @@ import {
 import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
-import {
-  loadHiddenPrSummary,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+import { loadPrScope } from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import { median as calcMedian } from '~/app/libs/stats'
 import { orgContext, teamContext } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
@@ -51,27 +49,13 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const teamParam = context.get(teamContext)
   const businessDaysOnly = url.searchParams.get('businessDays') !== '0'
 
-  const toIso = dayjs().utc().toISOString()
-  const filter = await loadPrFilterState(url, organization.id)
+  const now = dayjs().utc().toISOString()
+  const scope = await loadPrScope(url, organization.id, teamParam || null)
 
   const [pullRequests, hiddenPrs] = await Promise.all([
-    getOngoingPullRequestReport(
-      organization.id,
-      null,
-      toIso,
-      teamParam || undefined,
-      businessDaysOnly,
-      filter.normalizedPatterns,
-      filter.prTypes,
-    ),
-    loadHiddenPrSummary(filter, (breakdown) =>
-      countOngoingPullRequests(
-        organization.id,
-        null,
-        toIso,
-        teamParam || undefined,
-        breakdown,
-      ),
+    getOngoingPullRequestReport(scope, now, { businessDaysOnly }),
+    loadHiddenPrSummary(scope.filter, (breakdown) =>
+      countOngoingPullRequests(scope, now, breakdown),
     ),
   ])
 

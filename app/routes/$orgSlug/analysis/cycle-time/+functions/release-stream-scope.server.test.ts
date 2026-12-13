@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { DEFAULT_ALLOWED_PR_TYPES } from '~/app/libs/tenant-query.server'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
@@ -225,15 +226,23 @@ describe('release stream scope on dashboards', () => {
     const deployed = async (releaseStreamId: string | null) =>
       (
         await getDeployedPullRequestReport(
-          orgId,
-          '2026-03-04T00:00:00Z',
-          '2026-03-10T00:00:00Z',
-          3,
-          null,
-          false,
-          [],
-          undefined,
-          releaseStreamId,
+          {
+            organizationId: orgId,
+            teamId: null,
+            filter: {
+              showFiltered: false,
+              normalizedPatterns: [],
+              enabledPatterns: [],
+              filterActive: false,
+              prTypes: DEFAULT_ALLOWED_PR_TYPES,
+            },
+          },
+          {
+            from: '2026-03-04T00:00:00Z',
+            to: '2026-03-10T00:00:00Z',
+            releaseStreamId,
+          },
+          { objective: 3, businessDaysOnly: false },
         )
       )
         .map((r) => [r.number, r.releasedAt, r.deployTime])

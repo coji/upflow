@@ -1,17 +1,17 @@
-import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
-import type { PrType } from '~/app/libs/pr-type'
 import {
-  DEFAULT_ALLOWED_PR_TYPES,
-  excludeBots,
-  excludePrTitleFilters,
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-  filterPrTypes,
 } from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
+import {
+  type DateTimeRange,
+  type PrScope,
+  type ScopedPullRequestQuery,
+  scopedPullRequests,
+  visiblePullRequests,
+} from '~/app/services/pr-query/scope.server'
 import {
   joinChosenReleaseStream,
   listReleaseStreamFilterOptions,
@@ -20,49 +20,38 @@ import {
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
+export interface DeployedRange extends DateTimeRange {
+  /** リリースの流れ。指定するとその流れに属する PR を、流れのリリース時刻で数える */
+  releaseStreamId: string | null
+}
+
 const releasedAtColumn = (releaseStreamId: string | null) =>
   releaseStreamId === null
     ? ('pullRequests.releasedAt' as const)
     : ('pullRequestReleaseStreams.releasedAt' as const)
 
-export const getDeployedPullRequestReport = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  objective: number,
-  teamId?: string | null,
-  businessDaysOnly = true,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
-  /** リリースの流れ。指定するとその流れに属する PR を、流れのリリース時刻で数える */
-  releaseStreamId: string | null = null,
-) => {
-  const tenantDb = getTenantDb(organizationId)
-  const pullrequests = await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
+const releasedIn = (qb: ScopedPullRequestQuery, range: DeployedRange) => {
+  const releasedAt = releasedAtColumn(range.releaseStreamId)
+  return qb
     .leftJoin(
       'pullRequestReleaseStreams',
-      joinChosenReleaseStream(releaseStreamId ?? null),
+      joinChosenReleaseStream(range.releaseStreamId),
     )
-    .where(releasedAtColumn(releaseStreamId), 'is not', null)
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where(releasedAtColumn(releaseStreamId), '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) =>
-      qb.where(releasedAtColumn(releaseStreamId), '<=', toDateTime),
-    )
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
+    .where(releasedAt, 'is not', null)
+    .where(releasedAt, '>=', range.from)
+    .where(releasedAt, '<=', range.to)
+}
+
+export const getDeployedPullRequestReport = async (
+  scope: PrScope,
+  range: DeployedRange,
+  {
+    objective,
+    businessDaysOnly,
+  }: { objective: number; businessDaysOnly: boolean },
+) => {
+  const { releaseStreamId } = range
+  const pullrequests = await releasedIn(visiblePullRequests(scope), range)
     .leftJoin('pullRequestFeedbacks', (join) =>
       join
         .onRef(
@@ -131,41 +120,14 @@ export const getDeployedPullRequestReport = async (
   )
 }
 
-export const countDeployedPullRequests = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  teamId: string | null | undefined,
+export const countDeployedPullRequests = (
+  scope: PrScope,
+  range: DeployedRange,
   breakdown: HiddenPrBreakdownInput,
-  releaseStreamId: string | null = null,
-): Promise<HiddenPrBreakdownRow> => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
-    .leftJoin(
-      'pullRequestReleaseStreams',
-      joinChosenReleaseStream(releaseStreamId ?? null),
-    )
-    .where(releasedAtColumn(releaseStreamId), 'is not', null)
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where(releasedAtColumn(releaseStreamId), '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) =>
-      qb.where(releasedAtColumn(releaseStreamId), '<=', toDateTime),
-    )
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where(excludeBots)
+): Promise<HiddenPrBreakdownRow> =>
+  releasedIn(scopedPullRequests(scope), range)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
-}
 
 /** 流れが 2 つ以上ある repository の流れ (Deployed の絞り込みの選択肢) */
 export const listDeployedReleaseStreams = async (

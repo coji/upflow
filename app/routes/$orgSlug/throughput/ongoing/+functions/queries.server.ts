@@ -1,53 +1,34 @@
-import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
 import dayjs from '~/app/libs/dayjs'
-import type { PrType } from '~/app/libs/pr-type'
 import {
-  DEFAULT_ALLOWED_PR_TYPES,
-  excludeBots,
-  excludePrTitleFilters,
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-  filterPrTypes,
 } from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
-import { getTenantDb } from '~/app/services/tenant-db.server'
-import type { OrganizationId } from '~/app/types/organization'
+import {
+  type PrScope,
+  type ScopedPullRequestQuery,
+  scopedPullRequests,
+  visiblePullRequests,
+} from '~/app/services/pr-query/scope.server'
 
-export const getOngoingPullRequestReport = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  teamId?: string | null,
-  businessDaysOnly = true,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
-) => {
-  const tenantDb = getTenantDb(organizationId)
-  const pullrequests = await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where('pullRequestCreatedAt', '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) =>
-      qb.where('pullRequestCreatedAt', '<=', toDateTime),
-    )
-    .where(prInTeam(teamId, 'prCreatedAt'))
+/** Open PRs created at or before `createdBy`. */
+const openCreatedBy = (qb: ScopedPullRequestQuery, createdBy: string) =>
+  qb
+    .where('pullRequestCreatedAt', '<=', createdBy)
     .where('mergedAt', 'is', null)
     .where('state', '=', 'open')
-    .where(excludeBots)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
+
+export const getOngoingPullRequestReport = async (
+  scope: PrScope,
+  createdBy: string,
+  { businessDaysOnly }: { businessDaysOnly: boolean },
+) => {
+  const pullrequests = await openCreatedBy(
+    visiblePullRequests(scope),
+    createdBy,
+  )
     .leftJoin('pullRequestFeedbacks', (join) =>
       join
         .onRef(
@@ -98,34 +79,11 @@ export const getOngoingPullRequestReport = async (
   )
 }
 
-export const countOngoingPullRequests = async (
-  organizationId: OrganizationId,
-  fromDateTime: string | null,
-  toDateTime: string | null,
-  teamId: string | null | undefined,
+export const countOngoingPullRequests = (
+  scope: PrScope,
+  createdBy: string,
   breakdown: HiddenPrBreakdownInput,
-): Promise<HiddenPrBreakdownRow> => {
-  const tenantDb = getTenantDb(organizationId)
-  return await tenantDb
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
-    .$if(fromDateTime !== null, (qb) =>
-      qb.where('pullRequestCreatedAt', '>=', fromDateTime),
-    )
-    .$if(toDateTime !== null, (qb) =>
-      qb.where('pullRequestCreatedAt', '<=', toDateTime),
-    )
-    .where(prInTeam(teamId, 'prCreatedAt'))
-    .where('mergedAt', 'is', null)
-    .where('state', '=', 'open')
-    .where(excludeBots)
+): Promise<HiddenPrBreakdownRow> =>
+  openCreatedBy(scopedPullRequests(scope), createdBy)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
-}
