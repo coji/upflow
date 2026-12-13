@@ -527,14 +527,11 @@
   "repo_pulls_description": "このリポジトリで集計している PR です。",
   "repo_col_number": "番号",
   "repo_col_state": "状態",
-  "repo_edit": "編集",
   "repo_owner": "オーナー",
   "repo_repo": "リポジトリ",
   "repo_danger_description": "このリポジトリに対する、元に戻せない操作です。",
   "repo_delete": "リポジトリを削除",
   "repo_delete_confirm": "{name} を削除しますか? このリポジトリの PR とレビューのデータ、リリースの流れがすべてのダッシュボードから消えます。元に戻せません。",
-  "repo_edit_title": "リポジトリの編集",
-  "repo_edit_description": "リポジトリの設定を変更します。",
   "pull_not_saved": "保存しませんでした: 同じ PR を別の取得が同時に保存しました。もう一度再取得してください。",
   "pull_differs": "差分あり",
   "pull_matches": "一致",
@@ -783,5 +780,7 @@
   "members_remove_item_data": "取り込んだ PR とレビューのデータは残ります。",
   "members_remove_item_rejoin": "GitHub ユーザーの画面でログインを許可したままだと、次にログインしたときにメンバーとして戻ります。戻さないときは、そこでログインを止めてください。",
   "pr_filters_restored": "フィルタ「{pattern}」を元に戻しました",
-  "common_undo": "元に戻す"
+  "common_undo": "元に戻す",
+  "repo_identity_title": "GitHub のリポジトリ",
+  "repo_identity_description": "Upflow はこの名前で GitHub から PR を取り込みます。ここでは変えられません。"
 }

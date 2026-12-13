@@ -657,14 +657,11 @@
   "repo_pulls_description": "Pull requests tracked for this repository.",
   "repo_col_number": "number",
   "repo_col_state": "state",
-  "repo_edit": "Edit",
   "repo_owner": "Owner",
   "repo_repo": "Repo",
   "repo_danger_description": "Irreversible actions for this repository.",
   "repo_delete": "Delete Repository",
   "repo_delete_confirm": "Delete {name}? Its pull request and review data and its release streams disappear from every dashboard. This cannot be undone.",
-  "repo_edit_title": "Edit Repository",
-  "repo_edit_description": "Update repository settings.",
   "pull_not_saved": "Not saved: another fetch saved this PR at the same time. Refresh again.",
   "pull_differs": "Differs",
   "pull_matches": "Matches",
@@ -922,5 +919,7 @@
   "members_remove_item_data": "Their pull request and review data stays.",
   "members_remove_item_rejoin": "If their GitHub user is still allowed to sign in on the GitHub Users page, they rejoin as a member the next time they sign in. To keep them out, stop their sign-in there.",
   "pr_filters_restored": "Restored the filter “{pattern}”",
-  "common_undo": "Undo"
+  "common_undo": "Undo",
+  "repo_identity_title": "GitHub repository",
+  "repo_identity_description": "Upflow fetches pull requests from GitHub under this name. It can't be changed here."
 }
