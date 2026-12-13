@@ -345,3 +345,107 @@ describe('Review Stacks team scope', () => {
     expect(await people(null)).toEqual([])
   })
 })
+
+describe('Review Stacks pending review requests', () => {
+  let orgId: OrganizationId
+
+  beforeEach(async () => {
+    orgId = createFreshOrg()
+    const tenantDb = getTenantDb(orgId)
+    await tenantDb
+      .insertInto('repositories')
+      .values({
+        id: 'repo-1',
+        integrationId: 'integration-1',
+        provider: 'github',
+        owner: 'acme',
+        repo: 'widget',
+        updatedAt: '2026-03-01T00:00:00Z',
+      })
+      .execute()
+    await tenantDb
+      .insertInto('pullRequests')
+      .values({
+        repo: 'widget',
+        number: 1,
+        sourceBranch: 'feature/a',
+        targetBranch: 'main',
+        state: 'open',
+        author: 'alice',
+        title: 'PR 1',
+        url: 'https://github.com/acme/widget/pull/1',
+        pullRequestCreatedAt: '2026-03-08T00:00:00Z',
+        repositoryId: 'repo-1',
+      })
+      .execute()
+    await tenantDb
+      .insertInto('pullRequestReviewers')
+      .values([
+        // asked, then approved: the request is answered
+        {
+          repositoryId: 'repo-1',
+          pullRequestNumber: 1,
+          reviewer: 'charlie',
+          requestedAt: '2026-03-08T01:00:00Z',
+        },
+        // reviewed, then asked again: still owed
+        {
+          repositoryId: 'repo-1',
+          pullRequestNumber: 1,
+          reviewer: 'Dave',
+          requestedAt: '2026-03-10T00:00:00Z',
+        },
+        // asked, and only a dismissed review since: still owed
+        {
+          repositoryId: 'repo-1',
+          pullRequestNumber: 1,
+          reviewer: 'erin',
+          requestedAt: '2026-03-08T01:00:00Z',
+        },
+      ])
+      .execute()
+    await tenantDb
+      .insertInto('pullRequestReviews')
+      .values([
+        {
+          id: 'r-1',
+          pullRequestNumber: 1,
+          repositoryId: 'repo-1',
+          reviewer: 'charlie',
+          state: 'APPROVED',
+          submittedAt: '2026-03-09T00:00:00Z',
+          url: 'https://github.com/acme/widget/pull/1#r-1',
+        },
+        {
+          id: 'r-2',
+          pullRequestNumber: 1,
+          repositoryId: 'repo-1',
+          reviewer: 'dave',
+          state: 'CHANGES_REQUESTED',
+          submittedAt: '2026-03-09T00:00:00Z',
+          url: 'https://github.com/acme/widget/pull/1#r-2',
+        },
+        {
+          id: 'r-3',
+          pullRequestNumber: 1,
+          repositoryId: 'repo-1',
+          reviewer: 'erin',
+          state: 'DISMISSED',
+          submittedAt: '2026-03-09T00:00:00Z',
+          url: 'https://github.com/acme/widget/pull/1#r-3',
+        },
+      ])
+      .execute()
+  })
+
+  afterEach(async () => {
+    await closeTenantDb(orgId)
+  })
+
+  test('a reviewer who reviewed after being asked no longer owes a review; a re-request does', async () => {
+    const reviewers = (await getPendingReviewAssignments(orgId, null, NOW))
+      .map((r) => r.reviewer)
+      .sort()
+    expect(reviewers).toEqual(['Dave', 'erin'])
+  })
+})

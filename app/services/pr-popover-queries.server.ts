@@ -1,4 +1,7 @@
-import { excludeBots } from '~/app/services/pr-query/conditions.server'
+import {
+  excludeBots,
+  reviewRequestPending,
+} from '~/app/services/pr-query/conditions.server'
 import {
   buildPRReviewerStatesMap,
   classifyPRReviewStatus,
@@ -92,7 +95,7 @@ export async function getPullRequestForPopover(
       )
       .where('pullRequestReviewers.repositoryId', '=', repositoryId)
       .where('pullRequestReviewers.pullRequestNumber', '=', number)
-      .where('pullRequestReviewers.requestedAt', 'is not', null)
+      .where(reviewRequestPending)
       .where(excludeBots)
       .select([
         'pullRequestReviewers.pullRequestNumber as number',

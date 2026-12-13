@@ -8,6 +8,7 @@ import {
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
   filterPrTypes,
+  reviewRequestPending,
 } from '~/app/services/pr-query/conditions.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
@@ -254,7 +255,7 @@ export const getBacklogDetails = async (
         )
         .where('pullRequests.mergedAt', 'is', null)
         .where('pullRequests.closedAt', 'is', null)
-        .where('pullRequestReviewers.requestedAt', 'is not', null)
+        .where(reviewRequestPending)
         .where(excludePrTitleFilters(normalizedPatterns))
         .where(filterPrTypes(prTypes))
         .leftJoin('companyGithubUsers', (join) =>
@@ -295,7 +296,7 @@ export const getBacklogDetails = async (
             loginLower,
           ),
         )
-        .where('pullRequestReviewers.requestedAt', 'is not', null)
+        .where(reviewRequestPending)
         .where('pullRequests.mergedAt', 'is', null)
         .where('pullRequests.closedAt', 'is', null)
         .where(excludePrTitleFilters(normalizedPatterns))
