@@ -201,7 +201,12 @@ export function createColumns(
         />
       ),
       cell: ({ row }) => (
-        <Badge variant={row.original.isActive ? 'default' : 'outline'}>
+        <Badge
+          variant={row.original.isActive ? 'secondary' : 'outline'}
+          className={
+            row.original.isActive ? undefined : 'text-muted-foreground'
+          }
+        >
           {row.original.isActive ? m.gh_users_allowed() : m.gh_users_denied()}
         </Badge>
       ),

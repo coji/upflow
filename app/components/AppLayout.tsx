@@ -14,8 +14,8 @@ const AppLayout = ({ header, breadcrumbs, children }: AppLayoutProps) => {
     >
       {header}
 
-      <main className="flex flex-col overflow-auto bg-slate-200 py-2">
-        <div className="flex flex-1 flex-col px-4">
+      <main className="bg-background flex flex-col overflow-auto py-4">
+        <div className="flex flex-1 flex-col px-4 md:px-6">
           {breadcrumbs}
           <div className="flex-1">{children}</div>
         </div>

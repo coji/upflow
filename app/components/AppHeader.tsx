@@ -31,16 +31,14 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
     <header className="flex items-center gap-2 px-4 py-1">
       <HStack className="min-w-0">
         {/* The wordmark is not a heading: each page brings its own h1 */}
-        <div className="text-2xl font-bold">
+        <div className="flex items-center gap-2 text-2xl font-bold">
           <Link
             to={isAdmin ? href('/admin') : href('/')}
             className="whitespace-nowrap"
           >
-            Upflow{' '}
-            {isAdmin && (
-              <span className="text-destructive">{m.header_admin()}</span>
-            )}
+            Upflow
           </Link>
+          {isAdmin && <Badge variant="outline">{m.header_admin()}</Badge>}
         </div>
 
         {session && <OrganizationSwitcher />}
@@ -65,12 +63,12 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
                   <p className="text-sm">{user.name}</p>
                   <p className="text-muted-foreground text-xs">{user.email}</p>
                 </div>
-                <Spacer />
-                <Badge
-                  variant={user.role === 'admin' ? 'destructive' : 'default'}
-                >
-                  {user.role}
-                </Badge>
+                {user.role === 'admin' && (
+                  <>
+                    <Spacer />
+                    <Badge variant="outline">{m.header_superadmin()}</Badge>
+                  </>
+                )}
               </HStack>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

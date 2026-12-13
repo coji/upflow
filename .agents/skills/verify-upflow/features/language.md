@@ -26,7 +26,7 @@ Preconditions:
 - **別の画面。** sidebar の `Review Stacks` → 先頭の PR ブロック (`techtalk/...`) を押すと、popover の相対時刻が `3日前` のように日本語。reload (SSR) しても `ja`。
 - **ほかの画面。** メンバーの drill-down、Throughput の Merged と表示設定のメニュー、Analysis の 4 画面、Settings の Members / Repositories / Teams / PR Filters / Data Management の見出しや説明が日本語。
 - **英語に戻す。** `設定` → `言語` の combobox → `English` → `Update`。`html[lang]` が `en`、DB が `en`。
-- **組織の外。** cookie を消して `/login`。drive の Chromium は `ja-JP` なので `html[lang]` が `ja`、button `GitHub でログイン`。`/admin` も同じく日本語で、link `新しく作成` が出る。`/no-org` は drive しない (seed の admin は組織に属している)。
+- **組織の外。** cookie を消して `/login`。drive の Chromium は `ja-JP` なので `html[lang]` が `ja`、button `GitHub でログイン`。`/admin` も同じく日本語で、link `組織を作成` が出る。`/no-org` は drive しない (seed の admin は組織に属している)。
 - **証拠。** `before-en-workload`、`settings-ja-selected`、`after-ja-settings`、`after-ja-workload`、`after-ja-member`、`after-ja-merged-options`、`after-ja-cycle-time`、`after-ja-reviews`、`after-ja-inventory`、`after-ja-feedbacks`、`after-ja-settings-members`、`after-ja-settings-repositories`、`after-ja-settings-data`、`back-to-en`、`admin-ja`、`login-ja`、`before.json`、`after-ja.json`、`after-en.json`。
 
 ## Gotchas

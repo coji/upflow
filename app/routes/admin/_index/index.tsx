@@ -1,12 +1,13 @@
-import { PlusCircleIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { Link, href } from 'react-router'
 import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderHeading,
+  PageHeaderTitle,
+} from '~/app/components/layout/page-header'
+import {
   Button,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   Table,
   TableBody,
   TableCell,
@@ -26,51 +27,62 @@ const AdminOrganizationIndex = ({
   loaderData: { organizations },
 }: Route.ComponentProps) => {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h1">{m.admin_organizations()}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="rounded-lg border shadow-xs">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{m.admin_col_name()}</TableHead>
-                <TableHead>{m.admin_col_slug()}</TableHead>
-                <TableHead>{m.admin_col_action()}</TableHead>
+    <div className="mx-auto w-full max-w-4xl">
+      <PageHeader>
+        <PageHeaderHeading>
+          <PageHeaderTitle>{m.admin_organizations()}</PageHeaderTitle>
+        </PageHeaderHeading>
+        <PageHeaderActions>
+          <Button asChild variant="outline">
+            <Link to={href('/admin/create')}>
+              <PlusIcon />
+              {m.admin_create_org()}
+            </Link>
+          </Button>
+        </PageHeaderActions>
+      </PageHeader>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{m.admin_col_name()}</TableHead>
+              <TableHead>{m.admin_col_slug()}</TableHead>
+              <TableHead className="text-right">
+                <span className="sr-only">{m.admin_col_action()}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {organizations.map((organization) => (
+              <TableRow key={organization.id}>
+                <TableCell className="font-medium">
+                  <Link
+                    to={href('/:orgSlug', { orgSlug: organization.slug })}
+                    className="hover:underline"
+                  >
+                    {organization.name}
+                  </Link>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {organization.slug}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button asChild size="sm" variant="ghost">
+                    <Link
+                      to={href('/:orgSlug/settings', {
+                        orgSlug: organization.slug,
+                      })}
+                    >
+                      {m.settings_title()}
+                    </Link>
+                  </Button>
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {organizations.map((organization) => (
-                <TableRow key={organization.id}>
-                  <TableCell>{organization.name}</TableCell>
-                  <TableCell>{organization.slug}</TableCell>
-                  <TableCell>
-                    <Button asChild size="sm" variant="link">
-                      <Link
-                        to={href('/:orgSlug/settings', {
-                          orgSlug: organization.slug,
-                        })}
-                      >
-                        {m.settings_title()}
-                      </Link>
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </CardContent>
-      <CardFooter>
-        <Button asChild className="w-full" variant="outline">
-          <Link to={href('/admin/create')}>
-            <PlusCircleIcon />
-            {m.admin_create_new()}
-          </Link>
-        </Button>
-      </CardFooter>
-    </Card>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
   )
 }
 export default AdminOrganizationIndex

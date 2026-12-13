@@ -266,21 +266,6 @@ export default function EditRepositoryPage({
         {form}
       </ContentSection>
 
-      <ContentSection title={m.streams_title()} desc={m.streams_description()}>
-        <div>
-          <Button asChild variant="outline">
-            <Link
-              to={href('/:orgSlug/settings/repositories/:repository/streams', {
-                orgSlug: organization.slug,
-                repository: repository.id,
-              })}
-            >
-              {m.streams_edit()}
-            </Link>
-          </Button>
-        </div>
-      </ContentSection>
-
       <DangerZone repository={repository} />
     </Stack>
   )

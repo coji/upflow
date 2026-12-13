@@ -8,16 +8,16 @@ import {
   AlertDescription,
   AlertTitle,
   Button,
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
   HStack,
   Input,
   Label,
   Stack,
 } from '~/app/components/ui'
+import {
+  PageHeader,
+  PageHeaderHeading,
+  PageHeaderTitle,
+} from '~/app/components/layout/page-header'
 import { requireSuperAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { createOrganization } from './+create/mutations.server'
@@ -69,53 +69,56 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
   })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle as="h1">{m.admin_create_title()}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Form method="POST" {...getFormProps(form)}>
-          <Stack>
-            <div className="space-y-1">
-              <Label htmlFor={organizationSlug.id}>{m.admin_slug()}</Label>
-              <Input
-                autoFocus
-                placeholder="my-team"
-                {...getInputProps(organizationSlug, { type: 'text' })}
-              />
-              <div className="text-muted-foreground text-xs">
-                URL: /{organizationSlug.value || 'slug'}
-              </div>
-              <FieldError field={organizationSlug} />
-            </div>
+    <div className="mx-auto w-full max-w-md">
+      <PageHeader>
+        <PageHeaderHeading>
+          <PageHeaderTitle>{m.admin_create_title()}</PageHeaderTitle>
+        </PageHeaderHeading>
+      </PageHeader>
+      <Form method="POST" {...getFormProps(form)}>
+        <Stack gap="4">
+          <div className="space-y-1">
+            <Label htmlFor={organizationName.id}>{m.admin_org_name()}</Label>
+            <Input
+              autoFocus
+              {...getInputProps(organizationName, { type: 'text' })}
+            />
+            <FieldError field={organizationName} />
+          </div>
 
-            <div className="space-y-1">
-              <Label htmlFor={organizationName.id}>{m.admin_org_name()}</Label>
-              <Input {...getInputProps(organizationName, { type: 'text' })} />
-              <FieldError field={organizationName} />
-            </div>
+          <div className="space-y-1">
+            <Label htmlFor={organizationSlug.id}>{m.admin_slug()}</Label>
+            <Input
+              placeholder="my-team"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              {...getInputProps(organizationSlug, { type: 'text' })}
+            />
+            <p className="text-muted-foreground text-xs">
+              URL: /{organizationSlug.value || 'my-team'}
+            </p>
+            <FieldError field={organizationSlug} />
+          </div>
 
-            {form.errors && (
-              <Alert variant="destructive">
-                <AlertTitle>{m.admin_error()}</AlertTitle>
-                <AlertDescription>{form.errors?.join(', ')}</AlertDescription>
-              </Alert>
-            )}
-          </Stack>
-        </Form>
-      </CardContent>
-      <CardFooter>
-        <HStack>
-          <Button type="submit" form={form.id} loading={isSubmitting}>
-            {m.admin_create()}
-          </Button>
+          {form.errors && (
+            <Alert variant="destructive">
+              <AlertTitle>{m.admin_error()}</AlertTitle>
+              <AlertDescription>{form.errors?.join(', ')}</AlertDescription>
+            </Alert>
+          )}
 
-          <Button asChild type="button" variant="ghost">
-            <Link to={href('/admin')}>{m.common_cancel()}</Link>
-          </Button>
-        </HStack>
-      </CardFooter>
-    </Card>
+          <HStack>
+            <Button type="submit" loading={isSubmitting}>
+              {m.admin_create()}
+            </Button>
+            <Button asChild type="button" variant="ghost">
+              <Link to={href('/admin')}>{m.common_cancel()}</Link>
+            </Button>
+          </HStack>
+        </Stack>
+      </Form>
+    </div>
   )
 }
 export default OrganizationNewPage
