@@ -1,4 +1,5 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
+import { FieldError } from '~/app/components/field-error'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { Form, href, Link, redirect, useNavigation } from 'react-router'
 import { z } from 'zod'
@@ -70,12 +71,12 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{m.admin_create_title()}</CardTitle>
+        <CardTitle as="h1">{m.admin_create_title()}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form method="POST" {...getFormProps(form)}>
           <Stack>
-            <fieldset className="space-y-1">
+            <div className="space-y-1">
               <Label htmlFor={organizationSlug.id}>{m.admin_slug()}</Label>
               <Input
                 autoFocus
@@ -85,14 +86,14 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
               <div className="text-muted-foreground text-xs">
                 URL: /{organizationSlug.value || 'slug'}
               </div>
-              <div className="text-destructive">{organizationSlug.errors}</div>
-            </fieldset>
+              <FieldError field={organizationSlug} />
+            </div>
 
-            <fieldset className="space-y-1">
+            <div className="space-y-1">
               <Label htmlFor={organizationName.id}>{m.admin_org_name()}</Label>
               <Input {...getInputProps(organizationName, { type: 'text' })} />
-              <div className="text-destructive">{organizationName.errors}</div>
-            </fieldset>
+              <FieldError field={organizationName} />
+            </div>
 
             {form.errors && (
               <Alert variant="destructive">

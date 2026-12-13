@@ -1,11 +1,16 @@
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
-import { Form, Link, useActionData, useNavigation } from 'react-router'
+import { useState } from 'react'
+import { Form, href, Link, useActionData, useNavigation } from 'react-router'
 import { Button, HStack, Input, Label, Stack } from '~/app/components/ui'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
 import type { action } from '~/app/routes/$orgSlug/settings/danger/index'
-import { INTENTS, deleteOrganizationSchema as schema } from '../+schema'
+import {
+  createDeleteOrganizationSchema,
+  INTENTS,
+  isDeleteConfirmed,
+} from '../+schema'
 import { m } from '~/app/paraglide/messages'
 
 interface DeleteOrganizationProps {
@@ -22,6 +27,7 @@ export const DeleteOrganization = ({
   const timezone = useTimezone()
   const actionData = useActionData<typeof action>()
   const navigation = useNavigation()
+  const [typed, setTyped] = useState('')
   const isSubmitting =
     navigation.state === 'submitting' &&
     navigation.formData?.get('intent') === INTENTS.deleteOrganization
@@ -30,34 +36,51 @@ export const DeleteOrganization = ({
       (actionData?.intent === INTENTS.deleteOrganization &&
         actionData.lastResult) ||
       undefined,
-    onValidate: ({ formData }) => parseWithZod(formData, { schema }),
-    shouldValidate: 'onInput',
+    onValidate: ({ formData }) =>
+      parseWithZod(formData, {
+        schema: createDeleteOrganizationSchema(organization.slug),
+      }),
+    shouldValidate: 'onBlur',
   })
 
   return (
-    <Stack>
-      <div className="grid grid-cols-[auto_1fr] items-baseline gap-2 gap-y-4">
-        <Label>{m.danger_id()}</Label>
-        <div> {organization.id}</div>
+    <Stack gap="6">
+      <div className="space-y-2">
+        <h3 className="font-medium">{m.danger_delete_title()}</h3>
+        <p className="text-sm">{m.danger_delete_consequence()}</p>
+        <ul className="text-muted-foreground list-disc space-y-1 pl-5 text-sm">
+          <li>{m.danger_delete_item_data()}</li>
+          <li>{m.danger_delete_item_settings()}</li>
+          <li>{m.danger_delete_item_members()}</li>
+        </ul>
+      </div>
 
-        <Label>{m.danger_name()}</Label>
-        <div> {organization.name}</div>
-
-        <Label>{m.danger_created_at()}</Label>
-        <div>
-          {' '}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+        <dt className="text-muted-foreground">{m.danger_name()}</dt>
+        <dd>{organization.name}</dd>
+        <dt className="text-muted-foreground">{m.danger_slug()}</dt>
+        <dd className="font-mono">{organization.slug}</dd>
+        <dt className="text-muted-foreground">{m.danger_created_at()}</dt>
+        <dd className="tabular-nums">
           {dayjs
             .utc(organization.createdAt)
             .tz(timezone)
-            .format('YYYY-MM-DD HH:mm:ss')}
-        </div>
-      </div>
+            .format('YYYY-MM-DD HH:mm')}
+        </dd>
+      </dl>
 
-      <Form method="POST" {...getFormProps(form)}>
+      <Form method="POST" {...getFormProps(form)} className="space-y-1">
         <input type="hidden" name="organizationId" value={organization.id} />
+        <Label htmlFor={confirm.id}>
+          {m.danger_confirm_label({ slug: organization.slug })}
+        </Label>
         <Input
           {...getInputProps(confirm, { type: 'text' })}
-          placeholder={m.danger_confirm_placeholder()}
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+          autoComplete="off"
+          spellCheck={false}
+          className="font-mono"
         />
         <div id={confirm.errorId} className="text-destructive text-sm">
           {confirm.errors}
@@ -65,9 +88,10 @@ export const DeleteOrganization = ({
       </Form>
 
       <HStack>
+        {/* Enabled only once the slug matches, so the red button never looks ready by default */}
         <Button
           type="submit"
-          disabled={!form.valid}
+          disabled={!isDeleteConfirmed(typed, organization.slug)}
           variant="destructive"
           form={form.id}
           name="intent"
@@ -78,7 +102,9 @@ export const DeleteOrganization = ({
         </Button>
 
         <Button asChild variant="ghost">
-          <Link to={`/${organization.slug}/settings`}>{m.common_cancel()}</Link>
+          <Link to={href('/:orgSlug/settings', { orgSlug: organization.slug })}>
+            {m.common_cancel()}
+          </Link>
         </Button>
       </HStack>
     </Stack>

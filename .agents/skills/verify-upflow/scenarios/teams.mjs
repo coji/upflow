@@ -11,9 +11,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await page.goto('/techtalk/settings')
   await page.getByRole('link', { name: 'Teams' }).click()
   await expect(page.getByRole('heading', { name: 'Teams' })).toBeVisible()
-  await page
-    .getByRole('textbox', { name: 'Enter team name' })
-    .fill('Verify Platform')
+  await page.getByRole('textbox', { name: 'Team name' }).fill('Verify Platform')
   await page.getByRole('button', { name: 'Add' }).click()
   const row = page.getByRole('row', { name: /Verify Platform/ })
   await expect(row).toBeVisible()

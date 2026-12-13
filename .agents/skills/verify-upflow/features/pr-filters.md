@@ -29,7 +29,7 @@ Preconditions:
 
 - **前の状態。** `/techtalk/workload` に button `techtalk/backend#102 (In review)` と button `No PRs hidden. Choose which PRs to hide` がある。
 - **入口。** button `No PRs hidden. Choose which PRs to hide` → menuitem `Manage filters…`。URL が `/techtalk/settings/pr-filters`、cell `No filters yet.`。
-- **追加。** combobox `Match against` で `title`、textbox `e.g. [DO NOT MERGE]` に 1 文字だけ入れると button `Add` が disabled。`SSO login` に直して `Add`。row `SSO login` が出て、その switch が checked。`sql('tenant', "select target, pattern, is_enabled from pr_title_filters ...")` が `title / SSO login / 1` を返す。
+- **追加。** combobox `Match against` で `title`、textbox `Pattern` に 1 文字だけ入れると button `Add` が disabled。`SSO login` に直して `Add`。row `SSO login` が出て、その switch が checked。`sql('tenant', "select target, pattern, is_enabled from pr_title_filters ...")` が `title / SSO login / 1` を返す。
 - **効果。** `/techtalk/workload` から `techtalk/backend#102 (In review)` が消え、button `1 PR hidden. Choose which PRs to hide` が出る。`/techtalk/throughput/ongoing` から link `Implement SSO login flow` が消える。`/techtalk/analysis/inventory` にも button `1 PR hidden. Choose which PRs to hide` が出る。
 - **無効化。** row `SSO login` の switch を押す。checked でなくなり、DB の `is_enabled` が 0 になる。Review Stacks に `#102` が戻る。
 - **削除。** row `SSO login` の button (ゴミ箱) を押す。alertdialog `Delete filter` の button `Delete`。cell `No filters yet.` が出て、DB の行も消える。

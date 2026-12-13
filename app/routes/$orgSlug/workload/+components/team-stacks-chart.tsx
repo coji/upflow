@@ -204,6 +204,12 @@ function StackRow({
       >
         {stack.prs.length}
       </span>
+      {/* Red says "over the limit" visually; this says it to a screen reader */}
+      {isOver && (
+        <span className="sr-only">
+          {m.workload_over_limit_sr({ limit: personalLimit })}
+        </span>
+      )}
 
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5">
         {sortedPRs.map((pr, i) => (

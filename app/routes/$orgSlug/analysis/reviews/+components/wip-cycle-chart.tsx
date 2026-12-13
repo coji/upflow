@@ -107,7 +107,7 @@ export function WipCycleChart({
                 />
               }
             />
-            <Bar dataKey="medianHours" radius={4}>
+            <Bar isAnimationActive={false} dataKey="medianHours" radius={4}>
               {groups.map((entry) => (
                 <Cell
                   key={entry.label}

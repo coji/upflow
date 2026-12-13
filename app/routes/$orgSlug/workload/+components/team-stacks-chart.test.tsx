@@ -96,7 +96,7 @@ describe('TeamStacksChart', () => {
         if (this.classList.contains('overflow-y-auto')) {
           return new DOMRect(0, 0, 100, 100)
         }
-        if (this.querySelector('[aria-label="acme/widget#1 (In review)"]')) {
+        if (this.querySelector('[aria-label^="acme/widget#1 (In review) "]')) {
           return new DOMRect(0, 150, 100, 40)
         }
         return new DOMRect(0, 0, 0, 0)
@@ -187,12 +187,12 @@ describe('TeamStacksChart', () => {
 
     expect(
       screen.getByRole('button', {
-        name: "acme/widget#2 (In review), Other team's PR (Team B, Team C)",
+        name: /^acme\/widget#2 \(In review\), Other team's PR \(Team B, Team C\) /,
       }),
     ).toBeTruthy()
     expect(
       screen.getByRole('button', {
-        name: "acme/widget#3 (In review), Other team's PR",
+        name: /^acme\/widget#3 \(In review\), Other team's PR /,
       }),
     ).toBeTruthy()
     expect(
@@ -229,9 +229,12 @@ describe('TeamStacksChart', () => {
     const labels = Array.from(bobRow?.querySelectorAll('button') ?? []).map(
       (b) => b.getAttribute('aria-label'),
     )
+    // Names carry title, age and size after the status; the order is what matters here
     expect(labels).toEqual([
-      'acme/widget#3 (In review)',
-      "acme/widget#2 (In review), Other team's PR (Team B)",
+      expect.stringMatching(/^acme\/widget#3 \(In review\) /),
+      expect.stringMatching(
+        /^acme\/widget#2 \(In review\), Other team's PR \(Team B\) /,
+      ),
     ])
     expect(screen.getByRole('heading', { name: 'Team members' })).toBeTruthy()
   })

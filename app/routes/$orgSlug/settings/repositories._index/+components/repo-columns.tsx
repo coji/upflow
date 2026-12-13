@@ -62,10 +62,12 @@ function NeedsReconnectionBadge({ repositoryId }: { repositoryId: string }) {
 }
 
 function TeamSelect({
+  repoName,
   repositoryId,
   currentTeamId,
   teams,
 }: {
+  repoName: string
   repositoryId: string
   currentTeamId: string | null
   teams: TeamRow[]
@@ -83,7 +85,10 @@ function TeamSelect({
         fetcher.submit(formData, { method: 'post' })
       }}
     >
-      <SelectTrigger className="h-8 w-36">
+      <SelectTrigger
+        className="h-8 w-36"
+        aria-label={m.repos_team_select_label({ repo: repoName })}
+      >
         <SelectValue placeholder={m.review_status_unassigned()} />
       </SelectTrigger>
       <SelectContent>
@@ -161,6 +166,7 @@ export const createColumns = (
     ),
     cell: ({ row }) => (
       <TeamSelect
+        repoName={`${row.original.owner}/${row.original.repo}`}
         repositoryId={row.original.id}
         currentTeamId={row.original.teamId}
         teams={teams}

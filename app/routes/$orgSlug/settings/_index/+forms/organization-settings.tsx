@@ -1,9 +1,5 @@
-import {
-  getFormProps,
-  getInputProps,
-  getSelectProps,
-  useForm,
-} from '@conform-to/react'
+import { FieldError } from '~/app/components/field-error'
+import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { Form, useActionData, useNavigation } from 'react-router'
 import {
@@ -69,13 +65,13 @@ export const OrganizationSettings = ({
   return (
     <Form method="POST" {...getFormProps(form)}>
       <Stack>
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={fields.name.id}>{m.general_org_name()}</Label>
           <Input {...getInputProps(fields.name, { type: 'text' })} />
-          <div className="text-destructive">{fields.name.errors}</div>
-        </fieldset>
+          <FieldError field={fields.name} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={fields.releaseDetectionMethod.id}>
             {m.general_release_method()}
           </Label>
@@ -83,22 +79,29 @@ export const OrganizationSettings = ({
             name={fields.releaseDetectionMethod.name}
             defaultValue={fields.releaseDetectionMethod.initialValue}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger
+              id={fields.releaseDetectionMethod.id}
+              aria-invalid={!fields.releaseDetectionMethod.valid || undefined}
+              aria-describedby={
+                fields.releaseDetectionMethod.valid
+                  ? undefined
+                  : fields.releaseDetectionMethod.errorId
+              }
+              className="w-full"
+            >
               <SelectValue placeholder={m.general_select_method()} />
             </SelectTrigger>
-            <SelectContent {...getSelectProps(fields.releaseDetectionMethod)}>
+            <SelectContent>
               <SelectGroup>
                 <SelectItem value="branch">{m.common_branch()}</SelectItem>
                 <SelectItem value="tags">{m.common_tags()}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
-          <div className="text-destructive">
-            {fields.releaseDetectionMethod.errors}
-          </div>
-        </fieldset>
+          <FieldError field={fields.releaseDetectionMethod} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={fields.releaseDetectionKey.id}>
             {m.general_release_key()}
           </Label>
@@ -107,21 +110,26 @@ export const OrganizationSettings = ({
               type: 'text',
             })}
           />
-          <div className="text-destructive">
-            {fields.releaseDetectionKey.errors}
-          </div>
-        </fieldset>
+          <FieldError field={fields.releaseDetectionKey} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={fields.timezone.id}>{m.general_timezone()}</Label>
           <Select
             name={fields.timezone.name}
             defaultValue={fields.timezone.initialValue}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger
+              id={fields.timezone.id}
+              aria-invalid={!fields.timezone.valid || undefined}
+              aria-describedby={
+                fields.timezone.valid ? undefined : fields.timezone.errorId
+              }
+              className="w-full"
+            >
               <SelectValue placeholder={m.general_select_timezone()} />
             </SelectTrigger>
-            <SelectContent {...getSelectProps(fields.timezone)}>
+            <SelectContent>
               <SelectGroup>
                 {timezones.map((tz) => (
                   <SelectItem key={tz} value={tz}>
@@ -134,10 +142,10 @@ export const OrganizationSettings = ({
           <p className="text-muted-foreground text-sm">
             {m.general_timezone_description()}
           </p>
-          <div className="text-destructive">{fields.timezone.errors}</div>
-        </fieldset>
+          <FieldError field={fields.timezone} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={fields.language.id}>
             {m.settings_language_label()}
           </Label>
@@ -145,10 +153,17 @@ export const OrganizationSettings = ({
             name={fields.language.name}
             defaultValue={fields.language.initialValue}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger
+              id={fields.language.id}
+              aria-invalid={!fields.language.valid || undefined}
+              aria-describedby={
+                fields.language.valid ? undefined : fields.language.errorId
+              }
+              className="w-full"
+            >
               <SelectValue placeholder={m.settings_language_placeholder()} />
             </SelectTrigger>
-            <SelectContent {...getSelectProps(fields.language)}>
+            <SelectContent>
               <SelectGroup>
                 <SelectItem value="en">English</SelectItem>
                 {/* Each language in its own name, so anyone can find theirs */}
@@ -159,10 +174,10 @@ export const OrganizationSettings = ({
           <p className="text-muted-foreground text-sm">
             {m.settings_language_description()}
           </p>
-          <div className="text-destructive">{fields.language.errors}</div>
-        </fieldset>
+          <FieldError field={fields.language} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <HStack>
             <Label htmlFor={fields.isActive.id}>
               {m.general_scheduled_sync()}
@@ -176,8 +191,8 @@ export const OrganizationSettings = ({
           <p className="text-muted-foreground text-sm">
             {m.general_scheduled_sync_description()}
           </p>
-          <div className="text-destructive">{fields.isActive.errors}</div>
-        </fieldset>
+          <FieldError field={fields.isActive} />
+        </div>
 
         {form.errors && (
           <Alert variant="destructive">

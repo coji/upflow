@@ -160,6 +160,15 @@ function getAgeColor(createdAt: string): BlockColor {
   }
 }
 
+/** The age bucket the block's color stands for (e.g. "3-7d"), so a screen reader gets what the color says */
+export function getAgeLabel(createdAt: string, now = dayjs()): string {
+  const days = now.diff(dayjs.utc(createdAt), 'day', true)
+  return (
+    AGE_THRESHOLDS.find((t) => days < t.maxDays) ??
+    AGE_THRESHOLDS[AGE_THRESHOLDS.length - 1]
+  ).label
+}
+
 function getBlockColor(pr: PRBlockData, mode: PRBlockColorMode): BlockColor {
   return mode === 'size'
     ? getSizeColor(pr.complexity)
@@ -555,9 +564,16 @@ export function PRBlock({
     : pr.isDraft
       ? m.pr_aria_draft({ pr: prId })
       : prId
-  const ariaLabel = mutedReason
+  const notedLabel = mutedReason
     ? m.pr_aria_with_note({ label: baseAriaLabel, note: mutedReason })
     : baseAriaLabel
+  // The color carries age (or size), so the name says both, plus the title
+  const ariaLabel = m.pr_aria_details({
+    label: notedLabel,
+    title: pr.title ?? '',
+    age: getAgeLabel(pr.createdAt),
+    size: pr.complexity ?? '?',
+  })
   const isHollow =
     pr.reviewStatus === 'unassigned' ||
     pr.reviewStatus === 'approved-awaiting-merge' ||

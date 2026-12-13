@@ -28,9 +28,14 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
+/** A section heading (h2) by default; pass `as="div"` when the title is a label or a value, not a section name */
+function CardTitle({
+  className,
+  as: As = 'h2',
+  ...props
+}: React.ComponentProps<'div'> & { as?: 'h1' | 'h2' | 'h3' | 'div' }) {
   return (
-    <div
+    <As
       data-slot="card-title"
       className={cn('leading-none font-semibold', className)}
       {...props}

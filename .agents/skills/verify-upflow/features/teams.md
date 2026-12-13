@@ -28,7 +28,7 @@ Preconditions:
 
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/teams.mjs`
 
-- **追加。** Settings の link `Teams`。heading `Teams`、textbox `Enter team name` に `Verify Platform`、button `Add`。row `Verify Platform` が出る。`sql('tenant', "select name, display_order, personal_limit from teams ...")` が `Verify Platform / 0 / 2` を返す。
+- **追加。** Settings の link `Teams`。heading `Teams`、textbox `Team name` に `Verify Platform`、button `Add`。row `Verify Platform` が出る。`sql('tenant', "select name, display_order, personal_limit from teams ...")` が `Verify Platform / 0 / 2` を返す。
 - **その場編集。** row の中の button `2` (exact) を押すと spinbutton に変わる。`3` を入れて Enter。button `3` に戻り、DB の `personal_limit` が 3。もう一度押して `9` を入れ Escape すると `3` のまま。button `Verify Platform` (exact) を押すと textbox に変わる。`Verify Platform 2` を入れて Enter。DB が `Verify Platform 2 / 0 / 3`。
 - **チーム切り替え。** sidebar に `All Teams` と出ている combobox がある。
 - **残ることを確かめる。** reload しても row `Verify Platform 2` がある。
@@ -40,7 +40,7 @@ Preconditions:
 Preconditions: 上と同じに加えて `team_memberships` が空、組織の言語が `en`。
 
 - **日本語にする。** [Language](./language.md) と同じ操作で `日本語` にする。
-- **チームを作る。** link `チーム` (exact)。説明 `PR は、作成者がリーダーかメンバーとして所属するチームに入ります。…` が出る。textbox `チーム名を入力` に `Verify Platform`、button `追加`。row の中に button `0 人`。
+- **チームを作る。** link `チーム` (exact)。説明 `PR は、作成者がリーダーかメンバーとして所属するチームに入ります。…` が出る。textbox `チーム名` に `Verify Platform`、button `追加`。row の中に button `0 人`。
 - **sheet。** button `0 人` → dialog `Verify Platform のメンバー`、`メンバーはまだいません。…`。
 - **追加。** dialog の中の combobox `GitHub ユーザー` → placeholder `名前かログイン名で検索` に `alice` → option `/Alice Chen/` → button `追加`。続けて `bob` を combobox `役割` (exact) の option `オブザーバー` で追加。row `/Alice Chen/` と `/Bob Smith/` が出る。DB の 2 行は `effective_from` が Asia/Tokyo の今日 0 時の UTC、`effective_to` が NULL。もう一度 `alice` を検索すると option が `aria-disabled=true`。
 - **役割の変更。** combobox `Alice Chen の役割` → option `リーダー`。toast `Alice Chen の役割をメンバーからリーダーに変更しました`。alice は今日入ったので、DB の alice は 1 行のまま role が leader に変わる (別の日に入った人の分割は unit test で確かめる)。

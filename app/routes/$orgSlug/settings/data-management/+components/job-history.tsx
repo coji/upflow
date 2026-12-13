@@ -166,7 +166,7 @@ export function JobHistory({
   return (
     <Stack>
       <div className="space-y-1">
-        <p className="text-sm font-medium">{m.job_history_title()}</p>
+        <h3 className="text-sm font-medium">{m.job_history_title()}</h3>
         <p className="text-muted-foreground text-xs">
           {m.job_history_description()}
         </p>

@@ -1,3 +1,4 @@
+import { FieldError } from '~/app/components/field-error'
 import {
   getFormProps,
   getInputProps,
@@ -49,30 +50,32 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
   return (
     <Form method="POST" {...getFormProps(form)}>
       <Stack>
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={sheetId.id}>{m.export_sheet_id()}</Label>
           <Input {...getInputProps(sheetId, { type: 'text' })} />
-          <div className="text-destructive">{sheetId.errors}</div>
-        </fieldset>
+          <FieldError field={sheetId} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={clientEmail.id}>{m.export_client_email()}</Label>
           <Input {...getInputProps(clientEmail, { type: 'text' })} />
-          <div className="text-destructive">{clientEmail.errors}</div>
-        </fieldset>
+          <FieldError field={clientEmail} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={privateKey.id}>{m.export_private_key()}</Label>
           <Textarea
             {...getTextareaProps(privateKey)}
+            autoComplete="off"
+            spellCheck={false}
             placeholder={
               exportSetting?.hasPrivateKey
                 ? m.export_private_key_set()
                 : undefined
             }
           />
-          <div className="text-destructive">{privateKey.errors}</div>
-        </fieldset>
+          <FieldError field={privateKey} />
+        </div>
 
         {form.errors && (
           <Alert variant="destructive">

@@ -242,7 +242,9 @@ const ComparisonSection = ({
   return (
     <div className="space-y-2">
       <HStack>
-        <Heading>{title}</Heading>
+        <Heading as="h3" size="sm">
+          {title}
+        </Heading>
         <Badge variant="secondary">DB: {storeItems.length}</Badge>
         {githubItems !== undefined && (
           <>
@@ -318,7 +320,7 @@ const RepositoryPullsIndexPage = ({
   return (
     <Stack gap="6">
       <div className="space-y-1">
-        <Heading>{m.pull_details()}</Heading>
+        <Heading size="lg">{m.pull_details()}</Heading>
         <details>
           <summary className="text-muted-foreground cursor-pointer text-sm">
             {m.pull_raw_json()}
@@ -357,7 +359,7 @@ const RepositoryPullsIndexPage = ({
       </HStack>
 
       <Stack gap="4">
-        <Heading>{m.pull_raw_data()}</Heading>
+        <Heading size="lg">{m.pull_raw_data()}</Heading>
         <ComparisonSection
           title="Commits"
           storeItems={storeData.commits}
@@ -381,10 +383,12 @@ const RepositoryPullsIndexPage = ({
       </Stack>
 
       <Stack gap="4">
-        <Heading>{m.pull_processed()}</Heading>
+        <Heading size="lg">{m.pull_processed()}</Heading>
         <div className="space-y-2">
           <HStack>
-            <Heading>Pull Request Reviews</Heading>
+            <Heading as="h3" size="sm">
+              Pull Request Reviews
+            </Heading>
             <Badge variant="secondary">{processedReviews.length}</Badge>
           </HStack>
           <details>
@@ -399,7 +403,9 @@ const RepositoryPullsIndexPage = ({
 
         <div className="space-y-2">
           <HStack>
-            <Heading>Pull Request Reviewers</Heading>
+            <Heading as="h3" size="sm">
+              Pull Request Reviewers
+            </Heading>
             <Badge variant="secondary">{processedReviewers.length}</Badge>
           </HStack>
           <details>

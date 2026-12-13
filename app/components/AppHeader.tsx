@@ -11,7 +11,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  Heading,
   HStack,
   Spacer,
 } from '~/app/components/ui'
@@ -31,7 +30,8 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
   return (
     <header className="flex items-center gap-2 px-4 py-1">
       <HStack className="min-w-0">
-        <Heading>
+        {/* The wordmark is not a heading: each page brings its own h1 */}
+        <div className="text-2xl font-bold">
           <Link
             to={isAdmin ? href('/admin') : href('/')}
             className="whitespace-nowrap"
@@ -41,7 +41,7 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
               <span className="text-destructive">{m.header_admin()}</span>
             )}
           </Link>
-        </Heading>
+        </div>
 
         {session && <OrganizationSwitcher />}
       </HStack>

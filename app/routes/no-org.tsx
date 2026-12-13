@@ -31,7 +31,7 @@ export default function NoOrgPage({
       <Center>
         <Card className="max-w-md">
           <CardHeader className="text-center">
-            <CardTitle>
+            <CardTitle as="h1">
               {isSuperAdmin
                 ? m.no_org_create_title()
                 : m.no_org_awaiting_title()}

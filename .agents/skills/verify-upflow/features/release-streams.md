@@ -15,8 +15,8 @@ Release streams は 1 つの repository の中で別々にリリースされる�
 
 ## How to get to it (user POV)
 
-- Settings → Repositories → 行の `Open menu` → `Release streams`
-- Settings → Repositories → 行の `Open menu` → `Settings` → `Edit stream`
+- Settings → Repositories → 行の `Actions for techtalk/frontend` → `Release streams`
+- Settings → Repositories → 行の `Actions for techtalk/frontend` → `Settings` → `Edit stream`
 - (絞り込み) Analysis → Cycle Time で repository を選ぶ、Throughput → Deployed
 
 ## Driving it with upflow-verify
@@ -28,7 +28,7 @@ Preconditions:
 
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/release-streams.mjs`
 
-- **一覧。** `/techtalk/settings/repositories` の row `techtalk/frontend` に `production`。button `Open menu` → menuitem `Release streams`。
+- **一覧。** `/techtalk/settings/repositories` の row `techtalk/frontend` に `production`。button `Actions for techtalk/frontend` → menuitem `Release streams`。
 - **追加と試し。** button `Add stream`、dialog の label `Name` に `web`、combobox で `tags`、`Tag pattern (regular expression)` に `^web-v`、`Path filter` に `apps/web/**`、`Display order` に `1`。button `Preview` で `Tags have not been fetched` が出る。
 - **不正な正規表現。** パターンを `(` にして `Save`。dialog に `not a valid regular expression`。戻して `Save` で dialog が閉じ、row に `apps/web/**`。DB の `release_streams` が 2 行。
 - **重複。** もう一度 `Add stream` で `web` / `Branch` / `main` を `Save`。`A stream named "web" already exists`。

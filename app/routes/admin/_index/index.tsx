@@ -28,7 +28,7 @@ const AdminOrganizationIndex = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{m.admin_organizations()}</CardTitle>
+        <CardTitle as="h1">{m.admin_organizations()}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="rounded-lg border shadow-xs">

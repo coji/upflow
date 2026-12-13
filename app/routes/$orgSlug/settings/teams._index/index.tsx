@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { PlusIcon, TrashIcon, UsersIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
@@ -308,14 +308,19 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 function AddTeamForm() {
   const fetcher = useFetcher()
   const [name, setName] = useState('')
+  // Clear only after the server accepted it, so a rejected entry (e.g. a duplicate) stays editable
+  useEffect(() => {
+    if (fetcher.state === 'idle' && fetcher.data?.ok) setName('')
+  }, [fetcher.state, fetcher.data])
 
   return (
-    <fetcher.Form method="post" onSubmit={() => setName('')}>
+    <fetcher.Form method="post">
       <input type="hidden" name="intent" value="add" />
       <input type="hidden" name="displayOrder" value="0" />
       <HStack>
         <Input
           name="name"
+          aria-label={m.teams_name_label()}
           placeholder={m.teams_name_placeholder()}
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -437,8 +442,9 @@ function TeamRow({
               { method: 'post' },
             )
           }}
+          aria-label={m.teams_delete_label({ name: team.name })}
         >
-          <TrashIcon size={14} />
+          <TrashIcon size={14} aria-hidden />
         </Button>
         <ConfirmDialog
           title={m.teams_delete_title()}
