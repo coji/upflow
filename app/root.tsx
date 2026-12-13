@@ -18,10 +18,14 @@ import { Toaster } from '~/app/components/ui'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { getLocale, setClientLocale } from '~/app/libs/locale'
 import { localeMiddleware } from '~/app/middleware/locale'
+import { installZodErrorMap } from '~/app/libs/zod-error-map'
 import { m } from '~/app/paraglide/messages'
 import type { Route } from './+types/root'
 import { AppLoadingProgress } from './components'
 import './styles/globals.css'
+
+// root はサーバーでもブラウザでもどの route より先に読まれるので、ここで 1 回入れる
+installZodErrorMap()
 
 export const meta: Route.MetaFunction = () => [
   { title: 'Upflow' },

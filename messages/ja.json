@@ -750,6 +750,7 @@
   "repos_open_on_github": "{name} を GitHub で開く",
   "validation_required": "入力してください",
   "validation_invalid": "入力内容を確認してください",
+  "validation_select": "選んでください",
   "validation_number": "数値を入力してください",
   "validation_too_short": "{minimum} 文字以上で入力してください",
   "validation_too_long": "{maximum} 文字以内で入力してください",

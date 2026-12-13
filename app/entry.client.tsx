@@ -3,9 +3,6 @@ import { startTransition, StrictMode } from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { HydratedRouter } from 'react-router/dom'
 import { setClientLocale, toLocale } from '~/app/libs/locale'
-import { installZodErrorMap } from '~/app/libs/zod-error-map'
-
-installZodErrorMap()
 
 function parseSampleRate(raw: string | undefined): number {
   if (raw === undefined || raw === '') return 0

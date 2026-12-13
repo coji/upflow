@@ -22,6 +22,10 @@ export function zodErrorMessage(issue: Issue): string {
         return m.validation_number()
       }
       return m.validation_invalid()
+    case 'invalid_value':
+      // z.enum の select を選ばずに送ったとき
+      if (isEmpty(issue.input)) return m.validation_select()
+      return m.validation_invalid()
     case 'too_small':
       if (issue.origin === 'string') {
         return Number(issue.minimum) <= 1
@@ -48,7 +52,7 @@ export function zodErrorMessage(issue: Issue): string {
   }
 }
 
-/** サーバーとブラウザの起動時に 1 回呼ぶ */
+/** app/root.tsx で 1 回呼ぶ。root はサーバーでもブラウザでもどの route より先に読まれる */
 export function installZodErrorMap() {
   z.config({ customError: zodErrorMessage })
 }

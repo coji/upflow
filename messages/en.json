@@ -889,6 +889,7 @@
   "repos_open_on_github": "Open {name} on GitHub",
   "validation_required": "Required",
   "validation_invalid": "Check this value",
+  "validation_select": "Select an option",
   "validation_number": "Enter a number",
   "validation_too_short": "Enter at least {minimum} characters",
   "validation_too_long": "Enter {maximum} characters or fewer",
