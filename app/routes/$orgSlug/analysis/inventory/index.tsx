@@ -26,6 +26,7 @@ import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state
 import {
   orgContext,
   teamContext,
+  durationBasisContext,
   timezoneContext,
 } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
@@ -56,6 +57,7 @@ const VALID_PERIODS = [1, 3, 6, 12] as const
 export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
   const timezone = context.get(timezoneContext)
+  const durationBasis = context.get(durationBasisContext)
 
   const teamParam = context.get(teamContext)
   const periodParam = url.searchParams.get('period') || null
@@ -96,6 +98,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     sinceDate,
     now,
     timezone,
+    durationBasis,
     periodMonths,
     excludeBots,
     unreviewedOnly,
@@ -112,6 +115,7 @@ export const clientLoader = async ({
     sinceDate,
     now,
     timezone,
+    durationBasis,
     periodMonths,
     excludeBots,
     unreviewedOnly,
@@ -126,6 +130,7 @@ export const clientLoader = async ({
       now,
       timezone,
       unreviewedOnly,
+      durationBasis,
     ),
     periodMonths,
     excludeBots,

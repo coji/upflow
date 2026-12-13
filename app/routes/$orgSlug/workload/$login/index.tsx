@@ -21,7 +21,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { HStack, Stack } from '~/app/components/ui/stack'
 import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import WeeklyCalendar from '~/app/components/week-calendar'
+import { useDurationBasis } from '~/app/hooks/use-duration-basis'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { durationBasisLabel } from '~/app/libs/duration-basis'
 import { getEndOfWeek, getStartOfWeek, parseDate } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { cn } from '~/app/libs/utils'
@@ -190,6 +192,7 @@ export default function MemberWeeklyPage({
 }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
+  const durationBasis = useDurationBasis()
 
   const viewParam = searchParams.get('view')
   const colorMode = viewParam === 'size' ? 'size' : 'age'
@@ -386,7 +389,9 @@ export default function MemberWeeklyPage({
               value="age"
               className="data-checked:bg-background rounded-md data-checked:shadow-sm"
             >
-              {m.workload_color_age()}
+              {m.workload_color_age({
+                basis: durationBasisLabel(durationBasis),
+              })}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="size"

@@ -15,11 +15,14 @@ import { isOrgAdmin } from '~/app/libs/member-role'
 import { loadPrScope } from '~/app/services/pr-query/scope.server'
 import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state.server'
 import { median as calcMedian } from '~/app/libs/stats'
-import { orgContext, teamContext } from '~/app/middleware/context'
+import {
+  durationBasisContext,
+  orgContext,
+  teamContext,
+  timezoneContext,
+} from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
 import { StatCard, formatRate } from '../+components/stat-card'
-import { BusinessDaysOption } from '../+components/throughput-controls'
-import { isBusinessDaysOnly } from '../+functions/week-range'
 import { createColumns } from './+columns'
 import {
   countOngoingPullRequests,
@@ -44,13 +47,16 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
 
   const teamParam = context.get(teamContext)
-  const businessDaysOnly = isBusinessDaysOnly(url.searchParams)
+  const businessDaysOnly = context.get(durationBasisContext) === 'business'
 
   const now = dayjs().utc().toISOString()
   const scope = await loadPrScope(url, organization.id, teamParam || null)
 
   const [pullRequests, hiddenPrs] = await Promise.all([
-    getOngoingPullRequestReport(scope, now, { businessDaysOnly }),
+    getOngoingPullRequestReport(scope, now, {
+      businessDaysOnly,
+      timezone: context.get(timezoneContext),
+    }),
     loadHiddenPrSummary(scope.filter, (breakdown) =>
       countOngoingPullRequests(scope, now, breakdown),
     ),
@@ -107,9 +113,6 @@ export default function OngoingPage({
             duration={pr.createAndNowDiff}
           />
         )}
-        optionsChildren={
-          <BusinessDaysOption businessDaysOnly={businessDaysOnly} />
-        }
       >
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
           <StatCard value={pullRequests.length} label="Ongoing" />
@@ -118,7 +121,10 @@ export default function OngoingPage({
             label={m.throughput_stat_median_age()}
           />
         </div>
-        <DurationBasisNote businessDaysOnly={businessDaysOnly} />
+        <DurationBasisNote
+          businessDaysOnly={businessDaysOnly}
+          isAdmin={isAdmin}
+        />
       </AppDataTable>
     </Stack>
   )

@@ -1,3 +1,4 @@
+import type { DurationBasisLoaderData } from '~/app/hooks/use-duration-basis'
 import type { TimezoneLoaderData } from '~/app/hooks/use-timezone'
 import { useCallback, useState } from 'react'
 import { Outlet, href, useMatches } from 'react-router'
@@ -11,6 +12,7 @@ import { getUserOrganizations } from '~/app/services/auth.server'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { cn } from '~/app/libs/utils'
 import {
+  durationBasisContext,
   orgContext,
   teamContext,
   timezoneContext,
@@ -49,6 +51,7 @@ export const middleware = [orgMemberMiddleware]
 export const loader = async ({ request, context }: Route.LoaderArgs) => {
   const { user, organization, membership } = context.get(orgContext)
   const timezone = context.get(timezoneContext)
+  const durationBasis = context.get(durationBasisContext)
   const selectedTeamId = context.get(teamContext)
   const organizations = await getUserOrganizations(user.id)
 
@@ -68,11 +71,12 @@ export const loader = async ({ request, context }: Route.LoaderArgs) => {
     organizations,
     defaultOpen,
     timezone,
+    durationBasis,
     teams,
     selectedTeamId,
     isAdmin: isOrgAdmin(membership.role),
   }
-  return data satisfies TimezoneLoaderData
+  return data satisfies TimezoneLoaderData & DurationBasisLoaderData
 }
 
 export default function OrgLayout({

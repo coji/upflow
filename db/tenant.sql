@@ -5,6 +5,7 @@ CREATE TABLE `organization_settings` (
   `is_active` boolean NOT NULL DEFAULT true,
   `timezone` text NOT NULL DEFAULT 'Asia/Tokyo',
   `language` text NOT NULL DEFAULT 'en',
+  `duration_basis` text NOT NULL DEFAULT 'business',
   `updated_at` datetime NOT NULL,
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`id`)

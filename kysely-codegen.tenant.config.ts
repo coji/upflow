@@ -15,6 +15,8 @@ export default defineConfig({
       'repositories.provider': '"github"',
       'team_memberships.role': '"leader" | "member" | "observer"',
       'organization_settings.language': 'Generated<"en" | "ja">',
+      'organization_settings.duration_basis':
+        'Generated<"business" | "calendar">',
       'organization_settings.release_detection_method':
         'Generated<"branch" | "tags">',
       'release_streams.detection_method': '"branch" | "tags"',

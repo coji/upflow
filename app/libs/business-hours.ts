@@ -74,7 +74,9 @@ export const calculateBusinessHours = (
 
   let totalHours = 0
 
-  const firstDayEnd = startDate.endOf('day')
+  // The next midnight, not endOf('day') (23:59:59.999), so a full day is
+  // exactly 24 hours.
+  const firstDayEnd = startOfFirstDay.add(1, 'day')
   const firstDayOfWeek = startDate.day()
   const firstDayIsWeekend = firstDayOfWeek === 0 || firstDayOfWeek === 6
   const firstDayIsHoliday = holidayJp.isHoliday(

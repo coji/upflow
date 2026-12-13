@@ -48,6 +48,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     isActive,
     timezone,
     language,
+    durationBasis,
   } = submission.value
 
   try {
@@ -58,6 +59,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       isActive,
       timezone,
       language,
+      durationBasis,
     })
   } catch (e) {
     console.error('Failed to update organization:', e)

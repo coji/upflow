@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DURATION_BASES } from '~/app/libs/duration-basis'
 import { SUPPORTED_LANGUAGES } from '~/app/libs/pr-size-prompt'
 import { compileTagPattern } from '~/app/services/github-sync/release-detect'
 import { m } from '~/app/paraglide/messages'
@@ -21,6 +22,7 @@ export const organizationSettingsSchema = z
       error: () => m.general_invalid_timezone(),
     }),
     language: z.enum(SUPPORTED_LANGUAGES),
+    durationBasis: z.enum(DURATION_BASES),
   })
   .superRefine((v, ctx) => {
     if (

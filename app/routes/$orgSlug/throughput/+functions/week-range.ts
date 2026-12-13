@@ -34,8 +34,3 @@ export function parseThroughputWeek(
     prevRange: toRange(prevWeek),
   }
 }
-
-/** Durations count business days only unless `businessDays=0` is set. */
-export function isBusinessDaysOnly(searchParams: URLSearchParams): boolean {
-  return searchParams.get('businessDays') !== '0'
-}

@@ -127,6 +127,23 @@ describe('aggregateWeeklyOpenPRInventory', () => {
     }
   })
 
+  test('business basis counts age without weekends', () => {
+    // Friday 12:00 JST to Monday 12:00 JST: 3 calendar days, 1 business day.
+    const now = '2024-06-10T03:00:00.000Z'
+    const rows = [baseRow({ pullRequestCreatedAt: '2024-06-07T03:00:00.000Z' })]
+    const snapshotOf = (basis: 'business' | 'calendar') =>
+      aggregateWeeklyOpenPRInventory(
+        rows,
+        '2024-06-10T00:00:00.000Z',
+        now,
+        'Asia/Tokyo',
+        false,
+        basis,
+      ).weeks.find((w) => w.snapshotAt === now)
+    expect(snapshotOf('calendar')?.days3to7).toBe(1)
+    expect(snapshotOf('business')?.days1to3).toBe(1)
+  })
+
   test('current incomplete week uses now as snapshot and counts at now', () => {
     const sinceDate = '2024-06-03T00:00:00.000Z'
     const now = '2024-06-05T15:00:00.000Z'

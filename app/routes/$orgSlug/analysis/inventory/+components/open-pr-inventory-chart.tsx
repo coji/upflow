@@ -1,3 +1,5 @@
+import { useDurationBasis } from '~/app/hooks/use-duration-basis'
+import { durationBasisLabel } from '~/app/libs/duration-basis'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import {
   Card,
@@ -43,6 +45,7 @@ export function OpenPRInventoryChart({
   data: OpenPRInventoryAggregation
 }) {
   const timezone = useTimezone()
+  const durationBasis = useDurationBasis()
   const { weeks } = data
 
   const hasAnyTotal = weeks.some((w) => w.total > 0)
@@ -62,7 +65,10 @@ export function OpenPRInventoryChart({
     <Card>
       <CardHeader>
         <CardTitle>{m.inv_chart_title()}</CardTitle>
-        <CardDescription>{m.inv_chart_description()}</CardDescription>
+        <CardDescription>
+          {m.inv_chart_description()}{' '}
+          {m.inv_age_basis({ basis: durationBasisLabel(durationBasis) })}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer

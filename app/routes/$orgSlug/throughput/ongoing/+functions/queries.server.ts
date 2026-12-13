@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
 import dayjs from '~/app/libs/dayjs'
@@ -23,7 +24,10 @@ const openCreatedBy = (qb: ScopedPullRequestQuery, createdBy: string) =>
 export const getOngoingPullRequestReport = async (
   scope: PrScope,
   createdBy: string,
-  { businessDaysOnly }: { businessDaysOnly: boolean },
+  {
+    businessDaysOnly,
+    timezone = DEFAULT_TIMEZONE,
+  }: { businessDaysOnly: boolean; timezone?: string },
 ) => {
   const pullrequests = await openCreatedBy(
     visiblePullRequests(scope),
@@ -72,7 +76,12 @@ export const getOngoingPullRequestReport = async (
       const startDate = pr.firstCommittedAt ?? pr.pullRequestCreatedAt
       return {
         ...pr,
-        createAndNowDiff: diffInDays(startDate, now, businessDaysOnly),
+        createAndNowDiff: diffInDays(
+          startDate,
+          now,
+          businessDaysOnly,
+          timezone,
+        ),
       }
     }),
     sortBy((pr) => (pr.createAndNowDiff ? -pr.createAndNowDiff : 0)),

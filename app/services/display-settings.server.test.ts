@@ -19,6 +19,7 @@ function createTenantWithSettings(
   orgId: string,
   timezone?: string,
   language = 'en',
+  durationBasis = 'business',
 ) {
   const dbPath = path.join(testDir, `tenant_${orgId}.db`)
   const db = new SQLite(dbPath)
@@ -27,13 +28,14 @@ function createTenantWithSettings(
       id TEXT PRIMARY KEY,
       timezone TEXT NOT NULL DEFAULT 'Asia/Tokyo',
       language TEXT NOT NULL DEFAULT 'en',
+      duration_basis TEXT NOT NULL DEFAULT 'business',
       updated_at TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
     )
   `)
   if (timezone !== undefined) {
     db.exec(
-      `INSERT INTO organization_settings (id, timezone, language, updated_at) VALUES ('s1', '${timezone}', '${language}', datetime('now'))`,
+      `INSERT INTO organization_settings (id, timezone, language, duration_basis, updated_at) VALUES ('s1', '${timezone}', '${language}', '${durationBasis}', datetime('now'))`,
     )
   }
   db.close()
@@ -47,6 +49,7 @@ function createTenantEmpty(orgId: string) {
       id TEXT PRIMARY KEY,
       timezone TEXT NOT NULL DEFAULT 'Asia/Tokyo',
       language TEXT NOT NULL DEFAULT 'en',
+      duration_basis TEXT NOT NULL DEFAULT 'business',
       updated_at TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP)
     )
@@ -65,6 +68,15 @@ describe('getOrganizationDisplaySettings', () => {
     expect(await getOrganizationDisplaySettings(orgId)).toEqual({
       timezone: 'America/New_York',
       locale: 'ja',
+      durationBasis: 'business',
+    })
+  })
+
+  test('returns the configured duration basis', async () => {
+    const orgId = toOrgId(`ds-calendar-${Date.now()}`)
+    createTenantWithSettings(orgId, 'Asia/Tokyo', 'ja', 'calendar')
+    expect(await getOrganizationDisplaySettings(orgId)).toMatchObject({
+      durationBasis: 'calendar',
     })
   })
 
@@ -74,6 +86,7 @@ describe('getOrganizationDisplaySettings', () => {
     expect(await getOrganizationDisplaySettings(orgId)).toEqual({
       timezone: DEFAULT_TIMEZONE,
       locale: DEFAULT_LANGUAGE,
+      durationBasis: 'business',
     })
   })
 
@@ -83,6 +96,7 @@ describe('getOrganizationDisplaySettings', () => {
     expect(await getOrganizationDisplaySettings(orgId)).toEqual({
       timezone: 'Asia/Tokyo',
       locale: 'en',
+      durationBasis: 'business',
     })
   })
 })

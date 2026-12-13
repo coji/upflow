@@ -5,6 +5,7 @@ const base = {
   name: 'TechTalk',
   timezone: 'Asia/Tokyo',
   language: 'ja',
+  durationBasis: 'business',
 }
 
 describe('organizationSettingsSchema', () => {

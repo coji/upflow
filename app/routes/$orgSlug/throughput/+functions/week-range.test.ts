@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { isBusinessDaysOnly, parseThroughputWeek } from './week-range'
+import { parseThroughputWeek } from './week-range'
 
 const params = (query: string) => new URLSearchParams(query)
 
@@ -47,15 +47,5 @@ describe('parseThroughputWeek', () => {
     const week = 7 * 24 * 60 * 60 * 1000
     expect(Date.parse(range.from) - Date.parse(prevRange.from)).toBe(week)
     expect(Date.parse(range.to) - Date.parse(prevRange.to)).toBe(week)
-  })
-})
-
-describe('isBusinessDaysOnly', () => {
-  test.each([
-    ['', true],
-    ['businessDays=1', true],
-    ['businessDays=0', false],
-  ])('%s → %s', (query, expected) => {
-    expect(isBusinessDaysOnly(params(query))).toBe(expected)
   })
 })

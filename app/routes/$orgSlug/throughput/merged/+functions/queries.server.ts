@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
 import {
@@ -18,7 +19,8 @@ export const getMergedPullRequestReport = async (
   {
     objective,
     businessDaysOnly,
-  }: { objective: number; businessDaysOnly: boolean },
+    timezone = DEFAULT_TIMEZONE,
+  }: { objective: number; businessDaysOnly: boolean; timezone?: string },
 ) => {
   const pullrequests = await visiblePullRequests(scope)
     .where('mergedAt', '>=', range.from)
@@ -66,6 +68,7 @@ export const getMergedPullRequestReport = async (
             pr.firstCommittedAt ?? pr.pullRequestCreatedAt,
             pr.mergedAt,
             businessDaysOnly,
+            timezone,
           )
         : null
       const achievement =
