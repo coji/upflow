@@ -81,7 +81,9 @@ function KpiCard({
     <Card>
       <CardHeader>
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-3xl tabular-nums">{value}</CardTitle>
+        <CardTitle as="div" className="text-3xl tabular-nums">
+          {value}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         {comparisonLabel === null ? (

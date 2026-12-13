@@ -164,6 +164,7 @@ export function WeeklyTrendChart({
             />
             {stages.map((stage, i) => (
               <Bar
+                isAnimationActive={false}
                 key={stage}
                 yAxisId="left"
                 dataKey={stage}
@@ -188,6 +189,7 @@ export function WeeklyTrendChart({
               </Bar>
             ))}
             <Line
+              isAnimationActive={false}
               yAxisId="right"
               type="monotone"
               dataKey="prCount"

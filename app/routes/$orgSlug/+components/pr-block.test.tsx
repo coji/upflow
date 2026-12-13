@@ -262,7 +262,7 @@ describe('PRPopover', () => {
       />,
     )
     const button = screen.getByRole('button', {
-      name: 'acme/widget#1 (Unassigned, Draft)',
+      name: /^acme\/widget#1 \(Unassigned, Draft\) /,
     })
     expect(button.className).toContain('opacity-75')
     expect(within(button).getByText('D')).toBeTruthy()
@@ -286,9 +286,20 @@ describe('PRPopover', () => {
       />,
     )
     const button = screen.getByRole('button', {
-      name: 'acme/widget#1 (Unassigned)',
+      name: /^acme\/widget#1 \(Unassigned\) /,
     })
     expect(button.className).not.toContain('opacity-75')
     expect(within(button).queryByText('D')).toBeNull()
+  })
+})
+
+describe('getAgeLabel', () => {
+  test('names the age bucket the block color stands for', async () => {
+    const { getAgeLabel } = await import('./pr-block')
+    const { default: dayjs } = await import('~/app/libs/dayjs')
+    const now = dayjs.utc('2026-12-13T00:00:00Z')
+    expect(getAgeLabel('2026-12-12T12:00:00Z', now)).toBe('< 1d')
+    expect(getAgeLabel('2026-12-09T00:00:00Z', now)).toBe('3-7d')
+    expect(getAgeLabel('2025-01-01T00:00:00Z', now)).toBe('31d+')
   })
 })

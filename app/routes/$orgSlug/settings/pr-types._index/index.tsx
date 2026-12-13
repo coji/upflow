@@ -66,7 +66,7 @@ export default function PrTypesSettingsPage({
         </div>
 
         <div className="space-y-1">
-          <h4 className="font-medium">{m.pr_types_conflicts_title()}</h4>
+          <h3 className="font-medium">{m.pr_types_conflicts_title()}</h3>
           <p className="text-muted-foreground text-sm">
             {m.pr_types_conflicts_description()}
           </p>

@@ -16,7 +16,7 @@ export default function ContentSection({
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="flex-none">
-        <h3 className="text-lg font-medium">{title}</h3>
+        <h2 className="text-lg font-medium">{title}</h2>
         <p className="text-muted-foreground text-sm">{desc}</p>
       </div>
       <Separator className="my-4 flex-none" />

@@ -27,7 +27,9 @@ export function FeedbackSummaryCards({
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{m.fb_total()}</CardTitle>
+          <CardTitle as="div" className="text-sm font-medium">
+            {m.fb_total()}
+          </CardTitle>
           <GitPullRequestIcon className="text-muted-foreground h-4 w-4" />
         </CardHeader>
         <CardContent>
@@ -38,7 +40,7 @@ export function FeedbackSummaryCards({
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">
+          <CardTitle as="div" className="text-sm font-medium">
             {m.fb_direction()}
           </CardTitle>
           <RepeatIcon className="text-muted-foreground h-4 w-4" />
@@ -69,7 +71,7 @@ export function FeedbackSummaryCards({
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">
+          <CardTitle as="div" className="text-sm font-medium">
             {m.fb_top_pattern()}
           </CardTitle>
         </CardHeader>
@@ -87,7 +89,7 @@ export function FeedbackSummaryCards({
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">
+          <CardTitle as="div" className="text-sm font-medium">
             {m.fb_top_repository()}
           </CardTitle>
         </CardHeader>

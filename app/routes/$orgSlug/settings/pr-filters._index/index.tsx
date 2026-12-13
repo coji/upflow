@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { PlusIcon, TrashIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
@@ -163,9 +163,13 @@ function AddFilterForm() {
   const fetcher = useFetcher()
   const [target, setTarget] = useState<PrFilterTarget>('title')
   const [pattern, setPattern] = useState('')
+  // Clear only after the server accepted it, so a rejected entry (e.g. a duplicate) stays editable
+  useEffect(() => {
+    if (fetcher.state === 'idle' && fetcher.data?.ok) setPattern('')
+  }, [fetcher.state, fetcher.data])
 
   return (
-    <fetcher.Form method="post" onSubmit={() => setPattern('')}>
+    <fetcher.Form method="post">
       <input type="hidden" name="intent" value="create" />
       <div className="flex flex-wrap items-center gap-2">
         <div className="shrink-0">
@@ -184,6 +188,7 @@ function AddFilterForm() {
         </div>
         <Input
           name="pattern"
+          aria-label={m.pr_filters_pattern_label()}
           placeholder={
             target === 'branch'
               ? m.pr_filters_branch_placeholder()
@@ -234,6 +239,7 @@ function FilterRow({
       <TableCell className="font-mono text-sm">{filter.pattern}</TableCell>
       <TableCell>
         <Switch
+          aria-label={m.pr_filters_toggle_label({ pattern: filter.pattern })}
           checked={filter.isEnabled}
           disabled={toggleFetcher.state !== 'idle'}
           onCheckedChange={(checked) => {
@@ -259,8 +265,9 @@ function FilterRow({
               { method: 'post' },
             )
           }}
+          aria-label={m.pr_filters_delete_label({ pattern: filter.pattern })}
         >
-          <TrashIcon size={14} />
+          <TrashIcon size={14} aria-hidden />
         </Button>
         <ConfirmDialog
           title={m.pr_filters_delete_title()}

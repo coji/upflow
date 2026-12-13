@@ -57,7 +57,9 @@ export function MemberRowActions({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="h-8 w-8 p-0">
-            <span className="sr-only">{m.common_open_menu()}</span>
+            <span className="sr-only">
+              {m.row_actions_label({ name: member.name })}
+            </span>
             <MoreHorizontalIcon className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>

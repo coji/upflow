@@ -61,6 +61,7 @@ export function QueueTrendChart({ data }: { data: QueueTrendAggregation }) {
             <YAxis allowDecimals={false} />
             <ChartTooltip content={<ChartTooltipContent />} />
             <Line
+              isAnimationActive={false}
               type="monotone"
               dataKey="maxQueue"
               stroke="var(--color-maxQueue)"
@@ -68,6 +69,7 @@ export function QueueTrendChart({ data }: { data: QueueTrendAggregation }) {
               dot={{ r: 3 }}
             />
             <Line
+              isAnimationActive={false}
               type="monotone"
               dataKey="medianQueue"
               stroke="var(--color-medianQueue)"

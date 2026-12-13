@@ -73,7 +73,7 @@ export default function LoginPage({
       <Center>
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
-            <CardTitle>Upflow</CardTitle>
+            <CardTitle as="h1">Upflow</CardTitle>
           </CardHeader>
 
           {error && (

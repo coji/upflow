@@ -115,7 +115,7 @@ export function PRSizeChart({
                 <XAxis dataKey="size" />
                 <YAxis allowDecimals={false} />
                 <ChartTooltip content={<ChartTooltipContent />} />
-                <Bar dataKey="count" radius={4}>
+                <Bar isAnimationActive={false} dataKey="count" radius={4}>
                   {countData.map((entry) => (
                     <Cell
                       key={entry.size}
@@ -153,7 +153,7 @@ export function PRSizeChart({
                     />
                   }
                 />
-                <Bar dataKey="medianHours" radius={4}>
+                <Bar isAnimationActive={false} dataKey="medianHours" radius={4}>
                   {timeData.map((entry) => (
                     <Cell
                       key={entry.size}

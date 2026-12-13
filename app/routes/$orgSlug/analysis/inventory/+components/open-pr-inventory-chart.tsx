@@ -98,6 +98,7 @@ export function OpenPRInventoryChart({
             />
             {Object.keys(chartConfig).map((key) => (
               <Area
+                isAnimationActive={false}
                 key={key}
                 type="linear"
                 dataKey={key}

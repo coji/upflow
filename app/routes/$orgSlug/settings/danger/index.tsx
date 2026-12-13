@@ -8,7 +8,7 @@ import ContentSection from '../+components/content-section'
 import { getOrganization } from '../+functions/organization-queries.server'
 import { DeleteOrganization } from './+forms/delete-organization'
 import { deleteOrganization } from './+functions/mutations.server'
-import { deleteOrganizationSchema as schema } from './+schema'
+import { createDeleteOrganizationSchema } from './+schema'
 import type { Route } from './+types/index'
 import { m } from '~/app/paraglide/messages'
 
@@ -36,7 +36,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     })
   }
 
-  const submission = parseWithZod(await request.formData(), { schema })
+  const submission = parseWithZod(await request.formData(), {
+    schema: createDeleteOrganizationSchema(organization.slug),
+  })
   if (submission.status !== 'success') {
     return {
       intent: 'delete-organization' as const,

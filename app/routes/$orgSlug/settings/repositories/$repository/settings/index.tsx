@@ -1,4 +1,5 @@
 import { zx } from '@coji/zodix/v4'
+import { FieldError } from '~/app/components/field-error'
 import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import {
@@ -169,23 +170,23 @@ const GithubRepositoryForm = ({
   return (
     <Form method="POST" {...getFormProps(form)}>
       <Stack>
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <AppProviderBadge provider="github" />
           <input type="hidden" name="provider" value="github" />
           <input type="hidden" name="intent" value="update" />
-        </fieldset>
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={owner.id}>{m.repo_owner()}</Label>
           <Input {...getInputProps(owner, { type: 'text' })} />
-          <div className="text-destructive">{owner.errors}</div>
-        </fieldset>
+          <FieldError field={owner} />
+        </div>
 
-        <fieldset className="space-y-1">
+        <div className="space-y-1">
           <Label htmlFor={repo.id}>{m.repo_repo()}</Label>
           <Input {...getInputProps(repo, { type: 'text' })} />
-          <div className="text-destructive">{repo.errors}</div>
-        </fieldset>
+          <FieldError field={repo} />
+        </div>
 
         {form.errors && form.errors.length > 0 && (
           <p className="text-destructive text-sm">{form.errors.join(', ')}</p>

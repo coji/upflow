@@ -1,10 +1,6 @@
 import type { SubmissionResult } from '@conform-to/react'
-import {
-  getFormProps,
-  getInputProps,
-  getTextareaProps,
-  useForm,
-} from '@conform-to/react'
+import { FieldError } from '~/app/components/field-error'
+import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
 import { ExternalLinkIcon } from 'lucide-react'
 import { useEffect } from 'react'
@@ -25,7 +21,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   Stack,
-  Textarea,
+  Input,
 } from '~/app/components/ui'
 import {
   buildInstallationSettingsUrl,
@@ -372,7 +368,7 @@ export const IntegrationSettings = ({
             value={INTENTS.integrationSettings}
           />
           <Stack>
-            <fieldset className="space-y-1">
+            <div className="space-y-1">
               <Label htmlFor={provider.id}>{m.int_provider()}</Label>
               <RadioGroup {...getInputProps(provider, { type: 'text' })}>
                 <HStack>
@@ -385,13 +381,13 @@ export const IntegrationSettings = ({
                   </Label>
                 </HStack>
               </RadioGroup>
-              <div className="text-destructive">{provider.errors}</div>
-            </fieldset>
+              <FieldError field={provider} />
+            </div>
 
             {needsReconnect ? (
               <input type="hidden" name="method" value="github_app" />
             ) : (
-              <fieldset className="space-y-1">
+              <div className="space-y-1">
                 <Label htmlFor={method.id}>{m.int_method()}</Label>
                 <RadioGroup {...getInputProps(method, { type: 'text' })}>
                   <HStack>
@@ -399,20 +395,23 @@ export const IntegrationSettings = ({
                     <Label htmlFor="token">{m.int_pat()}</Label>
                   </HStack>
                 </RadioGroup>
-                <div className="text-destructive">{method.errors}</div>
-              </fieldset>
+                <FieldError field={method} />
+              </div>
             )}
 
-            <fieldset className="space-y-1">
+            <div className="space-y-1">
               <Label htmlFor={privateToken.id}>{m.int_private_token()}</Label>
-              <Textarea
-                {...getTextareaProps(privateToken)}
+              {/* A secret: masked, and kept out of autofill and spell check */}
+              <Input
+                {...getInputProps(privateToken, { type: 'password' })}
+                autoComplete="off"
+                spellCheck={false}
                 placeholder={
                   integration?.hasToken ? m.int_token_set() : undefined
                 }
               />
-              <div className="text-destructive">{privateToken.errors}</div>
-            </fieldset>
+              <FieldError field={privateToken} />
+            </div>
 
             {form.errors && (
               <Alert variant="destructive">

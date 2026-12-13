@@ -107,7 +107,7 @@ function RefreshSection({ isRunning }: { isRunning: boolean }) {
     <Stack>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium">{m.dm_full_refresh()}</p>
+          <h3 className="text-sm font-medium">{m.dm_full_refresh()}</h3>
           <p className="text-muted-foreground text-xs">
             {m.dm_full_refresh_description()}
           </p>
@@ -141,7 +141,7 @@ function ProcessSection({ isRunning }: { isRunning: boolean }) {
   return (
     <Stack>
       <div className="space-y-1">
-        <p className="text-sm font-medium">{m.dm_process_title()}</p>
+        <h3 className="text-sm font-medium">{m.dm_process_title()}</h3>
         <p className="text-muted-foreground text-xs">
           {m.dm_process_description()}
         </p>
@@ -214,7 +214,7 @@ function ExportDataSection({ orgSlug }: { orgSlug: string }) {
     <Stack>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium">{m.dm_export_title()}</p>
+          <h3 className="text-sm font-medium">{m.dm_export_title()}</h3>
           <p className="text-muted-foreground text-xs">
             {m.dm_export_description()}
           </p>
