@@ -610,7 +610,7 @@
   "int_install": "GitHub App をインストール",
   "int_pat": "個人アクセストークン",
   "int_private_token": "トークン",
-  "int_token_set": "トークンは設定済みです。変更するときだけ新しい値を入力してください。",
+  "int_token_set": "設定済み。変えるときだけ新しいトークンを入れます",
   "common_unexpected_error": "予期しないエラーが発生しました",
   "members_cannot_change_own_role": "自分の役割は変更できません",
   "members_owner_only_grant": "オーナーの役割を付けられるのはオーナーだけです",
