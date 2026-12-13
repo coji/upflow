@@ -1,15 +1,15 @@
-import type { PrFilterPattern } from '~/app/libs/pr-title-filter'
-import type { PrType } from '~/app/libs/pr-type'
 import {
-  DEFAULT_ALLOWED_PR_TYPES,
-  excludeBots,
-  excludePrTitleFilters,
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-  filterPrTypes,
 } from '~/app/libs/tenant-query.server'
 import { prInTeam } from '~/app/libs/team-scope.server'
+import {
+  type PrScope,
+  type ScopedPullRequestQuery,
+  scopedPullRequests,
+  visiblePullRequests,
+} from '~/app/services/pr-query/scope.server'
 import { releaseTimesForStream } from '~/app/services/pr-analysis/cycletime'
 import {
   joinChosenReleaseStream,
@@ -21,12 +21,10 @@ import type { OrganizationId } from '~/app/types/organization'
 import type { Basis, CycleTimeRawRow } from './aggregate'
 
 export interface CycleTimeQuery {
-  organizationId: OrganizationId
   basis: Basis
   sinceDate: string
   /** null なら上限なし (今の期間) */
   untilDate: string | null
-  teamId?: string | null
   repositoryId?: string | null
   /**
    * リリースの流れ。指定するとその流れに属する PR だけにし、リリース時刻・Deploy Time・
@@ -35,24 +33,23 @@ export interface CycleTimeQuery {
   releaseStreamId?: string | null
 }
 
-const cycleTimeBase = ({
-  organizationId,
-  basis,
-  sinceDate,
-  untilDate,
-  teamId,
-  repositoryId,
-  releaseStreamId,
-}: CycleTimeQuery) => {
+const inCycleTimePeriod = (
+  prs: ScopedPullRequestQuery,
+  {
+    basis,
+    sinceDate,
+    untilDate,
+    repositoryId,
+    releaseStreamId,
+  }: CycleTimeQuery,
+) => {
   const eventColumn =
     basis === 'merge'
       ? 'pullRequests.mergedAt'
       : releaseStreamId != null
         ? 'pullRequestReleaseStreams.releasedAt'
         : 'pullRequests.releasedAt'
-  return getTenantDb(organizationId)
-    .selectFrom('pullRequests')
-    .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
+  return prs
     .leftJoin(
       'pullRequestReleaseStreams',
       joinChosenReleaseStream(releaseStreamId ?? null),
@@ -60,23 +57,14 @@ const cycleTimeBase = ({
     .$if(releaseStreamId != null, (qb) =>
       qb.where('pullRequestReleaseStreams.releaseStreamId', 'is not', null),
     )
-    .leftJoin('companyGithubUsers', (join) =>
-      join.onRef(
-        (eb) => eb.fn('lower', ['pullRequests.author']),
-        '=',
-        (eb) => eb.fn('lower', ['companyGithubUsers.login']),
-      ),
-    )
     .where(eventColumn, 'is not', null)
     .where(eventColumn, '>=', sinceDate)
     .$if(untilDate !== null, (qb) =>
       qb.where(eventColumn, '<', untilDate as string),
     )
-    .where(prInTeam(teamId, 'prCreatedAt'))
     .$if(repositoryId != null, (qb) =>
       qb.where('pullRequests.repositoryId', '=', repositoryId as string),
     )
-    .where(excludeBots)
 }
 
 /**
@@ -84,13 +72,10 @@ const cycleTimeBase = ({
  * crawl が保存した値 (暦日) をそのまま使う。
  */
 export const getCycleTimeRawData = async (
+  scope: PrScope,
   query: CycleTimeQuery,
-  normalizedPatterns: readonly PrFilterPattern[] = [],
-  prTypes: readonly PrType[] = DEFAULT_ALLOWED_PR_TYPES,
 ): Promise<CycleTimeRawRow[]> => {
-  const rows = await cycleTimeBase(query)
-    .where(excludePrTitleFilters(normalizedPatterns))
-    .where(filterPrTypes(prTypes))
+  const rows = await inCycleTimePeriod(visiblePullRequests(scope), query)
     .select([
       'pullRequests.repositoryId',
       'pullRequests.repo',
@@ -132,10 +117,11 @@ export const getCycleTimeRawData = async (
 }
 
 export const countCycleTimePullRequests = async (
+  scope: PrScope,
   query: CycleTimeQuery,
   breakdown: HiddenPrBreakdownInput,
 ): Promise<HiddenPrBreakdownRow> =>
-  await cycleTimeBase(query)
+  await inCycleTimePeriod(scopedPullRequests(scope), query)
     .select(hiddenPrBreakdown(breakdown))
     .executeTakeFirstOrThrow()
 

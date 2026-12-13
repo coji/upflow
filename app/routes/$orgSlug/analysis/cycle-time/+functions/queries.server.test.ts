@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
+import { fixtureScope } from '~/test/pr-scope-fixture'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
 import {
   getCycleTimeRawData,
@@ -79,12 +80,10 @@ describe('cycle-time team scope', () => {
 
   const mergedPrs = async (teamId: string | null) =>
     (
-      await getCycleTimeRawData({
-        organizationId: orgId,
+      await getCycleTimeRawData(fixtureScope(orgId, teamId), {
         basis: 'merge',
         sinceDate: '2026-01-01T00:00:00Z',
         untilDate: null,
-        teamId,
       })
     )
       .map((r) => `${r.repositoryId}#${r.number}`)

@@ -20,10 +20,10 @@ import { calcSinceDate } from '~/app/libs/date-utils'
 import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
-  filterCacheKeySuffix,
-  loadHiddenPrSummary,
-  loadPrFilterState,
-} from '~/app/services/pr-title-filter.server'
+  loadPrScope,
+  prScopeCacheKey,
+} from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
@@ -117,7 +117,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const prevSinceDate = calcSinceDate(periodMonths * 2, timezone)
   const now = dayjs.utc().toISOString()
 
-  const filter = await loadPrFilterState(url, organization.id)
+  const scope = await loadPrScope(url, organization.id, teamParam)
 
   const repositories = await listCycleTimeRepositories(
     organization.id,
@@ -137,14 +137,8 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ? streamParam
     : null
 
-  const query = {
-    organizationId: organization.id,
-    basis,
-    teamId: teamParam,
-    repositoryId,
-    releaseStreamId,
-  }
-  const cacheKey = `cycle-time:${basis}:${teamParam ?? 'all'}:${repositoryId ?? 'all'}:${releaseStreamId ?? 'all'}:${periodMonths}:${filterCacheKeySuffix(filter)}`
+  const query = { basis, repositoryId, releaseStreamId }
+  const cacheKey = `cycle-time:${basis}:${repositoryId ?? 'all'}:${releaseStreamId ?? 'all'}:${periodMonths}:${prScopeCacheKey(scope)}`
   const FIVE_MINUTES = 5 * 60 * 1000
 
   const [[currentRows, previousRows], hiddenPrs] = await Promise.all([
@@ -153,21 +147,18 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
       cacheKey,
       () =>
         Promise.all([
-          getCycleTimeRawData(
-            { ...query, sinceDate, untilDate: null },
-            filter.normalizedPatterns,
-            filter.prTypes,
-          ),
-          getCycleTimeRawData(
-            { ...query, sinceDate: prevSinceDate, untilDate: sinceDate },
-            filter.normalizedPatterns,
-            filter.prTypes,
-          ),
+          getCycleTimeRawData(scope, { ...query, sinceDate, untilDate: null }),
+          getCycleTimeRawData(scope, {
+            ...query,
+            sinceDate: prevSinceDate,
+            untilDate: sinceDate,
+          }),
         ]),
       FIVE_MINUTES,
     ),
-    loadHiddenPrSummary(filter, (breakdown) =>
+    loadHiddenPrSummary(scope.filter, (breakdown) =>
       countCycleTimePullRequests(
+        scope,
         { ...query, sinceDate, untilDate: null },
         breakdown,
       ),
