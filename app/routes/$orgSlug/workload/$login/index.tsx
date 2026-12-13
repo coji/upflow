@@ -22,7 +22,7 @@ import { HStack, Stack } from '~/app/components/ui/stack'
 import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import WeeklyCalendar from '~/app/components/week-calendar'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import { getEndOfWeek, getStartOfWeek } from '~/app/libs/date-utils'
+import { getEndOfWeek, getStartOfWeek, parseDate } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { cn } from '~/app/libs/utils'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
@@ -70,10 +70,8 @@ export const loader = async ({ params, context, url }: Route.LoaderArgs) => {
 
   const weekParam = url.searchParams.get('week')
 
-  const parsed = weekParam ? dayjs(weekParam, 'YYYY-MM-DD') : null
-  const weekStart = parsed?.isValid()
-    ? getStartOfWeek(parsed.toDate(), timezone)
-    : getStartOfWeek(undefined, timezone)
+  const parsed = weekParam === null ? null : parseDate(weekParam, timezone)
+  const weekStart = getStartOfWeek(parsed?.toDate(), timezone)
   const weekEnd = getEndOfWeek(weekStart.toDate(), timezone)
   const from = weekStart.utc().toISOString()
   const to = weekEnd.utc().toISOString()

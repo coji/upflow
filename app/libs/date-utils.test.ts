@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { isCalendarDate, startOfDateInTimezone } from './date-utils'
+import {
+  isCalendarDate,
+  parseDate,
+  parseDateRange,
+  startOfDateInTimezone,
+} from './date-utils'
 
 describe('startOfDateInTimezone', () => {
   test('returns the UTC instant of local midnight', () => {
@@ -33,4 +38,46 @@ describe('isCalendarDate', () => {
       expect(isCalendarDate(value)).toBe(false)
     },
   )
+})
+
+describe('parseDate', () => {
+  test('reads the date as a calendar day in a time zone west of UTC', () => {
+    expect(
+      parseDate('2026-12-14', 'America/Los_Angeles')?.utc().toISOString(),
+    ).toBe('2026-12-14T08:00:00.000Z')
+  })
+
+  test('reads the date as a calendar day in a time zone east of UTC', () => {
+    expect(parseDate('2026-12-14', 'Asia/Tokyo')?.utc().toISOString()).toBe(
+      '2026-12-13T15:00:00.000Z',
+    )
+  })
+
+  test('returns null for a value that is not a calendar date', () => {
+    expect(parseDate('2026-02-30', 'Asia/Tokyo')).toBeNull()
+    expect(parseDate('not-a-date', 'Asia/Tokyo')).toBeNull()
+  })
+})
+
+describe('parseDateRange', () => {
+  test('covers both days whole in the time zone', () => {
+    const range = parseDateRange(
+      '2026-12-14',
+      '2026-12-20',
+      'America/Los_Angeles',
+    )
+    expect(range.from.utc().toISOString()).toBe('2026-12-14T08:00:00.000Z')
+    expect(range.to.utc().toISOString()).toBe('2026-12-21T07:59:59.000Z')
+  })
+
+  test('falls back to the current week when a date is missing or invalid', () => {
+    const currentWeek = parseDateRange(null, null, 'Asia/Tokyo')
+    for (const range of [
+      parseDateRange('2026-12-14', null, 'Asia/Tokyo'),
+      parseDateRange('2026-12-14', 'garbage', 'Asia/Tokyo'),
+    ]) {
+      expect(range.from.toISOString()).toBe(currentWeek.from.toISOString())
+      expect(range.to.toISOString()).toBe(currentWeek.to.toISOString())
+    }
+  })
 })

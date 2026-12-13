@@ -27,7 +27,7 @@ import {
 } from '~/app/components/ui/dropdown-menu'
 import WeeklyCalendar from '~/app/components/week-calendar'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import { getEndOfWeek, getStartOfWeek, parseDate } from '~/app/libs/date-utils'
+import { parseDateRange } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
@@ -72,15 +72,11 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const teamParam = context.get(teamContext)
   const businessDaysOnly = url.searchParams.get('businessDays') !== '0'
 
-  let fromDate: dayjs.Dayjs
-  let toDate: dayjs.Dayjs
-  if (fromParam && toParam) {
-    fromDate = parseDate(fromParam, timezone)
-    toDate = parseDate(toParam, timezone).add(1, 'day').subtract(1, 'second')
-  } else {
-    fromDate = getStartOfWeek(undefined, timezone)
-    toDate = getEndOfWeek(undefined, timezone)
-  }
+  const { from: fromDate, to: toDate } = parseDateRange(
+    fromParam,
+    toParam,
+    timezone,
+  )
 
   const prevFrom = fromDate.subtract(7, 'day')
   const prevTo = toDate.subtract(7, 'day')
