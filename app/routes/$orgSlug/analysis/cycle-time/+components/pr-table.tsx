@@ -25,7 +25,8 @@ import {
   TableRow,
 } from '~/app/components/ui/table'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
+import { formatDate } from '~/app/libs/date-format'
+import dayjs from '~/app/libs/dayjs'
 import {
   BASIS_STAGES,
   sortPrRows,
@@ -198,8 +199,9 @@ export function PrTable({
                         {row.repo}
                       </button>
                       <span className="tabular-nums">
-                        {formatMonthDay(
+                        {formatDate(
                           dayjs.utc(row.eventAt).tz(timezone),
+                          'monthDay',
                           getLocale(),
                         )}
                       </span>
@@ -320,8 +322,9 @@ export function PrTable({
                           {formatDurationScaled(row.totalTime, scale.total)}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm tabular-nums">
-                          {formatMonthDay(
+                          {formatDate(
                             dayjs.utc(row.eventAt).tz(timezone),
+                            'monthDay',
                             getLocale(),
                           )}
                         </TableCell>

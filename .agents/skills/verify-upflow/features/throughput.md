@@ -25,7 +25,7 @@ Preconditions:
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/throughput.mjs`
 
 - **Ongoing を開く。** sidebar の link `Ongoing`。heading `Ongoing` (level 1) と、名前が `More actions` で終わる row が 8 行 (`#101`-`#108`) 出る。link `Implement SSO login flow` の href が `https://github.com/techtalk/backend/pull/102`。
-- **Merged を開く。** sidebar の link `Merged`。heading `Merged` (level 1)。週の button の名前は 0 埋めしない `M/D – M/D` (例 `11/30 – 12/6`)。
+- **Merged を開く。** sidebar の link `Merged`。heading `Merged` (level 1)。週の button の名前は `formatDateRange` の形で、英語は `MMM D – MMM D` (例 `Nov 30 – Dec 6`)、日本語は `M月D日 – M月D日`。
 - **週を送る。** button `Previous week` を押す。週の button の文言が変わり、URL に `from=` と `to=` が入り、表の行が変わる。`Next week` で元の週に戻る。
 - **Deployed を開く。** sidebar の link `Deployed`。heading `Deployed` (level 1)。
 - **証拠。** `ongoing`、`merged-this-week`、`merged-previous-week`、`deployed`。

@@ -83,7 +83,8 @@ export default async ({ page, expect, capture }) => {
   await expect(page.getByText('By Release')).toBeVisible()
   await expect(authorChip).toBeVisible()
   await page
-    .getByRole('row', { name: /^\d{4}-\d{2}-\d{2} / })
+    // By Release の行は日付 (formatDate の monthDay、例 `Nov 30`) と PR 数で始まる
+    .getByRole('row', { name: /^[A-Z][a-z]{2} \d{1,2} \d+ / })
     .first()
     .getByRole('button')
     .click()

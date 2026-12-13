@@ -2,7 +2,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { Badge } from '~/app/components/ui/badge'
+import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import type { MemberRow } from '../queries.server'
 import { DataTableColumnHeader } from './data-table-column-header'
 import { MemberRowActions } from './member-row-actions'
@@ -74,10 +76,11 @@ export function createColumns(
       ),
       cell: ({ row }) => (
         <div className="text-muted-foreground text-nowrap">
-          {dayjs
-            .utc(row.getValue('createdAt'))
-            .tz(timezone)
-            .format('YYYY-MM-DD')}
+          {formatDate(
+            dayjs.utc(row.getValue('createdAt')).tz(timezone),
+            'fullDate',
+            getLocale(),
+          )}
         </div>
       ),
     },

@@ -6,7 +6,9 @@ import { ExternalLink } from '~/app/components/external-link'
 import { SizeBadgePopover } from '~/app/components/size-badge-popover'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { Badge, HStack } from '~/app/components/ui'
+import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import { formatDuration } from '~/app/libs/format-duration'
 import { complexitySortingFn } from '~/app/libs/pr-classify'
 import { m } from '~/app/paraglide/messages'
@@ -124,7 +126,7 @@ export function dateTimeColumn<T extends RowData>(options: {
     cell: ({ row }) => {
       const value = row.original[accessorKey] as string | null | undefined
       return value
-        ? dayjs.utc(value).tz(timezone).format('YYYY-MM-DD HH:mm')
+        ? formatDate(dayjs.utc(value).tz(timezone), 'fullDateTime', getLocale())
         : ''
     },
   } as ThroughputColumn<T>

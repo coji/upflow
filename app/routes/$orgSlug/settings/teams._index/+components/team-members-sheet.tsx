@@ -44,7 +44,9 @@ import {
   TableRow,
 } from '~/app/components/ui/table'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import { extractFormError } from '~/app/libs/form-error'
 import { TEAM_ROLES, type TeamRole, teamRoleLabel } from '~/app/libs/team-roles'
 import { cn } from '~/app/libs/utils'
@@ -264,8 +266,10 @@ function MemberRow({
   const endFetcher = useFetcher()
   const timezone = useTimezone()
   const endDateId = useId()
-  const formatDate = (value: string | null) =>
-    value ? dayjs.utc(value).tz(timezone).format('YYYY-MM-DD') : '-'
+  const formatDay = (value: string | null) =>
+    value
+      ? formatDate(dayjs.utc(value).tz(timezone), 'fullDate', getLocale())
+      : '-'
   const roleChangedLater =
     member.effectiveFrom !== null && member.effectiveFrom !== member.memberSince
 
@@ -289,19 +293,19 @@ function MemberRow({
         />
       </TableCell>
       <TableCell className="text-nowrap">
-        <div>{formatDate(member.memberSince)}</div>
+        <div>{formatDay(member.memberSince)}</div>
         {roleChangedLater && (
           <div className="text-muted-foreground text-xs">
             {m.teams_members_role_since({
               role: teamRoleLabel(member.role),
-              date: formatDate(member.effectiveFrom),
+              date: formatDay(member.effectiveFrom),
             })}
           </div>
         )}
         {member.effectiveTo && (
           <div className="text-muted-foreground text-xs">
             {m.teams_members_leaves_on({
-              date: formatDate(member.effectiveTo),
+              date: formatDay(member.effectiveTo),
             })}
           </div>
         )}
@@ -342,9 +346,7 @@ function MemberRow({
                 name="endDate"
                 defaultValue={todayIn(timezone)}
                 min={
-                  member.memberSince
-                    ? formatDate(member.memberSince)
-                    : undefined
+                  member.memberSince ? formatDay(member.memberSince) : undefined
                 }
                 required
                 className="w-40"

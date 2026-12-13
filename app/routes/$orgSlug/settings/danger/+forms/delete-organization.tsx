@@ -4,7 +4,9 @@ import { useState } from 'react'
 import { Form, href, Link, useActionData, useNavigation } from 'react-router'
 import { Button, HStack, Input, Label, Stack } from '~/app/components/ui'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import type { action } from '~/app/routes/$orgSlug/settings/danger/index'
 import {
   createDeleteOrganizationSchema,
@@ -62,10 +64,11 @@ export const DeleteOrganization = ({
         <dd className="font-mono">{organization.slug}</dd>
         <dt className="text-muted-foreground">{m.danger_created_at()}</dt>
         <dd className="tabular-nums">
-          {dayjs
-            .utc(organization.createdAt)
-            .tz(timezone)
-            .format('YYYY-MM-DD HH:mm')}
+          {formatDate(
+            dayjs.utc(organization.createdAt).tz(timezone),
+            'fullDateTime',
+            getLocale(),
+          )}
         </dd>
       </dl>
 

@@ -17,7 +17,8 @@ import {
 import { Stack } from '~/app/components/ui/stack'
 import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
 import { calcSinceDate } from '~/app/libs/date-utils'
-import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
+import { formatDate, formatDateRange } from '~/app/libs/date-format'
+import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   loadPrScope,
@@ -195,7 +196,7 @@ export const shouldRevalidate: ShouldRevalidateFunction = ({
 }
 
 function formatDay(date: string): string {
-  return formatMonthDay(dayjs(date), getLocale())
+  return formatDate(dayjs(date), 'monthDay', getLocale())
 }
 
 export default function CycleTimePage({
@@ -325,7 +326,11 @@ export default function CycleTimePage({
     chips.push({
       key: 'week',
       kind: copy.weekChipLabel,
-      value: `${formatDay(week)} – ${formatDay(dayjs(week).add(6, 'day').format('YYYY-MM-DD'))}`,
+      value: formatDateRange(
+        dayjs(week),
+        dayjs(week).add(6, 'day'),
+        getLocale(),
+      ),
       onRemove: () => setFilter('week', null),
     })
   }

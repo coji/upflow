@@ -12,6 +12,7 @@ import {
   PopoverTrigger,
 } from '~/app/components/ui'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { formatDateRange } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
 import { getLocale } from '~/app/libs/locale'
 import { cn } from '~/app/libs/utils'
@@ -145,7 +146,7 @@ const WeeklyCalendar = ({
     .isBetween(weekStart, weekEnd, 'day', '[]')
 
   const formatWeekLabel = () => {
-    return `${weekStart.format('M/D')} – ${weekEnd.format('M/D')}`
+    return formatDateRange(weekStart, weekEnd, getLocale())
   }
 
   const BoundWeekDayButton = useMemo(() => {

@@ -75,7 +75,7 @@ exports[`throughput columns > deployed 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "firstCommittedAt",
-      "cell": "2026-03-04 10:00",
+      "cell": "Mar 4, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">First Commit<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -86,7 +86,7 @@ exports[`throughput columns > deployed 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "pullRequestCreatedAt",
-      "cell": "2026-03-05 10:00",
+      "cell": "Mar 5, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">PR Created<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -97,7 +97,7 @@ exports[`throughput columns > deployed 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "mergedAt",
-      "cell": "2026-03-10 10:00",
+      "cell": "Mar 10, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">Merged<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -108,7 +108,7 @@ exports[`throughput columns > deployed 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "releasedAt",
-      "cell": "2026-03-12 10:00",
+      "cell": "Mar 12, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">Released<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -216,7 +216,7 @@ exports[`throughput columns > merged 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "firstCommittedAt",
-      "cell": "2026-03-04 10:00",
+      "cell": "Mar 4, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">First Commit<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -227,7 +227,7 @@ exports[`throughput columns > merged 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "pullRequestCreatedAt",
-      "cell": "2026-03-05 10:00",
+      "cell": "Mar 5, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">PR Created<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -238,7 +238,7 @@ exports[`throughput columns > merged 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "firstReviewedAt",
-      "cell": "2026-03-06 10:00",
+      "cell": "Mar 6, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">First Review<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -249,7 +249,7 @@ exports[`throughput columns > merged 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "mergedAt",
-      "cell": "2026-03-10 10:00",
+      "cell": "Mar 10, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">Merged<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -345,7 +345,7 @@ exports[`throughput columns > ongoing 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "firstCommittedAt",
-      "cell": "2026-03-04 10:00",
+      "cell": "Mar 4, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">First Commit<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -356,7 +356,7 @@ exports[`throughput columns > ongoing 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "pullRequestCreatedAt",
-      "cell": "2026-03-05 10:00",
+      "cell": "Mar 5, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">PR Created<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",
@@ -367,7 +367,7 @@ exports[`throughput columns > ongoing 1`] = `
     {
       "accessorFn": undefined,
       "accessorKey": "firstReviewedAt",
-      "cell": "2026-03-06 10:00",
+      "cell": "Mar 6, 2026, 10:00",
       "enableHiding": undefined,
       "enableSorting": undefined,
       "header": "<button type="button" class="hover:text-foreground -mx-2 inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 whitespace-nowrap select-none">First Review<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-down size-3.5 opacity-40" aria-hidden="true"><path d="m21 16-4 4-4-4"></path><path d="M17 20V4"></path><path d="m3 8 4-4 4 4"></path><path d="M7 4v16"></path></svg></button>",

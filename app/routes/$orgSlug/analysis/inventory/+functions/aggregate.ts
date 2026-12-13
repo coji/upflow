@@ -1,6 +1,8 @@
+import { formatDate } from '~/app/libs/date-format'
 import { elapsedDays, type DurationBasis } from '~/app/libs/duration-basis'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 
 export interface OpenPRInventoryRawRow {
   repositoryId: string
@@ -98,7 +100,7 @@ export function aggregateWeeklyOpenPRInventory(
     weeks: weekStarts.map((weekStart) => {
       const snapshotAt = getSnapshotAtForWeek(weekStart, now, timezone)
       const point: InventoryWeekPoint = {
-        weekLabel: weekStart.format('MM/DD'),
+        weekLabel: formatDate(weekStart, 'monthDay', getLocale()),
         snapshotAt,
         daysUnder1: 0,
         days1to3: 0,

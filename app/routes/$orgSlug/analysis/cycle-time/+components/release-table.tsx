@@ -1,4 +1,7 @@
+import { formatDate } from '~/app/libs/date-format'
+import dayjs from '~/app/libs/dayjs'
 import { formatDuration } from '~/app/libs/format-duration'
+import { getLocale } from '~/app/libs/locale'
 import {
   Card,
   CardContent,
@@ -89,7 +92,7 @@ export function ReleaseTable({
                         onClick={() => onSelectDate(selected ? null : day.date)}
                         className="-my-1 py-1 text-sm font-medium tabular-nums hover:underline focus-visible:underline aria-pressed:underline"
                       >
-                        {day.date}
+                        {formatDate(dayjs(day.date), 'monthDay', getLocale())}
                       </button>
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {m.ct_prs()} {day.prCount}
@@ -163,7 +166,11 @@ export function ReleaseTable({
                             }
                             className="-my-1 py-1 hover:underline focus-visible:underline"
                           >
-                            {day.date}
+                            {formatDate(
+                              dayjs(day.date),
+                              'monthDay',
+                              getLocale(),
+                            )}
                           </button>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">

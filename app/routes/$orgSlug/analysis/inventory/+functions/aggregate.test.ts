@@ -207,10 +207,10 @@ describe('aggregateWeeklyOpenPRInventory', () => {
       true,
     )
 
-    const week1 = result.weeks.find((w) => w.weekLabel === '06/03')
+    const week1 = result.weeks.find((w) => w.weekLabel === 'Jun 3')
     expect(week1?.total).toBe(2)
 
-    const week2 = result.weeks.find((w) => w.weekLabel === '06/10')
+    const week2 = result.weeks.find((w) => w.weekLabel === 'Jun 10')
     expect(week2?.total).toBe(1)
   })
 
