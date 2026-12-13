@@ -371,7 +371,8 @@ export default function CycleTimePage({
         <PageHeaderHeading>
           <PageHeaderTitle>Cycle Time</PageHeaderTitle>
           <PageHeaderDescription>
-            {m.ct_description({ period, span: copy.span })}
+            {m.ct_description({ period, span: copy.span })}{' '}
+            {m.analysis_basis_calendar()}
           </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions className="flex flex-wrap">
