@@ -60,8 +60,11 @@ export default async ({ page, expect, capture }) => {
   )
   await capture('cycle-time-author-filter')
 
-  // グラフの週を押すと週でも絞られる。recharts はホバーしてから押さないと週が決まらない
-  const chart = await page.locator('.recharts-wrapper').first().boundingBox()
+  // グラフの週を押すと週でも絞られる。recharts はホバーしてから押さないと週が決まらない。
+  // 作者の行を押したときに下へスクロールしているので、先にグラフを画面に入れる
+  const chartWrapper = page.locator('.recharts-wrapper').first()
+  await chartWrapper.scrollIntoViewIfNeeded()
+  const chart = await chartWrapper.boundingBox()
   const x = chart.x + chart.width * 0.3
   const y = chart.y + chart.height * 0.5
   await page.mouse.move(x - 10, y)
@@ -107,8 +110,10 @@ export default async ({ page, expect, capture }) => {
   await expect(page).toHaveURL(/period=1/)
 
   // sidebar の入口。リリース基準のときは Release Cycle Time だけが点く
-  const releaseLink = page.getByRole('link', { name: 'Release Cycle Time' })
-  const cycleTimeLink = page.getByRole('link', {
+  // breadcrumb にも Cycle Time の link があるので sidebar (navigation Main) の中から取る
+  const sidebar = page.getByRole('navigation', { name: 'Main' })
+  const releaseLink = sidebar.getByRole('link', { name: 'Release Cycle Time' })
+  const cycleTimeLink = sidebar.getByRole('link', {
     name: 'Cycle Time',
     exact: true,
   })
