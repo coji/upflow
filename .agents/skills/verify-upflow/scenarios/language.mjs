@@ -117,7 +117,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await mainNavLink(page, 'メイン', '設定').click()
   await languageSelect(page, '言語').click()
   await page.getByRole('option', { name: 'English' }).click()
-  await page.getByRole('button', { name: '更新' }).click()
+  await page.getByRole('button', { name: '保存' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(mainNavLink(page, 'Main', 'Settings')).toBeVisible()
   await capture('back-to-en')

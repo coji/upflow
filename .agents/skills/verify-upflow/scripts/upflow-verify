@@ -95,7 +95,7 @@ acquire_launch_lock() {
 build_is_stale() {
   local marker="$REPO/build/server/index.js"
   [[ -f "$marker" && -f "$REPO/build/job-scheduler.js" ]] || return 0
-  [[ -n "$(cd "$REPO" && find app server batch db public react-router.config.ts vite.config.ts \
+  [[ -n "$(cd "$REPO" && find app server batch db public messages project.inlang react-router.config.ts vite.config.ts \
     package.json pnpm-lock.yaml server.mjs instrument.server.mjs -newer "$marker" -type f 2>/dev/null | head -1)" ]]
 }
 

@@ -128,6 +128,9 @@ describe('release stream settings', () => {
     await expect(createReleaseStream(orgId, 'repo-1', web)).rejects.toThrow(
       'A stream named "web" already exists',
     )
+    await expect(
+      createReleaseStream(orgId, 'repo-1', web),
+    ).rejects.toMatchObject({ field: 'name' })
     await createReleaseStream(orgId, 'repo-2', web)
 
     await createReleaseStream(orgId, 'repo-1', { ...web, name: 'api' })

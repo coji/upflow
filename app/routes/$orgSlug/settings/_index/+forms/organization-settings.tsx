@@ -21,10 +21,9 @@ import {
 } from '~/app/components/ui'
 import { DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import type { action } from '~/app/routes/$orgSlug/settings/_index/index'
+import { TimezonePicker } from '../+components/timezone-picker'
 import { INTENTS, organizationSettingsSchema as schema } from '../+schema'
 import { m } from '~/app/paraglide/messages'
-
-const timezones = Intl.supportedValuesOf('timeZone')
 
 export const OrganizationSettings = ({
   organization,
@@ -120,30 +119,15 @@ export const OrganizationSettings = ({
 
         <div className="space-y-1">
           <Label htmlFor={fields.timezone.id}>{m.general_timezone()}</Label>
-          <Select
+          <TimezonePicker
+            id={fields.timezone.id}
             name={fields.timezone.name}
-            defaultValue={fields.timezone.initialValue}
-          >
-            <SelectTrigger
-              id={fields.timezone.id}
-              aria-invalid={!fields.timezone.valid || undefined}
-              aria-describedby={
-                fields.timezone.valid ? undefined : fields.timezone.errorId
-              }
-              className="w-full"
-            >
-              <SelectValue placeholder={m.general_select_timezone()} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {timezones.map((tz) => (
-                  <SelectItem key={tz} value={tz}>
-                    {tz}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+            defaultValue={fields.timezone.initialValue ?? DEFAULT_TIMEZONE}
+            invalid={!fields.timezone.valid}
+            describedBy={
+              fields.timezone.valid ? undefined : fields.timezone.errorId
+            }
+          />
           <p className="text-muted-foreground text-sm">
             {m.general_timezone_description()}
           </p>
@@ -249,7 +233,7 @@ export const OrganizationSettings = ({
             value={INTENTS.organizationSettings}
             loading={isSubmitting}
           >
-            {m.common_update()}
+            {m.common_save()}
           </Button>
         </div>
       </Stack>

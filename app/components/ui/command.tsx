@@ -61,7 +61,9 @@ function CommandEmpty({
 }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
   return (
     <CommandPrimitive.CommandEmpty
-      className={cn('py-6 text-center text-sm', className)}
+      // Always rendered (it is the live region that announces "no results"),
+      // so take no room while it has nothing to say
+      className={cn('py-6 text-center text-sm empty:py-0', className)}
       {...props}
     />
   )

@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { PlusIcon, TrashIcon, UsersIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
@@ -21,7 +21,7 @@ import {
   startOfDateInTimezone,
   storedUtcNow,
 } from '~/app/libs/date-utils'
-import { getErrorMessage } from '~/app/libs/error-message'
+import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import { hasFetcherError } from '~/app/libs/fetcher-error'
 import dayjs from '~/app/libs/dayjs'
 import { TEAM_ROLES, teamRoleLabel } from '~/app/libs/team-roles'
@@ -144,13 +144,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         await addTeam({ name, displayOrder, organizationId: organization.id })
       } catch (e) {
         console.error('Failed to add team:', e)
-        const message = getErrorMessage(e)
-        return dataWithError(
-          {
-            ok: false,
-            lastResult: submission.reply({ formErrors: [message] }),
-          },
-          { message },
+        return data(
+          { ok: false, lastResult: submission.reply(toErrorReply(e)) },
+          { status: 400 },
         )
       }
       return dataWithSuccess(
@@ -171,13 +167,10 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
           })
         } catch (e) {
           console.error('Failed to update team:', e)
-          const message = getErrorMessage(e)
+          // The name is edited in place in the table, so the toast carries the reason
           return dataWithError(
-            {
-              ok: false,
-              lastResult: submission.reply({ formErrors: [message] }),
-            },
-            { message },
+            { ok: false, lastResult: submission.reply(toErrorReply(e)) },
+            { message: getErrorMessage(e) },
           )
         }
         return dataWithSuccess(
@@ -306,14 +299,19 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
 }
 
 function AddTeamForm() {
-  const fetcher = useFetcher()
+  const fetcher = useFetcher<typeof action>()
   const [name, setName] = useState('')
+  const errorId = useId()
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok) setName('')
   }, [fetcher.state, fetcher.data])
+  const nameError =
+    fetcher.state === 'idle'
+      ? fetcher.data?.lastResult?.error?.name?.[0]
+      : undefined
 
   return (
-    <fetcher.Form method="post">
+    <fetcher.Form method="post" className="space-y-1">
       <input type="hidden" name="intent" value="add" />
       <input type="hidden" name="displayOrder" value="0" />
       <HStack>
@@ -324,6 +322,8 @@ function AddTeamForm() {
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="max-w-xs"
+          aria-invalid={nameError ? true : undefined}
+          aria-describedby={nameError ? errorId : undefined}
           required
         />
         <Button
@@ -336,6 +336,11 @@ function AddTeamForm() {
           {m.common_add()}
         </Button>
       </HStack>
+      {nameError && (
+        <p id={errorId} className="text-destructive text-sm">
+          {nameError}
+        </p>
+      )}
     </fetcher.Form>
   )
 }

@@ -36,5 +36,6 @@ H1 のあとに 1 段落でユーザーに見える振る舞いを書き、H2 �
 - [Release streams](./release-streams.md): repository の中のリリースの流れの追加・試し・編集・削除と、Repositories の一覧の `Release streams` 列
 - [Language](./language.md): 組織の言語で画面の言語が変わる。組織の外はブラウザの言語に従う
 - [Duration basis](./duration-basis.md): 組織の「経過時間の数え方」(営業日 / 暦日) に Review Stacks・popover・Throughput・Inventory が従う
+- [Settings のフォーム](./settings.md): General・Integration・Spreadsheet・Members・Teams・Repositories・`/admin/create` の入力の誤りと重複、変更なしの保存、リポジトリの PR 一覧の検索とページ送り、PR ごとの画面 (元データは superadmin だけ)
 
-まだ地図に無い画面: Settings の General (経過時間の数え方は Duration basis にある) / Integration / Members / Repositories (追加は GitHub が要る。Release streams は地図にある) / GitHub Users (`Teams` 列は Teams にある) / PR Types / Export / Data Management / Danger Zone、`/admin` (org の一覧と作成)、PR ごとの画面 (`/techtalk/settings/repositories/<id>/<number>`)。
+まだ地図に無い画面: Settings の Repositories の追加 (GitHub が要る) / GitHub Users (`Teams` 列は Teams にある) / PR Types / Data Management / Danger Zone、`/admin` の org の一覧。

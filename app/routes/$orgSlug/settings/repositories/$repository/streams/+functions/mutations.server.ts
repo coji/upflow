@@ -26,8 +26,9 @@ export const createReleaseStream = async (
       .execute()
   } catch (e) {
     if (isUniqueViolation(e)) {
-      throw new AppError((o) =>
-        m.streams_error_duplicate_name({ name: input.name }, o),
+      throw new AppError(
+        (o) => m.streams_error_duplicate_name({ name: input.name }, o),
+        { field: 'name' },
       )
     }
     throw e
@@ -54,8 +55,9 @@ export const updateReleaseStream = async (
       .executeTakeFirst()
   } catch (e) {
     if (isUniqueViolation(e)) {
-      throw new AppError((o) =>
-        m.streams_error_duplicate_name({ name: input.name }, o),
+      throw new AppError(
+        (o) => m.streams_error_duplicate_name({ name: input.name }, o),
+        { field: 'name' },
       )
     }
     throw e

@@ -128,18 +128,38 @@ describe('pr-title-filter mutations', () => {
     expect(row.isEnabled).toBe(0)
   })
 
-  test('deletePrTitleFilter removes the row', async () => {
+  test('deletePrTitleFilter removes the row and returns what it held, so it can be put back', async () => {
     const { id } = await createPrTitleFilter(orgId, {
-      pattern: '[WIP]',
+      target: 'branch',
+      pattern: 'release/',
+      isEnabled: false,
       userId: 'u',
     })
-    await deletePrTitleFilter(orgId, id)
+    const deleted = await deletePrTitleFilter(orgId, id)
+    expect(deleted).toEqual({
+      target: 'branch',
+      pattern: 'release/',
+      isEnabled: false,
+    })
     const row = await getTenantDb(orgId)
       .selectFrom('prTitleFilters')
       .select('id')
       .where('id', '=', id)
       .executeTakeFirst()
     expect(row).toBeUndefined()
+
+    if (!deleted) throw new Error('expected the deleted filter')
+    await createPrTitleFilter(orgId, { ...deleted, userId: 'u' })
+    const restored = await getTenantDb(orgId)
+      .selectFrom('prTitleFilters')
+      .select(['target', 'pattern', 'isEnabled'])
+      .executeTakeFirst()
+    expect(restored).toEqual({
+      target: 'branch',
+      pattern: 'release/',
+      isEnabled: 0,
+    })
+    expect(await deletePrTitleFilter(orgId, 'missing')).toBeNull()
   })
 
   test('every mutation clears the org cache so cached loaders see fresh data', async () => {
@@ -197,6 +217,7 @@ describe('pr-title-filter mutations', () => {
     ).rejects.toSatisfy(
       (e) =>
         e instanceof AppError &&
+        e.field === 'pattern' &&
         e.message === 'This pattern is already registered for this target.',
     )
     await expect(

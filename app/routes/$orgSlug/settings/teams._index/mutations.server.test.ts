@@ -65,6 +65,7 @@ describe('teams mutations', () => {
       displayOrder: 1,
     }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(AppError)
+    expect(error).toMatchObject({ field: 'name' })
     expect((error as AppError).localize({ locale: 'ja' })).toBe(
       '「Platform」という名前のチームはすでにあります',
     )
@@ -83,7 +84,7 @@ describe('teams mutations', () => {
         displayOrder: 1,
         personalLimit: 2,
       }),
-    ).rejects.toBeInstanceOf(AppError)
+    ).rejects.toMatchObject({ field: 'name' })
   })
 
   test('addTeam inserts a new team', async () => {

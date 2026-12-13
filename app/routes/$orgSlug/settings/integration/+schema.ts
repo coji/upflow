@@ -3,7 +3,8 @@ import { z } from 'zod'
 export const integrationSettingsSchema = z.object({
   provider: z.enum(['github']),
   method: z.enum(['token', 'github_app']),
-  privateToken: z.string().max(500).optional().default(''),
+  // A whitespace-only token is a blank one: the action keeps the saved token
+  privateToken: z.string().trim().max(500).optional().default(''),
 })
 
 export enum INTENTS {

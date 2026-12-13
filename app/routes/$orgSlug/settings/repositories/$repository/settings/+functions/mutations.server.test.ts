@@ -14,7 +14,7 @@ import {
 import { closeTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
-import { deleteRepository, updateRepository } from './mutations.server'
+import { deleteRepository } from './mutations.server'
 
 const testDir = path.join(
   tmpdir(),
@@ -80,24 +80,5 @@ describe('repository settings mutations', () => {
     await expect(deleteRepository(orgId, 'non-existent')).rejects.toThrow(
       'Repository not found',
     )
-  })
-
-  test('updateRepository updates owner/repo and leaves release streams alone', async () => {
-    insertRepo(db, 'repo-1', 'web')
-
-    await updateRepository(orgId, 'repo-1', { owner: 'acme2', repo: 'web2' })
-
-    expect(db.prepare('SELECT owner, repo FROM repositories').all()).toEqual([
-      { owner: 'acme2', repo: 'web2' },
-    ])
-    expect(
-      db.prepare('SELECT count(*) AS n FROM release_streams').get(),
-    ).toEqual({ n: 0 })
-  })
-
-  test('updateRepository throws for a non-existent repo', async () => {
-    await expect(
-      updateRepository(orgId, 'non-existent', { owner: 'acme', repo: 'web' }),
-    ).rejects.toThrow('Repository not found')
   })
 })

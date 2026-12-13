@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, test, vi } from 'vitest'
+import { AppError } from '~/app/libs/app-error'
 import { closeDb } from '~/app/services/db.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
@@ -33,51 +34,59 @@ afterAll(async () => {
   vi.unstubAllEnvs()
 })
 
+const key = (n: number) => ({
+  clientEmail: `sa${n}@example.iam.gserviceaccount.com`,
+  privateKey: `KEY-${n}`,
+})
+
 describe('upsertExportSetting', () => {
-  test('requires a private key when none is stored', async () => {
+  test('requires a key when none is saved, as an error on the key field', async () => {
     const orgId = createOrg()
-    await expect(
-      upsertExportSetting(orgId, {
-        sheetId: 'sheet',
-        clientEmail: 'sa@example.com',
-        privateKey: '',
-      }),
-    ).rejects.toThrow('Private key is required')
+    const error = await upsertExportSetting(orgId, {
+      sheetId: 'sheet',
+      credentials: null,
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(AppError)
+    expect(error).toMatchObject({ field: 'serviceAccountKey' })
     expect(await readSetting(orgId)).toBeUndefined()
   })
 
-  test('blank private key keeps the stored key', async () => {
+  test('a blank key keeps the saved key and its service account', async () => {
     const orgId = createOrg()
-    await upsertExportSetting(orgId, {
-      sheetId: 'sheet',
-      clientEmail: 'sa@example.com',
-      privateKey: 'KEY-1',
-    })
-    await upsertExportSetting(orgId, {
-      sheetId: 'sheet-2',
-      clientEmail: 'sa2@example.com',
-      privateKey: '',
-    })
-    expect(await readSetting(orgId)).toEqual({
-      sheetId: 'sheet-2',
-      clientEmail: 'sa2@example.com',
-      privateKey: 'KEY-1',
-    })
+    await upsertExportSetting(orgId, { sheetId: 'sheet', credentials: key(1) })
+    expect(
+      await upsertExportSetting(orgId, {
+        sheetId: 'sheet-2',
+        credentials: null,
+      }),
+    ).toBe(true)
+    expect(await readSetting(orgId)).toEqual({ sheetId: 'sheet-2', ...key(1) })
   })
 
-  test('a new private key replaces the stored key', async () => {
+  test('a new key replaces both the key and the service account', async () => {
     const orgId = createOrg()
-    await upsertExportSetting(orgId, {
-      sheetId: 'sheet',
-      clientEmail: 'sa@example.com',
-      privateKey: 'KEY-1',
-    })
-    await upsertExportSetting(orgId, {
-      sheetId: 'sheet',
-      clientEmail: 'sa@example.com',
-      privateKey: 'KEY-2',
-    })
-    expect((await readSetting(orgId))?.privateKey).toBe('KEY-2')
+    await upsertExportSetting(orgId, { sheetId: 'sheet', credentials: key(1) })
+    await upsertExportSetting(orgId, { sheetId: 'sheet', credentials: key(2) })
+    expect(await readSetting(orgId)).toEqual({ sheetId: 'sheet', ...key(2) })
+  })
+
+  test('saving the same values reports no change', async () => {
+    const orgId = createOrg()
+    expect(
+      await upsertExportSetting(orgId, {
+        sheetId: 'sheet',
+        credentials: key(1),
+      }),
+    ).toBe(true)
+    expect(
+      await upsertExportSetting(orgId, { sheetId: 'sheet', credentials: null }),
+    ).toBe(false)
+    expect(
+      await upsertExportSetting(orgId, {
+        sheetId: 'sheet',
+        credentials: key(1),
+      }),
+    ).toBe(false)
   })
 })
 
@@ -88,8 +97,7 @@ describe('getExportSettingForDisplay', () => {
 
     await upsertExportSetting(orgId, {
       sheetId: 'sheet',
-      clientEmail: 'sa@example.com',
-      privateKey: 'SECRET-KEY',
+      credentials: { clientEmail: 'sa@example.com', privateKey: 'SECRET-KEY' },
     })
     const display = await getExportSettingForDisplay(orgId)
     expect(display).toEqual({

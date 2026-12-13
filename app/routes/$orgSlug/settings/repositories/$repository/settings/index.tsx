@@ -1,42 +1,22 @@
 import { zx } from '@coji/zodix/v4'
-import { FieldError } from '~/app/components/field-error'
-import { getFormProps, getInputProps, useForm } from '@conform-to/react'
 import { parseWithZod } from '@conform-to/zod/v4'
-import {
-  Form,
-  Link,
-  data,
-  href,
-  redirect,
-  useActionData,
-  useFetcher,
-  useNavigation,
-} from 'react-router'
+import { ExternalLinkIcon } from 'lucide-react'
+import { data, href, redirect, useFetcher } from 'react-router'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
-import { AppProviderBadge } from '~/app/components'
 import { ConfirmDialog } from '~/app/components/confirm-dialog'
-import { Button, Input, Label, Stack } from '~/app/components/ui'
+import { ExternalLink } from '~/app/components/external-link'
+import { Button, Stack } from '~/app/components/ui'
 import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
-import { getIntegration } from '~/app/services/github-app/integration-queries.server'
 import { getRepository } from '../queries.server'
-import {
-  deleteRepository,
-  updateRepository,
-} from './+functions/mutations.server'
+import { deleteRepository } from './+functions/mutations.server'
 import type { Route } from './+types/index'
 import { m } from '~/app/paraglide/messages'
 
-export const handle = { breadcrumb: () => ({ label: m.repo_edit() }) }
-
-const githubSchema = z.object({
-  provider: z.literal('github'),
-  owner: z.string().min(1),
-  repo: z.string().min(1),
-})
+export const handle = { breadcrumb: () => ({ label: m.settings_title() }) }
 
 export const loader = async ({ params, context }: Route.LoaderArgs) => {
   const { organization } = context.get(orgContext)
@@ -47,35 +27,12 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
   if (!repository) {
     throw new Response(m.not_found_repository(), { status: 404 })
   }
-  const integration = await getIntegration(organization.id)
-  if (!integration) {
-    throw new Error('Organization integration not found')
-  }
-
-  return {
-    organization,
-    repositoryId,
-    repository,
-    provider: integration.provider,
-  }
+  return { repository }
 }
 
-const updateRepoSchema = githubSchema.extend({
-  intent: z.literal('update'),
-})
-
-const confirmDeleteRepoSchema = z.object({
-  intent: z.literal('confirm-delete'),
-})
-
-const deleteRepoSchema = z.object({
-  intent: z.literal('delete'),
-})
-
 const actionSchema = z.discriminatedUnion('intent', [
-  updateRepoSchema,
-  confirmDeleteRepoSchema,
-  deleteRepoSchema,
+  z.object({ intent: z.literal('confirm-delete') }),
+  z.object({ intent: z.literal('delete') }),
 ])
 
 export const action = async ({
@@ -99,30 +56,6 @@ export const action = async ({
   }
 
   return match(submission.value)
-    .with(
-      { intent: 'update' },
-      async ({ intent: _intent, provider: _provider, ...values }) => {
-        try {
-          await updateRepository(organization.id, repositoryId, values)
-        } catch (e) {
-          console.error('Failed to update repository:', e)
-          return data(
-            {
-              ok: false,
-              lastResult: submission.reply({
-                formErrors: [getErrorMessage(e)],
-              }),
-            },
-            { status: 400 },
-          )
-        }
-        return redirect(
-          href('/:orgSlug/settings/repositories', {
-            orgSlug: organization.slug,
-          }),
-        )
-      },
-    )
     .with({ intent: 'confirm-delete' }, () => {
       return data({ ok: false, lastResult: null, shouldConfirm: true })
     })
@@ -149,67 +82,29 @@ export const action = async ({
     .exhaustive()
 }
 
-const GithubRepositoryForm = ({
-  organization,
+/** Owner and name are what the crawl asks GitHub for, so they are shown, not edited */
+function RepositoryIdentity({
   repository,
 }: {
-  organization: { slug: string }
-  repository: NonNullable<Awaited<ReturnType<typeof getRepository>>>
-}) => {
-  const navigation = useNavigation()
-  const isSubmitting = navigation.state === 'submitting'
-  const actionData = useActionData<typeof action>()
-  const [form, { owner, repo }] = useForm({
-    id: 'repository-edit-form',
-    lastResult: actionData?.lastResult ?? undefined,
-    onValidate: ({ formData }) =>
-      parseWithZod(formData, { schema: githubSchema }),
-    defaultValue: repository,
-  })
-
+  repository: { owner: string; repo: string }
+}) {
+  const name = `${repository.owner}/${repository.repo}`
   return (
-    <Form method="POST" {...getFormProps(form)}>
-      <Stack>
-        <div className="space-y-1">
-          <AppProviderBadge provider="github" />
-          <input type="hidden" name="provider" value="github" />
-          <input type="hidden" name="intent" value="update" />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor={owner.id}>{m.repo_owner()}</Label>
-          <Input {...getInputProps(owner, { type: 'text' })} />
-          <FieldError field={owner} />
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor={repo.id}>{m.repo_repo()}</Label>
-          <Input {...getInputProps(repo, { type: 'text' })} />
-          <FieldError field={repo} />
-        </div>
-
-        {form.errors && form.errors.length > 0 && (
-          <p className="text-destructive text-sm">{form.errors.join(', ')}</p>
-        )}
-        <Stack direction="row">
-          <Button type="submit" loading={isSubmitting}>
-            {m.common_update()}
-          </Button>
-          <Button
-            variant="ghost"
-            render={
-              <Link
-                to={href('/:orgSlug/settings/repositories', {
-                  orgSlug: organization.slug,
-                })}
-              />
-            }
-          >
-            {m.common_cancel()}
-          </Button>
-        </Stack>
-      </Stack>
-    </Form>
+    <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+      <dt className="text-muted-foreground">{m.repo_owner()}</dt>
+      <dd className="font-mono">{repository.owner}</dd>
+      <dt className="text-muted-foreground">{m.repo_repo()}</dt>
+      <dd className="flex flex-wrap items-center gap-2">
+        <span className="font-mono">{repository.repo}</span>
+        <ExternalLink
+          href={`https://github.com/${name}`}
+          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 underline-offset-2 hover:underline"
+        >
+          {m.repos_open_on_github({ name })}
+          <ExternalLinkIcon aria-hidden className="size-3.5" />
+        </ExternalLink>
+      </dd>
+    </dl>
   )
 }
 
@@ -222,6 +117,7 @@ function DangerZone({
 
   return (
     <ContentSection
+      level={2}
       title={m.settings_nav_danger_zone()}
       desc={m.repo_danger_description()}
     >
@@ -248,25 +144,17 @@ function DangerZone({
   )
 }
 
-export default function EditRepositoryPage({
-  loaderData: { organization, repository, provider },
+export default function RepositorySettingsPage({
+  loaderData: { repository },
 }: Route.ComponentProps) {
-  const form = match(provider)
-    .with('github', () => (
-      <GithubRepositoryForm
-        organization={organization}
-        repository={repository}
-      />
-    ))
-    .otherwise(() => <></>)
-
   return (
     <Stack gap="6">
       <ContentSection
-        title={m.repo_edit_title()}
-        desc={m.repo_edit_description()}
+        level={2}
+        title={m.repo_identity_title()}
+        desc={m.repo_identity_description()}
       >
-        {form}
+        <RepositoryIdentity repository={repository} />
       </ContentSection>
 
       <DangerZone repository={repository} />

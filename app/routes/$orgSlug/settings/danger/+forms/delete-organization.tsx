@@ -43,6 +43,10 @@ export const DeleteOrganization = ({
         schema: createDeleteOrganizationSchema(organization.slug),
       }),
     shouldValidate: 'onBlur',
+    // Once a field shows an error, clear it as soon as it is fixed. Waiting
+    // for blur would drop the message only when Save is pressed, which moves
+    // the button out from under the pointer and loses the click.
+    shouldRevalidate: 'onInput',
   })
 
   return (

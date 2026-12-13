@@ -192,7 +192,10 @@ function GitHubAppSection({
   return (
     <Stack gap="2" className="rounded-lg border p-4">
       <div className="space-y-1">
-        <h3 className="text-sm font-medium">GitHub App</h3>
+        <h3 className="flex items-center gap-2 text-sm font-medium">
+          GitHub App
+          {!hasAnyLink && <Badge>{m.int_app_recommended()}</Badge>}
+        </h3>
         <p className="text-muted-foreground text-sm">
           {m.int_app_description()}
         </p>
@@ -413,6 +416,10 @@ export const IntegrationSettings = ({
         integration={integration}
         githubAppLinks={githubAppLinks}
       />
+      <GitHubAppSection
+        integration={integration}
+        githubAppLinks={githubAppLinks}
+      />
       {showPatSection && (
         <Form
           method="POST"
@@ -462,18 +469,13 @@ export const IntegrationSettings = ({
             )}
 
             <div>
-              <Button type="submit" loading={isSubmitting}>
-                {m.common_update()}
+              <Button type="submit" variant="outline" loading={isSubmitting}>
+                {m.common_save()}
               </Button>
             </div>
           </Stack>
         </Form>
       )}
-
-      <GitHubAppSection
-        integration={integration}
-        githubAppLinks={githubAppLinks}
-      />
     </Stack>
   )
 }

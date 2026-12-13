@@ -7,9 +7,6 @@ import { renderToPipeableStream } from 'react-dom/server'
 import type { EntryContext, RouterContextProvider } from 'react-router'
 import { isRouteErrorResponse, ServerRouter } from 'react-router'
 import '~/app/libs/dotenv.server'
-import { installZodErrorMap } from '~/app/libs/zod-error-map'
-
-installZodErrorMap()
 
 const sentryHandleError = Sentry.createSentryHandleError({
   logErrors: false,

@@ -1,17 +1,14 @@
 import { z } from 'zod'
 import { DURATION_BASES } from '~/app/libs/duration-basis'
 import { SUPPORTED_LANGUAGES } from '~/app/libs/pr-size-prompt'
-import { compileTagPattern } from '~/app/services/github-sync/release-detect'
+import { compileTagPattern } from '~/app/libs/tag-pattern'
 import { m } from '~/app/paraglide/messages'
 
 const VALID_TIMEZONES = new Set(Intl.supportedValuesOf('timeZone'))
 
 export const organizationSettingsSchema = z
   .object({
-    name: z
-      .string()
-      .min(1, { error: () => m.general_name_required() })
-      .max(100),
+    name: z.string().trim().min(1).max(100),
     releaseDetectionMethod: z.enum(['branch', 'tags']),
     releaseDetectionKey: z.string().max(255),
     isActive: z
@@ -36,6 +33,10 @@ export const organizationSettingsSchema = z
       })
     }
   })
+
+export type OrganizationSettingsInput = z.output<
+  typeof organizationSettingsSchema
+>
 
 export enum INTENTS {
   organizationSettings = 'organization-settings',

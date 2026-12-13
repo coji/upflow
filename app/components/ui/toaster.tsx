@@ -1,5 +1,6 @@
 import {
   Toast,
+  ToastAction,
   ToastClose,
   ToastDescription,
   ToastRegion,
@@ -55,6 +56,8 @@ function Toaster() {
             <ToastTitle className="font-medium" />
             <ToastDescription className="opacity-90" />
           </div>
+          {/* Renders only for a toast with an action, like Undo */}
+          <ToastAction className="ml-auto shrink-0 self-center rounded-sm border border-current/30 px-2 py-1 text-xs font-medium hover:bg-current/10" />
           <ToastClose
             aria-label={m.ui_close()}
             className="absolute top-3 right-3 rounded-xs opacity-70 hover:opacity-100"

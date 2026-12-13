@@ -1,7 +1,7 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { href } from 'react-router'
-import { dataWithError, dataWithSuccess } from 'remix-toast'
-import { getErrorMessage } from '~/app/libs/error-message'
+import { dataWithError, dataWithInfo, dataWithSuccess } from 'remix-toast'
+import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '../+components/content-section'
 import { ExportSettings } from './+forms/export-settings'
@@ -28,35 +28,44 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   const { organization } = context.get(orgContext)
 
   const submission = await parseWithZod(await request.formData(), { schema })
+  // The key is a secret: never send it back in the form state
+  const hideFields = ['serviceAccountKey']
   if (submission.status !== 'success') {
     return {
       intent: 'export-settings' as const,
-      lastResult: submission.reply(),
+      lastResult: submission.reply({ hideFields }),
     }
   }
 
+  let changed: boolean
   try {
-    const { sheetId, clientEmail, privateKey } = submission.value
-    await upsertExportSetting(organization.id, {
-      sheetId,
-      clientEmail,
-      privateKey,
+    changed = await upsertExportSetting(organization.id, {
+      sheetId: submission.value.sheetId,
+      credentials: submission.value.serviceAccountKey,
     })
   } catch (e) {
     console.error('Failed to save export settings:', e)
-    const message = getErrorMessage(e)
     return dataWithError(
       {
         intent: 'export-settings' as const,
-        lastResult: submission.reply({ formErrors: [message] }),
+        lastResult: submission.reply({ ...toErrorReply(e), hideFields }),
       },
-      { message },
+      { message: getErrorMessage(e) },
+    )
+  }
+  if (!changed) {
+    return dataWithInfo(
+      {
+        intent: 'export-settings' as const,
+        lastResult: submission.reply({ resetForm: true }),
+      },
+      { message: m.settings_no_changes() },
     )
   }
   return dataWithSuccess(
     {
       intent: 'export-settings' as const,
-      lastResult: submission.reply(),
+      lastResult: submission.reply({ resetForm: true }),
     },
     {
       message: m.export_updated(),
@@ -72,7 +81,15 @@ export default function ExportSettingsPage({
       title={m.settings_nav_export()}
       desc={m.export_description()}
     >
-      <ExportSettings exportSetting={exportSetting} />
+      {/*
+        A save resets the form (the key must not stay in the input), and a
+        reset goes back to the values the form was mounted with. Remount when
+        the saved values change so the reset lands on what was just saved.
+      */}
+      <ExportSettings
+        key={`${exportSetting?.sheetId ?? ''}\n${exportSetting?.clientEmail ?? ''}`}
+        exportSetting={exportSetting}
+      />
     </ContentSection>
   )
 }

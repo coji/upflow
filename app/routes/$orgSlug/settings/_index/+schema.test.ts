@@ -38,3 +38,22 @@ describe('organizationSettingsSchema', () => {
     ).toBe(true)
   })
 })
+
+describe('organizationSettingsSchema name', () => {
+  const valid = {
+    ...base,
+    releaseDetectionMethod: 'branch',
+    releaseDetectionKey: 'production',
+  }
+
+  test('a name of only spaces is treated as empty, and the name is saved trimmed', () => {
+    expect(
+      organizationSettingsSchema.safeParse({ ...valid, name: '   ' }).success,
+    ).toBe(false)
+    const result = organizationSettingsSchema.safeParse({
+      ...valid,
+      name: ' Acme ',
+    })
+    expect(result.success && result.data.name).toBe('Acme')
+  })
+})

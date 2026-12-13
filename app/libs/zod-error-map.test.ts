@@ -31,6 +31,12 @@ describe('zodErrorMessage', () => {
     ])
   })
 
+  test('a select left unchosen asks to choose', async () => {
+    const schema = z.object({ method: z.enum(['branch', 'tags']) })
+    expect(await messagesOf(schema, {}, 'ja')).toEqual(['選んでください'])
+    expect(await messagesOf(schema, {}, 'en')).toEqual(['Select an option'])
+  })
+
   test('no issue falls back to the English default text', async () => {
     const schema = z.object({
       a: z.string(),

@@ -13,7 +13,9 @@ import type { OrganizationId } from '~/app/types/organization'
 
 const rethrowDuplicateName = (error: unknown, name: string): never => {
   if (isUniqueViolation(error)) {
-    throw new AppError((o) => m.teams_duplicate_name({ name }, o))
+    throw new AppError((o) => m.teams_duplicate_name({ name }, o), {
+      field: 'name',
+    })
   }
   throw error
 }

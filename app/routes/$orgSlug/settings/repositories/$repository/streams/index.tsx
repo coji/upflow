@@ -36,11 +36,11 @@ import {
   TableHeader,
   TableRow,
 } from '~/app/components/ui/table'
-import { getErrorMessage } from '~/app/libs/error-message'
+import { getErrorMessage, toErrorReply } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
 import { requireOrgAdmin } from '~/app/services/auth.server'
-import { compileTagPattern } from '~/app/services/github-sync/release-detect'
+import { compileTagPattern } from '~/app/libs/tag-pattern'
 import { getRepository } from '../queries.server'
 import {
   createReleaseStream,
@@ -159,7 +159,7 @@ export const action = async ({
     return dataWithError(
       {
         ok: false,
-        lastResult: submission.reply({ formErrors: [message] }),
+        lastResult: submission.reply(toErrorReply(e)),
         preview: null,
         shouldConfirm,
       },
@@ -511,6 +511,7 @@ export default function ReleaseStreamsPage({
   return (
     <Stack gap="6" className="min-w-0 flex-1">
       <ContentSection
+        level={2}
         title={m.streams_title()}
         desc={m.streams_description()}
         fullWidth
@@ -578,6 +579,7 @@ export default function ReleaseStreamsPage({
 
       {unassigned.count > 0 && (
         <ContentSection
+          level={2}
           title={m.streams_unassigned_title()}
           desc={m.streams_unassigned_description({
             count: unassigned.count,
