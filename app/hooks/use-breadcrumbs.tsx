@@ -57,8 +57,8 @@ export const useBreadcrumbs = () => {
                   {item.isCurrentPage ? (
                     <BreadcrumbPage>{item.label}</BreadcrumbPage>
                   ) : item.to ? (
-                    <BreadcrumbLink asChild>
-                      <Link to={item.to}>{item.label}</Link>
+                    <BreadcrumbLink render={<Link to={item.to} />}>
+                      {item.label}
                     </BreadcrumbLink>
                   ) : (
                     // A group name (e.g. Analysis) with no page of its own

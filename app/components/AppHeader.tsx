@@ -48,13 +48,15 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
 
       {user && (
         <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full">
-              <Avatar>
-                <AvatarImage src={user.image ?? undefined} alt={user.name} />
-                <AvatarFallback>{user.name}</AvatarFallback>
-              </Avatar>
-            </Button>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="icon" className="rounded-full" />
+            }
+          >
+            <Avatar>
+              <AvatarImage src={user.image ?? undefined} alt={user.name} />
+              <AvatarFallback>{user.name}</AvatarFallback>
+            </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
             <DropdownMenuLabel>
@@ -72,17 +74,13 @@ export const AppHeader = ({ isAdmin = false }: AppHeaderProps) => {
               </HStack>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              {isAdmin ? (
-                <Link to={href('/')}>{m.header_user_view()}</Link>
-              ) : (
-                <Link to={href('/admin')}>{m.header_admin()}</Link>
-              )}
+            <DropdownMenuItem
+              render={<Link to={isAdmin ? href('/') : href('/admin')} />}
+            >
+              {isAdmin ? m.header_user_view() : m.header_admin()}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <DropdownMenuLogout />
-            </DropdownMenuItem>
+            <DropdownMenuItem render={<DropdownMenuLogout />} />
           </DropdownMenuContent>
         </DropdownMenu>
       )}

@@ -31,11 +31,9 @@ export function AppDataTableViewOptions<TData extends RowData>({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm">
-          <Settings2Icon className="h-4 w-4" />
-          {m.table_options()}
-        </Button>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
+        <Settings2Icon className="h-4 w-4" />
+        {m.table_options()}
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         {children && (

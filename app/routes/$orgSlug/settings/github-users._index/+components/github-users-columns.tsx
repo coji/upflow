@@ -77,7 +77,7 @@ function UserTypeSelect({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={UNSET_VALUE}>
+          <SelectItem value={UNSET_VALUE} label={m.gh_users_type_not_set()}>
             <span className="text-muted-foreground">
               {m.gh_users_type_not_set()}
             </span>

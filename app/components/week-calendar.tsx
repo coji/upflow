@@ -182,16 +182,18 @@ const WeeklyCalendar = ({
       </Button>
 
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="min-w-[140px] justify-center gap-1.5"
-          >
-            <CalendarIcon className="h-3.5 w-3.5" />
-            {formatWeekLabel()}
-          </Button>
+        <PopoverTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-w-[140px] justify-center gap-1.5"
+            />
+          }
+        >
+          <CalendarIcon className="h-3.5 w-3.5" />
+          {formatWeekLabel()}
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
           <Calendar

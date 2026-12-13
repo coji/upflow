@@ -39,11 +39,13 @@ export function DataTableToolbar({ teams, orgSlug }: DataTableToolbarProps) {
           </Button>
         )}
       </div>
-      <Button asChild>
-        <Link to={href('/:orgSlug/settings/repositories/add', { orgSlug })}>
-          <PlusIcon className="h-4 w-4" />
-          {m.common_add()}
-        </Link>
+      <Button
+        render={
+          <Link to={href('/:orgSlug/settings/repositories/add', { orgSlug })} />
+        }
+      >
+        <PlusIcon className="h-4 w-4" />
+        {m.common_add()}
       </Button>
     </div>
   )

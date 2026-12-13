@@ -5,7 +5,7 @@ import { parseWithZod } from '@conform-to/zod/v4'
 import { ExternalLinkIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { Form, useActionData, useFetcher, useNavigation } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '~/app/components/ui/toaster'
 import type { z } from 'zod'
 import type { ConfirmDialogData } from '~/app/components/confirm-dialog'
 import { ConfirmDialog } from '~/app/components/confirm-dialog'
@@ -98,11 +98,13 @@ function InstallationCard({ link }: { link: GithubAppLinkSummary }) {
 
       <HStack className="flex-wrap">
         {settingsUrl && (
-          <Button variant="outline" size="sm" asChild>
-            <ExternalLink href={settingsUrl}>
-              <ExternalLinkIcon className="mr-1 h-4 w-4" />
-              {m.int_app_settings()}
-            </ExternalLink>
+          <Button
+            variant="outline"
+            size="sm"
+            render={<ExternalLink href={settingsUrl} />}
+          >
+            <ExternalLinkIcon className="mr-1 h-4 w-4" />
+            {m.int_app_settings()}
           </Button>
         )}
         <Button

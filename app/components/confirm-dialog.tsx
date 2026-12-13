@@ -70,8 +70,8 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader className="text-left">
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div>{desc}</div>
+          <AlertDialogDescription render={<div />}>
+            {desc}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {fields?.(formId)}
@@ -79,7 +79,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <p className="text-destructive text-sm">{formErrors.join(', ')}</p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isSubmitting}>
+          <AlertDialogCancel disabled={fetcher.state === 'submitting'}>
             {cancelBtnText ?? m.confirm_cancel()}
           </AlertDialogCancel>
           <fetcher.Form id={formId} method="POST" action={action}>

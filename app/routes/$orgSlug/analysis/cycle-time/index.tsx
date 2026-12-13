@@ -456,7 +456,6 @@ export default function CycleTimePage({
             </SelectContent>
           </Select>
           <ToggleGroup
-            type="single"
             variant="outline"
             size="sm"
             aria-label={m.ct_measure_until()}
@@ -477,7 +476,6 @@ export default function CycleTimePage({
             </ToggleGroupItem>
           </ToggleGroup>
           <ToggleGroup
-            type="single"
             variant="outline"
             size="sm"
             aria-label={m.ct_aggregate_by()}

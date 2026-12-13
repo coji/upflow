@@ -45,28 +45,32 @@ export const OrganizationSwitcher = ({
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="outline"
-          aria-expanded={open}
-          aria-label={m.org_switcher_select()}
-          className={cn('w-40 min-w-0 justify-between md:w-48', className)}
-        >
-          <span className="min-w-0 truncate">
-            {currentOrganization
-              ? currentOrganization.name
-              : m.org_switcher_select()}
-          </span>
-          <ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            aria-expanded={open}
+            aria-label={m.org_switcher_select()}
+            className={cn('w-40 min-w-0 justify-between md:w-48', className)}
+          />
+        }
+      >
+        <span className="min-w-0 truncate">
+          {currentOrganization
+            ? currentOrganization.name
+            : m.org_switcher_select()}
+        </span>
+        <ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-40 p-0 md:w-48">
         {fetcher.data?.organizations.map((organization) => (
           <DropdownMenuGroup key={organization.id}>
-            <DropdownMenuItem asChild>
-              <Link to={href('/:orgSlug', { orgSlug: organization.slug })}>
-                {organization.name}
-              </Link>
+            <DropdownMenuItem
+              render={
+                <Link to={href('/:orgSlug', { orgSlug: organization.slug })} />
+              }
+            >
+              {organization.name}
             </DropdownMenuItem>
           </DropdownMenuGroup>
         ))}

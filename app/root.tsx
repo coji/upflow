@@ -12,10 +12,9 @@ import {
   useRouteLoaderData,
 } from 'react-router'
 import { getToast } from 'remix-toast'
-import { toast } from 'sonner'
+import { toast } from '~/app/components/ui/toaster'
 import { match } from 'ts-pattern'
 import { Toaster } from '~/app/components/ui'
-import { TooltipProvider } from '~/app/components/ui/tooltip'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { getLocale, setClientLocale } from '~/app/libs/locale'
 import { localeMiddleware } from '~/app/middleware/locale'
@@ -52,11 +51,11 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
         <Links />
       </head>
       <body>
-        <TooltipProvider>
+        <>
           <Toaster />
           <AppLoadingProgress />
           {children}
-        </TooltipProvider>
+        </>
         <ScrollRestoration />
         <Scripts />
       </body>

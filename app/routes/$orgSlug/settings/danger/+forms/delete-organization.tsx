@@ -101,10 +101,15 @@ export const DeleteOrganization = ({
           {m.danger_delete_button()}
         </Button>
 
-        <Button asChild variant="ghost">
-          <Link to={href('/:orgSlug/settings', { orgSlug: organization.slug })}>
-            {m.common_cancel()}
-          </Link>
+        <Button
+          variant="ghost"
+          render={
+            <Link
+              to={href('/:orgSlug/settings', { orgSlug: organization.slug })}
+            />
+          }
+        >
+          {m.common_cancel()}
         </Button>
       </HStack>
     </Stack>

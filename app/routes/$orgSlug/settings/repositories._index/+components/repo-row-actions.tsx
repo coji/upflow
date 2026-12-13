@@ -30,49 +30,55 @@ export function RepoRowActions({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
-          <span className="sr-only">
-            {m.row_actions_label({ name: `${repo.owner}/${repo.repo}` })}
-          </span>
-          <MoreHorizontalIcon className="h-4 w-4" />
-        </Button>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" className="h-8 w-8 p-0" />}
+      >
+        <span className="sr-only">
+          {m.row_actions_label({ name: `${repo.owner}/${repo.repo}` })}
+        </span>
+        <MoreHorizontalIcon className="h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link
-            to={href('/:orgSlug/settings/repositories/:repository', {
-              orgSlug,
-              repository: repo.id,
-            })}
-          >
-            <EyeIcon className="mr-2 h-4 w-4" />
-            {m.repos_pull_requests()}
-          </Link>
+        <DropdownMenuItem
+          render={
+            <Link
+              to={href('/:orgSlug/settings/repositories/:repository', {
+                orgSlug,
+                repository: repo.id,
+              })}
+            />
+          }
+        >
+          <EyeIcon className="mr-2 h-4 w-4" />
+          {m.repos_pull_requests()}
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link
-            to={href('/:orgSlug/settings/repositories/:repository/settings', {
-              orgSlug,
-              repository: repo.id,
-            })}
-          >
-            <SettingsIcon className="mr-2 h-4 w-4" />
-            {m.settings_title()}
-          </Link>
+        <DropdownMenuItem
+          render={
+            <Link
+              to={href('/:orgSlug/settings/repositories/:repository/settings', {
+                orgSlug,
+                repository: repo.id,
+              })}
+            />
+          }
+        >
+          <SettingsIcon className="mr-2 h-4 w-4" />
+          {m.settings_title()}
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link
-            to={href('/:orgSlug/settings/repositories/:repository/streams', {
-              orgSlug,
-              repository: repo.id,
-            })}
-          >
-            <GitBranchIcon className="mr-2 h-4 w-4" />
-            {m.streams_nav()}
-          </Link>
+        <DropdownMenuItem
+          render={
+            <Link
+              to={href('/:orgSlug/settings/repositories/:repository/streams', {
+                orgSlug,
+                repository: repo.id,
+              })}
+            />
+          }
+        >
+          <GitBranchIcon className="mr-2 h-4 w-4" />
+          {m.streams_nav()}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

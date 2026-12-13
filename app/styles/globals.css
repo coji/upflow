@@ -1,3 +1,4 @@
+@import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
 
 @plugin 'tailwindcss-animate';
@@ -136,26 +137,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
 }
 
 @layer base {
@@ -164,5 +145,81 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* UI SDK popups stay where they are written in the DOM (the top layer, not
+     a portal), so they would inherit text styles from their spot, such as a
+     table cell's nowrap or a muted color. Start them from the body's styles,
+     as a portal did; each part's own classes still win. */
+  :where([popover]) {
+    @apply text-foreground text-base font-normal tracking-normal normal-case not-italic;
+    white-space: normal;
+    text-align: start;
+    line-height: 1.5;
+    font-variant-numeric: normal;
+    cursor: auto;
+  }
+}
+
+/* Toast stack (ui-sdk ToastRegion): the newest in front, the rest peeking out */
+@layer components {
+  .upflow-toasts {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    width: min(356px, calc(100vw - 2rem));
+    height: var(--toast-front-height);
+  }
+  .upflow-toasts[data-expanded] {
+    height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * 12px);
+  }
+  .upflow-toasts [data-slot='toast'] {
+    --y: calc(var(--toast-index) * -12px);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: calc(100 - var(--toast-index));
+    overflow: hidden;
+    height: var(--toast-height);
+    translate: var(--toast-swipe-x, 0px)
+      calc(var(--y) + var(--toast-swipe-y, 0px));
+    scale: calc(1 - var(--toast-index) * 0.05);
+    transition-property: translate, scale, opacity, height;
+    transition-duration: 400ms;
+    user-select: none;
+  }
+  .upflow-toasts [data-slot='toast']:not([data-front], [data-expanded]) {
+    height: var(--toast-front-height);
+  }
+  /* Cards behind the front one show only their edge, not their text */
+  .upflow-toasts [data-slot='toast'] > * {
+    transition: opacity 200ms;
+  }
+  .upflow-toasts [data-slot='toast']:not([data-front], [data-expanded]) > * {
+    opacity: 0;
+  }
+  .upflow-toasts [data-slot='toast'][data-expanded] {
+    --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 12px));
+    scale: 1;
+  }
+  .upflow-toasts [data-slot='toast'][data-starting-style] {
+    transition: none;
+  }
+  .upflow-toasts [data-slot='toast'][data-starting-style][data-front] {
+    --y: 100%;
+  }
+  .upflow-toasts
+    [data-slot='toast']:is(
+      [data-starting-style]:not([data-front]),
+      [data-ending-style]
+    ) {
+    opacity: 0;
+  }
+  .upflow-toasts [data-slot='toast'][data-swiping] {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .upflow-toasts [data-slot='toast'] {
+      transition-property: opacity;
+    }
   }
 }

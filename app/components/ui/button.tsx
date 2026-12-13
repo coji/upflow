@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { LoaderCircleIcon } from 'lucide-react'
-import { Slot } from 'radix-ui'
+import { Button as ButtonPrimitive } from '@ui-sdk/react/button'
+import type { RenderProp } from '@ui-sdk/react/primitive'
 import type * as React from 'react'
 
 import { cn } from '~/app/libs/utils'
@@ -43,28 +44,34 @@ function Button({
   className,
   variant = 'default',
   size = 'default',
-  asChild = false,
+  type,
   loading = false,
   children,
   disabled,
+  render,
   ...props
 }: React.ComponentProps<'button'> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
+    render?: RenderProp
     loading?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : 'button'
-
   return (
-    <Comp
+    <ButtonPrimitive
       data-slot="button"
       data-variant={variant}
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }))}
+      // ui-sdk defaults to type="button"; keep the native default so a button
+      // inside a form still submits it
+      type={type ?? 'submit'}
       disabled={disabled || loading}
-      {...props}
+      render={render}
+      {...(props as Omit<
+        React.ComponentProps<typeof ButtonPrimitive>,
+        'className' | 'type' | 'disabled' | 'render'
+      >)}
     >
-      {asChild ? (
+      {render ? (
         children
       ) : (
         <>
@@ -72,7 +79,7 @@ function Button({
           {children}
         </>
       )}
-    </Comp>
+    </ButtonPrimitive>
   )
 }
 

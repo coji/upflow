@@ -85,16 +85,18 @@ export function HiddenPrsMenu({
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-8 gap-1.5 tabular-nums"
-          aria-label={m.hidden_prs_button_label({ label })}
-        >
-          <ListFilterIcon size={14} />
-          {label}
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 gap-1.5 tabular-nums"
+            aria-label={m.hidden_prs_button_label({ label })}
+          />
+        }
+      >
+        <ListFilterIcon size={14} />
+        {label}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         <DropdownMenuLabel>{m.hidden_prs_on_this_page()}</DropdownMenuLabel>
@@ -102,7 +104,6 @@ export function HiddenPrsMenu({
           <DropdownMenuCheckboxItem
             key={reason}
             checked={active}
-            onSelect={(e) => e.preventDefault()}
             onCheckedChange={(checked) => {
               setSearchParams(
                 (prev) => setReasonHidden(prev, reason, checked === true),
@@ -136,10 +137,12 @@ export function HiddenPrsMenu({
           {m.hidden_prs_show_all()}
         </DropdownMenuItem>
         {isAdmin && orgSlug != null && (
-          <DropdownMenuItem asChild>
-            <Link to={href('/:orgSlug/settings/pr-filters', { orgSlug })}>
-              {m.hidden_prs_manage_filters()}
-            </Link>
+          <DropdownMenuItem
+            render={
+              <Link to={href('/:orgSlug/settings/pr-filters', { orgSlug })} />
+            }
+          >
+            {m.hidden_prs_manage_filters()}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

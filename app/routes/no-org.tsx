@@ -43,8 +43,8 @@ export default function NoOrgPage({
                 <p className="text-muted-foreground">
                   {m.no_org_create_description()}
                 </p>
-                <Button asChild className="w-full">
-                  <Link to="/admin/create">{m.no_org_create_button()}</Link>
+                <Button className="w-full" render={<Link to="/admin/create" />}>
+                  {m.no_org_create_button()}
                 </Button>
               </>
             ) : (

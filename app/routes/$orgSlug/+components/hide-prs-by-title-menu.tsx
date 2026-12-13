@@ -27,16 +27,18 @@ export function HidePRsByTitleMenu({
   if (!onHideByTitle) return null
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          size="icon"
-          variant="ghost"
-          className={cn('size-5', className)}
-          aria-label={m.pr_more_actions()}
-        >
-          <MoreHorizontalIcon size={14} />
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className={cn('size-5', className)}
+          />
+        }
+        aria-label={m.pr_more_actions()}
+      >
+        <MoreHorizontalIcon size={14} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onHideByTitle(title)}>

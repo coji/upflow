@@ -21,6 +21,13 @@ if (dsn) {
   })
 }
 
+// The ui-sdk agent bridge must exist before components mount. Only builds made
+// for local checks expose it, so production bundles never load it.
+if (import.meta.env.DEV || import.meta.env.VITE_EXPOSE_UI_AGENT === '1') {
+  const { createAgent } = await import('@ui-sdk/react/agent')
+  window.__uiAgent = createAgent()
+}
+
 // Render in the locale the server rendered, before the first message call.
 setClientLocale(toLocale(document.documentElement.lang))
 

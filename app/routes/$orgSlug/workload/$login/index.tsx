@@ -378,7 +378,6 @@ export default function MemberWeeklyPage({
             {m.workload_member_current_load()}
           </h2>
           <ToggleGroup
-            type="single"
             value={colorMode}
             onValueChange={(v) => {
               if (v) setColorMode(v)
@@ -388,13 +387,13 @@ export default function MemberWeeklyPage({
           >
             <ToggleGroupItem
               value="age"
-              className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
+              className="data-checked:bg-background rounded-md data-checked:shadow-sm"
             >
               {m.workload_color_age()}
             </ToggleGroupItem>
             <ToggleGroupItem
               value="size"
-              className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
+              className="data-checked:bg-background rounded-md data-checked:shadow-sm"
             >
               {m.workload_color_size()}
             </ToggleGroupItem>
