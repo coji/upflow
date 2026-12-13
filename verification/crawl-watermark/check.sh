@@ -19,7 +19,7 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 cd "$ROOT"
 
 # Last confirmation that the model describes the covered code.
-SYNC_COMMIT=0615f7a
+SYNC_COMMIT=47cfee2
 SYNC_HASH=a40b1e4e579940dc
 COVERED=(
   app/services/jobs/crawl.server.ts
