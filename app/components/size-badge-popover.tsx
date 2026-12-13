@@ -127,28 +127,24 @@ export function SizeBadgePopover({
         }
       }}
     >
-      <PopoverTrigger asChild>
-        <button type="button" className="cursor-pointer">
-          {isUnclassified ? (
-            <Badge variant="outline" className="text-muted-foreground text-xs">
-              -
-            </Badge>
-          ) : (
-            <Badge
-              variant="default"
-              className={cn('text-xs', PR_SIZE_STYLE[displayLabel])}
-            >
-              {displayLabel}
-              {hasFeedback && <PencilIcon className="ml-0.5 inline size-3" />}
-            </Badge>
-          )}
-        </button>
-      </PopoverTrigger>
-      <PopoverContent
-        className="w-80 max-w-sm p-2"
-        align="start"
-        sticky="always"
+      <PopoverTrigger
+        render={<button type="button" className="cursor-pointer" />}
       >
+        {isUnclassified ? (
+          <Badge variant="outline" className="text-muted-foreground text-xs">
+            -
+          </Badge>
+        ) : (
+          <Badge
+            variant="default"
+            className={cn('text-xs', PR_SIZE_STYLE[displayLabel])}
+          >
+            {displayLabel}
+            {hasFeedback && <PencilIcon className="ml-0.5 inline size-3" />}
+          </Badge>
+        )}
+      </PopoverTrigger>
+      <PopoverContent className="w-80 max-w-sm p-2" align="start">
         {originalLabel !== 'Unclassified' && (
           <div className="mb-2 max-w-64 space-y-1 text-xs">
             <div className="flex items-center gap-1.5">

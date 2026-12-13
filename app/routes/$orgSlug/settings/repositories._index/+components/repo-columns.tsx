@@ -37,11 +37,11 @@ function NeedsReconnectionBadge({ repositoryId }: { repositoryId: string }) {
   return (
     <span className="ml-2 inline-flex items-center gap-1">
       <Tooltip>
-        <TooltipTrigger asChild>
-          <Badge variant="destructive" className="gap-1">
-            <AlertTriangleIcon className="h-3 w-3" />
-            {m.repos_needs_reconnection()}
-          </Badge>
+        <TooltipTrigger
+          render={<Badge variant="destructive" className="gap-1" />}
+        >
+          <AlertTriangleIcon className="h-3 w-3" />
+          {m.repos_needs_reconnection()}
         </TooltipTrigger>
         <TooltipContent>{m.repos_needs_reconnection_tooltip()}</TooltipContent>
       </Tooltip>

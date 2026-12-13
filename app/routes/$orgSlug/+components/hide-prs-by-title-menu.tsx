@@ -7,7 +7,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '~/app/components/ui-sdk/dropdown-menu'
+} from '~/app/components/ui/dropdown-menu'
 import { cn } from '~/app/libs/utils'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { m } from '~/app/paraglide/messages'

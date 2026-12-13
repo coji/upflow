@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
+import type { RenderProp } from '@ui-sdk/react/primitive'
+import { Element } from '~/app/components/ui/element'
 import type * as React from 'react'
 
 import { cn } from '~/app/libs/utils'
@@ -29,14 +30,14 @@ const badgeVariants = cva(
 function Badge({
   className,
   variant = 'default',
-  asChild = false,
+  render,
   ...props
 }: React.ComponentProps<'span'> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : 'span'
-
+  VariantProps<typeof badgeVariants> & { render?: RenderProp }) {
   return (
-    <Comp
+    <Element
+      tag="span"
+      render={render}
       data-slot="badge"
       data-variant={variant}
       className={cn(badgeVariants({ variant }), className)}

@@ -14,15 +14,17 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { Button } from '~/app/components/ui/button'
 import {
-  Combobox,
-  ComboboxCollection,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxTrigger,
-} from '~/app/components/ui/combobox'
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '~/app/components/ui/command'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '~/app/components/ui/popover'
 import type { AppTableFeatures } from '~/app/components/table-features'
 import { useDataTableState } from '../+hooks/use-data-table-state'
 import { m } from '~/app/paraglide/messages'
@@ -141,41 +143,35 @@ export function DataTableToolbar<TData extends RowData>({
       </div>
 
       <div className="flex items-center gap-2">
-        <Combobox<GithubUserCandidate>
+        <Popover
           open={open}
-          onOpenChange={setOpen}
-          value={null}
-          onValueChange={(user) => {
-            if (user) handleSelect(user.login)
+          onOpenChange={(next) => {
+            setOpen(next)
+            if (!next) setSearchValue('')
           }}
-          items={listItems}
-          itemToStringValue={(user) => user.login}
-          itemToStringLabel={(user) => user.login}
-          filter={null}
-          inputValue={searchValue}
-          onInputValueChange={setSearchValue}
         >
-          <ComboboxTrigger
-            className="[&_[data-slot=combobox-trigger-icon]]:hidden"
-            render={<Button size="sm" type="button" />}
-          >
+          <PopoverTrigger render={<Button size="sm" type="button" />}>
             <PlusIcon className="mr-1 h-4 w-4" />
             {m.common_add()}
-          </ComboboxTrigger>
-          <ComboboxContent className="w-72 min-w-[18rem] p-0" align="end">
-            <ComboboxInput
-              placeholder={m.gh_users_search_placeholder()}
-              showTrigger={false}
-              className="w-full min-w-0"
-              onCompositionStart={() => {
-                isComposingRef.current = true
-              }}
-              onCompositionEnd={(event) => {
-                isComposingRef.current = false
-                debouncedSearch(event.currentTarget.value)
-              }}
-            />
-            <ComboboxList>
+          </PopoverTrigger>
+          <PopoverContent className="w-72 p-0" align="end">
+            <Command
+              filter={false}
+              query={searchValue}
+              onQueryChange={(query) => setSearchValue(query)}
+              status={isSearching ? 'loading' : 'idle'}
+            >
+              <CommandInput
+                aria-label={m.gh_users_search_placeholder()}
+                placeholder={m.gh_users_search_placeholder()}
+                onCompositionStart={() => {
+                  isComposingRef.current = true
+                }}
+                onCompositionEnd={(event) => {
+                  isComposingRef.current = false
+                  debouncedSearch(event.currentTarget.value)
+                }}
+              />
               {isSearching ? (
                 <div className="flex items-center justify-center py-6">
                   <LoaderIcon className="text-muted-foreground h-4 w-4 animate-spin" />
@@ -185,48 +181,46 @@ export function DataTableToolbar<TData extends RowData>({
                   {m.gh_users_enter_login()}
                 </div>
               ) : (
-                <>
-                  <ComboboxEmpty>{m.gh_users_no_results()}</ComboboxEmpty>
-                  <ComboboxCollection>
-                    {(user) => (
-                      <ComboboxItem
-                        key={user.login}
-                        value={user}
-                        disabled={existingLogins.has(user.login)}
-                        className="flex items-center justify-between"
-                      >
-                        <div className="flex items-center">
-                          <Avatar className="mr-2 h-6 w-6">
-                            <AvatarImage
-                              src={user.avatarUrl}
-                              alt={user.login}
-                            />
-                            <AvatarFallback>
-                              {user.login.slice(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <span>{user.login}</span>
-                          {existingLogins.has(user.login) && (
-                            <span className="text-muted-foreground ml-2 text-xs">
-                              {m.gh_users_registered()}
-                            </span>
-                          )}
-                        </div>
-                        <ExternalLink
-                          href={`https://github.com/${user.login}`}
-                          className="text-muted-foreground hover:text-foreground ml-2 shrink-0"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <ExternalLinkIcon className="h-3.5 w-3.5" />
-                        </ExternalLink>
-                      </ComboboxItem>
-                    )}
-                  </ComboboxCollection>
-                </>
+                <CommandEmpty>{m.gh_users_no_results()}</CommandEmpty>
               )}
-            </ComboboxList>
-          </ComboboxContent>
-        </Combobox>
+              <CommandList>
+                {listItems.map((user) => (
+                  <CommandItem
+                    key={user.login}
+                    value={user.login}
+                    label={user.login}
+                    disabled={existingLogins.has(user.login)}
+                    onSelect={() => handleSelect(user.login)}
+                    className="flex items-center justify-between"
+                  >
+                    <div className="flex items-center">
+                      <Avatar className="mr-2 h-6 w-6">
+                        <AvatarImage src={user.avatarUrl} alt="" />
+                        <AvatarFallback>
+                          {user.login.slice(0, 2)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span>{user.login}</span>
+                      {existingLogins.has(user.login) && (
+                        <span className="text-muted-foreground ml-2 text-xs">
+                          {m.gh_users_registered()}
+                        </span>
+                      )}
+                    </div>
+                    <ExternalLink
+                      href={`https://github.com/${user.login}`}
+                      aria-label={user.login}
+                      className="text-muted-foreground hover:text-foreground ml-2 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ExternalLinkIcon className="h-3.5 w-3.5" />
+                    </ExternalLink>
+                  </CommandItem>
+                ))}
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   )

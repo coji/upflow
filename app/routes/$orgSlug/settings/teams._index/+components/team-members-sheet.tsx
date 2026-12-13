@@ -53,16 +53,6 @@ import type { CurrentTeamMembership, MemberCandidate } from '../queries.server'
 
 const todayIn = (timezone: string) => dayjs().tz(timezone).format('YYYY-MM-DD')
 
-/** Substring match on the login (item value) or the display name (keyword) */
-const matchesUser = (value: string, search: string, keywords?: string[]) => {
-  const query = search.trim().toLowerCase()
-  return [value, ...(keywords ?? [])].some((text) =>
-    text.toLowerCase().includes(query),
-  )
-    ? 1
-    : 0
-}
-
 function RoleSelect({
   id,
   name,
@@ -117,33 +107,31 @@ function UserPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          variant="outline"
-          role="combobox"
-          aria-expanded={open}
-          className="w-full justify-between font-normal"
-        >
-          <span
-            className={cn('truncate', !selected && 'text-muted-foreground')}
-          >
-            {selected
-              ? selected.displayName
-              : m.teams_members_user_placeholder()}
-          </span>
-          <ChevronsUpDownIcon className="opacity-50" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        className="w-(--radix-popover-trigger-width) p-0"
-        align="start"
+      <PopoverTrigger
+        render={
+          <Button
+            id={id}
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-expanded={open}
+            className="w-full justify-between font-normal"
+          />
+        }
       >
-        <Command filter={matchesUser}>
-          <CommandInput placeholder={m.teams_members_search_placeholder()} />
+        <span className={cn('truncate', !selected && 'text-muted-foreground')}>
+          {selected ? selected.displayName : m.teams_members_user_placeholder()}
+        </span>
+        <ChevronsUpDownIcon className="opacity-50" />
+      </PopoverTrigger>
+      <PopoverContent className="w-(--anchor-width) p-0" align="start">
+        <Command filter="contains">
+          <CommandInput
+            aria-label={m.teams_members_search_placeholder()}
+            placeholder={m.teams_members_search_placeholder()}
+          />
+          <CommandEmpty>{m.teams_members_no_results()}</CommandEmpty>
           <CommandList>
-            <CommandEmpty>{m.teams_members_no_results()}</CommandEmpty>
             <CommandGroup>
               {candidates.map((c) => {
                 const inTeam = memberLogins.has(c.login.toLowerCase())
@@ -151,7 +139,8 @@ function UserPicker({
                   <CommandItem
                     key={c.login}
                     value={c.login}
-                    keywords={[c.displayName]}
+                    label={c.displayName}
+                    keywords={[c.login]}
                     disabled={inTeam}
                     onSelect={() => {
                       onChange(c.login)

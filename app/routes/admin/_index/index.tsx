@@ -33,11 +33,12 @@ const AdminOrganizationIndex = ({
           <PageHeaderTitle>{m.admin_organizations()}</PageHeaderTitle>
         </PageHeaderHeading>
         <PageHeaderActions>
-          <Button asChild variant="outline">
-            <Link to={href('/admin/create')}>
-              <PlusIcon />
-              {m.admin_create_org()}
-            </Link>
+          <Button
+            variant="outline"
+            render={<Link to={href('/admin/create')} />}
+          >
+            <PlusIcon />
+            {m.admin_create_org()}
           </Button>
         </PageHeaderActions>
       </PageHeader>
@@ -67,14 +68,18 @@ const AdminOrganizationIndex = ({
                   {organization.slug}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button asChild size="sm" variant="ghost">
-                    <Link
-                      to={href('/:orgSlug/settings', {
-                        orgSlug: organization.slug,
-                      })}
-                    >
-                      {m.settings_title()}
-                    </Link>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    render={
+                      <Link
+                        to={href('/:orgSlug/settings', {
+                          orgSlug: organization.slug,
+                        })}
+                      />
+                    }
+                  >
+                    {m.settings_title()}
                   </Button>
                 </TableCell>
               </TableRow>

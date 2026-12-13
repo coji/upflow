@@ -1,5 +1,6 @@
 import { ChevronRight, MoreHorizontal } from 'lucide-react'
-import { Slot } from 'radix-ui'
+import type { RenderProp } from '@ui-sdk/react/primitive'
+import { Element } from '~/app/components/ui/element'
 import type * as React from 'react'
 
 import { cn } from '~/app/libs/utils'
@@ -35,16 +36,16 @@ function BreadcrumbItem({ className, ...props }: React.ComponentProps<'li'>) {
 }
 
 function BreadcrumbLink({
-  asChild,
+  render,
   className,
   ...props
 }: React.ComponentProps<'a'> & {
-  asChild?: boolean
+  render?: RenderProp
 }) {
-  const Comp = asChild ? Slot.Root : 'a'
-
   return (
-    <Comp
+    <Element
+      tag="a"
+      render={render}
       data-slot="breadcrumb-link"
       className={cn('hover:text-foreground transition-colors', className)}
       {...props}

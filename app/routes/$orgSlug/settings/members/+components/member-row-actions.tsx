@@ -14,7 +14,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '~/app/components/ui-sdk/dialog'
+} from '~/app/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,14 +23,14 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '~/app/components/ui-sdk/dropdown-menu'
+} from '~/app/components/ui/dropdown-menu'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '~/app/components/ui-sdk/select'
+} from '~/app/components/ui/select'
 import { isOrgOwner, type MemberRole } from '~/app/libs/member-role'
 import type { action } from '../index'
 import { changeRoleSchema } from '../+schema'

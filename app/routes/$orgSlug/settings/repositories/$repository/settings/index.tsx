@@ -195,14 +195,17 @@ const GithubRepositoryForm = ({
           <Button type="submit" loading={isSubmitting}>
             {m.common_update()}
           </Button>
-          <Button asChild variant="ghost">
-            <Link
-              to={href('/:orgSlug/settings/repositories', {
-                orgSlug: organization.slug,
-              })}
-            >
-              {m.common_cancel()}
-            </Link>
+          <Button
+            variant="ghost"
+            render={
+              <Link
+                to={href('/:orgSlug/settings/repositories', {
+                  orgSlug: organization.slug,
+                })}
+              />
+            }
+          >
+            {m.common_cancel()}
           </Button>
         </Stack>
       </Stack>

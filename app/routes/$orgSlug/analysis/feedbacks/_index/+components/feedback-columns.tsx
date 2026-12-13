@@ -114,8 +114,8 @@ export function createFeedbackColumns(
         if (value.length <= 60) return <span className="text-sm">{value}</span>
         return (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="cursor-help text-sm">{value.slice(0, 60)}…</span>
+            <TooltipTrigger render={<span className="cursor-help text-sm" />}>
+              {value.slice(0, 60)}…
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">{value}</TooltipContent>
           </Tooltip>

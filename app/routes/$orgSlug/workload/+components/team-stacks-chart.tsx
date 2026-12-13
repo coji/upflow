@@ -651,7 +651,6 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <ToggleGroup
-                        type="single"
                         value={colorMode}
                         onValueChange={(v) => {
                           if (v) setColorMode(v as ColorMode)
@@ -661,13 +660,13 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                       >
                         <ToggleGroupItem
                           value="age"
-                          className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
+                          className="data-checked:bg-background rounded-md data-checked:shadow-sm"
                         >
                           {m.workload_color_age()}
                         </ToggleGroupItem>
                         <ToggleGroupItem
                           value="size"
-                          className="data-[state=on]:bg-background rounded-md data-[state=on]:shadow-sm"
+                          className="data-checked:bg-background rounded-md data-checked:shadow-sm"
                         >
                           {m.workload_color_size()}
                         </ToggleGroupItem>

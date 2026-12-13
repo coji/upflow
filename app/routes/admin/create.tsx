@@ -112,8 +112,12 @@ const OrganizationNewPage = ({ actionData }: Route.ComponentProps) => {
             <Button type="submit" loading={isSubmitting}>
               {m.admin_create()}
             </Button>
-            <Button asChild type="button" variant="ghost">
-              <Link to={href('/admin')}>{m.common_cancel()}</Link>
+            <Button
+              type="button"
+              variant="ghost"
+              render={<Link to={href('/admin')} />}
+            >
+              {m.common_cancel()}
             </Button>
           </HStack>
         </Stack>

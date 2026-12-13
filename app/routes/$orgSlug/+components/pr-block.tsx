@@ -9,7 +9,7 @@ import {
   PopoverArrow,
   PopoverContent,
   PopoverTrigger,
-} from '~/app/components/ui-sdk/popover'
+} from '~/app/components/ui/popover'
 import { Skeleton } from '~/app/components/ui/skeleton'
 import dayjs from '~/app/libs/dayjs'
 import { formatPrIdentifier } from '~/app/libs/format-pr'

@@ -70,8 +70,8 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader className="text-left">
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div>{desc}</div>
+          <AlertDialogDescription render={<div />}>
+            {desc}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {fields?.(formId)}
