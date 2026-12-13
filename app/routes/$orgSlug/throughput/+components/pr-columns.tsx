@@ -75,7 +75,7 @@ export function prIdentityColumns<T extends ThroughputPrRow>(
       cell: ({ row }) => (
         <ExternalLink
           href={row.original.url}
-          className="block w-96 truncate text-blue-600 hover:underline dark:text-blue-400"
+          className="block w-96 truncate underline-offset-2 hover:underline"
         >
           <span>{row.original.title}</span>
         </ExternalLink>

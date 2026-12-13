@@ -112,9 +112,7 @@ export function HiddenPrsMenu({
             }}
           >
             <span>{HIDDEN_PR_REASON_LABELS[reason]()}</span>
-            <span
-              className={`ml-auto tabular-nums ${count === 0 ? 'text-muted-foreground/60' : 'text-muted-foreground'}`}
-            >
+            <span className="text-muted-foreground ml-auto tabular-nums">
               {count}
             </span>
           </DropdownMenuCheckboxItem>

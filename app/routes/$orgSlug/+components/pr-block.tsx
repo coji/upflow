@@ -232,7 +232,7 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
     get label() {
       return m.review_status_unassigned()
     },
-    text: 'text-amber-600 dark:text-amber-400',
+    text: 'text-amber-700 dark:text-amber-400',
     shape: 'rounded-full',
     legendSwatch:
       'size-3.5 rounded-full ring-[1.5px] ring-inset ring-gray-400 bg-gray-400/20 dark:ring-gray-500 dark:bg-gray-500/20',
@@ -242,7 +242,7 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
     get label() {
       return m.review_status_approved()
     },
-    text: 'text-emerald-600 dark:text-emerald-400',
+    text: 'text-emerald-700 dark:text-emerald-400',
     shape: 'rounded-full',
     legendSwatch:
       'size-3.5 rounded-full ring-[1.5px] ring-inset ring-gray-400 bg-gray-400/20 dark:ring-gray-500 dark:bg-gray-500/20',
@@ -252,7 +252,7 @@ export const REVIEW_STATUS_SHAPE: Record<PRReviewStatus, ReviewStatusShape> = {
     get label() {
       return m.review_status_changes()
     },
-    text: 'text-amber-600 dark:text-amber-400',
+    text: 'text-amber-700 dark:text-amber-400',
     shape: 'rounded-full',
     legendSwatch:
       'size-3.5 rounded-full ring-[1.5px] ring-inset ring-gray-400 bg-gray-400/20 dark:ring-gray-500 dark:bg-gray-500/20',
@@ -269,7 +269,7 @@ export const REVIEW_STATE_STYLE: Record<
     get text() {
       return m.review_state_approved()
     },
-    className: 'text-emerald-600 dark:text-emerald-400',
+    className: 'text-emerald-700 dark:text-emerald-400',
   },
   CHANGES_REQUESTED: {
     icon: '✗',
@@ -644,7 +644,7 @@ export function PRBlock({
         {!isSmall && pr.isDraft && (
           <span
             aria-hidden="true"
-            className="absolute -top-[3px] -right-[3px] flex size-[10px] items-center justify-center rounded-full bg-gray-500 text-[7px] font-bold text-white dark:bg-gray-400 dark:text-gray-900"
+            className="absolute -top-[3px] -right-[3px] flex size-[10px] items-center justify-center rounded-full bg-gray-600 text-[7px] font-bold text-white dark:bg-gray-400 dark:text-gray-900"
           >
             D
           </span>

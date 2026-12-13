@@ -135,7 +135,11 @@ export function PRSizeChart({
                       onClick={() => handleSizeClick(entry.size)}
                     />
                   ))}
-                  <LabelList dataKey="count" position="top" />
+                  <LabelList
+                    dataKey="count"
+                    position="top"
+                    fill="var(--foreground)"
+                  />
                 </Bar>
               </BarChart>
             </ChartContainer>
@@ -180,6 +184,7 @@ export function PRSizeChart({
                   <LabelList
                     dataKey="medianHours"
                     position="top"
+                    fill="var(--foreground)"
                     formatter={(v) => formatDurationFromHours(Number(v))}
                   />
                 </Bar>

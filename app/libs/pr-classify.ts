@@ -14,11 +14,11 @@ export const PR_SIZE_RANK: Record<string, number> = {
 }
 
 export const PR_SIZE_STYLE: Record<PRSizeLabel, string> = {
-  XS: 'bg-slate-400 text-white',
-  S: 'bg-emerald-500 text-white',
-  M: 'bg-blue-500 text-white',
-  L: 'bg-amber-500 text-white',
-  XL: 'bg-destructive text-white',
+  XS: 'bg-slate-400 text-neutral-950',
+  S: 'bg-emerald-500 text-neutral-950',
+  M: 'bg-blue-500 text-neutral-950',
+  L: 'bg-amber-500 text-neutral-950',
+  XL: 'bg-red-500 text-neutral-950',
   Unclassified: '',
 }
 

@@ -119,6 +119,7 @@ export function WipCycleChart({
               <LabelList
                 dataKey="medianHours"
                 position="top"
+                fill="var(--foreground)"
                 formatter={(v) => formatDurationFromHours(Number(v))}
               />
             </Bar>

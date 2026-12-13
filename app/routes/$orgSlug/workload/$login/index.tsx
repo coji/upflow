@@ -815,7 +815,7 @@ function CalendarItem({
           </span>
         )}
         <br />
-        <span className="text-muted-foreground/70 line-clamp-1">{title}</span>
+        <span className="text-muted-foreground line-clamp-1">{title}</span>
       </span>
     </button>
   )
@@ -880,7 +880,7 @@ function PRRow({
       <div className="flex min-w-0 items-start justify-between gap-2 lg:contents">
         <ExternalLink
           href={url}
-          className="min-w-0 truncate text-blue-600 hover:underline lg:block dark:text-blue-400"
+          className="min-w-0 truncate font-medium underline-offset-2 hover:underline lg:block"
         >
           {formatPrIdentifier(repo, number)}
         </ExternalLink>
