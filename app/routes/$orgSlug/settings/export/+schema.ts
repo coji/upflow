@@ -1,9 +1,17 @@
 import { z } from 'zod'
 import { m } from '~/app/paraglide/messages'
 import { parseServiceAccountKey } from './+functions/service-account-key'
+import { toSheetId } from './+functions/sheet-id'
 
 export const exportSettingsSchema = z.object({
-  sheetId: z.string().trim().min(1).max(255),
+  // The URL may be pasted as is; only the ID is saved
+  sheetId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(2000)
+    .transform(toSheetId)
+    .pipe(z.string().max(255)),
   // Write-only: blank keeps the saved key
   serviceAccountKey: z
     .string()

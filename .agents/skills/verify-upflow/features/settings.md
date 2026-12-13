@@ -6,8 +6,8 @@ Settings の各画面 (General、Integration、Members、Teams、Spreadsheet、R
 
 - `st-general`: 組織名・リリースの検出方法とキー・タイムゾーン・言語・定期同期。変更なしの保存は info の toast `Nothing changed. …`。空の組織名は `Required`。Tags で正規表現として読めないキーは欄のエラー
 - `st-timezone`: タイムゾーンは検索付きの一覧。`Tokyo` や `New York` のように地名の一部でも見つかる
-- `st-integration`: GitHub App の節が先で、未接続なら `Recommended`。PAT の空の保存は `Required`
-- `st-export`: サービスアカウントの鍵 (JSON) を貼るかファイルで選ぶと、共有先のアドレス (`client_email`) が出る。鍵の欄は伏せ字で、保存後は空に戻り「設定済み」の placeholder になる。変更なしの保存は info の toast
+- `st-integration`: GitHub App の節が先で、未接続なら `Recommended`。PAT の空の保存は `Enter the token to save`
+- `st-export`: Sheet ID の欄はシートの URL をそのまま受け付け、ID だけを保存する。サービスアカウントの鍵 (JSON) を貼るかファイルで選ぶと、共有先のアドレス (`client_email`) が出る。鍵の欄は伏せ字で、保存後は空に戻り「設定済み」の placeholder になる。変更なしの保存は info の toast
 - `st-members`: メンバーを外す確認に、外すと何が起きるか (すぐ入れなくなる、PR のデータは残る、GitHub Users で許可されたままなら次のログインで戻る) を書く
 - `st-teams-dup`: 同じ名前のチームは欄のエラー
 - `st-repo`: リポジトリの Settings タブは owner / repo を読むだけ (入力欄なし)。Pull Requests タブは 20 件ずつ、タイトル・作成者・`#番号` で検索
@@ -31,8 +31,8 @@ Preconditions:
 
 - **General。** heading (level 1) `General`。何も変えず button `Save` → `Nothing changed. The values are the same as before.`、DB の `organization_settings` は前と同じ。textbox `Organization Name` を空にして `Save` → `Required`、欄が `aria-invalid=true`。combobox `Release Detection Method` → option `Tags`、textbox `Release Detection Key` に `^v(\d+` → `The tag pattern is not a valid regular expression …`、DB は前と同じ。
 - **タイムゾーン。** combobox `Timezone` → combobox `Search by city or region (e.g. Tokyo)` に `Tokyo` → option `Asia/Tokyo`。`New York` → option `America/New_York`。
-- **Integration。** heading `Integration`、`Recommended`。何も入れず `Save` → `Required`、DB の `integrations` は前と同じ。
-- **Spreadsheet。** heading `Spreadsheet`、`Once you enter a key, …`。label `Service account key (JSON)` の input は `type=password`。鍵でない JSON を入れて blur → `This is not a service account key (JSON). …`。textbox `Sheet ID` と鍵の JSON を入れると、共有先のアドレスが出る。`Save` → `Spreadsheet settings saved`、Sheet ID は残り、鍵の欄は空。DB の `export_settings` に sheet_id・client_email・秘密鍵。もう一度 `Save` → `Nothing changed. …`。
+- **Integration。** heading `Integration`、`Recommended`。何も入れず `Save` → `Enter the token to save`、DB の `integrations` は前と同じ。
+- **Spreadsheet。** heading `Spreadsheet`、`Once you enter a key, …`。label `Service account key (JSON)` の input は `type=password`。鍵でない JSON を入れて blur → `This is not a service account key (JSON). …`。textbox `Sheet ID` にシートの URL をそのまま、鍵に JSON を入れると、共有先のアドレスが出る。`Save` → `Spreadsheet settings saved`、Sheet ID の欄は URL から取り出した ID になり、鍵の欄は空。DB の `export_settings` に sheet_id・client_email・秘密鍵。もう一度 `Save` → `Nothing changed. …`。
 - **Members。** button `Actions for Member User` → menuitem `Remove` → alertdialog `Remove Member` に 3 つの結果。`Cancel`。
 - **Teams。** textbox `Team name` に同じ名前で 2 回 `Add` → `A team named "<name>" already exists. Choose another name.`。最後にチームを消す。
 - **Repository。** `/techtalk/settings/repositories/<frontend の id>/settings`: heading (level 1) `techtalk/frontend`、heading `GitHub repository`、textbox は 0 個。Pull Requests タブ: `23 pull requests total.`、`Page 1 of 2` → button `Go to next page` → `Page 2 of 2`。searchbox `Search pull requests` に `#101` → 行は 1 つ。一致しない語 → `No pull requests match “…”.`。

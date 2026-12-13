@@ -87,7 +87,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect(page.getByText('Recommended', { exact: true })).toBeVisible()
   await capture('integration')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Required', { exact: true })).toBeVisible()
+  await expect(page.getByText('Enter the token to save')).toBeVisible()
   await capture('integration-empty-token')
   expect(await token()).toEqual(tokenBefore)
 
@@ -119,13 +119,19 @@ export default async ({ page, expect, capture, sql, record }) => {
   ).toBeVisible()
   await capture('export-invalid-key')
 
-  await page.getByRole('textbox', { name: 'Sheet ID' }).fill('verify-sheet-id')
+  // シートの URL をそのまま貼ってよい。保存されるのは ID だけ
+  await page
+    .getByRole('textbox', { name: 'Sheet ID' })
+    .fill('https://docs.google.com/spreadsheets/d/verify-sheet-id/edit#gid=0')
   await key.fill(KEY_JSON)
   await expect(page.getByText(SERVICE_ACCOUNT)).toBeVisible()
   await capture('export-key-entered')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByText('Spreadsheet settings saved')).toBeVisible()
   await expect(page.getByText(SERVICE_ACCOUNT)).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Sheet ID' })).toHaveValue(
+    'verify-sheet-id',
+  )
   await capture('export-saved')
   const saved = await exportSetting()
   record('export-after-save', saved)

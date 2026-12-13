@@ -122,6 +122,7 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
             <Button
               type="button"
               variant="outline"
+              className="shrink-0"
               onClick={() => fileInput.current?.click()}
             >
               <FileJsonIcon className="size-4" />
