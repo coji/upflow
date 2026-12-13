@@ -22,10 +22,6 @@ import { m } from '~/app/paraglide/messages'
 interface KpiCardsProps {
   kpi: CycleTimeKpi
   mode: MetricMode
-  /**
-   * 比べる相手の説明 (例: その前の 3 か月)。比べられないときは
-   * `{ none: 理由 }` (週やリリースで絞り込み中 / 前期間に PR が無い)
-   */
   comparison: { label: string } | { none: string }
 }
 
@@ -35,7 +31,6 @@ export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const focusLabel = STAGE_LABEL[kpi.focusStage]
   return (
-    // Three across even on a phone (a compact strip), like the Throughput stat cards
     <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <KpiCard
         label={totalLabel}
@@ -106,7 +101,6 @@ function KpiCard({
           <div className="text-muted-foreground text-xs">{noComparison}</div>
         ) : (
           <>
-            {/* The "compared with" sentence is long; on a phone the arrow and value carry it */}
             <div className="text-muted-foreground hidden text-xs sm:block">
               {m.ct_kpi_vs({ label: comparisonLabel })}
             </div>

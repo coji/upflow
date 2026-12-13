@@ -110,7 +110,6 @@ export interface AggregateTeamStacksInput {
   teamPeople?: readonly TeamPerson[]
 }
 
-/** Each login's strongest role, keyed case-insensitively like GitHub logins */
 function roleByLogin(teamPeople: readonly TeamPerson[]) {
   const roles = new Map<string, TeamRole>()
   for (const { login, role } of teamPeople) {

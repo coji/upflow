@@ -66,7 +66,6 @@ export default function PrTypesSettingsPage({
           )}
         </div>
         {unclassified > 0 && (
-          // A count with no next step leaves the admin guessing; say how these get classified
           <p className="text-muted-foreground text-sm">
             {m.pr_types_unclassified_hint()}{' '}
             <Link

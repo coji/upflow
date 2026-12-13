@@ -18,7 +18,6 @@ describe('getErrorMessage', () => {
     const error = await runWithLocale('en', async () => cannotDeleteYourself())
     const shown = await runWithLocale('ja', async () => getErrorMessage(error))
     expect(shown).toBe('自分自身は削除できません')
-    // ログ用の message は英語のまま
     expect(error.message).toBe('Cannot delete yourself')
   })
 

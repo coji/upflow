@@ -88,7 +88,6 @@ export const DeleteOrganization = ({
       </Form>
 
       <HStack>
-        {/* Enabled only once the slug matches, so the red button never looks ready by default */}
         <Button
           type="submit"
           disabled={!isDeleteConfirmed(typed, organization.slug)}

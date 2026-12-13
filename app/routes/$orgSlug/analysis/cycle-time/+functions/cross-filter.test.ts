@@ -136,8 +136,6 @@ describe('isCrossFilterOnlyChange', () => {
   const url = (search: string) => new URL(`${base}${search}`)
 
   test('a revalidation with the same URL is not a cross-filter change', () => {
-    // the team switcher rewrites the cookie and calls revalidate() without
-    // changing the URL; the loader must run again
     expect(isCrossFilterOnlyChange(url('?period=3'), url('?period=3'))).toBe(
       false,
     )

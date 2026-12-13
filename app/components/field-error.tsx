@@ -1,7 +1,3 @@
-/**
- * A form field's error text, with the id Conform's `aria-describedby` points at,
- * so a screen reader reads the error when focus lands on the invalid input.
- */
 export function FieldError({
   field,
 }: {

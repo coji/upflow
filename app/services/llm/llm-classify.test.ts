@@ -9,8 +9,11 @@ vi.mock('~/app/libs/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
-/** 特徴量を無視して bias だけで予測するモデル。bias[3] を大きくすると確信度の高い L になる */
-let modelBias = [0, 0, 0, 0, 0]
+const noBias = () => SIZES.map(() => 0)
+const confidentIn = (size: (typeof SIZES)[number]) =>
+  SIZES.map((s) => (s === size ? 8 : 0))
+
+let modelBias = noBias()
 vi.mock('~/app/services/llm/pr-size/size-model', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./pr-size/size-model')>()
   return {
@@ -100,7 +103,7 @@ const options = {
 }
 
 beforeEach(() => {
-  modelBias = [0, 0, 0, 0, 0]
+  modelBias = noBias()
 })
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -108,7 +111,7 @@ afterEach(() => {
 
 describe('batchClassifyPRs hybrid strategy', () => {
   test('uses the Decisions answer when the model is confident, without generateContent', async () => {
-    modelBias = [0, 0, 0, 8, 0]
+    modelBias = confidentIn('L')
     const calls = stubApis(decisionsOk)
 
     const result = await batchClassifyPRs([pr(1), pr(2)], options)
@@ -139,7 +142,7 @@ describe('batchClassifyPRs hybrid strategy', () => {
   })
 
   test('stops calling Decisions after it is not found and classifies the rest with generateContent', async () => {
-    modelBias = [0, 0, 0, 8, 0]
+    modelBias = confidentIn('L')
     const calls = stubApis(() => json(404, { error: { code: 404 } }))
 
     const result = await batchClassifyPRs([pr(1), pr(2), pr(3)], options)
@@ -150,7 +153,7 @@ describe('batchClassifyPRs hybrid strategy', () => {
   })
 
   test('falls back for one PR the Decisions API rejects as a bad request', async () => {
-    modelBias = [0, 0, 0, 8, 0]
+    modelBias = confidentIn('L')
     let n = 0
     const calls = stubApis(() =>
       n++ === 0 ? json(400, { error: { code: 400 } }) : decisionsOk(),

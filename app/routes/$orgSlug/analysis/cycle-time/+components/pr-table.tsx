@@ -82,7 +82,6 @@ export function PrTable({
   const stages = BASIS_STAGES[basis]
   const copy = basisCopy(basis)
 
-  // 基準を切り替えて deploy 列がなくなったら既定の並びに戻す
   const effectiveSort =
     sort.key === 'deploy' && !stages.includes('deploy') ? DEFAULT_SORT : sort
   const sorted = sortPrRows(rows, effectiveSort.key, effectiveSort.direction)
@@ -92,8 +91,6 @@ export function PrTable({
     currentPage * PAGE_SIZE,
     (currentPage + 1) * PAGE_SIZE,
   )
-  // One unit per column across all pages, so hours and days never mix
-  // and the unit does not change when paging
   const scale = {
     ...Object.fromEntries(
       stages.map((stage) => [
@@ -148,10 +145,9 @@ export function PrTable({
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{copy.none}</p>
+          <p className="text-muted-foreground text-sm">{copy.emptyMessage}</p>
         ) : (
           <div className="space-y-2">
-            {/* Phones: one card per PR, since the columns do not fit */}
             <ul className="divide-y sm:hidden">
               {pageRows.map((row) => {
                 const authorSelected =
@@ -246,7 +242,7 @@ export function PrTable({
                       sortHeader(stage, STAGE_LABEL[stage], 'text-right'),
                     )}
                     {sortHeader('total', m.ct_total(), 'text-right')}
-                    {sortHeader('date', copy.eventPast)}
+                    {sortHeader('date', copy.dateColumnLabel)}
                   </TableRow>
                 </TableHeader>
                 <TableBody>

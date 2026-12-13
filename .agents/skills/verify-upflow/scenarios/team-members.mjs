@@ -7,7 +7,6 @@ import path from 'node:path'
 
 const TEAM = 'Verify Platform'
 
-// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
   page.getByRole('combobox', { name: label, exact: true })
 
@@ -28,7 +27,6 @@ export default async ({
   sql,
   record,
 }) => {
-  // 説明用の screenshot は deviceScaleFactor 2 の別の context で、同じログインのまま撮る
   const shotsDir = process.env.SHOTS_DIR
   let hiPage
   const shot = async (name, prepare) => {
@@ -46,7 +44,6 @@ export default async ({
       hiPage = await hiContext.newPage()
     }
     await prepare(hiPage)
-    // sheet と dialog の開くアニメーションが終わるのを待つ
     await hiPage.waitForTimeout(700)
     await hiPage.screenshot({ path: path.join(shotsDir, `${name}.png`) })
   }
@@ -66,7 +63,6 @@ export default async ({
     lang: 'ja',
   })
 
-  // チームを作る
   await page.getByRole('link', { name: 'チーム', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'チーム' })).toBeVisible()
   await expect(
@@ -83,7 +79,6 @@ export default async ({
   await expect(teamRow.getByRole('button', { name: '0 人' })).toBeVisible()
   await capture('team-added')
 
-  // メンバーの sheet を開く
   await teamRow.getByRole('button', { name: '0 人' }).click()
   const sheet = page.getByRole('dialog', { name: `${TEAM} のメンバー` })
   await expect(sheet).toBeVisible()
@@ -103,7 +98,6 @@ export default async ({
     await sheet.getByRole('button', { name: '追加', exact: true }).click()
   }
 
-  // alice をメンバーで、bob をオブザーバーで足す (開始日は既定の今日)
   await addMember('alice', /Alice Chen/)
   await expect(sheet.getByRole('row', { name: /Alice Chen/ })).toBeVisible()
   await addMember('bob', /Bob Smith/, 'オブザーバー')
@@ -121,7 +115,6 @@ export default async ({
     ['alice', 'member', null],
     ['bob', 'observer', null],
   ])
-  // 開始は組織のタイムゾーン (Asia/Tokyo) の今日 0 時
   const todayJst = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Tokyo',
   }).format(new Date())
@@ -133,7 +126,6 @@ export default async ({
     todayStartUtc,
   ])
 
-  // すでに所属している人は選べない
   await sheet.getByRole('combobox', { name: 'GitHub ユーザー' }).click()
   await page.getByPlaceholder('名前かログイン名で検索').fill('alice')
   await expect(
@@ -146,8 +138,6 @@ export default async ({
   await page.keyboard.press('Escape')
   await expect(page.getByPlaceholder('名前かログイン名で検索')).toBeHidden()
 
-  // alice をリーダーにする。今日入った人なので、その日のうちの直しとして行をそのまま書き換える
-  // (別の日に入った人なら今の行を閉じて新しい行が始まる。mutations.server.test.ts で確かめている)
   await sheet.getByRole('combobox', { name: 'Alice Chen の役割' }).click()
   await page.getByRole('option', { name: 'リーダー', exact: true }).click()
   await expect(
@@ -187,7 +177,6 @@ export default async ({
     ).toBeVisible()
   })
 
-  // bob をチームから外す。外れる日の既定は今日
   await sheet
     .getByRole('button', { name: 'Bob Smith をチームから外す' })
     .click()
@@ -206,8 +195,6 @@ export default async ({
   await page.keyboard.press('Escape')
   await expect(teamRow.getByRole('button', { name: '1 人' })).toBeVisible()
 
-  // GitHub ユーザー一覧のチーム列
-  // sidebar の link の名前は GitHub のアイコンの alt が頭に付く
   await page.getByRole('link', { name: /GitHub ユーザー$/ }).click()
   await expect(page.getByRole('columnheader', { name: 'チーム' })).toBeVisible()
   await expect(
@@ -223,9 +210,6 @@ export default async ({
   })
   await hiPage?.context().close()
 
-  // Review Stacks をこのチームで絞ると、どのリポジトリにもチームが無くても
-  // リーダーの alice が書いた PR (#101, #106) だけが作成した PR に入る。
-  // bob の #102 は alice が受けているレビュー依頼として、他チームの印付きで 1 回だけ出る
   const [{ id: teamId }] = sql(
     'tenant',
     'select id from teams where name = ?',
@@ -249,7 +233,6 @@ export default async ({
   ).toBeVisible()
   await capture('review-stacks-team')
 
-  // 後片付け: チームを消す (所属も消える) と、言語を英語に戻す
   await page.goto('/techtalk/settings/teams')
   await teamRow.getByRole('button').last().click()
   await page

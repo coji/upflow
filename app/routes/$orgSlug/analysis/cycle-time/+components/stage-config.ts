@@ -8,7 +8,6 @@ export const STAGE_LABEL: Record<CycleStage, string> = {
   deploy: 'Deploy',
 }
 
-/** One neutral ramp in stage order (see --stage-* in globals.css); hue is reserved for PR age and size */
 export const STAGE_COLOR_VAR: Record<CycleStage, string> = {
   coding: 'var(--color-stage-coding)',
   pickup: 'var(--color-stage-pickup)',
@@ -37,17 +36,11 @@ export function stageFocusStyle(
 }
 
 interface BasisCopy {
-  /** 計測区間 ("first commit → merge") */
   span: string
-  /** 該当 PR が無いときの文 */
-  none: string
-  /** 日付列の見出し ("Merged") */
-  eventPast: string
-  /** 週で絞ったときのチップ ("Week merged") */
-  weekKind: string
-  /** 週ごとの PR 数の系列名 ("PRs merged") */
+  emptyMessage: string
+  dateColumnLabel: string
+  weekChipLabel: string
   prCount: string
-  /** 週ごとの推移グラフの説明 */
   trendDescription: (aggregate: string) => string
 }
 
@@ -56,18 +49,18 @@ export function basisCopy(basis: Basis): BasisCopy {
   return basis === 'merge'
     ? {
         span: m.ct_span_merge(),
-        none: m.ct_none_merge(),
-        eventPast: m.ct_event_merge(),
-        weekKind: m.ct_week_kind_merge(),
+        emptyMessage: m.ct_none_merge(),
+        dateColumnLabel: m.ct_event_merge(),
+        weekChipLabel: m.ct_week_kind_merge(),
         prCount: m.ct_pr_count_merge(),
         trendDescription: (aggregate) =>
           m.ct_trend_description_merge({ aggregate }),
       }
     : {
         span: m.ct_span_release(),
-        none: m.ct_none_release(),
-        eventPast: m.ct_event_release(),
-        weekKind: m.ct_week_kind_release(),
+        emptyMessage: m.ct_none_release(),
+        dateColumnLabel: m.ct_event_release(),
+        weekChipLabel: m.ct_week_kind_release(),
         prCount: m.ct_pr_count_release(),
         trendDescription: (aggregate) =>
           m.ct_trend_description_release({ aggregate }),

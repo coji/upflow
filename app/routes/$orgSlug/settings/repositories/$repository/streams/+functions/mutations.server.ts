@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid'
 import { AppError } from '~/app/libs/app-error'
+import { isUniqueViolation } from '~/app/libs/db-utils'
 import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
@@ -12,9 +13,6 @@ export interface ReleaseStreamInput {
   pathFilter: string | null
   displayOrder: number
 }
-
-const isUniqueViolation = (e: unknown) =>
-  e instanceof Error && /UNIQUE constraint failed/.test(e.message)
 
 export const createReleaseStream = async (
   organizationId: OrganizationId,

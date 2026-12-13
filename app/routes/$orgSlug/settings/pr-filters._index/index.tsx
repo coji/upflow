@@ -19,12 +19,12 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from '~/app/components/ui/native-select'
+import { getErrorMessage } from '~/app/libs/error-message'
 import {
   PR_FILTER_TARGET_LABELS,
   PR_FILTER_TARGETS,
   type PrFilterTarget,
   prTitleFilterPatternSchema,
-  prTitleFilterErrorMessage,
 } from '~/app/libs/pr-title-filter'
 import { orgContext } from '~/app/middleware/context'
 import {
@@ -97,7 +97,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         })
       } catch (e) {
         console.error('Failed to create pr-title-filter:', e)
-        const message = prTitleFilterErrorMessage(e)
+        const message = getErrorMessage(e)
         return dataWithError(
           {
             ok: false,
@@ -119,7 +119,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         })
       } catch (e) {
         console.error('Failed to toggle pr-title-filter:', e)
-        const message = prTitleFilterErrorMessage(e)
+        const message = getErrorMessage(e)
         return dataWithError(
           {
             ok: false,
@@ -141,7 +141,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         await deletePrTitleFilter(organization.id, id)
       } catch (e) {
         console.error('Failed to delete pr-title-filter:', e)
-        const message = prTitleFilterErrorMessage(e)
+        const message = getErrorMessage(e)
         return data(
           {
             ok: false,
@@ -163,7 +163,6 @@ function AddFilterForm() {
   const fetcher = useFetcher()
   const [target, setTarget] = useState<PrFilterTarget>('title')
   const [pattern, setPattern] = useState('')
-  // Clear only after the server accepted it, so a rejected entry (e.g. a duplicate) stays editable
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok) setPattern('')
   }, [fetcher.state, fetcher.data])

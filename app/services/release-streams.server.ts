@@ -1,4 +1,4 @@
-import type { Kysely, Selectable } from 'kysely'
+import { type JoinBuilder, type Kysely, type Selectable, sql } from 'kysely'
 import { nanoid } from 'nanoid'
 import type { TenantDB } from '~/app/services/tenant-db.server'
 
@@ -10,6 +10,34 @@ export type ReleaseDetection = Pick<
 >
 
 export const DEFAULT_RELEASE_STREAM_NAME = 'default'
+
+export const joinChosenReleaseStream =
+  (releaseStreamId: string | null) =>
+  (
+    join: JoinBuilder<
+      TenantDB.DB,
+      'pullRequests' | 'pullRequestReleaseStreams'
+    >,
+  ) => {
+    const samePullRequest = join
+      .onRef(
+        'pullRequestReleaseStreams.repositoryId',
+        '=',
+        'pullRequests.repositoryId',
+      )
+      .onRef(
+        'pullRequestReleaseStreams.pullRequestNumber',
+        '=',
+        'pullRequests.number',
+      )
+    return releaseStreamId === null
+      ? samePullRequest.on(sql<boolean>`false`)
+      : samePullRequest.on(
+          'pullRequestReleaseStreams.releaseStreamId',
+          '=',
+          releaseStreamId,
+        )
+  }
 
 export async function listReleaseStreamsByRepository(
   tenantDb: Kysely<TenantDB.DB>,

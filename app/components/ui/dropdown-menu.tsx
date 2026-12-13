@@ -56,7 +56,6 @@ function DropdownMenuLabel({
   )
 }
 
-// Names its enclosing DropdownMenuGroup for assistive technology.
 function DropdownMenuGroupLabel({
   className,
   ...props

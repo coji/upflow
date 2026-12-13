@@ -1,4 +1,6 @@
 import { nanoid } from 'nanoid'
+import { AppError } from '~/app/libs/app-error'
+import { isUniqueViolation } from '~/app/libs/db-utils'
 import {
   normalizePattern,
   type PrFilterTarget,
@@ -6,6 +8,14 @@ import {
 import { clearOrgCache } from '~/app/services/cache.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
+import { m } from '~/app/paraglide/messages'
+
+const rethrowDuplicateAsAppError = (error: unknown): never => {
+  if (isUniqueViolation(error)) {
+    throw new AppError((o) => m.pr_filters_duplicate({}, o))
+  }
+  throw error
+}
 
 export const createPrTitleFilter = async (
   organizationId: OrganizationId,
@@ -34,6 +44,7 @@ export const createPrTitleFilter = async (
       updatedAt: now,
     })
     .execute()
+    .catch(rethrowDuplicateAsAppError)
   clearOrgCache(organizationId)
   return { id }
 }
@@ -61,6 +72,7 @@ export const updatePrTitleFilter = async (
     .set(values)
     .where('id', '=', id)
     .execute()
+    .catch(rethrowDuplicateAsAppError)
   clearOrgCache(organizationId)
 }
 

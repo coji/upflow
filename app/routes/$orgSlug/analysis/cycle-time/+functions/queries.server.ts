@@ -12,6 +12,7 @@ import {
 import { prInTeam } from '~/app/libs/team-scope.server'
 import { releaseTimesForStream } from '~/app/services/pr-analysis/cycletime'
 import {
+  joinChosenReleaseStream,
   listReleaseStreamFilterOptions,
   type ReleaseStreamFilterOption,
 } from '~/app/services/release-streams.server'
@@ -21,7 +22,6 @@ import type { Basis, CycleTimeRawRow } from './aggregate'
 
 export interface CycleTimeQuery {
   organizationId: OrganizationId
-  /** merge 基準なら mergedAt、release 基準なら releasedAt で期間を切る */
   basis: Basis
   sinceDate: string
   /** null なら上限なし (今の期間) */
@@ -53,24 +53,9 @@ const cycleTimeBase = ({
   return getTenantDb(organizationId)
     .selectFrom('pullRequests')
     .innerJoin('repositories', 'pullRequests.repositoryId', 'repositories.id')
-    .leftJoin('pullRequestReleaseStreams', (join) =>
-      join
-        .onRef(
-          'pullRequestReleaseStreams.repositoryId',
-          '=',
-          'pullRequests.repositoryId',
-        )
-        .onRef(
-          'pullRequestReleaseStreams.pullRequestNumber',
-          '=',
-          'pullRequests.number',
-        )
-        // 流れを選んでいなければ何にも合わない条件にして、行を増やさない
-        .on(
-          'pullRequestReleaseStreams.releaseStreamId',
-          '=',
-          releaseStreamId ?? '',
-        ),
+    .leftJoin(
+      'pullRequestReleaseStreams',
+      joinChosenReleaseStream(releaseStreamId ?? null),
     )
     .$if(releaseStreamId != null, (qb) =>
       qb.where('pullRequestReleaseStreams.releaseStreamId', 'is not', null),

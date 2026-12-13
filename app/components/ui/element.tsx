@@ -1,6 +1,5 @@
 import { renderElement, type RenderProp } from '@ui-sdk/react/primitive'
 
-/** A plain element that a `render` prop can swap, like a link in place of a button. */
 function Element({
   tag,
   render,

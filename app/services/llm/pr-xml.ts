@@ -14,7 +14,6 @@ export interface PRInput {
   files: { path: string; additions: number; deletions: number }[]
 }
 
-/** PR メタデータを LLM に渡す `<pr>` XML にする。分類器 (generateContent / Decisions API) で共通。 */
 export function buildPRXml(pr: PRInput): string {
   const fileList =
     pr.files.length > 0

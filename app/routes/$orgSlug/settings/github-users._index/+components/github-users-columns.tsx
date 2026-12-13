@@ -221,7 +221,6 @@ export function createColumns(
           <div className="flex flex-wrap gap-1">
             {row.original.teams.map(({ teamName, role }) => (
               <Badge key={`${teamName}-${role}`} variant="outline">
-                {/* A plain member needs no label, as in Review Stacks */}
                 {role === 'member'
                   ? teamName
                   : m.gh_users_team_with_role({
@@ -257,7 +256,6 @@ export function createColumns(
     },
     {
       id: 'actions',
-      // Phones: keep the row menu on screen while the table scrolls
       meta: {
         className:
           'max-sm:bg-background max-sm:sticky max-sm:right-0 max-sm:border-l',

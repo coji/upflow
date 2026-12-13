@@ -1,11 +1,6 @@
 import { useSearchParams } from 'react-router'
 import { m } from '~/app/paraglide/messages'
 
-/**
- * Says how durations on this page are counted, and switches between
- * business days and calendar days. Review Stacks counts calendar days, so
- * the basis must be visible wherever the two could be compared.
- */
 export function DurationBasisNote({
   businessDaysOnly,
 }: {

@@ -2,11 +2,6 @@ import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
 import { cn } from '~/app/libs/utils'
 import { m } from '~/app/paraglide/messages'
 
-/**
- * Change against the previous week, in the same grammar as Cycle Time's KPI
- * cards: an arrow, the signed value, and green/red only where up or down is
- * good or bad. A count (`neutral`) is not good or bad by itself, so it stays grey.
- */
 export function DiffBadge({
   value,
   prevValue,

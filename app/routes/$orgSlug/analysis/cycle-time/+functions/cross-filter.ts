@@ -5,14 +5,9 @@ import {
   type CycleTimeRawRow,
 } from './aggregate'
 
-/**
- * 画面上のクリックで付け外しする絞り込み。URL の search params に持ち、
- * 画面のすべてのパネルに効かせる。リポジトリはサーバー側で絞るので含めない。
- */
 export interface CrossFilter {
   /** 基準日が属する週の月曜日 (YYYY-MM-DD) */
   week: string | null
-  /** 作成者の login */
   author: string | null
   /** リリース日 (YYYY-MM-DD)。release 基準のときだけ効く */
   release: string | null
@@ -82,10 +77,6 @@ export function applyCrossFilter(
   )
 }
 
-/**
- * 前期間と比べられるか。週やリリース日は期間の一部を切り出すので、
- * 前期間全体と比べると意味が変わる。作成者だけなら同じ作成者の前期間と比べる。
- */
 export function isComparableToPrevious(filter: CrossFilter): boolean {
   return filter.week === null && filter.release === null
 }

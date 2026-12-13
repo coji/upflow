@@ -1,7 +1,6 @@
 import { RISK_AREA_VALUES } from '~/app/libs/pr-size-prompt'
 import { riskQuestionId, SIZES, type DecisionAnswers } from './decisions'
 
-/** テスト用: すべての質問に答えた Decisions API の回答 */
 export function makeAnswers(
   overrides: Partial<{
     sizeProbs: number[]

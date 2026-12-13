@@ -1,3 +1,4 @@
+import { isUniqueViolation } from '~/app/libs/db-utils'
 import { nanoid } from 'nanoid'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { clearOrgCache } from '~/app/services/cache.server'
@@ -272,13 +273,7 @@ export async function completeGithubAppSetup(input: {
       )
     })
   } catch (error) {
-    const isUniqueConstraint =
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      (error.code === 'SQLITE_CONSTRAINT_UNIQUE' ||
-        error.code === 'SQLITE_CONSTRAINT_PRIMARYKEY')
-    if (!isUniqueConstraint) throw error
+    if (!isUniqueViolation(error)) throw error
 
     const winner = await db
       .selectFrom('githubAppLinks')

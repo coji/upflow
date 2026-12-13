@@ -41,7 +41,6 @@ export default function SidebarNav({
     items[0]?.href ??
     ''
 
-  // Below lg the 11 items don't fit in a row, so they collapse into one select; from lg they are a vertical list
   return (
     <nav aria-label={m.settings_title()} className={className} {...props}>
       <div className="lg:hidden">

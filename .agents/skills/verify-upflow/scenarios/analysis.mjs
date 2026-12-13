@@ -43,7 +43,6 @@ export default async ({ page, expect, capture }) => {
   ).toBeVisible()
   await capture('cycle-time-1-month-frontend')
 
-  // 作成者を押すと全パネルが絞られ、上に chip が出る
   await page.goto('/techtalk/analysis/cycle-time')
   await expect(page.getByText(/^3 months of PR cycle time/)).toBeVisible()
   const authorRow = page.getByRole('row', { name: /^\S+ Alice Chen \d/ })
@@ -75,7 +74,6 @@ export default async ({ page, expect, capture }) => {
   await weekChip.click()
   await expect(page).not.toHaveURL(/week=/)
 
-  // リリース基準に切り替えると By Release の表と Deploy が出る。作成者の絞り込みは残る
   await page.getByRole('radio', { name: 'Until release' }).click()
   await expect(page).toHaveURL(/basis=release/)
   await expect(
@@ -102,7 +100,6 @@ export default async ({ page, expect, capture }) => {
     page.getByText(/^Click a week, release date, author, or repository/),
   ).toBeVisible()
 
-  // 旧 Releases の URL はリリース基準の Cycle Time に転送する
   await page.goto('/techtalk/analysis/releases?period=1')
   await expect(page).toHaveURL(/\/analysis\/cycle-time\?.*basis=release/)
   await expect(page).toHaveURL(/period=1/)

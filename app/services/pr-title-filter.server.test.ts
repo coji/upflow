@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { AppError } from '~/app/libs/app-error'
 import { createPrTitleFilter } from '~/app/services/pr-title-filter-mutations.server'
 import { closeTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
@@ -118,7 +119,7 @@ describe('loadPrFilterState', () => {
     })
     await expect(
       createPrTitleFilter(orgId, { pattern: 'Release', userId: 'u' }),
-    ).rejects.toThrow(/UNIQUE/)
+    ).rejects.toBeInstanceOf(AppError)
   })
 
   test('reads the PR types to include from ?prTypes=', async () => {

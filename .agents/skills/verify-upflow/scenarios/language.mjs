@@ -1,7 +1,6 @@
 // features/language.md の journey。組織設定の Language を日本語にすると、
 // その組織の画面 (html lang、サイドバー、相対時刻) が日本語になり、英語に戻すと戻る。
 // 組織に属さない /login はブラウザの Accept-Language (drive は ja-JP) に従う。
-// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
   page.getByRole('combobox', { name: label, exact: true })
 
@@ -9,14 +8,12 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   const language = () =>
     sql('tenant', 'select language from organization_settings')
 
-  // 前提: seed の組織は en
   await page.goto('/techtalk/workload')
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible()
   await capture('before-en-workload')
   record('before', await language())
 
-  // 一般設定で 日本語 を選んで保存する
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page).toHaveURL(/\/techtalk\/settings$/)
   await languageSelect(page, 'Language').click()
@@ -24,14 +21,12 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await capture('settings-ja-selected')
   await page.getByRole('button', { name: /save|update/i }).click()
 
-  // 保存後: 同じ画面のラベルとサイドバーが日本語に変わる
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
   await expect(page.getByText('言語', { exact: true })).toBeVisible()
   await capture('after-ja-settings')
   record('after-ja', await language())
 
-  // 別の画面: Review Stacks も日本語。PR ブロックの popover の相対時刻 (fromNow) が日本語になる
   await page.getByRole('link', { name: 'Review Stacks' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await page
@@ -46,7 +41,6 @@ export default async ({ page, context, expect, capture, sql, record }) => {
     page.getByRole('button', { name: /^非表示の PR はありません/ }),
   ).toBeVisible()
 
-  // メンバーの drill-down
   await page
     .getByRole('link', { name: /Alice Chen/ })
     .first()
@@ -55,7 +49,6 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText('今週', { exact: true })).toBeVisible()
   await capture('after-ja-member')
 
-  // Throughput: 説明文、統計、列の表示設定
   await page.getByRole('link', { name: 'Merged' }).click()
   await expect(
     page.getByText('選んだ週にマージされた PR と、マージまでの時間です。'),
@@ -71,7 +64,6 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await capture('after-ja-merged-options')
   await page.keyboard.press('Escape')
 
-  // Analysis: 各画面の見出しと期間の選択肢
   await page.goto('/techtalk/analysis/cycle-time')
   await expect(page.getByText('週ごとの Cycle Time')).toBeVisible()
   await expect(page.getByText('作成者別')).toBeVisible()
@@ -88,7 +80,6 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   ).toBeVisible()
   await capture('after-ja-feedbacks')
 
-  // Settings: 各画面の説明文、表、ページ送り
   await page.goto('/techtalk/settings/members')
   await expect(
     page.getByText('組織のメンバーと役割を管理します。'),
@@ -110,32 +101,26 @@ export default async ({ page, context, expect, capture, sql, record }) => {
 
   await page.goto('/techtalk/workload')
 
-  // 直接開いても (SSR) 日本語
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
 
-  // 英語に戻す
   await page.getByRole('link', { name: '設定' }).first().click()
   await languageSelect(page, '言語').click()
   await page.getByRole('option', { name: 'English' }).click()
-  // 画面は日本語なので、保存ボタンも日本語の名前で押す
   await page.getByRole('button', { name: '更新' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  // breadcrumb にも "Settings" があるので sidebar の 1 つ目を見る
   await expect(
     page.getByRole('link', { name: 'Settings' }).first(),
   ).toBeVisible()
   await capture('back-to-en')
   record('after-en', await language())
 
-  // 組織の外の管理画面は Accept-Language (ja-JP) に従う。組織は英語に戻したあと
   await page.goto('/admin')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await expect(page.getByRole('link', { name: '組織を作成' })).toBeVisible()
   await capture('admin-ja')
 
-  // 組織の外: ログアウトした状態の /login は Accept-Language (ja-JP) に従う
   await context.clearCookies()
   await page.goto('/login')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')

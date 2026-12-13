@@ -11,11 +11,6 @@ interface AppSortableHeaderProps<TData extends RowData> {
   className?: string
 }
 
-/**
- * A real button inside the header cell, so the column sorts from the keyboard too.
- * The cell itself carries `aria-sort` (set by AppDataTable). The neutral arrows stay
- * visible at rest so a sortable column looks sortable before anyone clicks it.
- */
 export const AppSortableHeader = <TData extends RowData>({
   column,
   title,

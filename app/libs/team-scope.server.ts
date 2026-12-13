@@ -40,7 +40,6 @@ const PR_ASSIGNING_ROLES: readonly TenantDB.TeamMemberships['role'][] = [
   'member',
 ]
 
-/** The author's leader or member memberships, in any team, active at `at`. */
 function assigningMemberships(eb: PrExpressionBuilder, at: TeamScopeAt) {
   const t =
     at === 'prCreatedAt'

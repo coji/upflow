@@ -4,7 +4,6 @@ import type * as React from 'react'
 
 import { cn } from '~/app/libs/utils'
 
-/** A single-choice select whose values are strings. */
 function Select({
   onValueChange,
   ...props

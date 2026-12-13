@@ -1,13 +1,10 @@
 // features/analysis.md の an-cycle-team。Cycle Time を開いたまま sidebar の
 // チーム切り替えを変えると、中身がそのチームの PR に入れ替わることを確かめる。
-// 切り替えは cookie を書いて URL を変えずに再読み込みするので、URL だけ見て
-// 再読み込みを省くと前のチームの数字が残る。
 export default async ({ page, expect, capture, sql, record }) => {
   const teamRows = () =>
     sql('tenant', "select id, name from teams where name = 'Verify Empty'")
   expect(teamRows()).toEqual([])
 
-  // メンバーも repository も無いチーム: 選ぶと PR は 0 件になる
   await page.goto('/techtalk/settings')
   await page.getByRole('link', { name: 'Teams' }).click()
   await page.getByRole('textbox', { name: 'Team name' }).fill('Verify Empty')
@@ -32,7 +29,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect(
     page.getByRole('combobox').filter({ hasText: 'Verify Empty' }),
   ).toBeVisible()
-  // URL は変わらない (cookie で切り替える)
   expect(page.url()).toBe(urlBefore)
   await expect(aliceRow).toHaveCount(0)
   await capture('empty-team')
@@ -42,7 +38,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect(aliceRow).toBeVisible()
   await capture('back-to-all-teams')
 
-  // 後片付け: 作ったチームを消して、次の journey (teams.mjs など) の前提に戻す
   await page.goto('/techtalk/settings/teams')
   const teamRow = page.getByRole('row', { name: /Verify Empty/ })
   await teamRow.getByRole('button').last().click()

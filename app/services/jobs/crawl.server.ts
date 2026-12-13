@@ -171,7 +171,6 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
       const failedRepos: Array<{ repoLabel: string; error: string }> = []
 
       const FETCH_ALL_SENTINEL = '2000-01-01T00:00:00Z'
-      // 1 回の crawl で取るタグ間の範囲の上限。初回の埋め戻しを数回の crawl に分け、API を使いすぎない
       const TAG_RANGE_FETCH_LIMIT = 30
 
       const targetRepos = input.repositoryId
@@ -249,7 +248,6 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
                   await store.saveTagRange({ base, head, commitShas })
                 } catch (e) {
                   if (isPermanentCompareError(e)) {
-                    // 消えたコミットや共通の祖先が無い範囲は何度取っても同じなので、判定に使わない印を残す
                     await store.saveTagRange({ base, head, commitShas: null })
                   } else {
                     step.log.warn(

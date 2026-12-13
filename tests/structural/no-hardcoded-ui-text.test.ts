@@ -1,14 +1,3 @@
-/**
- * ルール: 画面に出す文言は JSX に直書きせず、`messages/{en,ja}.json` に足して
- * `m.<key>()` で使う (CLAUDE.md「画面の文言 (i18n)」、docs/guides/i18n.md)。
- *
- * JSX のテキストと、文言を持つ属性 (placeholder, title, aria-label など) の
- * 文字列リテラルに英単語があれば違反にする。製品名・機能名・指標名のように
- * 英語のまま出すと決めた語は ALLOWED に足す。
- *
- * 拾えないもの: 変数や定数の辞書に入った文字列 (`label: 'Foo'`)。それは
- * レビューと docs/guides/i18n.md の「top level の定数」ルールで見る。
- */
 import { globSync } from 'node:fs'
 import path from 'node:path'
 import { Project, type SourceFile, SyntaxKind } from 'ts-morph'
@@ -24,7 +13,6 @@ const IGNORE_GLOBS = [
   '**/node_modules/**',
 ]
 
-/** 文言を持つ属性。`className` や `name` のような識別子は見ない */
 const TEXT_ATTRIBUTES = new Set([
   'placeholder',
   'title',
@@ -36,7 +24,6 @@ const TEXT_ATTRIBUTES = new Set([
   'confirmText',
 ])
 
-/** 英語のまま出すと決めた語 (docs/guides/i18n.md の用語集) と固有名詞 */
 const ALLOWED = new Set([
   'Upflow',
   'GitHub',
@@ -53,7 +40,6 @@ const ALLOWED = new Set([
   'Review Bottleneck',
   'Inventory',
   'Feedbacks',
-  // PR 詳細画面で、GitHub と DB のデータ構造の名前をそのまま出している
   'DB:',
   'GitHub:',
   'Commits',
@@ -64,7 +50,6 @@ const ALLOWED = new Set([
   'Pull Request Reviewers',
   'pullRequestReviews (JSON)',
   'pullRequestReviewers (JSON)',
-  // 組織作成画面のスラッグの例と URL の前置き
   'my-team',
   'URL: /',
 ])
@@ -102,7 +87,6 @@ export function findHardcodedText(sf: SourceFile, file: string): Violation[] {
       )
       return
     }
-    // title={'Foo'} / title={`Foo ${x}`}
     const expr = init
       .asKind(SyntaxKind.JsxExpression)
       ?.getExpression()

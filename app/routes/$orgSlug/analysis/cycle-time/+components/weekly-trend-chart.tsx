@@ -72,7 +72,7 @@ export function WeeklyTrendChart({
       <Card>
         <CardHeader>
           <CardTitle>{m.ct_trend_title()}</CardTitle>
-          <CardDescription>{copy.none}</CardDescription>
+          <CardDescription>{copy.emptyMessage}</CardDescription>
         </CardHeader>
       </Card>
     )

@@ -38,7 +38,6 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
-/** Neutral and darker as WIP grows; only the over-limit bucket turns red */
 function getBarColor(label: string): string {
   if (label === 'WIP 0-1') return 'var(--color-stage-deploy)'
   if (label === 'WIP 2') return 'var(--color-stage-review)'

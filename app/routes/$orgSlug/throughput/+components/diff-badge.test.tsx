@@ -13,7 +13,6 @@ describe('DiffBadge', () => {
 
   test('shows a rounded positive change', () => {
     const { container } = render(<DiffBadge value={1.26} prevValue={1} />)
-    // The visible value, followed by "(vs previous week)" for screen readers
     expect(container.textContent).toMatch(/^\+0\.3 /)
   })
 

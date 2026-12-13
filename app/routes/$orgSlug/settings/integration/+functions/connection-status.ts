@@ -4,7 +4,6 @@ export type ConnectionStatus =
   | { kind: 'token' }
   | { kind: 'none' }
 
-/** How the org is connected to GitHub right now, for the status line. */
 export function getConnectionStatus(
   integration:
     | { method: 'token' | 'github_app'; hasToken: boolean }
