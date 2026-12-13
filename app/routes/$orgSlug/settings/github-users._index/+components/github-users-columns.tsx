@@ -121,6 +121,7 @@ function EditableDisplayName({
   return (
     <EditableCell
       value={displayName}
+      label={m.gh_users_col_display_name()}
       pending={fetcher.state !== 'idle'}
       error={hasFetcherError(fetcher)}
       onSave={(newValue) => {

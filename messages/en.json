@@ -59,6 +59,7 @@
   "table_options": "Options",
   "table_columns": "Columns",
   "editable_cell_click_to_edit": "Click to edit",
+  "editable_cell_edit": "Edit {label}: {value}",
   "confirm_cancel": "Cancel",
   "confirm_continue": "Continue",
   "hidden_prs_count": [

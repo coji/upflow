@@ -59,6 +59,7 @@
   "table_options": "表示設定",
   "table_columns": "表示する列",
   "editable_cell_click_to_edit": "クリックして編集",
+  "editable_cell_edit": "{label}を編集: {value}",
   "confirm_cancel": "キャンセル",
   "confirm_continue": "続ける",
   "hidden_prs_count": "{count} 件の PR を非表示中",

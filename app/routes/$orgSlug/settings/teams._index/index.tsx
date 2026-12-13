@@ -391,6 +391,7 @@ function TeamRow({
       <TableCell>
         <EditableCell
           value={team.name}
+          label={m.teams_col_name()}
           pending={updateFetcher.state !== 'idle'}
           error={updateError}
           onSave={(newValue) => submitUpdate({ name: newValue })}
@@ -399,6 +400,7 @@ function TeamRow({
       <TableCell>
         <EditableCell
           value={String(team.displayOrder)}
+          label={m.teams_col_order()}
           pending={updateFetcher.state !== 'idle'}
           error={updateError}
           onSave={(newValue) => submitUpdate({ displayOrder: newValue })}
@@ -409,6 +411,7 @@ function TeamRow({
       <TableCell>
         <EditableCell
           value={String(team.personalLimit)}
+          label={m.teams_col_limit()}
           pending={updateFetcher.state !== 'idle'}
           error={updateError}
           onSave={(newValue) => submitUpdate({ personalLimit: newValue })}

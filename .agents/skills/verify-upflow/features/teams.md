@@ -29,7 +29,7 @@ Preconditions:
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/teams.mjs`
 
 - **追加。** Settings の link `Teams`。heading `Teams`、textbox `Team name` に `Verify Platform`、button `Add`。row `Verify Platform` が出る。`sql('tenant', "select name, display_order, personal_limit from teams ...")` が `Verify Platform / 0 / 2` を返す。
-- **その場編集。** row の中の button `2` (exact) を押すと spinbutton に変わる。`3` を入れて Enter。button `3` に戻り、DB の `personal_limit` が 3。もう一度押して `9` を入れ Escape すると `3` のまま。button `Verify Platform` (exact) を押すと textbox に変わる。`Verify Platform 2` を入れて Enter。DB が `Verify Platform 2 / 0 / 3`。
+- **その場編集。** row の中の button `Edit Limit: 2` を押すと spinbutton `Limit` に変わる。`3` を入れて Enter。button `Edit Limit: 3` に戻り、DB の `personal_limit` が 3。もう一度押して `9` を入れ Escape すると `3` のまま。button `Edit Team Name: Verify Platform` を押すと textbox `Team Name` に変わる。`Verify Platform 2` を入れて Enter。DB が `Verify Platform 2 / 0 / 3`。
 - **チーム切り替え。** sidebar に `All Teams` と出ている combobox がある。
 - **残ることを確かめる。** reload しても row `Verify Platform 2` がある。
 - **削除。** row `Verify Platform 2` の最後の button (ゴミ箱)。alertdialog `Delete Team` の button `Delete`。cell `No teams registered yet.` が出て、DB の行も消える。
@@ -53,7 +53,7 @@ Preconditions: 上と同じに加えて `team_memberships` が空、組織の言
 ## Gotchas
 
 - ゴミ箱の button には accessible name が無い。row の中の最後の button を選ぶ (前の 4 つは名前・Order・Limit のセルの button と `N members` の button)
-- その場編集の input には accessible name が無い。row の中の `textbox` (名前) か `spinbutton` (Order、Limit) を選ぶ。セルの button は値が名前なので、`0` や `2` はページ全体では他と重なる。row の中で `exact: true` で選ぶ
+- その場編集のセルは「Edit <列名>: <値>」(日本語は「<列名>を編集: <値>」) という名前の button で、鉛筆のアイコンと破線の下線が付く。押すと列名を名前にした input になる。同じ値の行が複数あり得るので、row の中で選ぶ
 - Limit は 1 以上の整数、名前は空にできない。不正な値はセルがサーバーの値に戻る
 - チームを残すと Review Stacks の上限の点線と Repositories の絞り込みが変わる。journey の最後で削除する
 - 確認ダイアログが開いている間は、後ろの表全体が aria-hidden になる。行が「無い」ことはダイアログが閉じてから確かめる (閉じる前だと削除の完了を待たずに通ってしまう)
