@@ -10,6 +10,7 @@ import type {
   ShapedTimelineItem,
 } from './model'
 import { tagRangeKey } from './release-detect'
+import type { TagRangeCommits } from './types'
 
 interface createStoreProps {
   organizationId: OrganizationId
@@ -143,7 +144,7 @@ export const createStore = ({
   const saveTagRange = async (range: {
     base: string
     head: string
-    commitShas: string[] | null
+    commits: TagRangeCommits
   }) => {
     await db
       .insertInto('githubRawTagRanges')
@@ -151,7 +152,8 @@ export const createStore = ({
         repositoryId,
         baseSha: range.base,
         headSha: range.head,
-        commitShas: range.commitShas ? JSON.stringify(range.commitShas) : null,
+        commitShas:
+          range.commits === 'unusable' ? null : JSON.stringify(range.commits),
       })
       .onConflict((oc) =>
         oc
@@ -301,7 +303,7 @@ export const createStore = ({
     return row ? (row.tags as ShapedGitHubTag[]) : []
   }
 
-  const tagRanges = async (): Promise<Map<string, string[] | null>> => {
+  const tagRanges = async (): Promise<Map<string, TagRangeCommits>> => {
     const rows = await db
       .selectFrom('githubRawTagRanges')
       .select(['baseSha', 'headSha', 'commitShas'])
@@ -310,7 +312,7 @@ export const createStore = ({
     return new Map(
       rows.map((r) => [
         tagRangeKey(r.baseSha, r.headSha),
-        (r.commitShas as string[] | null) ?? null,
+        (r.commitShas as string[] | null) ?? 'unusable',
       ]),
     )
   }

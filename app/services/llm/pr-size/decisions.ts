@@ -1,8 +1,9 @@
 import { getErrorMessageForLog } from '~/app/libs/error-message'
+import { PR_SIZE_LABELS } from '~/app/libs/pr-classify'
 import {
   DECISION_PROCEDURE,
   RISK_AREA_VALUES,
-  SIZE_DEFINITIONS,
+  SIZE_LEVELS,
   type RiskArea,
 } from '~/app/libs/pr-size-prompt'
 import type { GeminiErrorAction } from '~/app/services/llm/gemini-client'
@@ -16,7 +17,7 @@ export const DECISIONS_QUESTIONS_VERSION = 'size-v1'
 /** USD / 1M input tokens。出力トークンは発生しない (2026-11 時点の料金) */
 export const DECISIONS_INPUT_PRICE = 0.1
 
-export const SIZES = ['XS', 'S', 'M', 'L', 'XL'] as const
+export const SIZES = PR_SIZE_LABELS
 export type Size = (typeof SIZES)[number]
 
 export type DecisionQuestion =
@@ -55,13 +56,12 @@ Release/merge PRs are XS: branch patterns like main → production, develop → 
 Discount lock files, auto-generated code (codegen, snapshots) and vendored dependencies when assessing cognitive load.`
 
 export function sizeCriteria(): Record<Size, string> {
-  const out: Partial<Record<Size, string>> = {}
-  for (const block of SIZE_DEFINITIONS.split(/\n\n+/)) {
-    const m = block.match(/^(XS|S|M|L|XL) — ([\s\S]+)$/)
-    if (m) out[m[1] as Size] = m[2].replace(/\s+/g, ' ').trim()
+  const criteria = {} as Record<Size, string>
+  for (const size of SIZES) {
+    const { summary, examples } = SIZE_LEVELS[size]
+    criteria[size] = `${summary} Examples: ${examples}`
   }
-  for (const s of SIZES) if (!out[s]) throw new Error(`criteria missing: ${s}`)
-  return out as Record<Size, string>
+  return criteria
 }
 
 const SHORT_SIZE_LEVELS = [

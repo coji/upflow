@@ -29,7 +29,7 @@
     "format": "vp fmt -c .oxfmtrc.json --check",
     "format:fix": "vp fmt -c .oxfmtrc.json",
     "lint": "vp lint -c .oxlintrc.json",
-    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./app/paraglide --strategy baseLocale --silent",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --silent",
     "lint:deps": "dependency-cruiser --validate -- app batch",
     "prepare": "lefthook install || true",
     "db:setup": "mkdir -p data && run-s db:apply db:seed",

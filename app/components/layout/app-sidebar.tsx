@@ -7,6 +7,7 @@ import {
   SidebarRail,
 } from '~/app/components/ui/sidebar'
 import { type MemberRole, isOrgAdmin } from '~/app/libs/member-role'
+import { m } from '~/app/paraglide/messages'
 import { NavGroup } from './nav-group'
 import { NavUser } from './nav-user'
 import { OrgSwitcher } from './org-switcher'
@@ -57,9 +58,11 @@ export function AppSidebar({
         <TeamSwitcher teams={teams} selectedTeamId={selectedTeamId} />
       </SidebarHeader>
       <SidebarContent>
-        {navGroups.map((group) => (
-          <NavGroup key={group.title} {...group} />
-        ))}
+        <nav aria-label={m.nav_main()} className="flex flex-col gap-2">
+          {navGroups.map((group) => (
+            <NavGroup key={group.title} {...group} />
+          ))}
+        </nav>
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

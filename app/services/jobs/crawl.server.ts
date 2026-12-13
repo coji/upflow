@@ -244,11 +244,15 @@ export const createCrawlJob = ({ triggerProcess }: CrawlJobDeps) =>
                   `Fetching tag ranges: ${repoLabel} (${k + 1}/${targets.length})...`,
                 )
                 try {
-                  const commitShas = await fetcher.compareCommits(base, head)
-                  await store.saveTagRange({ base, head, commitShas })
+                  const commits = await fetcher.compareCommits(base, head)
+                  await store.saveTagRange({ base, head, commits })
                 } catch (e) {
                   if (isPermanentCompareError(e)) {
-                    await store.saveTagRange({ base, head, commitShas: null })
+                    await store.saveTagRange({
+                      base,
+                      head,
+                      commits: 'unusable',
+                    })
                   } else {
                     step.log.warn(
                       `${repoLabel}: failed to compare ${base}...${head}, retrying next crawl: ${getErrorMessageForLog(e)}`,

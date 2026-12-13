@@ -44,8 +44,10 @@ export default async ({
       hiPage = await hiContext.newPage()
     }
     await prepare(hiPage)
-    await hiPage.waitForTimeout(700)
-    await hiPage.screenshot({ path: path.join(shotsDir, `${name}.png`) })
+    await hiPage.screenshot({
+      path: path.join(shotsDir, `${name}.png`),
+      animations: 'disabled',
+    })
   }
   const memberships = () =>
     sql(

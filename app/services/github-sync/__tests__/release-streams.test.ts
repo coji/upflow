@@ -9,6 +9,7 @@ import {
   type ReleaseStreamConfig,
   resolvePullRequestRelease,
 } from '../release-streams'
+import type { TagRangeCommits } from '../types'
 
 const pr = (
   number: number,
@@ -52,7 +53,7 @@ const tag = (name: string, committedAt: string): ShapedGitHubTag => ({
 
 const loaders = (
   tags: ShapedGitHubTag[],
-  ranges: Map<string, string[] | null> = new Map(),
+  ranges: Map<string, TagRangeCommits> = new Map(),
 ) => {
   let calls = 0
   return {

@@ -9,6 +9,7 @@ import {
   listTagRanges,
   tagRangeKey,
 } from '../release-detect'
+import type { TagRangeCommits } from '../types'
 
 const basePr: ShapedGitHubPullRequest = {
   id: 0,
@@ -321,7 +322,7 @@ describe('buildTagReleaseResolver', () => {
     { name: 'app/1.0+2', sha: 't10b', committedAt: '2026-12-03T12:00:00Z' },
     { name: 'app/1.1+1', sha: 't11a', committedAt: '2026-12-04T12:00:00Z' },
   ]
-  const ranges = new Map<string, string[] | null>([
+  const ranges = new Map<string, TagRangeCommits>([
     [tagRangeKey('t10a', 't10b'), ['r1', 't10b']],
     [tagRangeKey('t10b', 't11a'), ['m2', 't11a']],
   ])
@@ -356,7 +357,9 @@ describe('buildTagReleaseResolver', () => {
   test('falls back to time for tags whose range is unknown or too large', () => {
     const partial = buildTagReleaseResolver(
       tags,
-      new Map<string, string[] | null>([[tagRangeKey('t10a', 't10b'), null]]),
+      new Map<string, TagRangeCommits>([
+        [tagRangeKey('t10a', 't10b'), 'unusable'],
+      ]),
     )
     expect(partial(merged('m2', '2026-12-02T00:00:00Z'))).toBe(
       '2026-12-03T12:00:00Z',

@@ -10,6 +10,7 @@
   "no_org_create_description": "No organizations yet. Create your first organization.",
   "no_org_create_button": "Create Organization",
   "no_org_awaiting_description": "{name} is not a member of any organization yet. Please wait for an invitation from an administrator.",
+  "nav_main": "Main",
   "nav_group_management": "Management",
   "nav_settings": "Settings",
   "nav_user_admin_panel": "Admin Panel",

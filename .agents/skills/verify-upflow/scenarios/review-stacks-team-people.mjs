@@ -174,9 +174,9 @@ export default async ({
     await expect(
       hi.getByRole('heading', { name: 'チーム外のレビュアー' }),
     ).toBeVisible()
-    await hi.waitForTimeout(500)
     await hi.screenshot({
       path: path.join(shotsDir, '01-review-stacks-team.png'),
+      animations: 'disabled',
     })
     await hi
       .getByRole('button', {
@@ -186,9 +186,9 @@ export default async ({
     await expect(
       hi.getByRole('dialog').getByText('Implement SSO login flow'),
     ).toBeVisible()
-    await hi.waitForTimeout(500)
     await hi.screenshot({
       path: path.join(shotsDir, '02-other-team-popover.png'),
+      animations: 'disabled',
     })
     await hiContext.close()
   }

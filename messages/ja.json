@@ -10,6 +10,7 @@
   "no_org_create_description": "組織がまだありません。最初の組織を作成してください。",
   "no_org_create_button": "組織を作成",
   "no_org_awaiting_description": "{name} さんはまだどの組織にも所属していません。管理者からの招待をお待ちください。",
+  "nav_main": "メイン",
   "nav_group_management": "管理",
   "nav_settings": "設定",
   "nav_user_admin_panel": "管理画面",

@@ -10,6 +10,7 @@ import {
 import type {
   AnalyzedPullRequestReleaseStreams,
   PullRequestLoaders,
+  TagRangeCommits,
 } from './types'
 
 export interface ReleaseStreamConfig {
@@ -57,7 +58,7 @@ type TagLoaders = Pick<PullRequestLoaders, 'tags' | 'tagRanges'>
 
 function memoizeTags(loaders: TagLoaders): TagLoaders {
   let tags: Promise<ShapedGitHubTag[]> | null = null
-  let ranges: Promise<Map<string, string[] | null>> | null = null
+  let ranges: Promise<Map<string, TagRangeCommits>> | null = null
   return {
     tags: () => {
       tags ??= loaders.tags()
