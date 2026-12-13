@@ -4,7 +4,7 @@
 export default async ({ page, expect, capture }) => {
   await page.goto('/techtalk/workload')
 
-  await page.getByRole('link', { name: 'Cycle Time' }).click()
+  await page.getByRole('link', { name: 'Cycle Time', exact: true }).click()
   await expect(page).toHaveURL(/\/analysis\/cycle-time/)
   await expect(
     page.getByRole('heading', { name: 'Cycle Time', level: 1 }),
@@ -106,6 +106,23 @@ export default async ({ page, expect, capture }) => {
   await expect(page).toHaveURL(/\/analysis\/cycle-time\?.*basis=release/)
   await expect(page).toHaveURL(/period=1/)
 
+  // sidebar の入口。リリース基準のときは Release Cycle Time だけが点く
+  const releaseLink = page.getByRole('link', { name: 'Release Cycle Time' })
+  const cycleTimeLink = page.getByRole('link', {
+    name: 'Cycle Time',
+    exact: true,
+  })
+  await expect(releaseLink).toHaveAttribute('data-active', 'true')
+  await expect(cycleTimeLink).toHaveAttribute('data-active', 'false')
+  await cycleTimeLink.click()
+  await expect(page).not.toHaveURL(/basis=release/)
+  await expect(page.getByRole('radio', { name: 'Until merge' })).toBeChecked()
+  await expect(cycleTimeLink).toHaveAttribute('data-active', 'true')
+  await expect(releaseLink).toHaveAttribute('data-active', 'false')
+  await releaseLink.click()
+  await expect(page).toHaveURL(/basis=release/)
+  await expect(page.getByRole('radio', { name: 'Until release' })).toBeChecked()
+
   await page.getByRole('link', { name: 'Review Bottleneck' }).click()
   await expect(page).toHaveURL(/\/analysis\/reviews/)
   await expect(
@@ -139,13 +156,14 @@ export default async ({ page, expect, capture }) => {
   await expect(
     page.getByRole('heading', { name: 'Feedbacks', level: 1 }),
   ).toBeVisible()
-  // seed に PR サイズの訂正は無いので空の状態
+  // seed に PR サイズの訂正は無いので空の状態。空のカードと表は出さず、作り方を書く
   await expect(
     page.getByText('Corrections team members made to PR size classifications.'),
   ).toBeVisible()
   await expect(
-    page.getByRole('cell', { name: 'No feedbacks found.' }),
+    page.getByText('No size corrections in this period'),
   ).toBeVisible()
-  await expect(page.getByText('0 feedbacks total.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open Merged' })).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
   await capture('feedbacks')
 }
