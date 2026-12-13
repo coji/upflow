@@ -19,8 +19,8 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 cd "$ROOT"
 
 # Last confirmation that the model describes the covered code.
-SYNC_COMMIT=cd31ed56
-SYNC_HASH=e8462012ef9320cd
+SYNC_COMMIT=0615f7a
+SYNC_HASH=a40b1e4e579940dc
 COVERED=(
   app/services/jobs/crawl.server.ts
   app/services/jobs/crawl-repository.server.ts
@@ -36,7 +36,7 @@ COVERED=(
   app/services/github-sync/store.server.ts
   app/services/github-sync/fetch-and-save-pr.ts
 )
-DURABLY_VERSION=0.16.1
+DURABLY_VERSION=0.17.0
 
 # Pinned tools.
 JAVA="java@temurin-21.0.13+9.0.LTS"

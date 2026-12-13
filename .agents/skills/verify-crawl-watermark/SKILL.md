@@ -32,7 +32,7 @@ description: crawl ジョブの scan watermark と githubRawData への保存を
 | `app/services/durably.server.ts`                                                                                                              | `CrawlStarts` の `Workers` (1 プロセスに worker 1 つ、`maxConcurrentRuns` の既定値 1)                                                                                                                                                                      |
 | `@coji/durably` の更新                                                                                                                        | `Trigger` (pending が 1 つあれば新しい依頼は捨てられる)、`CrawlStarts`                                                                                                                                                                                     |
 
-durably の動きは `node_modules/@coji/durably/docs/llms.md` の "With coalesce" と `maxConcurrentRuns` の説明が正本 (0.16.1 で確認)。`opensrc/` にある durably は 0.14.0 で古い。
+durably の動きは `node_modules/@coji/durably/docs/llms.md` の "With coalesce" と `maxConcurrentRuns` の説明が正本 (0.17.0 で確認。0.17.0 で足された `coalesce: 'active'` は crawl では使っていない)。`opensrc/` にある durably は 0.14.0 で古い。
 
 ## 実行
 
@@ -137,7 +137,7 @@ verification/crawl-watermark/check.sh --accept   # 全モデルを回し、今�
 
 ## 同期の記録
 
-- 同期コミット: `cd31ed56` (`check.sh` の `SYNC_COMMIT`)。対象ファイルの中身の hash は `check.sh` の `SYNC_HASH`。
+- 同期コミット: `0615f7a` (`check.sh` の `SYNC_COMMIT`)。対象ファイルの中身の hash は `check.sh` の `SYNC_HASH`。
 - 対象ファイル: 上の表のファイル (`check.sh` の `COVERED`)。
 
 `SYNC_HASH` と `SYNC_COMMIT` を進めてよいのは、「コードが変わったとき」の手順でモデルが今のコードを表していると確かめたあとだけ。
