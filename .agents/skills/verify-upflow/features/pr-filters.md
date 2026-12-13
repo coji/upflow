@@ -7,7 +7,7 @@ PR Filters は、タイトルかソースブランチに指定した文字列を
 - `pf-add`: `Match against` (Title / Branch) とパターンを入れて `Add`。2 文字未満では `Add` が押せない
 - `pf-effect`: 有効なフィルタに当たる PR が Review Stacks、Throughput、Analysis から消え、hidden メニューに `1 PR hidden` が出る
 - `pf-toggle`: 行の switch で無効にすると PR が戻る
-- `pf-duplicate`: 同じパターン (大文字小文字・前後の空白違いも) を足すと、パターンの欄の下に `This pattern is already registered for this target.` が出て、欄が `aria-invalid`
+- `pf-duplicate`: 同じパターン (大文字小文字・前後の空白違いも) を足すと、パターンの欄の下に `This pattern is already registered for this target.` が出て、欄が `aria-invalid`。パターンを直すか、重複の相手のフィルタを消すとエラーは消える
 - `pf-delete`: 行のゴミ箱ですぐ消え、toast `Deleted the filter “…”` の button `Undo` で消す前の状態 (有効・無効も) のまま戻る
 - `pf-manage-link`: hidden メニューの `Manage filters…` からこの画面に来る (admin のみ)
 - `pf-row-action`: PR の行の `More actions` → `Hide PRs by title…` で開く sheet `Hide PRs by title` の `Add filter` からも足せる (admin のみ。Review Stacks、Throughput、Feedbacks、Review Bottleneck の drill-down)

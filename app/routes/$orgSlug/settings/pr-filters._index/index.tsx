@@ -177,21 +177,32 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
     .exhaustive()
 }
 
-function AddFilterForm() {
+/**
+ * @param filtersKey changes whenever the list of filters changes
+ */
+function AddFilterForm({ filtersKey }: { filtersKey: string }) {
   const fetcher = useFetcher<typeof action>()
   const [target, setTarget] = useState<PrFilterTarget>('title')
   const [pattern, setPattern] = useState('')
+  // What the last error was about. Once the pattern is edited, or the list
+  // changes (say the clashing filter is deleted), the error no longer applies.
+  const [checked, setChecked] = useState('')
   const errorId = useId()
   useEffect(() => {
     if (fetcher.state === 'idle' && fetcher.data?.ok) setPattern('')
   }, [fetcher.state, fetcher.data])
   const patternError =
-    fetcher.state === 'idle'
+    fetcher.state === 'idle' &&
+    checked === `${target}\n${pattern}\n${filtersKey}`
       ? fetcher.data?.lastResult?.error?.pattern?.[0]
       : undefined
 
   return (
-    <fetcher.Form method="post" className="space-y-1">
+    <fetcher.Form
+      method="post"
+      className="space-y-1"
+      onSubmit={() => setChecked(`${target}\n${pattern}\n${filtersKey}`)}
+    >
       <input type="hidden" name="intent" value="create" />
       <div className="flex flex-wrap items-center gap-2">
         <div className="shrink-0">
@@ -356,7 +367,7 @@ export default function PrFiltersPage({
       fullWidth
     >
       <Stack gap="4">
-        <AddFilterForm />
+        <AddFilterForm filtersKey={filters.map((f) => f.id).join(',')} />
 
         <div className="rounded-md border">
           <Table>

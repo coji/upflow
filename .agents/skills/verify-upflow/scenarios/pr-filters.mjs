@@ -117,6 +117,10 @@ export default async ({ page, expect, capture, sql, record }) => {
   ).toBeVisible()
   const undo = page.getByRole('button', { name: 'Undo' })
   await expect(undo).toBeVisible()
+  // 重複の相手が消えたので、さっきの重複のエラーはもう出ない
+  await expect(
+    page.getByText('This pattern is already registered for this target.'),
+  ).toBeHidden()
   await capture('filter-deleted-undo-toast')
   expect(filtersFor()).toEqual([])
   await undo.click()
