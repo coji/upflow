@@ -53,6 +53,7 @@ import {
   computeReleaseDays,
   computeWeeklyTrend,
   rowTotal,
+  type Basis,
   type MetricMode,
 } from './+functions/aggregate'
 import {
@@ -75,7 +76,9 @@ import { m } from '~/app/paraglide/messages'
 import { periodLabel } from '~/app/libs/period-label'
 
 export const handle = {
-  breadcrumb: () => ({ label: 'Cycle Time' }),
+  breadcrumb: (data?: { basis?: Basis }) => ({
+    label: basisCopy(data?.basis ?? 'merge').title,
+  }),
 }
 
 const PERIOD_OPTIONS = [
@@ -381,7 +384,7 @@ export default function CycleTimePage({
     <Stack gap="6" style={stageFocusStyle(focusStage)}>
       <PageHeader>
         <PageHeaderHeading>
-          <PageHeaderTitle>Cycle Time</PageHeaderTitle>
+          <PageHeaderTitle>{copy.title}</PageHeaderTitle>
           <PageHeaderDescription>
             {m.ct_description({ period, span: copy.span })}{' '}
             {m.analysis_basis_calendar()}

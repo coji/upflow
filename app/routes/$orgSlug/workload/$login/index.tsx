@@ -845,7 +845,8 @@ function CalendarItem({
       className="group flex min-w-0 items-start gap-1 text-left"
     >
       <ActivityIcon kind={kind} className="mt-0.5 size-3 shrink-0" />
-      <span className="min-w-0 text-[10px] leading-tight">
+      {/* The phone list has the width for 12px; the seven md+ columns do not. */}
+      <span className="min-w-0 text-xs leading-tight md:text-[10px]">
         <span className="text-muted-foreground group-hover:text-foreground">
           {label}
         </span>

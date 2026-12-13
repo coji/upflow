@@ -71,7 +71,7 @@ export function OpenPRInventoryChart({
     <Card>
       <CardHeader>
         <CardTitle>{m.inv_chart_title()}</CardTitle>
-        <CardDescription>
+        <CardDescription className="max-w-prose">
           {m.inv_chart_description()}{' '}
           {m.inv_age_basis({ basis: durationBasisLabel(durationBasis) })}{' '}
           {firstOpen > 0 && m.inv_chart_starts({ date: weeks[0].weekLabel })}{' '}
