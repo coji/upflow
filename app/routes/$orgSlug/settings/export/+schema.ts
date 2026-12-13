@@ -1,9 +1,23 @@
 import { z } from 'zod'
+import { m } from '~/app/paraglide/messages'
+import { parseServiceAccountKey } from './+functions/service-account-key'
 
 export const exportSettingsSchema = z.object({
-  sheetId: z.string().max(255),
-  clientEmail: z.email().max(255),
-  privateKey: z.string().max(10000).optional().default(''),
+  sheetId: z.string().trim().min(1).max(255),
+  // Write-only: blank keeps the saved key
+  serviceAccountKey: z
+    .string()
+    .max(20000)
+    .optional()
+    .transform((text, ctx) => {
+      if (!text?.trim()) return null
+      const credentials = parseServiceAccountKey(text)
+      if (!credentials) {
+        ctx.addIssue({ code: 'custom', message: m.export_key_invalid() })
+        return z.NEVER
+      }
+      return credentials
+    }),
 })
 
 export enum INTENTS {

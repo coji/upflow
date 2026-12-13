@@ -99,11 +99,13 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
   requireOrgAdmin(membership, organization.slug)
   const formData = await request.formData()
   const submission = parseWithZod(formData, { schema: integrationActionSchema })
+  // The token is a secret: never send it back in the form state
+  const hideFields = ['privateToken']
   if (submission.status !== 'success') {
     return data(
       {
         intent: INTENTS.integrationSettings,
-        lastResult: submission.reply(),
+        lastResult: submission.reply({ hideFields }),
       },
       { status: 400 },
     )
@@ -199,7 +201,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         return dataWithError(
           {
             intent: INTENTS.integrationSettings,
-            lastResult: submission.reply({ formErrors: [message] }),
+            lastResult: submission.reply({ formErrors: [message], hideFields }),
           },
           { message },
         )
@@ -246,7 +248,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         return dataWithError(
           {
             intent: INTENTS.integrationSettings,
-            lastResult: submission.reply({ formErrors: [message] }),
+            lastResult: submission.reply({ formErrors: [message], hideFields }),
           },
           { message },
         )
@@ -255,7 +257,7 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       return dataWithSuccess(
         {
           intent: INTENTS.integrationSettings,
-          lastResult: submission.reply(),
+          lastResult: submission.reply({ resetForm: true }),
         },
         { message: m.int_updated() },
       )
