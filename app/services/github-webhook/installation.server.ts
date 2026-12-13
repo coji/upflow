@@ -4,19 +4,19 @@ import { db, type DB } from '~/app/services/db.server'
 import {
   logGithubAppLinkEvent,
   tryLogGithubAppLinkEvent,
-} from '~/app/services/github-app-link-events.server'
+} from '~/app/services/github-app/link-events.server'
 import {
   reassignCanonicalAfterLinkLoss,
   softDeleteRepositoryMembership,
   upsertRepositoryMembership,
-} from '~/app/services/github-app-membership.server'
+} from '~/app/services/github-app/membership.server'
 import {
   findActiveLinkByInstallation,
   isRecord,
   readInstallation,
   selectionFromInstallation,
   type InstallationLike,
-} from '~/app/services/github-webhook-shared.server'
+} from '~/app/services/github-webhook/shared.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

@@ -2,7 +2,7 @@ import type {
   HiddenPrBreakdownInput,
   HiddenPrBreakdownRow,
 } from '~/app/services/pr-query/conditions.server'
-import { listEnabledPrTitleFilterPatterns } from '~/app/services/pr-title-filter-queries.server'
+import { listEnabledPrTitleFilterPatterns } from '~/app/services/pr-title-filter/queries.server'
 import type { OrganizationId } from '~/app/types/organization'
 import {
   HIDDEN_PR_REASONS,

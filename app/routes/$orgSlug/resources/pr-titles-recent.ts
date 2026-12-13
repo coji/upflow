@@ -2,7 +2,7 @@ import { data } from 'react-router'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { orgContext } from '~/app/middleware/context'
 import { orgAdminMiddleware } from '~/app/middleware/org-admin'
-import { listRecentPullRequestTitles } from '~/app/services/pr-title-filter-queries.server'
+import { listRecentPullRequestTitles } from '~/app/services/pr-title-filter/queries.server'
 import type { Route } from './+types/pr-titles-recent'
 
 export const middleware = [orgAdminMiddleware]

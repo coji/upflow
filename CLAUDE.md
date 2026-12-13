@@ -92,7 +92,11 @@ app/
 │   ├── db.server.ts                   # Kysely database client
 │   ├── tenant-db.server.ts            # Per-org tenant database
 │   ├── github-linking.server.ts       # GitHub login auto-linking to companyGithubUsers
+│   ├── github-app/                    # GitHub App install, membership, integration queries
+│   ├── github-webhook/                # Webhook dispatch (installation, pull request)
 │   ├── github-sync/                   # GitHub fetch / store / PR analysis
+│   ├── pr-query/                      # PrScope and shared PR query conditions for dashboards
+│   ├── pr-title-filter/               # PR title filter state, queries, mutations
 │   ├── pr-analysis/                   # Cycle time, review wait, PR type, spreadsheet export
 │   ├── pr-data/                       # PR data queries / mutations for jobs and CLI
 │   ├── llm/                           # Gemini client and PR classification

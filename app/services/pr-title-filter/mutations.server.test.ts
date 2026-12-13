@@ -8,7 +8,7 @@ import {
   createPrTitleFilter,
   deletePrTitleFilter,
   updatePrTitleFilter,
-} from '~/app/services/pr-title-filter-mutations.server'
+} from '~/app/services/pr-title-filter/mutations.server'
 import { closeTenantDb, getTenantDb } from '~/app/services/tenant-db.server'
 import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'

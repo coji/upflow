@@ -15,7 +15,7 @@ vi.mock('./queries.server', () => ({
   getPullRequestReviewers: vi.fn(),
   getPullRequestReviews: vi.fn(),
 }))
-vi.mock('~/app/services/github-integration-queries.server', () => ({
+vi.mock('~/app/services/github-app/integration-queries.server', () => ({
   getIntegration: vi.fn().mockResolvedValue(null),
   getGithubAppLinks: vi.fn().mockResolvedValue([]),
 }))

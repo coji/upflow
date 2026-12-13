@@ -4,7 +4,7 @@ import {
   findActiveLinkByInstallation,
   isRecord,
   readInstallation,
-} from '~/app/services/github-webhook-shared.server'
+} from '~/app/services/github-webhook/shared.server'
 import { crawlConcurrencyKey } from '~/app/services/jobs/concurrency-keys.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'

@@ -2,7 +2,7 @@ import { db } from '~/app/services/db.server'
 import {
   listPrTitleFilters,
   type PrTitleFilterRow,
-} from '~/app/services/pr-title-filter-queries.server'
+} from '~/app/services/pr-title-filter/queries.server'
 import type { OrganizationId } from '~/app/types/organization'
 
 export type PrTitleFilterWithUsers = PrTitleFilterRow & {

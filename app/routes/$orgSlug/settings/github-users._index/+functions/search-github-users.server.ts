@@ -1,7 +1,7 @@
 import {
   getActiveInstallationOptions,
   getIntegration,
-} from '~/app/services/github-integration-queries.server'
+} from '~/app/services/github-app/integration-queries.server'
 import {
   createOctokit,
   resolveOctokitForInstallation,

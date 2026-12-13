@@ -19,7 +19,7 @@ import {
   reconcileMembershipSnapshot,
   reassignBrokenRepository,
   reassignCanonicalAfterLinkLoss,
-} from './github-app-membership.server'
+} from './membership.server'
 
 const ORG_ID = 'org-test' as OrganizationId
 const LOST_INSTALLATION = 100
