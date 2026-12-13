@@ -550,14 +550,18 @@ export default function MemberWeeklyPage({
                   total === 0 && 'max-md:py-1',
                 )}
               >
-                <div className="w-14 shrink-0 text-center md:mb-2 md:w-auto">
-                  <div className="text-muted-foreground text-xs">
-                    {day.label}
-                  </div>
-                  <div
-                    className={`text-sm font-medium ${day.holiday ? 'text-muted-foreground' : ''}`}
-                  >
-                    {day.dayNum}
+                <div className="w-20 shrink-0 md:mb-2 md:w-auto md:text-center">
+                  {/* Phones: "月 12/7" on one line, so an empty day is one
+                      short row. md+: weekday over date. */}
+                  <div className="flex items-baseline gap-1.5 md:block">
+                    <div className="text-muted-foreground text-xs">
+                      {day.label}
+                    </div>
+                    <div
+                      className={`text-sm font-medium ${day.holiday ? 'text-muted-foreground' : ''}`}
+                    >
+                      {day.dayNum}
+                    </div>
                   </div>
                   {day.holiday && (
                     <div className="text-muted-foreground text-xs">
