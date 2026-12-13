@@ -127,6 +127,8 @@ These are semantic, not decorative. Each one always means the same thing.
 - **PR age:** Fresh blue (`age-fresh`, under 1 day) → Settling green (`age-settling`, 1–3 days) → Waiting amber (`age-waiting`, 3–7 days) → Stalled red (`age-stalled`, 7–14 days) → Stuck purple (`age-stuck`, 14–30 days) → Abandoned near-black (`age-abandoned`, 31 days or more; light gray in dark mode so it stays visible). The scale is defined once, in `AGE_THRESHOLDS` (`app/routes/$orgSlug/+components/pr-block.tsx`), and charts take their colors from it.
 - **PR size:** XS slate (`size-xs`), S green, M blue, L amber, XL red. Size reuses the age hues on purpose, so a viewer switches between the Age and Size views with a toggle rather than reading both at once.
 - **Review status:** approved reads green (emerald 600), changes requested and unassigned read amber (amber 600), and in-review stays gray.
+- **Cycle Time stages:** Coding → Pickup → Review → Deploy is one cool-neutral ramp (`--stage-coding` … `--stage-deploy` in `globals.css`, dark to light in light mode, reversed in dark mode). Stages carry no hue of their own, so a stage never reads as an age (orange "Review" used to look like "Stalled"). Neutral analysis charts (review queue, WIP) draw from the same ramp; only an over-the-limit bar turns Alarm red.
+- **Activity on the member page:** created / merged / reviewed / closed are told apart by Lucide icons in Graphite, not by blue/green/purple dots, because those hues already mean age on the same page.
 - **Unknown:** gray (gray 300) when a size or age cannot be computed.
 - **Data color as text:** when a data hue colors text or a mark (a link, a holiday, a ✓ inside a block), use the 600 shade (400 in dark mode), or 700/300 on a faint fill, so it meets contrast. The 500 shades are for fills only.
 
@@ -199,6 +201,8 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 ### Stat card
 
 - Hairline border, 10px radius, 16px padding, centered metric over a Graphite label. No fill, no shadow.
+- On phones the three cards stay in one row: metric `text-2xl` (Cycle Time `text-xl`), label `text-xs` balanced, padding 12px.
+- The change against the previous period is an arrow plus the signed value. Green or red only where up or down is good or bad (durations, rates); a count of PRs stays Graphite. Rate changes are in `pt`.
 
 ### Hidden-PRs menu
 

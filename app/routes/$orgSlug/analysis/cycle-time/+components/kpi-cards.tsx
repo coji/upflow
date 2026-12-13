@@ -22,21 +22,28 @@ import { m } from '~/app/paraglide/messages'
 interface KpiCardsProps {
   kpi: CycleTimeKpi
   mode: MetricMode
-  /** 比べる相手の説明。null なら前期間と比べられない絞り込み中 */
-  comparisonLabel: string | null
+  /**
+   * 比べる相手の説明 (例: その前の 3 か月)。比べられないときは
+   * `{ none: 理由 }` (週やリリースで絞り込み中 / 前期間に PR が無い)
+   */
+  comparison: { label: string } | { none: string }
 }
 
-export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
+export function KpiCards({ kpi, mode, comparison }: KpiCardsProps) {
+  const comparisonLabel = 'label' in comparison ? comparison.label : null
+  const noComparison = 'none' in comparison ? comparison.none : null
   const totalLabel = mode === 'median' ? m.ct_median_total() : m.ct_avg_total()
   const focusLabel = STAGE_LABEL[kpi.focusStage]
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    // Three across even on a phone (a compact strip), like the Throughput stat cards
+    <div className="grid grid-cols-3 gap-2 sm:gap-4">
       <KpiCard
         label={totalLabel}
         value={formatDuration(kpi.total)}
         delta={kpi.totalDelta}
         deltaInversed
         comparisonLabel={comparisonLabel}
+        noComparison={noComparison}
       />
       <KpiCard
         label={m.ct_kpi_prs()}
@@ -44,6 +51,7 @@ export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
         delta={kpi.prCountDelta}
         countMode
         comparisonLabel={comparisonLabel}
+        noComparison={noComparison}
       />
       <KpiCard
         label={
@@ -55,6 +63,7 @@ export function KpiCards({ kpi, mode, comparisonLabel }: KpiCardsProps) {
         delta={kpi.focusDelta}
         deltaInversed
         comparisonLabel={comparisonLabel}
+        noComparison={noComparison}
       />
     </div>
   )
@@ -67,6 +76,7 @@ interface KpiCardProps {
   deltaInversed?: boolean
   countMode?: boolean
   comparisonLabel: string | null
+  noComparison: string | null
 }
 
 function KpiCard({
@@ -76,23 +86,28 @@ function KpiCard({
   deltaInversed,
   countMode,
   comparisonLabel,
+  noComparison,
 }: KpiCardProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle as="div" className="text-3xl tabular-nums">
+    <Card className="min-w-0 gap-2 py-3 sm:gap-6 sm:py-6">
+      <CardHeader className="gap-1 px-3 sm:gap-2 sm:px-6">
+        <CardDescription className="text-xs text-balance sm:text-sm">
+          {label}
+        </CardDescription>
+        <CardTitle
+          as="div"
+          className="text-xl whitespace-nowrap tabular-nums sm:text-3xl"
+        >
           {value}
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        {comparisonLabel === null ? (
-          <div className="text-muted-foreground text-xs">
-            {m.ct_kpi_no_comparison()}
-          </div>
+      <CardContent className="px-3 sm:px-6">
+        {noComparison !== null || comparisonLabel === null ? (
+          <div className="text-muted-foreground text-xs">{noComparison}</div>
         ) : (
           <>
-            <div className="text-muted-foreground text-xs">
+            {/* The "compared with" sentence is long; on a phone the arrow and value carry it */}
+            <div className="text-muted-foreground hidden text-xs sm:block">
               {m.ct_kpi_vs({ label: comparisonLabel })}
             </div>
             <DeltaBadge
@@ -141,9 +156,9 @@ function DeltaBadge({
   return (
     <div
       className={cn(
-        'mt-1 flex items-center gap-1 text-sm font-medium tabular-nums',
-        tone === 'good' && 'text-emerald-600 dark:text-emerald-400',
-        tone === 'bad' && 'text-rose-600 dark:text-rose-400',
+        'mt-1 flex flex-wrap items-center gap-x-1 text-sm font-medium tabular-nums',
+        tone === 'good' && 'text-emerald-700 dark:text-emerald-400',
+        tone === 'bad' && 'text-red-700 dark:text-red-400',
         tone === 'neutral' && 'text-muted-foreground',
       )}
     >
