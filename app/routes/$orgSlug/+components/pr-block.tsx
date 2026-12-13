@@ -1,4 +1,3 @@
-import { Popover as PopoverPrimitive } from 'radix-ui'
 import { useRef, useState } from 'react'
 import { href, useFetcher, useParams } from 'react-router'
 import { ExternalLink } from '~/app/components/external-link'
@@ -7,9 +6,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { Badge } from '~/app/components/ui/badge'
 import {
   Popover,
+  PopoverArrow,
   PopoverContent,
   PopoverTrigger,
-} from '~/app/components/ui/popover'
+} from '~/app/components/ui-sdk/popover'
 import { Skeleton } from '~/app/components/ui/skeleton'
 import dayjs from '~/app/libs/dayjs'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
@@ -459,7 +459,7 @@ export function PRPopover({
   fallback?: { title?: string; url?: string; repo?: string; isDraft?: boolean }
   /** A line shown above the PR details */
   note?: string
-  children: React.ReactNode
+  children: React.ReactElement
 }) {
   const { orgSlug } = useParams<{ orgSlug: string }>()
   const fetcher = useFetcher<PRPopoverLoaderData>({
@@ -508,13 +508,11 @@ export function PRPopover({
         }
       }}
     >
-      <PopoverTrigger ref={triggerRef} asChild>
-        {children}
-      </PopoverTrigger>
-      <PopoverContent side={side} avoidCollisions={false} className="w-72 p-3">
+      <PopoverTrigger ref={triggerRef} render={children} />
+      <PopoverContent side={side} sideOffset={12} className="w-72 p-3">
         {note && <p className="text-muted-foreground mb-2 text-xs">{note}</p>}
         {renderBody()}
-        <PopoverPrimitive.Arrow className="bg-popover fill-popover border-border size-2.5 -translate-y-1/2 rotate-45 border-r border-b" />
+        <PopoverArrow />
       </PopoverContent>
     </Popover>
   )

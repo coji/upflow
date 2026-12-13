@@ -79,7 +79,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           <p className="text-destructive text-sm">{formErrors.join(', ')}</p>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isSubmitting}>
+          <AlertDialogCancel disabled={fetcher.state === 'submitting'}>
             {cancelBtnText ?? m.confirm_cancel()}
           </AlertDialogCancel>
           <fetcher.Form id={formId} method="POST" action={action}>

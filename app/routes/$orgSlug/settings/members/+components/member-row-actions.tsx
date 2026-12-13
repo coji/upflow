@@ -14,22 +14,23 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '~/app/components/ui/dialog'
+} from '~/app/components/ui-sdk/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '~/app/components/ui/dropdown-menu'
+} from '~/app/components/ui-sdk/dropdown-menu'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '~/app/components/ui/select'
+} from '~/app/components/ui-sdk/select'
 import { isOrgOwner, type MemberRole } from '~/app/libs/member-role'
 import type { action } from '../index'
 import { changeRoleSchema } from '../+schema'
@@ -55,37 +56,37 @@ export function MemberRowActions({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
-            <span className="sr-only">
-              {m.row_actions_label({ name: member.name })}
-            </span>
-            <MoreHorizontalIcon className="h-4 w-4" />
-          </Button>
+        <DropdownMenuTrigger
+          render={<Button variant="ghost" className="h-8 w-8 p-0" />}
+          aria-label={m.row_actions_label({ name: member.name })}
+        >
+          <MoreHorizontalIcon className="h-4 w-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() => setRoleOpen(true)}
-            disabled={!canManage}
-          >
-            <UserCogIcon className="mr-2 h-4 w-4" />
-            {m.members_change_role()} {isSelf && m.members_you()}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
-              deleteFetcher.submit(
-                { intent: 'confirm-removeMember', memberId: member.id },
-                { method: 'post' },
-              )
-            }}
-            className="text-destructive"
-            disabled={!canManage}
-          >
-            <TrashIcon className="mr-2 h-4 w-4" />
-            {m.common_remove()} {isSelf && m.members_you()}
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => setRoleOpen(true)}
+              disabled={!canManage}
+            >
+              <UserCogIcon className="mr-2 h-4 w-4" />
+              {m.members_change_role()} {isSelf && m.members_you()}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                deleteFetcher.submit(
+                  { intent: 'confirm-removeMember', memberId: member.id },
+                  { method: 'post' },
+                )
+              }}
+              destructive
+              disabled={!canManage}
+            >
+              <TrashIcon className="mr-2 h-4 w-4" />
+              {m.common_remove()} {isSelf && m.members_you()}
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -153,10 +154,8 @@ function ChangeRoleDialog({
         >
           <DialogHeader>
             <DialogTitle>{m.members_change_role()}</DialogTitle>
-            <DialogDescription asChild>
-              <div>
-                {m.members_change_role_description({ name: member.name })}
-              </div>
+            <DialogDescription>
+              {m.members_change_role_description({ name: member.name })}
             </DialogDescription>
           </DialogHeader>
           {form.errors && form.errors.length > 0 && (
@@ -175,7 +174,7 @@ function ChangeRoleDialog({
             name={fields.role.name}
             defaultValue={fields.role.initialValue}
           >
-            <SelectTrigger className="w-full">
+            <SelectTrigger className="w-full" aria-label={m.members_role()}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
