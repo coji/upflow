@@ -282,6 +282,7 @@ export default function CycleTimePage({
     return {
       filtered,
       comparable,
+      hasPrevious: prevFiltered !== null && prevFiltered.length > 0,
       kpi: computeKpi(filtered, prevFiltered, metricMode, basis),
       weekly: computeWeeklyTrend(
         applyCrossFilter(currentRows, filter, timezone, basis, 'week'),
@@ -507,8 +508,12 @@ export default function CycleTimePage({
       <KpiCards
         kpi={view.kpi}
         mode={metricMode}
-        comparisonLabel={
-          view.comparable ? m.ct_comparison_previous({ period }) : null
+        comparison={
+          !view.comparable
+            ? { none: m.ct_kpi_no_comparison() }
+            : view.hasPrevious
+              ? { label: m.ct_comparison_previous({ period }) }
+              : { none: m.ct_kpi_no_previous_data() }
         }
       />
 

@@ -198,7 +198,7 @@ export const KPI_FOCUS_STAGE: Record<Basis, CycleStage> = {
 
 /**
  * KPI。`prevRows` が null のとき (週やリリース日で絞り込んでいて前期間と
- * 比べられないとき) は差分をすべて null にする。
+ * 比べられないとき) と、前期間に PR が無いときは差分をすべて null にする。
  */
 export function computeKpi(
   rows: CycleTimeRawRow[],
@@ -210,7 +210,8 @@ export function computeKpi(
   const cur = aggregateStages(partitionStageValues(rows, basis), mode)
   const total = aggregateValue(nonNullTotals(rows, basis), mode)
 
-  if (prevRows === null) {
+  // An empty previous period is "nothing to compare", not "+N PRs"
+  if (prevRows === null || prevRows.length === 0) {
     return {
       total,
       prCount: rows.length,

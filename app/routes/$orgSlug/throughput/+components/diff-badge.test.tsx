@@ -13,7 +13,15 @@ describe('DiffBadge', () => {
 
   test('shows a rounded positive change', () => {
     const { container } = render(<DiffBadge value={1.26} prevValue={1} />)
-    expect(container.textContent).toBe('+0.3')
+    // The visible value, followed by "(vs previous week)" for screen readers
+    expect(container.textContent).toMatch(/^\+0\.3 /)
+  })
+
+  test('keeps a count change grey: more or fewer PRs is not good or bad by itself', () => {
+    const { container } = render(<DiffBadge value={1} prevValue={3} neutral />)
+    const span = container.querySelector('span')
+    expect(span?.className).toContain('text-muted-foreground')
+    expect(span?.className).not.toContain('red')
   })
 
   test('colors a decrease as better when inverted', () => {

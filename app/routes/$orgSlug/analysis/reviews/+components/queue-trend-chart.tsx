@@ -9,6 +9,8 @@ import {
 import {
   type ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from '~/app/components/ui/chart'
@@ -20,13 +22,13 @@ const chartConfig = {
     get label() {
       return m.rv_max()
     },
-    color: 'var(--color-chart-4)',
+    color: 'var(--color-stage-review)',
   },
   medianQueue: {
     get label() {
       return m.rv_median()
     },
-    color: 'var(--color-chart-1)',
+    color: 'var(--color-stage-coding)',
   },
 } satisfies ChartConfig
 
@@ -60,17 +62,19 @@ export function QueueTrendChart({ data }: { data: QueueTrendAggregation }) {
             <XAxis dataKey="weekLabel" tick={{ fontSize: 12 }} />
             <YAxis allowDecimals={false} />
             <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
             <Line
               isAnimationActive={false}
-              type="monotone"
+              type="linear"
               dataKey="maxQueue"
               stroke="var(--color-maxQueue)"
               strokeWidth={2}
+              strokeDasharray="4 3"
               dot={{ r: 3 }}
             />
             <Line
               isAnimationActive={false}
-              type="monotone"
+              type="linear"
               dataKey="medianQueue"
               stroke="var(--color-medianQueue)"
               strokeWidth={2}

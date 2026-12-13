@@ -38,7 +38,7 @@ const countConfig = {
     get label() {
       return m.rv_prs()
     },
-    color: 'var(--color-chart-1)',
+    color: 'var(--color-stage-review)',
   },
 } satisfies ChartConfig
 
@@ -47,7 +47,7 @@ const timeConfig = {
     get label() {
       return m.rv_median_review_hours()
     },
-    color: 'var(--color-chart-3)',
+    color: 'var(--color-stage-review)',
   },
 } satisfies ChartConfig
 

@@ -1,8 +1,21 @@
 import { formatDuration } from '~/app/libs/format-duration'
 import holiday_jp from '@holiday-jp/holiday_jp'
+import {
+  GitMergeIcon,
+  GitPullRequestClosedIcon,
+  GitPullRequestIcon,
+  MessageSquareIcon,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { href, Link, useSearchParams } from 'react-router'
 import { ExternalLink } from '~/app/components/external-link'
+import {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderHeading,
+  PageHeaderTitle,
+} from '~/app/components/layout/page-header'
 import { SizeBadge } from '~/app/components/size-badge'
 import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { HStack, Stack } from '~/app/components/ui/stack'
@@ -11,6 +24,7 @@ import WeeklyCalendar from '~/app/components/week-calendar'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import { getEndOfWeek, getStartOfWeek } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
+import { cn } from '~/app/libs/utils'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
 import { isOrgAdmin } from '~/app/libs/member-role'
 import { PR_SIZE_RANK } from '~/app/libs/pr-classify'
@@ -326,41 +340,37 @@ export default function MemberWeeklyPage({
 
   return (
     <Stack>
-      <div className="flex items-center justify-between">
-        <HStack>
-          <Link
-            to={`${href('/:orgSlug/workload', { orgSlug: params.orgSlug })}${backQuery}`}
-            className="text-muted-foreground hover:text-foreground text-sm"
-          >
-            {m.workload_back_to_review_stacks()}
-          </Link>
-        </HStack>
-        <HStack>
-          <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
-        </HStack>
-      </div>
+      {/* Keeps the team filter (backQuery), which the breadcrumb link would drop */}
+      <Link
+        to={`${href('/:orgSlug/workload', { orgSlug: params.orgSlug })}${backQuery}`}
+        className="text-muted-foreground hover:text-foreground w-fit text-sm"
+      >
+        {m.workload_back_to_review_stacks()}
+      </Link>
 
-      <HStack>
-        <Avatar className="size-10">
-          <AvatarImage
-            src={`https://github.com/${user.login}.png`}
-            alt={user.login}
-          />
-          <AvatarFallback>{user.login.slice(0, 2)}</AvatarFallback>
-        </Avatar>
-        <div>
-          <h1 className="text-xl font-bold">{user.displayName}</h1>
-          <p className="text-muted-foreground text-sm">
-            {user.login}
-            <span className="mx-1.5">·</span>
-            {m.workload_member_open_prs({ count: backlog.openPRs.length })}
-            <span className="mx-1.5">·</span>
-            {m.workload_member_review_queue({
-              count: backlog.pendingReviews.length,
-            })}
-          </p>
-        </div>
-      </HStack>
+      <PageHeader className="mb-0">
+        <HStack className="gap-3">
+          <Avatar className="size-10">
+            <AvatarImage src={`https://github.com/${user.login}.png`} alt="" />
+            <AvatarFallback>{user.login.slice(0, 2)}</AvatarFallback>
+          </Avatar>
+          <PageHeaderHeading>
+            <PageHeaderTitle>{user.displayName}</PageHeaderTitle>
+            <PageHeaderDescription className="text-sm">
+              {user.login}
+              <span className="mx-1.5">·</span>
+              {m.workload_member_open_prs({ count: backlog.openPRs.length })}
+              <span className="mx-1.5">·</span>
+              {m.workload_member_review_queue({
+                count: backlog.pendingReviews.length,
+              })}
+            </PageHeaderDescription>
+          </PageHeaderHeading>
+        </HStack>
+        <PageHeaderActions>
+          <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
+        </PageHeaderActions>
+      </PageHeader>
 
       <div>
         <div className="mb-2 flex items-center justify-between">
@@ -447,28 +457,40 @@ export default function MemberWeeklyPage({
           </h2>
           <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
             <span>
-              <span className="inline-block size-2 rounded-full bg-blue-500" />{' '}
+              <ActivityIcon
+                kind="created"
+                className="mr-1 inline size-3 align-[-2px]"
+              />
               {m.workload_member_stat({
                 label: m.workload_member_created(),
                 count: createdPRs.length,
               })}
             </span>
             <span>
-              <span className="inline-block size-2 rounded-full bg-emerald-500" />{' '}
+              <ActivityIcon
+                kind="merged"
+                className="mr-1 inline size-3 align-[-2px]"
+              />
               {m.workload_member_stat({
                 label: m.workload_member_merged(),
                 count: mergedPRs.length,
               })}
             </span>
             <span>
-              <span className="inline-block size-2 rounded-full bg-purple-500" />{' '}
+              <ActivityIcon
+                kind="reviewed"
+                className="mr-1 inline size-3 align-[-2px]"
+              />
               {m.workload_member_stat({
                 label: m.workload_member_reviewed_unique(),
                 count: reviewedPRCount,
               })}
             </span>
             <span>
-              <span className="inline-block size-2 rounded-full bg-gray-500" />{' '}
+              <ActivityIcon
+                kind="closed"
+                className="mr-1 inline size-3 align-[-2px]"
+              />
               {m.workload_member_stat({
                 label: m.workload_member_closed(),
                 count: closedPRs.length,
@@ -500,18 +522,16 @@ export default function MemberWeeklyPage({
                 className={`flex flex-col overflow-hidden rounded-lg border p-2 ${isOff ? 'bg-muted/50' : ''}`}
               >
                 <div className="mb-2 text-center">
-                  <div
-                    className={`text-xs ${day.holiday ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
-                  >
+                  <div className="text-muted-foreground text-xs">
                     {day.label}
                   </div>
                   <div
-                    className={`text-sm font-medium ${day.holiday ? 'text-red-600 dark:text-red-400' : ''}`}
+                    className={`text-sm font-medium ${day.holiday ? 'text-muted-foreground' : ''}`}
                   >
                     {day.dayNum}
                   </div>
                   {day.holiday && (
-                    <div className="text-[10px] text-red-600 dark:text-red-400">
+                    <div className="text-muted-foreground text-xs">
                       {day.holiday}
                     </div>
                   )}
@@ -525,7 +545,7 @@ export default function MemberWeeklyPage({
                     {day.created.map((pr) => (
                       <CalendarItem
                         key={`c-${pr.repositoryId}:${pr.number}`}
-                        color="bg-blue-500"
+                        kind="created"
                         label={`#${pr.number}`}
                         title={pr.title}
                         complexity={pr.complexity}
@@ -543,7 +563,7 @@ export default function MemberWeeklyPage({
                     {day.merged.map((pr) => (
                       <CalendarItem
                         key={`m-${pr.repositoryId}:${pr.number}`}
-                        color="bg-emerald-500"
+                        kind="merged"
                         label={`#${pr.number}`}
                         title={pr.title}
                         complexity={pr.complexity}
@@ -561,7 +581,7 @@ export default function MemberWeeklyPage({
                     {day.reviewed.map((r) => (
                       <CalendarItem
                         key={`r-${r.repositoryId}:${r.number}:${r.state}:${r.dayKey}`}
-                        color="bg-purple-500"
+                        kind="reviewed"
                         label={`#${r.number}`}
                         title={r.title}
                         complexity={r.complexity}
@@ -582,7 +602,7 @@ export default function MemberWeeklyPage({
                     {day.closed.map((pr) => (
                       <CalendarItem
                         key={`x-${pr.repositoryId}:${pr.number}`}
-                        color="bg-gray-500"
+                        kind="closed"
                         label={`#${pr.number}`}
                         title={pr.title}
                         complexity={pr.complexity}
@@ -609,7 +629,7 @@ export default function MemberWeeklyPage({
         <DetailSection
           label={m.workload_member_created()}
           count={createdPRs.length}
-          color="bg-blue-500"
+          kind="created"
         >
           {createdPRs.map((pr) => (
             <PRRow
@@ -632,7 +652,7 @@ export default function MemberWeeklyPage({
         <DetailSection
           label={m.workload_member_merged()}
           count={mergedPRs.length}
-          color="bg-emerald-500"
+          kind="merged"
         >
           {mergedPRs.map((pr) => (
             <PRRow
@@ -655,7 +675,7 @@ export default function MemberWeeklyPage({
         <DetailSection
           label={m.workload_member_reviewed()}
           count={reviews.length}
-          color="bg-purple-500"
+          kind="reviewed"
         >
           {groupedReviews.map((r) => (
             <PRRow
@@ -683,7 +703,7 @@ export default function MemberWeeklyPage({
         <DetailSection
           label={m.workload_member_closed()}
           count={closedPRs.length}
-          color="bg-gray-500"
+          kind="closed"
         >
           {closedPRs.map((pr) => (
             <PRRow
@@ -724,8 +744,32 @@ function BlockRow({
   )
 }
 
+type ActivityKind = 'created' | 'merged' | 'reviewed' | 'closed'
+
+/**
+ * Activity is told by shape (Lucide icon) in graphite, not by blue/green/purple:
+ * on this page those hues already mean PR age in the blocks above.
+ */
+const ACTIVITY_ICONS = {
+  created: GitPullRequestIcon,
+  merged: GitMergeIcon,
+  reviewed: MessageSquareIcon,
+  closed: GitPullRequestClosedIcon,
+} as const
+
+function ActivityIcon({
+  kind,
+  className,
+}: {
+  kind: ActivityKind
+  className?: string
+}) {
+  const Icon = ACTIVITY_ICONS[kind]
+  return <Icon aria-hidden className={cn('text-muted-foreground', className)} />
+}
+
 function CalendarItem({
-  color,
+  kind,
   label,
   title,
   suffix,
@@ -735,7 +779,7 @@ function CalendarItem({
   reviewState,
   reviewCount,
 }: {
-  color: string
+  kind: ActivityKind
   label: string
   title: string
   suffix?: string
@@ -756,9 +800,7 @@ function CalendarItem({
       type="button"
       className="group flex min-w-0 items-start gap-1 text-left"
     >
-      <span
-        className={`mt-1 inline-block size-2 shrink-0 rounded-full ${color}`}
-      />
+      <ActivityIcon kind={kind} className="mt-0.5 size-3 shrink-0" />
       <span className="min-w-0 text-[10px] leading-tight">
         <span className="text-muted-foreground group-hover:text-foreground">
           {label}
@@ -793,18 +835,18 @@ function CalendarItem({
 function DetailSection({
   label,
   count,
-  color,
+  kind,
   children,
 }: {
   label: string
   count: number
-  color: string
+  kind: ActivityKind
   children: React.ReactNode
 }) {
   return (
     <div>
       <h2 className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-        <span className={`inline-block size-2 rounded-full ${color}`} />
+        <ActivityIcon kind={kind} className="size-3.5" />
         {label} {count}
       </h2>
       <div className="divide-y">{children}</div>

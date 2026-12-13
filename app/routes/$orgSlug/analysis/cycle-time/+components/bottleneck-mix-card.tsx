@@ -47,7 +47,7 @@ export function BottleneckMixCard({ mix, mode }: BottleneckMixCardProps) {
                 />
               ))}
             </div>
-            <ul className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+            <ul className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4 lg:grid-cols-2">
               {mix.slices.map((s) => (
                 <li key={s.stage} className="flex items-start gap-2">
                   <span

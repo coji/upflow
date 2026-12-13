@@ -8,11 +8,12 @@ export const STAGE_LABEL: Record<CycleStage, string> = {
   deploy: 'Deploy',
 }
 
+/** One neutral ramp in stage order (see --stage-* in globals.css); hue is reserved for PR age and size */
 export const STAGE_COLOR_VAR: Record<CycleStage, string> = {
-  coding: 'var(--color-chart-2)',
-  pickup: 'var(--color-chart-4)',
-  review: 'var(--color-chart-1)',
-  deploy: 'var(--color-chart-3)',
+  coding: 'var(--color-stage-coding)',
+  pickup: 'var(--color-stage-pickup)',
+  review: 'var(--color-stage-review)',
+  deploy: 'var(--color-stage-deploy)',
 }
 
 interface BasisCopy {

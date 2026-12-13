@@ -93,6 +93,13 @@ describe('computeKpi', () => {
     expect(kpi.totalDelta.diff).toBeNull()
   })
 
+  test('an empty previous period gives no deltas (not +N PRs)', () => {
+    const rows = [baseRow({ number: 1, reviewTime: 1 })]
+    const kpi = computeKpi(rows, [], 'median')
+    expect(kpi.prCountDelta.diff).toBeNull()
+    expect(kpi.totalDelta.diff).toBeNull()
+  })
+
   test('PR with all stages null is dropped from total but counted', () => {
     const rows = [
       baseRow({
