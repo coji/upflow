@@ -53,7 +53,7 @@ export default function SidebarNav({
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (
-              <SelectItem key={item.href} value={item.href}>
+              <SelectItem key={item.href} value={item.href} label={item.title}>
                 <span className="flex items-center gap-2">
                   {item.icon}
                   {item.title}

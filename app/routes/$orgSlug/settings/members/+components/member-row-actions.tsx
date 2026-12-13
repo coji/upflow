@@ -20,7 +20,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
+  DropdownMenuGroupLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '~/app/components/ui/dropdown-menu'
@@ -64,7 +64,9 @@ export function MemberRowActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>
-            <DropdownMenuLabel>{m.common_actions()}</DropdownMenuLabel>
+            <DropdownMenuGroupLabel>
+              {m.common_actions()}
+            </DropdownMenuGroupLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onSelect={() => setRoleOpen(true)}

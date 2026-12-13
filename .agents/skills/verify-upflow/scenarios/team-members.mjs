@@ -140,7 +140,11 @@ export default async ({
     page.getByRole('option', { name: /Alice Chen/ }),
   ).toHaveAttribute('aria-disabled', 'true')
   await capture('picker-in-team')
+  // Escape は 1 回目で検索語を消し、2 回目でポップオーバーを閉じる (UI SDK の Command)
   await page.keyboard.press('Escape')
+  await expect(page.getByPlaceholder('名前かログイン名で検索')).toHaveValue('')
+  await page.keyboard.press('Escape')
+  await expect(page.getByPlaceholder('名前かログイン名で検索')).toBeHidden()
 
   // alice をリーダーにする。今日入った人なので、その日のうちの直しとして行をそのまま書き換える
   // (別の日に入った人なら今の行を閉じて新しい行が始まる。mutations.server.test.ts で確かめている)

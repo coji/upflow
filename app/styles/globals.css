@@ -146,6 +146,18 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* UI SDK popups stay where they are written in the DOM (the top layer, not
+     a portal), so they would inherit text styles from their spot, such as a
+     table cell's nowrap or a muted color. Start them from the body's styles,
+     as a portal did; each part's own classes still win. */
+  :where([popover]) {
+    @apply text-foreground text-base font-normal tracking-normal normal-case not-italic;
+    white-space: normal;
+    text-align: start;
+    line-height: 1.5;
+    font-variant-numeric: normal;
+    cursor: auto;
+  }
 }
 
 /* Toast stack (ui-sdk ToastRegion): the newest in front, the rest peeking out */

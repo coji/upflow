@@ -40,7 +40,24 @@ function DropdownMenuGroup(
   return <MenuPrimitive.MenuGroup {...props} />
 }
 
+// A heading inside the menu that is not tied to a group. UI SDK's
+// MenuGroupLabel throws outside a MenuGroup, so the standalone label is a
+// plain element, as Radix's Label was.
 function DropdownMenuLabel({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="dropdown-menu-label"
+      className={cn('px-2 py-1.5 text-sm font-medium', className)}
+      {...props}
+    />
+  )
+}
+
+// Names its enclosing DropdownMenuGroup for assistive technology.
+function DropdownMenuGroupLabel({
   className,
   ...props
 }: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel>) {
@@ -116,6 +133,7 @@ export {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuGroupLabel,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,

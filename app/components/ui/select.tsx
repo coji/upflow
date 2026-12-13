@@ -79,9 +79,13 @@ function SelectContent({
   )
 }
 
+// UI SDK takes an item's label (accessible name, typeahead, the trigger's
+// text) from string content only. JSX like {owner}/{repo} is an array, so it
+// is joined into one string here; any other content needs an explicit label.
 function SelectItem({
   className,
   children,
+  label,
   ...props
 }: Omit<React.ComponentProps<typeof SelectPrimitive.SelectItem>, 'children'> & {
   children?: React.ReactNode
@@ -99,10 +103,11 @@ function SelectItem({
         "data-highlighted:bg-accent data-highlighted:text-accent-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
+      label={label ?? text ?? undefined}
       {...props}
     >
       <SelectPrimitive.SelectItemText>
-        {children}
+        {text ?? children}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator className="absolute right-2 flex size-3.5 items-center justify-center">
         <CheckIcon className="text-muted-foreground size-4" />
