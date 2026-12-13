@@ -70,11 +70,18 @@ function UserTypeSelect({
         }}
         disabled={fetcher.state !== 'idle'}
       >
-        <SelectTrigger className="h-8 w-24">
+        <SelectTrigger
+          className="h-8 w-24"
+          aria-label={m.gh_users_type_label({ login })}
+        >
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={UNSET_VALUE}>-</SelectItem>
+          <SelectItem value={UNSET_VALUE}>
+            <span className="text-muted-foreground">
+              {m.gh_users_type_not_set()}
+            </span>
+          </SelectItem>
           {USER_TYPES.map((t) => (
             <SelectItem key={t.value} value={t.value}>
               {t.label()}

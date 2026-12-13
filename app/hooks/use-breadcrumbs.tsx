@@ -54,12 +54,15 @@ export const useBreadcrumbs = () => {
               <React.Fragment key={item.label}>
                 {idx > 0 && <BreadcrumbSeparator />}
                 <BreadcrumbItem>
-                  {item.to && !item.isCurrentPage ? (
+                  {item.isCurrentPage ? (
+                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                  ) : item.to ? (
                     <BreadcrumbLink asChild>
                       <Link to={item.to}>{item.label}</Link>
                     </BreadcrumbLink>
                   ) : (
-                    <BreadcrumbPage>{item.label}</BreadcrumbPage>
+                    // A group name (e.g. Analysis) with no page of its own
+                    <span>{item.label}</span>
                   )}
                 </BreadcrumbItem>
               </React.Fragment>

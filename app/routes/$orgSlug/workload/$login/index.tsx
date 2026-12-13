@@ -152,6 +152,8 @@ export const loader = async ({ params, context, url }: Route.LoaderArgs) => {
     holidays,
     weekStart: weekStart.format('YYYY-MM-DD'),
     weekEnd: weekEnd.format('YYYY-MM-DD'),
+    isCurrentWeek: weekStart.isSame(getStartOfWeek(undefined, timezone), 'day'),
+    weekRange: `${weekStart.format('M/D')} – ${weekEnd.format('M/D')}`,
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
   }
@@ -167,6 +169,8 @@ export default function MemberWeeklyPage({
     backlog,
     holidays,
     weekStart,
+    isCurrentWeek,
+    weekRange,
     hiddenPrs,
     isAdmin,
   },
@@ -437,7 +441,9 @@ export default function MemberWeeklyPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <h2 className="text-muted-foreground text-sm font-medium">
-            {m.workload_member_this_week()}
+            {isCurrentWeek
+              ? m.workload_member_this_week()
+              : m.workload_member_week_of({ range: weekRange })}
           </h2>
           <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
             <span>

@@ -128,7 +128,7 @@ export default async ({ page, expect, capture }) => {
   await page.getByRole('link', { name: 'Inventory' }).click()
   await expect(page).toHaveURL(/\/analysis\/inventory/)
   await expect(
-    page.getByRole('heading', { name: 'Open PR Inventory', level: 1 }),
+    page.getByRole('heading', { name: 'Inventory', exact: true, level: 1 }),
   ).toBeVisible()
   await expect(
     page.getByRole('combobox').filter({ hasText: '6 months' }),
@@ -145,7 +145,7 @@ export default async ({ page, expect, capture }) => {
   ).toBeVisible()
   // seed に PR サイズの訂正は無いので空の状態
   await expect(
-    page.getByText('PR size corrections by team members'),
+    page.getByText('Corrections team members made to PR size classifications.'),
   ).toBeVisible()
   await expect(
     page.getByRole('cell', { name: 'No feedbacks found.' }),

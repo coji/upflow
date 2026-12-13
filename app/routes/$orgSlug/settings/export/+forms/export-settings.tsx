@@ -53,6 +53,9 @@ export const ExportSettings = ({ exportSetting }: ExportSettingsProps) => {
         <div className="space-y-1">
           <Label htmlFor={sheetId.id}>{m.export_sheet_id()}</Label>
           <Input {...getInputProps(sheetId, { type: 'text' })} />
+          <p className="text-muted-foreground text-sm">
+            {m.export_sheet_id_help()}
+          </p>
           <FieldError field={sheetId} />
         </div>
 

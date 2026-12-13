@@ -3,7 +3,7 @@ import type { RouteHandle } from '~/app/routes/$orgSlug/_layout'
 
 export const handle: RouteHandle = {
   breadcrumb: (_data: unknown, params?: Record<string, string>) => ({
-    label: 'Workload',
+    label: 'Review Stacks',
     to: href('/:orgSlug/workload', { orgSlug: params?.orgSlug ?? '' }),
   }),
 }

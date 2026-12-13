@@ -58,7 +58,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   // Throughput: 説明文、統計、列の表示設定
   await page.getByRole('link', { name: 'Merged' }).click()
   await expect(
-    page.getByText('今週マージされた PR とサイクルタイムです。'),
+    page.getByText('選んだ週にマージされた PR と、マージまでの時間です。'),
   ).toBeVisible()
   await expect(page.getByText('目標達成率')).toBeVisible()
   await page.getByRole('button', { name: '表示設定' }).click()
@@ -83,7 +83,9 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText('オープンな PR の在庫')).toBeVisible()
   await capture('after-ja-inventory')
   await page.goto('/techtalk/analysis/feedbacks')
-  await expect(page.getByText('メンバーによる PR サイズの修正')).toBeVisible()
+  await expect(
+    page.getByText('メンバーが PR サイズの判定を直した記録です。'),
+  ).toBeVisible()
   await capture('after-ja-feedbacks')
 
   // Settings: 各画面の説明文、表、ページ送り
@@ -94,7 +96,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.getByText('1 ページの行数')).toBeVisible()
   await capture('after-ja-settings-members')
   await page.goto('/techtalk/settings/repositories')
-  await expect(page.getByText(/^全 \d+ 件のリポジトリ。$/)).toBeVisible()
+  await expect(page.getByText(/^全 \d+ 件のリポジトリ$/)).toBeVisible()
   await capture('after-ja-settings-repositories')
   await page.goto('/techtalk/settings/teams')
   await expect(

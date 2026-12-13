@@ -52,7 +52,6 @@ const ALLOWED = new Set([
   'Cycle Time',
   'Review Bottleneck',
   'Inventory',
-  'Open PR Inventory',
   'Feedbacks',
   // PR 詳細画面で、GitHub と DB のデータ構造の名前をそのまま出している
   'DB:',
