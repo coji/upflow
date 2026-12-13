@@ -15,11 +15,11 @@ const settingsNav = (page, name) =>
     .getByRole('link', { name, exact: true })
 
 export default async ({ page, expect, capture, sql, record }) => {
-  // ---- General: 変更なし、必須、タグの正規表現、タイムゾーンの検索 ----
+  // ---- General: 変更なし、必須、タグの正規表現、タイムゾーンの検索、経過時間の数え方 ----
   const orgSettings = () =>
     sql(
       'tenant',
-      'select release_detection_method, release_detection_key, timezone, updated_at from organization_settings',
+      'select release_detection_method, release_detection_key, timezone, duration_basis, updated_at from organization_settings',
     )
   const before = await orgSettings()
   record('general-before', before)
@@ -74,9 +74,41 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect(
     page.getByRole('option', { name: 'America/New_York' }),
   ).toBeVisible()
+  // 1 回目の Escape は検索語を消し、2 回目で一覧が閉じる
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(
+    page.getByRole('option', { name: 'Africa/Abidjan' }),
+  ).toBeHidden()
 
-  // ---- Integration: GitHub App をおすすめ、空のトークンは保存しない ----
+  // 経過時間の数え方 (#576) を暦日にして保存 → DB に入る。同じ値の再保存は変更なし。
+  // 最後に営業日 (seed の既定) に戻す
+  const basis = page.getByRole('combobox', { name: 'Count elapsed time in' })
+  const saveBasis = async (option) => {
+    await basis.click()
+    await page.getByRole('option', { name: option }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(page.getByText('Organization settings saved')).toBeVisible()
+  }
+  await saveBasis('Calendar days (weekends and holidays included)')
+  await capture('general-duration-basis-calendar')
+  const afterBasis = await orgSettings()
+  record('general-after-duration-basis', afterBasis)
+  expect(afterBasis.map((r) => r.duration_basis)).toEqual(['calendar'])
+  await page.reload()
+  await expect(basis).toHaveText(/Calendar days/)
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(
+    page.getByText('Nothing changed. The values are the same as before.'),
+  ).toBeVisible()
+  expect(await orgSettings()).toEqual(afterBasis)
+  await page.reload()
+  await saveBasis('Business days (weekends and holidays excluded)')
+  expect((await orgSettings()).map((r) => r.duration_basis)).toEqual([
+    'business',
+  ])
+
+  // ---- Integration: GitHub App をおすすめ、空のトークンは前のトークンのまま ----
   const token = () =>
     sql('shared', 'select method, private_token from integrations')
   const tokenBefore = await token()
@@ -87,7 +119,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await expect(page.getByText('Recommended', { exact: true })).toBeVisible()
   await capture('integration')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Enter the token to save')).toBeVisible()
+  await expect(page.getByText('Nothing changed', { exact: true })).toBeVisible()
   await capture('integration-empty-token')
   expect(await token()).toEqual(tokenBefore)
 
@@ -170,9 +202,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await teamName.fill('Verify Dup')
   await page.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(
-    page.getByText(
-      'A team named "Verify Dup" already exists. Choose another name.',
-    ),
+    page.getByText('A team named "Verify Dup" already exists'),
   ).toBeVisible()
   await expect(teamName).toHaveAttribute('aria-invalid', 'true')
   await capture('teams-duplicate')
@@ -249,9 +279,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await page.getByRole('textbox', { name: '組織のスラッグ' }).fill('techtalk')
   await page.getByRole('button', { name: '作成' }).click()
   await expect(
-    page.getByText(
-      'スラッグ「techtalk」はほかの組織が使っています。別のスラッグにしてください。',
-    ),
+    page.getByText('スラッグ「techtalk」はすでに使われています'),
   ).toBeVisible()
   await capture('admin-create-duplicate-slug')
   record(
