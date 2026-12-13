@@ -517,11 +517,9 @@
   "export_sheet_id": "Sheet ID",
   "pr_filters_added": "Filter added",
   "pr_filters_updated": "Filter updated",
-  "pr_filters_deleted": "Filter deleted",
+  "pr_filters_deleted": "Deleted the filter “{pattern}”",
   "pr_filters_match_against": "Match against",
   "pr_filters_branch_placeholder": "e.g. release/",
-  "pr_filters_delete_title": "Delete filter",
-  "pr_filters_delete_confirm": "Are you sure you want to delete the filter \"{pattern}\"?",
   "pr_filters_description": "Hide PRs whose title or source branch contains any of the patterns below. Case-insensitive substring match. Applies to all dashboard views (Review Stacks, throughput, analysis).",
   "pr_filters_col_match": "Match",
   "pr_filters_col_enabled": "Enabled",
@@ -572,7 +570,7 @@
   "members_change_role": "Change Role",
   "members_you": "(You)",
   "members_remove_title": "Remove Member",
-  "members_remove_confirm": "Are you sure you want to remove {name} from this organization?",
+  "members_remove_confirm": "Remove {name} from this organization?",
   "members_change_role_description": "Change the role of {name}.",
   "role_owner": "Owner",
   "role_admin": "Admin",
@@ -919,5 +917,10 @@
   "export_share_pending": "Once you enter a key, the address to share with appears here.",
   "export_copy_email": "Copy address",
   "export_copied": "Address copied",
-  "export_copy_failed": "Could not copy. Select the address and copy it."
+  "export_copy_failed": "Could not copy. Select the address and copy it.",
+  "members_remove_item_access": "They lose access to this organization right away.",
+  "members_remove_item_data": "Their pull request and review data stays.",
+  "members_remove_item_rejoin": "If their GitHub user is still allowed to sign in on the GitHub Users page, they rejoin as a member the next time they sign in. To keep them out, stop their sign-in there.",
+  "pr_filters_restored": "Restored the filter “{pattern}”",
+  "common_undo": "Undo"
 }

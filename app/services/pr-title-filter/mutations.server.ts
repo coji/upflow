@@ -78,11 +78,28 @@ export const updatePrTitleFilter = async (
   clearOrgCache(organizationId)
 }
 
+export interface DeletedPrTitleFilter {
+  target: PrFilterTarget
+  pattern: string
+  isEnabled: boolean
+}
+
+/** Returns what was deleted, so the caller can offer to put it back */
 export const deletePrTitleFilter = async (
   organizationId: OrganizationId,
   id: string,
-): Promise<void> => {
+): Promise<DeletedPrTitleFilter | null> => {
   const tenantDb = getTenantDb(organizationId)
-  await tenantDb.deleteFrom('prTitleFilters').where('id', '=', id).execute()
+  const deleted = await tenantDb
+    .deleteFrom('prTitleFilters')
+    .where('id', '=', id)
+    .returning(['target', 'pattern', 'isEnabled'])
+    .executeTakeFirst()
   clearOrgCache(organizationId)
+  if (!deleted) return null
+  return {
+    target: deleted.target as PrFilterTarget,
+    pattern: deleted.pattern,
+    isEnabled: deleted.isEnabled === 1,
+  }
 }

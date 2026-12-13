@@ -396,11 +396,9 @@
   "export_sheet_id": "シート ID",
   "pr_filters_added": "フィルタを追加しました",
   "pr_filters_updated": "フィルタを更新しました",
-  "pr_filters_deleted": "フィルタを削除しました",
+  "pr_filters_deleted": "フィルタ「{pattern}」を削除しました",
   "pr_filters_match_against": "照合する対象",
   "pr_filters_branch_placeholder": "例: release/",
-  "pr_filters_delete_title": "フィルタを削除",
-  "pr_filters_delete_confirm": "フィルタ「{pattern}」を削除しますか?",
   "pr_filters_description": "タイトルかブランチに下のパターンを含む PR を隠します。大文字と小文字は区別せず、部分一致で判定します。すべてのダッシュボード (Review Stacks、Throughput、Analysis) に効きます。",
   "pr_filters_col_match": "対象",
   "pr_filters_col_enabled": "有効",
@@ -780,5 +778,10 @@
   "export_share_pending": "鍵を入れると、ここに共有先のアドレスが出ます。",
   "export_copy_email": "アドレスをコピー",
   "export_copied": "アドレスをコピーしました",
-  "export_copy_failed": "コピーできませんでした。アドレスを選んでコピーしてください。"
+  "export_copy_failed": "コピーできませんでした。アドレスを選んでコピーしてください。",
+  "members_remove_item_access": "すぐにこの組織の画面を開けなくなります。",
+  "members_remove_item_data": "取り込んだ PR とレビューのデータは残ります。",
+  "members_remove_item_rejoin": "GitHub ユーザーの画面でログインを許可したままだと、次にログインしたときにメンバーとして戻ります。戻さないときは、そこでログインを止めてください。",
+  "pr_filters_restored": "フィルタ「{pattern}」を元に戻しました",
+  "common_undo": "元に戻す"
 }

@@ -1,12 +1,12 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { PlusIcon, TrashIcon } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { data, href, useFetcher } from 'react-router'
 import { dataWithError, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
 import { z } from 'zod'
-import { ConfirmDialog } from '~/app/components/confirm-dialog'
 import { Button, Input, Stack, Switch } from '~/app/components/ui'
+import { toast } from '~/app/components/ui/toaster'
 import {
   Table,
   TableBody,
@@ -29,6 +29,7 @@ import {
 import { orgContext } from '~/app/middleware/context'
 import {
   createPrTitleFilter,
+  type DeletedPrTitleFilter,
   deletePrTitleFilter,
   updatePrTitleFilter,
 } from '~/app/services/pr-title-filter/mutations.server'
@@ -62,21 +63,24 @@ const toggleSchema = z.object({
   isEnabled: z.enum(['0', '1']),
 })
 
-const confirmDeleteSchema = z.object({
-  intent: z.literal('confirm-delete'),
-  id: z.string().min(1),
-})
-
 const deleteSchema = z.object({
   intent: z.literal('delete'),
   id: z.string().min(1),
 })
 
+// Undo of a delete: puts the filter back as it was
+const restoreSchema = z.object({
+  intent: z.literal('restore'),
+  target: z.enum(PR_FILTER_TARGETS),
+  pattern: prTitleFilterPatternSchema,
+  isEnabled: z.enum(['0', '1']),
+})
+
 const actionSchema = z.discriminatedUnion('intent', [
   createSchema,
   toggleSchema,
-  confirmDeleteSchema,
   deleteSchema,
+  restoreSchema,
 ])
 
 export const action = async ({ request, context }: Route.ActionArgs) => {
@@ -129,27 +133,45 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
         { message: m.pr_filters_updated() },
       )
     })
-    .with({ intent: 'confirm-delete' }, () => {
-      return data({ ok: false, lastResult: null, shouldConfirm: true })
-    })
     .with({ intent: 'delete' }, async ({ id }) => {
+      // Deleted right away: the page offers Undo in a toast instead of a confirm dialog
       try {
-        await deletePrTitleFilter(organization.id, id)
+        const deleted = await deletePrTitleFilter(organization.id, id)
+        return data({ ok: true, lastResult: null, deleted })
       } catch (e) {
         console.error('Failed to delete pr-title-filter:', e)
         const message = getErrorMessage(e)
-        return data(
+        return dataWithError(
           {
             ok: false,
             lastResult: submission.reply({ formErrors: [message] }),
-            shouldConfirm: true,
           },
-          { status: 400 },
+          { message },
+        )
+      }
+    })
+    .with({ intent: 'restore' }, async ({ target, pattern, isEnabled }) => {
+      try {
+        await createPrTitleFilter(organization.id, {
+          target,
+          pattern,
+          isEnabled: isEnabled === '1',
+          userId: user.id,
+        })
+      } catch (e) {
+        console.error('Failed to restore pr-title-filter:', e)
+        const message = getErrorMessage(e)
+        return dataWithError(
+          {
+            ok: false,
+            lastResult: submission.reply({ formErrors: [message] }),
+          },
+          { message },
         )
       }
       return dataWithSuccess(
         { ok: true, lastResult: null },
-        { message: m.pr_filters_deleted() },
+        { message: m.pr_filters_restored({ pattern }) },
       )
     })
     .exhaustive()
@@ -224,6 +246,8 @@ function AddFilterForm() {
 
 function FilterRow({
   filter,
+  onDelete,
+  deleting,
 }: {
   filter: {
     id: string
@@ -234,9 +258,10 @@ function FilterRow({
     updatedByName: string | null
     updatedAt: string
   }
+  onDelete: (id: string) => void
+  deleting: boolean
 }) {
   const toggleFetcher = useFetcher()
-  const deleteFetcher = useFetcher()
 
   return (
     <TableRow>
@@ -266,34 +291,64 @@ function FilterRow({
           type="button"
           size="sm"
           variant="ghost"
-          onClick={() => {
-            deleteFetcher.submit(
-              { intent: 'confirm-delete', id: filter.id },
-              { method: 'post' },
-            )
-          }}
+          disabled={deleting}
+          onClick={() => onDelete(filter.id)}
           aria-label={m.pr_filters_delete_label({ pattern: filter.pattern })}
         >
           <TrashIcon size={14} aria-hidden />
         </Button>
-        <ConfirmDialog
-          title={m.pr_filters_delete_title()}
-          desc={m.pr_filters_delete_confirm({ pattern: filter.pattern })}
-          confirmText={m.common_delete()}
-          destructive
-          fetcher={deleteFetcher}
-        >
-          <input type="hidden" name="intent" value="delete" />
-          <input type="hidden" name="id" value={filter.id} />
-        </ConfirmDialog>
       </TableCell>
     </TableRow>
   )
 }
 
+/**
+ * One delete at a time from the page, not the row: the row is gone by the time
+ * the response lands, and the Undo in the toast must outlive it.
+ */
+function useDeleteWithUndo() {
+  const deleteFetcher = useFetcher<typeof action>()
+  const restoreFetcher = useFetcher<typeof action>()
+  const shown = useRef<unknown>(null)
+
+  const result = deleteFetcher.state === 'idle' ? deleteFetcher.data : null
+  const deleted =
+    result && 'deleted' in result
+      ? (result.deleted as DeletedPrTitleFilter | null)
+      : null
+  useEffect(() => {
+    if (!deleted || shown.current === deleted) return
+    shown.current = deleted
+    toast.success(m.pr_filters_deleted({ pattern: deleted.pattern }), {
+      duration: 10_000,
+      action: {
+        label: m.common_undo(),
+        onAction: () => {
+          restoreFetcher.submit(
+            {
+              intent: 'restore',
+              target: deleted.target,
+              pattern: deleted.pattern,
+              isEnabled: deleted.isEnabled ? '1' : '0',
+            },
+            { method: 'post' },
+          )
+        },
+      },
+    })
+  }, [deleted, restoreFetcher])
+
+  return {
+    deleting: deleteFetcher.state !== 'idle',
+    remove: (id: string) =>
+      deleteFetcher.submit({ intent: 'delete', id }, { method: 'post' }),
+  }
+}
+
 export default function PrFiltersPage({
   loaderData: { filters },
 }: Route.ComponentProps) {
+  const { deleting, remove } = useDeleteWithUndo()
   return (
     <ContentSection
       title={m.settings_nav_pr_filters()}
@@ -323,7 +378,12 @@ export default function PrFiltersPage({
             <TableBody>
               {filters.length > 0 ? (
                 filters.map((filter) => (
-                  <FilterRow key={filter.id} filter={filter} />
+                  <FilterRow
+                    key={filter.id}
+                    filter={filter}
+                    onDelete={remove}
+                    deleting={deleting}
+                  />
                 ))
               ) : (
                 <TableRow>

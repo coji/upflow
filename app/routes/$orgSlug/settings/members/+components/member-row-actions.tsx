@@ -94,7 +94,16 @@ export function MemberRowActions({
 
       <ConfirmDialog
         title={m.members_remove_title()}
-        desc={m.members_remove_confirm({ name: member.name })}
+        desc={
+          <div className="space-y-2">
+            <p>{m.members_remove_confirm({ name: member.name })}</p>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>{m.members_remove_item_access()}</li>
+              <li>{m.members_remove_item_data()}</li>
+              <li>{m.members_remove_item_rejoin()}</li>
+            </ul>
+          </div>
+        }
         confirmText={m.common_remove()}
         destructive
         fetcher={deleteFetcher}
