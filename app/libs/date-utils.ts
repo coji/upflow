@@ -29,24 +29,26 @@ export function startOfWeekMonday(d: dayjs.Dayjs): dayjs.Dayjs {
   return d.startOf('day').add(diffToMonday, 'day')
 }
 
-export function getStartOfWeek(now = new Date(), timezone: string) {
-  const tzNow = dayjs(now).tz(timezone)
-
-  const today = tzNow.startOf('day')
-
-  const dayOfWeek = today.day()
-  if (dayOfWeek === 1) {
-    return today
-  }
-  if (dayOfWeek === 0) {
-    return today.subtract(6, 'day')
-  }
-  return today.subtract(dayOfWeek - 1, 'day')
+/** `date` (`YYYY-MM-DD`) moved by whole calendar days. */
+function addCalendarDays(date: string, days: number): string {
+  return dayjs.utc(date).add(days, 'day').format('YYYY-MM-DD')
 }
 
+// Week arithmetic below works on calendar dates and converts to an instant
+// last, so a week that crosses a daylight saving change keeps the right
+// offset at each end.
+
+/** Monday 00:00 of the week containing `now`, in `timezone`. */
+export function getStartOfWeek(now = new Date(), timezone: string) {
+  const today = dayjs(now).tz(timezone).format('YYYY-MM-DD')
+  const daysSinceMonday = (dayjs.utc(today).day() + 6) % 7
+  return dayjs.tz(addCalendarDays(today, -daysSinceMonday), timezone)
+}
+
+/** One second before the Monday after the week containing `now`. */
 export function getEndOfWeek(now = new Date(), timezone: string) {
-  const startOfWeek = getStartOfWeek(now, timezone)
-  return startOfWeek.add(7, 'day').subtract(1, 'second')
+  const monday = getStartOfWeek(now, timezone).format('YYYY-MM-DD')
+  return dayjs.tz(addCalendarDays(monday, 7), timezone).subtract(1, 'second')
 }
 
 /**
@@ -67,7 +69,13 @@ export function parseDateRange(
       to: getEndOfWeek(undefined, timeZone),
     }
   }
-  return { from: start, to: end.add(1, 'day').subtract(1, 'second') }
+  // The day after `to`, taken as a calendar date and not as +24h: on a
+  // daylight saving day the last day of the range is 23 or 25 hours long.
+  const dayAfterEnd = dayjs.tz(
+    addCalendarDays(end.format('YYYY-MM-DD'), 1),
+    timeZone,
+  )
+  return { from: start, to: dayAfterEnd.subtract(1, 'second') }
 }
 
 /** True for a real calendar date written as `YYYY-MM-DD` (rejects `2026-02-30`). */

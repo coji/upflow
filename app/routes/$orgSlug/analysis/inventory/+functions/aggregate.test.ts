@@ -144,6 +144,18 @@ describe('aggregateWeeklyOpenPRInventory', () => {
     expect(weeks[0]?.total).toBe(1)
   })
 
+  test('a past week ends at local Sunday midnight across a DST change', () => {
+    // Los Angeles springs forward on Sunday 2026-03-08: the week of
+    // Monday 03-02 starts in PST (-8) and ends in PDT (-7).
+    const { weeks } = aggregateWeeklyOpenPRInventory(
+      [],
+      '2026-03-02T08:00:00.000Z',
+      '2026-03-11T12:00:00.000Z',
+      'America/Los_Angeles',
+    )
+    expect(weeks[0]?.snapshotAt).toBe('2026-03-09T06:59:59.999Z')
+  })
+
   test('empty rows still yields weeks with zeros', () => {
     const sinceDate = '2024-06-01T00:00:00.000Z'
     const now = '2024-06-15T12:00:00.000Z'
