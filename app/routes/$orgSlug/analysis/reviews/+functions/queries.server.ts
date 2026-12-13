@@ -5,8 +5,8 @@ import {
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-} from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
+} from '~/app/services/pr-query/conditions.server'
+import { prInTeam } from '~/app/services/pr-query/team-scope.server'
 import {
   type PrScope,
   scopedPullRequests,

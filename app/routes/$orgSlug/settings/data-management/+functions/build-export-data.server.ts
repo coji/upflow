@@ -3,7 +3,7 @@ import {
   type PrTeamSource,
   prTeamNames,
   prTeamSource,
-} from '~/app/libs/team-scope.server'
+} from '~/app/services/pr-query/team-scope.server'
 import { getTenantDb, getTenantRawDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

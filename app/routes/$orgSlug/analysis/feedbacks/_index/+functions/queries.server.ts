@@ -8,8 +8,8 @@ import {
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-} from '~/app/libs/tenant-query.server'
-import { prInTeam } from '~/app/libs/team-scope.server'
+} from '~/app/services/pr-query/conditions.server'
+import { prInTeam } from '~/app/services/pr-query/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { DB as TenantDB } from '~/app/services/tenant-type'
 import type { OrganizationId } from '~/app/types/organization'

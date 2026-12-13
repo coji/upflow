@@ -10,8 +10,11 @@ import {
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
   filterPrTypes,
-} from '~/app/libs/tenant-query.server'
-import { membershipActiveAt, prInTeam } from '~/app/libs/team-scope.server'
+} from '~/app/services/pr-query/conditions.server'
+import {
+  membershipActiveAt,
+  prInTeam,
+} from '~/app/services/pr-query/team-scope.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

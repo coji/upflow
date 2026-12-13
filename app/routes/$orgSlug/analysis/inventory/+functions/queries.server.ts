@@ -2,7 +2,7 @@ import {
   hiddenPrBreakdown,
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
-} from '~/app/libs/tenant-query.server'
+} from '~/app/services/pr-query/conditions.server'
 import {
   type PrScope,
   type ScopedPullRequestQuery,

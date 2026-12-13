@@ -1,4 +1,4 @@
-import { excludeBots } from '~/app/libs/tenant-query.server'
+import { excludeBots } from '~/app/services/pr-query/conditions.server'
 import {
   buildPRReviewerStatesMap,
   classifyPRReviewStatus,

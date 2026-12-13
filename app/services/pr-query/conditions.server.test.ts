@@ -10,7 +10,7 @@ import {
   excludeBots,
   excludePrTitleFilters,
   filterPrTypes,
-} from './tenant-query.server'
+} from './conditions.server'
 
 const testDir = path.join(tmpdir(), `tenant-query-test-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

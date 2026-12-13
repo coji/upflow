@@ -8,7 +8,7 @@ import {
   type HiddenPrBreakdownInput,
   type HiddenPrBreakdownRow,
   filterPrTypes,
-} from '~/app/libs/tenant-query.server'
+} from '~/app/services/pr-query/conditions.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

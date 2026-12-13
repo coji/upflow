@@ -7,7 +7,7 @@ import { type OrganizationId, toOrgId } from '~/app/types/organization'
 import { setupTenantSchema } from '~/test/setup-tenant-db'
 import type { HiddenPrReason, HiddenPrSummary } from '~/app/libs/hidden-prs'
 import { toHiddenPrSummary } from '~/app/services/pr-title-filter.server'
-import type { HiddenPrBreakdownInput } from '~/app/libs/tenant-query.server'
+import type { HiddenPrBreakdownInput } from '~/app/services/pr-query/conditions.server'
 import {
   countOpenPullRequests,
   getOpenPullRequests,
