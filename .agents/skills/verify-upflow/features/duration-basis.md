@@ -1,6 +1,6 @@
 # Duration basis
 
-組織の一般設定の「経過時間の数え方」(`Count elapsed time in`) で、PR の経過時間を営業日 (土日と日本の祝日を除く) か暦日で数えるかを決める。Review Stacks と人ごとの画面のブロックの色と凡例、PR のポップオーバーの経過、Throughput (Ongoing / Merged / Deployed) の期間、Inventory の経過日数の区分が、すべてこの設定に従う。既定は営業日。Analysis の Cycle Time・Review Bottleneck は batch が保存した暦日の値のままで、この設定には従わない。
+組織の一般設定の「経過時間の数え方」(`Count elapsed time in`) で、PR の経過時間を営業日 (土日と日本の祝日を除く) か暦日で数えるかを決める。Review Stacks と人ごとの画面のブロックの色と凡例、PR のポップオーバーの経過、Throughput (Ongoing / Merged / Deployed) の期間、Inventory の経過日数の区分が、すべてこの設定に従う。既定は営業日。Analysis の Cycle Time・Review Bottleneck は batch が保存した暦日の値のままで、この設定には従わない (画面の説明に `Durations count calendar days` と出る)。
 
 ## Sub-features
 

@@ -875,5 +875,6 @@
   "general_duration_basis_description": "How the time since a PR was opened, and the time to merge and deploy, are counted. Review Stacks colors, PR popovers, Throughput and Inventory all use it.",
   "pr_elapsed": "open {duration} ({basis})",
   "throughput_basis_change_in_settings": "Change in organization settings",
-  "inv_age_basis": "Age is counted in {basis}."
+  "inv_age_basis": "Age is counted in {basis}.",
+  "analysis_basis_calendar": "Durations count calendar days (weekends and holidays included)."
 }

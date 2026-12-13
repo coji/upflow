@@ -175,7 +175,9 @@ export default function ReviewsPage({
       <PageHeader>
         <PageHeaderHeading>
           <PageHeaderTitle>Review Bottleneck</PageHeaderTitle>
-          <PageHeaderDescription>{m.rv_description()}</PageHeaderDescription>
+          <PageHeaderDescription>
+            {m.rv_description()} {m.analysis_basis_calendar()}
+          </PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions>
           <HiddenPrsMenu summary={hiddenPrs} isAdmin={isAdmin} />
