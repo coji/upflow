@@ -7,11 +7,9 @@ import path from 'node:path'
 
 const TEAM = 'Verify Platform'
 
+// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
-  page
-    .locator('fieldset')
-    .filter({ has: page.getByText(label, { exact: true }) })
-    .getByRole('combobox')
+  page.getByRole('combobox', { name: label, exact: true })
 
 async function setLanguage(page, expect, { label, option, lang }) {
   await page.goto('/techtalk/settings')
@@ -79,7 +77,7 @@ export default async ({
       },
     ),
   ).toBeVisible()
-  await page.getByRole('textbox', { name: 'チーム名を入力' }).fill(TEAM)
+  await page.getByRole('textbox', { name: 'チーム名' }).fill(TEAM)
   await page.getByRole('button', { name: '追加', exact: true }).click()
   const teamRow = page.getByRole('row', { name: new RegExp(TEAM) })
   await expect(teamRow.getByRole('button', { name: '0 人' })).toBeVisible()

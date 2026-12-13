@@ -9,11 +9,9 @@ import path from 'node:path'
 const WEB = 'Verify Web'
 const PLATFORM = 'Verify Platform'
 
+// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
-  page
-    .locator('fieldset')
-    .filter({ has: page.getByText(label, { exact: true }) })
-    .getByRole('combobox')
+  page.getByRole('combobox', { name: label, exact: true })
 
 async function setLanguage(page, expect, { label, option, lang }) {
   await page.goto('/techtalk/settings')
@@ -46,7 +44,7 @@ export default async ({
   const teamRow = (name) =>
     page.getByRole('row', { name: new RegExp(`^${name}`) })
   for (const name of [WEB, PLATFORM]) {
-    await page.getByRole('textbox', { name: 'チーム名を入力' }).fill(name)
+    await page.getByRole('textbox', { name: 'チーム名' }).fill(name)
     await page.getByRole('button', { name: '追加', exact: true }).click()
     await expect(
       teamRow(name).getByRole('button', { name: '0 人' }),

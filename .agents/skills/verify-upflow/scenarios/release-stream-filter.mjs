@@ -9,7 +9,9 @@ export default async ({ page, expect, capture, sql }) => {
   await page.goto(
     `/techtalk/analysis/cycle-time?repository=${repoId}&basis=release`,
   )
-  await expect(page.getByRole('heading', { name: 'Cycle Time' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { name: 'Cycle Time', level: 1 }),
+  ).toBeVisible()
   await expect(
     page.getByRole('combobox', { name: 'Release stream' }),
   ).toHaveCount(0)

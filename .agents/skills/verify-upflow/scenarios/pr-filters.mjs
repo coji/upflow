@@ -37,7 +37,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   await page
     .getByRole('combobox', { name: 'Match against' })
     .selectOption('title')
-  const pattern = page.getByRole('textbox', { name: 'e.g. [DO NOT MERGE]' })
+  const pattern = page.getByRole('textbox', { name: 'Pattern' })
   await pattern.fill('S')
   await expect(page.getByRole('button', { name: 'Add' })).toBeDisabled()
   await pattern.fill('SSO login')

@@ -10,9 +10,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   // メンバーも repository も無いチーム: 選ぶと PR は 0 件になる
   await page.goto('/techtalk/settings')
   await page.getByRole('link', { name: 'Teams' }).click()
-  await page
-    .getByRole('textbox', { name: 'Enter team name' })
-    .fill('Verify Empty')
+  await page.getByRole('textbox', { name: 'Team name' }).fill('Verify Empty')
   await page.getByRole('button', { name: 'Add' }).click()
   await expect(page.getByRole('row', { name: /Verify Empty/ })).toBeVisible()
   await expect.poll(() => teamRows().length).toBe(1)

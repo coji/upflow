@@ -1,11 +1,9 @@
 // features/language.md の journey。組織設定の Language を日本語にすると、
 // その組織の画面 (html lang、サイドバー、相対時刻) が日本語になり、英語に戻すと戻る。
 // 組織に属さない /login はブラウザの Accept-Language (drive は ja-JP) に従う。
+// Select は <Label> で名前が付いているので、accessible name (Language / 言語) で探す
 const languageSelect = (page, label) =>
-  page
-    .locator('fieldset')
-    .filter({ has: page.getByText(label, { exact: true }) })
-    .getByRole('combobox')
+  page.getByRole('combobox', { name: label, exact: true })
 
 export default async ({ page, context, expect, capture, sql, record }) => {
   const language = () =>
@@ -18,7 +16,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await capture('before-en-workload')
   record('before', await language())
 
-  // 一般設定で 日本語 を選んで保存する。Language の Select は label と紐付いていないので、label を含む fieldset から探す
+  // 一般設定で 日本語 を選んで保存する
   await page.getByRole('link', { name: 'Settings' }).click()
   await expect(page).toHaveURL(/\/techtalk\/settings$/)
   await languageSelect(page, 'Language').click()

@@ -13,7 +13,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   const row = page.getByRole('row', { name: /techtalk\/frontend/ })
   await expect(row).toContainText('production')
   await capture('repo-list-before')
-  await row.getByRole('button', { name: 'Open menu' }).click()
+  await row.getByRole('button', { name: /^Actions for / }).click()
   await page.getByRole('menuitem', { name: 'Release streams' }).click()
   await expect(
     page.getByRole('heading', { name: 'Release streams' }).first(),
