@@ -45,7 +45,7 @@ Preconditions:
 - グラフ (role `application`) の中の数値は ARIA snapshot にテキストで出るが、描画の細部は screenshot で見る
 - グラフの軸の日付はブラウザの locale (`ja-JP`) で出る (`8月 31` など)
 - sidebar の link を押した直後は前の画面の heading が残っている。level 1 の heading だけで待つと前の画面で通ってしまうので、URL と heading の名前の両方で待つ
-- 期間・repository の combobox には accessible name が無い。`getByRole('combobox').filter({ hasText: '3 months' })` のように表示中の値で選ぶ。option は portal に出る role `option`
+- 期間の combobox は accessible name `Period` (日本語 `期間`)、repository の combobox は `Filter by repository` (日本語 `リポジトリで絞り込む`)。option は portal に出る role `option`
 - 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Pull Requests` の表の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
 - recharts の棒は描画時に伸びるアニメーションがある。フルページの screenshot は viewport を変えてアニメーションを最初からやり直させるので、棒が 0 の高さで写ることがある。グラフを見たいときは待ってから viewport の screenshot を撮る
 - グラフの週は recharts の tooltip の位置で決まる。`mouse.click` だけでは週が決まらないので、先に `mouse.move` でホバーする。`.recharts-surface` は凡例のアイコンにも付くので、グラフの位置は `.recharts-wrapper` で取る

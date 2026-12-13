@@ -121,7 +121,10 @@ export function DataTableToolbar<TData extends RowData>({
             )
           }}
         >
-          <SelectTrigger className="h-8 w-32">
+          <SelectTrigger
+            className="h-8 w-32"
+            aria-label={m.gh_users_login_status_filter_label()}
+          >
             <SelectValue placeholder={m.gh_users_col_login_status()} />
           </SelectTrigger>
           <SelectContent>

@@ -22,20 +22,21 @@ export default async ({ page, expect, capture }) => {
   await expect(page.getByRole('radio', { name: 'Average' })).toBeChecked()
   await capture('cycle-time-average')
 
-  // 期間と repository の combobox には名前が無い。表示中の値で選ぶ
-  await page.getByRole('combobox').filter({ hasText: '3 months' }).click()
+  // 期間と repository の combobox は accessible name (Period / Filter by repository) で選ぶ
+  const period = page.getByRole('combobox', { name: 'Period', exact: true })
+  const repository = page.getByRole('combobox', {
+    name: 'Filter by repository',
+  })
+  await expect(period).toHaveText(/3 months/)
+  await period.click()
   await page.getByRole('option', { name: '1 month' }).click()
   await expect(page).toHaveURL(/period=1/)
   await expect(page.getByText(/^1 month of PR cycle time/)).toBeVisible()
-  await page
-    .getByRole('combobox')
-    .filter({ hasText: 'All repositories' })
-    .click()
+  await expect(repository).toHaveText(/All repositories/)
+  await repository.click()
   await page.getByRole('option', { name: 'techtalk/frontend' }).click()
   await expect(page).toHaveURL(/repository=/)
-  await expect(
-    page.getByRole('combobox').filter({ hasText: 'techtalk/frontend' }),
-  ).toBeVisible()
+  await expect(repository).toHaveText(/techtalk\/frontend/)
   await expect(
     page.getByRole('button', {
       name: 'Remove repository filter: techtalk/frontend',
@@ -115,7 +116,8 @@ export default async ({ page, expect, capture }) => {
     page.getByText('PR Size Distribution & Review Time'),
   ).toBeVisible()
   await capture('review-bottleneck')
-  await page.getByRole('combobox').filter({ hasText: '3 months' }).click()
+  await expect(period).toHaveText(/3 months/)
+  await period.click()
   await page.getByRole('option', { name: 'All time' }).click()
   await expect(page).toHaveURL(/period=all/)
   await capture('review-bottleneck-all-time')
@@ -125,9 +127,7 @@ export default async ({ page, expect, capture }) => {
   await expect(
     page.getByRole('heading', { name: 'Inventory', exact: true, level: 1 }),
   ).toBeVisible()
-  await expect(
-    page.getByRole('combobox').filter({ hasText: '6 months' }),
-  ).toBeVisible()
+  await expect(period).toHaveText(/6 months/)
   await expect(page.getByRole('switch', { name: 'Exclude bots' })).toBeChecked()
   await page.getByRole('switch', { name: 'Unreviewed only' }).click()
   await expect(page).toHaveURL(/unreviewedOnly=1/)

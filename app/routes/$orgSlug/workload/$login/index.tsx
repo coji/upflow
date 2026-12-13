@@ -383,6 +383,7 @@ export default function MemberWeeklyPage({
               if (v) setColorMode(v)
             }}
             size="sm"
+            aria-label={m.workload_color_by()}
             className="bg-muted rounded-lg p-0.5"
           >
             <ToggleGroupItem

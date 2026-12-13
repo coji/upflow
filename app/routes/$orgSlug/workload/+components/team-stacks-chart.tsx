@@ -651,6 +651,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                           if (v) setColorMode(v as ColorMode)
                         }}
                         size="sm"
+                        aria-label={m.workload_color_by()}
                         className="bg-muted shrink-0 rounded-lg p-0.5"
                       >
                         <ToggleGroupItem

@@ -66,7 +66,7 @@ interface SortState {
 const DEFAULT_SORT: SortState = { key: 'total', direction: 'desc' }
 
 const filterButtonClass =
-  'rounded-sm text-left hover:underline focus-visible:underline aria-pressed:font-medium'
+  '-my-1 rounded-sm py-1 text-left hover:underline focus-visible:underline aria-pressed:font-medium'
 
 export function PrTable({
   rows,

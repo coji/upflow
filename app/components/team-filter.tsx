@@ -33,7 +33,7 @@ export function TeamFilter({ teams }: { teams: Team[] }) {
         })
       }}
     >
-      <SelectTrigger className="w-44">
+      <SelectTrigger className="w-44" aria-label={m.team_filter_label()}>
         <SelectValue placeholder={m.team_all_teams()} />
       </SelectTrigger>
       <SelectContent>

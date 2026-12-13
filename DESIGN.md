@@ -198,6 +198,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - A circle, one per PR, filled with its age or size color. Draft PRs carry a small "D" badge; approved and changes-requested PRs carry a ✓ or ✗ mark inside.
 - Unassigned PRs and some review states render as a ring (1.5px inset) with a faint 20% fill instead of a solid fill.
 - Clicking a block opens a popover with the repo and number, size, title, `source → target` branch, author, age, review status and reviewers.
+- On a touch screen (`pointer: coarse`) each block takes a 24px target: a 4px margin and a hit area 4px past the circle, so neighbouring targets do not overlap. With a mouse the row stays at its 16px blocks and 2px gaps.
 
 ### Stat card
 

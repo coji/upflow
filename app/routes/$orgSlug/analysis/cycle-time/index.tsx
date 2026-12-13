@@ -386,7 +386,10 @@ export default function CycleTimePage({
               })
             }
           >
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger
+              className="w-[200px]"
+              aria-label={m.ct_repository_filter_label()}
+            >
               <SelectValue placeholder={m.ct_all_repositories()} />
             </SelectTrigger>
             <SelectContent>
@@ -429,7 +432,10 @@ export default function CycleTimePage({
               setParams({ period: value === '3' ? null : value })
             }
           >
-            <SelectTrigger className="w-[130px]">
+            <SelectTrigger
+              className="w-[130px]"
+              aria-label={m.period_select_label()}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
