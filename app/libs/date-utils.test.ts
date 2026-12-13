@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest'
 import {
   isCalendarDate,
   parseDate,
+  getEndOfWeek,
+  getStartOfWeek,
   parseDateRange,
   startOfDateInTimezone,
 } from './date-utils'
@@ -59,6 +61,32 @@ describe('parseDate', () => {
   })
 })
 
+describe('getStartOfWeek / getEndOfWeek', () => {
+  const iso = (d: { utc: () => { toISOString: () => string } }) =>
+    d.utc().toISOString()
+
+  test('a week that starts before a DST change ends after it', () => {
+    // Los Angeles springs forward on Sunday 2026-03-08.
+    const now = new Date('2026-03-05T12:00:00Z')
+    expect(iso(getStartOfWeek(now, 'America/Los_Angeles'))).toBe(
+      '2026-03-02T08:00:00.000Z',
+    )
+    expect(iso(getEndOfWeek(now, 'America/Los_Angeles'))).toBe(
+      '2026-03-09T06:59:59.000Z',
+    )
+  })
+
+  test('Sunday belongs to the week that started the Monday before', () => {
+    const sunday = new Date('2026-03-08T20:00:00Z')
+    expect(iso(getStartOfWeek(sunday, 'America/Los_Angeles'))).toBe(
+      '2026-03-02T08:00:00.000Z',
+    )
+    expect(iso(getStartOfWeek(sunday, 'Asia/Tokyo'))).toBe(
+      '2026-03-08T15:00:00.000Z',
+    )
+  })
+})
+
 describe('parseDateRange', () => {
   test('covers both days whole in the time zone', () => {
     const range = parseDateRange(
@@ -68,6 +96,21 @@ describe('parseDateRange', () => {
     )
     expect(range.from.utc().toISOString()).toBe('2026-12-14T08:00:00.000Z')
     expect(range.to.utc().toISOString()).toBe('2026-12-21T07:59:59.000Z')
+  })
+
+  test('ends at the next local midnight when the last day is a DST change day', () => {
+    // Los Angeles springs forward on 2026-03-08 (23 hours) and falls back
+    // on 2026-11-01 (25 hours).
+    expect(
+      parseDateRange('2026-03-02', '2026-03-08', 'America/Los_Angeles')
+        .to.utc()
+        .toISOString(),
+    ).toBe('2026-03-09T06:59:59.000Z')
+    expect(
+      parseDateRange('2026-10-26', '2026-11-01', 'America/Los_Angeles')
+        .to.utc()
+        .toISOString(),
+    ).toBe('2026-11-02T07:59:59.000Z')
   })
 
   test('falls back to the current week when a date is missing or invalid', () => {
