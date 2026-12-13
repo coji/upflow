@@ -4,7 +4,12 @@ import { runWithLocale } from '~/app/libs/locale.server'
 import { getSelectedTeam } from '~/app/libs/team-cookie.server'
 import { listTeams } from '~/app/services/team-queries.server'
 import type { Route } from '../routes/$orgSlug/+types/_layout'
-import { orgContext, teamContext, timezoneContext } from './context'
+import {
+  durationBasisContext,
+  orgContext,
+  teamContext,
+  timezoneContext,
+} from './context'
 
 export const orgMemberMiddleware: Route.MiddlewareFunction = async (
   { request, params, context, url },
@@ -12,10 +17,10 @@ export const orgMemberMiddleware: Route.MiddlewareFunction = async (
 ) => {
   const org = await requireOrgMember(request, params.orgSlug)
   context.set(orgContext, org)
-  const { timezone, locale } = await getOrganizationDisplaySettings(
-    org.organization.id,
-  )
+  const { timezone, locale, durationBasis } =
+    await getOrganizationDisplaySettings(org.organization.id)
   context.set(timezoneContext, timezone)
+  context.set(durationBasisContext, durationBasis)
 
   const teams = await listTeams(org.organization.id)
   const teamFromUrl = url.searchParams.get('team')

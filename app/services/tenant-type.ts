@@ -74,6 +74,7 @@ export interface GithubRawTags {
 
 export interface OrganizationSettings {
   createdAt: Generated<string>;
+  durationBasis: Generated<"business" | "calendar">;
   id: string;
   isActive: Generated<0 | 1>;
   language: Generated<"en" | "ja">;

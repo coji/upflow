@@ -39,6 +39,7 @@ export const OrganizationSettings = ({
     isActive: number
     timezone: string
     language: string
+    durationBasis: string
   }
 }) => {
   const actionData = useActionData<typeof action>()
@@ -58,6 +59,7 @@ export const OrganizationSettings = ({
       isActive: organizationSetting?.isActive ? '1' : undefined,
       timezone: organizationSetting?.timezone ?? DEFAULT_TIMEZONE,
       language: organizationSetting?.language,
+      durationBasis: organizationSetting?.durationBasis,
     },
     onValidate: ({ formData }) => parseWithZod(formData, { schema }),
   })
@@ -146,6 +148,43 @@ export const OrganizationSettings = ({
             {m.general_timezone_description()}
           </p>
           <FieldError field={fields.timezone} />
+        </div>
+
+        <div className="space-y-1">
+          <Label htmlFor={fields.durationBasis.id}>
+            {m.general_duration_basis()}
+          </Label>
+          <Select
+            name={fields.durationBasis.name}
+            defaultValue={fields.durationBasis.initialValue}
+          >
+            <SelectTrigger
+              id={fields.durationBasis.id}
+              aria-invalid={!fields.durationBasis.valid || undefined}
+              aria-describedby={
+                fields.durationBasis.valid
+                  ? undefined
+                  : fields.durationBasis.errorId
+              }
+              className="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="business">
+                  {m.general_duration_basis_business()}
+                </SelectItem>
+                <SelectItem value="calendar">
+                  {m.general_duration_basis_calendar()}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-sm">
+            {m.general_duration_basis_description()}
+          </p>
+          <FieldError field={fields.durationBasis} />
         </div>
 
         <div className="space-y-1">

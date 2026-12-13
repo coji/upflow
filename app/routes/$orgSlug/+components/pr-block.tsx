@@ -11,7 +11,15 @@ import {
   PopoverTrigger,
 } from '~/app/components/ui/popover'
 import { Skeleton } from '~/app/components/ui/skeleton'
+import { useDurationBasis } from '~/app/hooks/use-duration-basis'
+import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
+import {
+  durationBasisLabel,
+  elapsedDays,
+  type DurationBasis,
+} from '~/app/libs/duration-basis'
+import { formatDuration } from '~/app/libs/format-duration'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
 import type { PRReviewStatus } from '~/app/libs/review-status'
 import type { PRPopoverData } from '~/app/services/pr-popover-queries.server'
@@ -145,33 +153,44 @@ function getSizeColor(complexity: string | null): BlockColor {
   return SIZE_BLOCK_COLORS[complexity] ?? UNKNOWN_COLOR
 }
 
-function getAgeColor(createdAt: string): BlockColor {
-  const days = dayjs().diff(dayjs.utc(createdAt), 'day', true)
-  for (const t of AGE_THRESHOLDS) {
-    if (days < t.maxDays)
-      return { bg: t.bg, ring: t.ring, bgFaint: t.bgFaint, text: t.text }
-  }
-  const last = AGE_THRESHOLDS[AGE_THRESHOLDS.length - 1]
-  return {
-    bg: last.bg,
-    ring: last.ring,
-    bgFaint: last.bgFaint,
-    text: last.text,
-  }
+/** How a PR's age is counted: the org's basis and time zone, and "now". */
+export interface AgeOptions {
+  basis: DurationBasis
+  timezone: string
+  /** ISO 8601. Defaults to the current time. */
+  now?: string
 }
 
-export function getAgeLabel(createdAt: string, now = dayjs()): string {
-  const days = now.diff(dayjs.utc(createdAt), 'day', true)
+function getAgeThreshold(createdAt: string, options: AgeOptions) {
+  const days = elapsedDays(
+    createdAt,
+    options.now ?? dayjs.utc().toISOString(),
+    options.basis,
+    options.timezone,
+  )
   return (
     AGE_THRESHOLDS.find((t) => days < t.maxDays) ??
     AGE_THRESHOLDS[AGE_THRESHOLDS.length - 1]
-  ).label
+  )
 }
 
-function getBlockColor(pr: PRBlockData, mode: PRBlockColorMode): BlockColor {
+function getAgeColor(createdAt: string, options: AgeOptions): BlockColor {
+  const { bg, ring, bgFaint, text } = getAgeThreshold(createdAt, options)
+  return { bg, ring, bgFaint, text }
+}
+
+export function getAgeLabel(createdAt: string, options: AgeOptions): string {
+  return getAgeThreshold(createdAt, options).label
+}
+
+function getBlockColor(
+  pr: PRBlockData,
+  mode: PRBlockColorMode,
+  ageOptions: AgeOptions,
+): BlockColor {
   return mode === 'size'
     ? getSizeColor(pr.complexity)
-    : getAgeColor(pr.createdAt)
+    : getAgeColor(pr.createdAt, ageOptions)
 }
 
 export type PRPopoverLoaderData = {
@@ -352,6 +371,14 @@ export function PRPopoverContent({
   reviewState?: string
 }) {
   const createdAgo = dayjs.utc(pr.createdAt).locale(getLocale()).fromNow()
+  const basis = useDurationBasis()
+  const timezone = useTimezone()
+  const elapsed = m.pr_elapsed({
+    duration: formatDuration(
+      elapsedDays(pr.createdAt, dayjs.utc().toISOString(), basis, timezone),
+    ),
+    basis: durationBasisLabel(basis),
+  })
   const stateInfo = reviewState ? REVIEW_STATE_STYLE[reviewState] : null
   const statusShape = REVIEW_STATUS_SHAPE[pr.reviewStatus]
 
@@ -389,6 +416,7 @@ export function PRPopoverContent({
           {pr.authorDisplayName ?? pr.author}
         </span>
         <span>{createdAgo}</span>
+        <span className="tabular-nums">{elapsed}</span>
         <Badge
           variant="outline"
           className={`ml-auto border-current px-1.5 py-0 text-[10px] font-normal ${statusShape.text}`}
@@ -542,12 +570,13 @@ export function PRBlock({
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void
   dataPrKey?: string
 }) {
+  const ageOptions = { basis: useDurationBasis(), timezone: useTimezone() }
   const {
     bg,
     ring,
     bgFaint,
     text: blockTextColor,
-  } = getBlockColor(pr, colorMode)
+  } = getBlockColor(pr, colorMode, ageOptions)
   const statusShape = pr.reviewStatus
     ? REVIEW_STATUS_SHAPE[pr.reviewStatus]
     : undefined
@@ -566,7 +595,7 @@ export function PRBlock({
   const ariaLabel = m.pr_aria_details({
     label: notedLabel,
     title: pr.title ?? '',
-    age: getAgeLabel(pr.createdAt),
+    age: getAgeLabel(pr.createdAt, ageOptions),
     size: pr.complexity ?? '?',
   })
   const isHollow =

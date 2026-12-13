@@ -57,10 +57,10 @@ export default async ({ page, context, expect, capture, sql, record }) => {
     page.getByText('選んだ週にマージされた PR と、マージまでの時間です。'),
   ).toBeVisible()
   await expect(page.getByText('目標達成率')).toBeVisible()
-  await page.getByRole('button', { name: '表示設定' }).click()
   await expect(
-    page.getByRole('menuitemcheckbox', { name: '営業日だけで数える' }),
+    page.getByText('期間は営業日 (土日と祝日を除く) で数えています。'),
   ).toBeVisible()
+  await page.getByRole('button', { name: '表示設定' }).click()
   await expect(
     page.getByRole('menuitemcheckbox', { name: '最初のコミット' }),
   ).toBeVisible()

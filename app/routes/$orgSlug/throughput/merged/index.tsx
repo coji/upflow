@@ -13,6 +13,7 @@ import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   orgContext,
   teamContext,
+  durationBasisContext,
   timezoneContext,
 } from '~/app/middleware/context'
 import { m } from '~/app/paraglide/messages'
@@ -22,15 +23,9 @@ import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state
 import { DurationBasisNote } from '../+components/duration-basis-note'
 import { GoalStats } from '../+components/goal-stats'
 import { PrCard } from '../+components/pr-card'
-import {
-  BusinessDaysOption,
-  ThroughputWeekPicker,
-} from '../+components/throughput-controls'
+import { ThroughputWeekPicker } from '../+components/throughput-controls'
 import { calcStats } from '../+functions/calc-stats'
-import {
-  isBusinessDaysOnly,
-  parseThroughputWeek,
-} from '../+functions/week-range'
+import { parseThroughputWeek } from '../+functions/week-range'
 import { createColumns } from './+columns'
 import {
   countMergedPullRequests,
@@ -51,14 +46,14 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const objective = 2.0
   const timezone = context.get(timezoneContext)
   const teamParam = context.get(teamContext)
-  const businessDaysOnly = isBusinessDaysOnly(url.searchParams)
+  const businessDaysOnly = context.get(durationBasisContext) === 'business'
   const { weekStart, range, prevRange } = parseThroughputWeek(
     url.searchParams,
     timezone,
   )
 
   const scope = await loadPrScope(url, organization.id, teamParam || null)
-  const options = { objective, businessDaysOnly }
+  const options = { objective, businessDaysOnly, timezone }
 
   const [pullRequests, prevPullRequests, hiddenPrs] = await Promise.all([
     getMergedPullRequestReport(scope, range, options),
@@ -128,9 +123,6 @@ export default function MergedPage({
             overGoal={!pr.achievement}
           />
         )}
-        optionsChildren={
-          <BusinessDaysOption businessDaysOnly={businessDaysOnly} />
-        }
       >
         <GoalStats
           stats={stats}
@@ -139,7 +131,10 @@ export default function MergedPage({
           countLabel="Merged"
           medianLabel={m.throughput_stat_median_time_to_merge()}
         />
-        <DurationBasisNote businessDaysOnly={businessDaysOnly} />
+        <DurationBasisNote
+          businessDaysOnly={businessDaysOnly}
+          isAdmin={isAdmin}
+        />
       </AppDataTable>
     </Stack>
   )

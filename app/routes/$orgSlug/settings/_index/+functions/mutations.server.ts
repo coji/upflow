@@ -22,6 +22,7 @@ export const updateOrganizationSetting = async (
     | 'isActive'
     | 'timezone'
     | 'language'
+    | 'durationBasis'
   >,
 ) => {
   const tenantDb = getTenantDb(organizationId)

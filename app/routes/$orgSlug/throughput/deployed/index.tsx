@@ -21,6 +21,7 @@ import { isOrgAdmin } from '~/app/libs/member-role'
 import {
   orgContext,
   teamContext,
+  durationBasisContext,
   timezoneContext,
 } from '~/app/middleware/context'
 import { m } from '~/app/paraglide/messages'
@@ -30,15 +31,9 @@ import { loadHiddenPrSummary } from '~/app/services/pr-title-filter/filter-state
 import { DurationBasisNote } from '../+components/duration-basis-note'
 import { GoalStats } from '../+components/goal-stats'
 import { PrCard } from '../+components/pr-card'
-import {
-  BusinessDaysOption,
-  ThroughputWeekPicker,
-} from '../+components/throughput-controls'
+import { ThroughputWeekPicker } from '../+components/throughput-controls'
 import { calcStats } from '../+functions/calc-stats'
-import {
-  isBusinessDaysOnly,
-  parseThroughputWeek,
-} from '../+functions/week-range'
+import { parseThroughputWeek } from '../+functions/week-range'
 import { createColumns } from './+columns'
 import {
   countDeployedPullRequests,
@@ -61,7 +56,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const timezone = context.get(timezoneContext)
 
   const teamParam = context.get(teamContext)
-  const businessDaysOnly = isBusinessDaysOnly(url.searchParams)
+  const businessDaysOnly = context.get(durationBasisContext) === 'business'
   const {
     weekStart,
     range: week,
@@ -79,7 +74,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
 
   const range = { ...week, releaseStreamId }
   const prevRange = { ...prevWeek, releaseStreamId }
-  const options = { objective, businessDaysOnly }
+  const options = { objective, businessDaysOnly, timezone }
 
   const [pullRequests, prevPullRequests, hiddenPrs] = await Promise.all([
     getDeployedPullRequestReport(scope, range, options),
@@ -186,9 +181,6 @@ export default function DeployedPage({
             overGoal={!pr.achievement}
           />
         )}
-        optionsChildren={
-          <BusinessDaysOption businessDaysOnly={businessDaysOnly} />
-        }
       >
         <GoalStats
           stats={stats}
@@ -197,7 +189,10 @@ export default function DeployedPage({
           countLabel="Deployed"
           medianLabel={m.throughput_stat_median_time_to_deploy()}
         />
-        <DurationBasisNote businessDaysOnly={businessDaysOnly} />
+        <DurationBasisNote
+          businessDaysOnly={businessDaysOnly}
+          isAdmin={isAdmin}
+        />
       </AppDataTable>
     </Stack>
   )

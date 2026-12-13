@@ -11,7 +11,9 @@ import {
 import { Link, href, useParams, useSearchParams } from 'react-router'
 import { Avatar, AvatarFallback, AvatarImage } from '~/app/components/ui/avatar'
 import { ToggleGroup, ToggleGroupItem } from '~/app/components/ui/toggle-group'
+import { useDurationBasis } from '~/app/hooks/use-duration-basis'
 import dayjs from '~/app/libs/dayjs'
+import { durationBasisLabel } from '~/app/libs/duration-basis'
 import { PR_SIZE_LABELS, PR_SIZE_RANK } from '~/app/libs/pr-classify'
 import {
   REVIEW_STATUS_PRIORITY,
@@ -561,6 +563,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
     stack.prs.some((pr) => pr.otherTeamNames),
   )
   const [searchParams, setSearchParams] = useSearchParams()
+  const durationBasis = useDurationBasis()
   const colorMode: ColorMode =
     searchParams.get('view') === 'size' ? 'size' : 'age'
   const setColorMode = (mode: ColorMode) => {
@@ -654,7 +657,9 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                           value="age"
                           className="data-checked:bg-background rounded-md data-checked:shadow-sm"
                         >
-                          {m.workload_color_age()}
+                          {m.workload_color_age({
+                            basis: durationBasisLabel(durationBasis),
+                          })}
                         </ToggleGroupItem>
                         <ToggleGroupItem
                           value="size"

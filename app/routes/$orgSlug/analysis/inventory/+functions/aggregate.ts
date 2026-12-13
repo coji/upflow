@@ -1,3 +1,4 @@
+import { elapsedDays, type DurationBasis } from '~/app/libs/duration-basis'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
 import dayjs from '~/app/libs/dayjs'
 
@@ -89,6 +90,7 @@ export function aggregateWeeklyOpenPRInventory(
   now: string,
   timezone: string,
   unreviewedOnly = false,
+  basis: DurationBasis = 'calendar',
 ): OpenPRInventoryAggregation {
   const weekStarts = enumerateWeekStarts(sinceDate, now, timezone)
 
@@ -117,10 +119,12 @@ export function aggregateWeeklyOpenPRInventory(
         )
           continue
 
-        const ageDays = snapshotDayjs.diff(
-          dayjs.utc(row.pullRequestCreatedAt),
-          'day',
-        )
+        // Fractional days: the buckets compare with `<`, as the PR block
+        // colors do, so 0.99 business days stays under one day.
+        const ageDays =
+          basis === 'business'
+            ? elapsedDays(row.pullRequestCreatedAt, snapshotAt, basis, timezone)
+            : snapshotDayjs.diff(dayjs.utc(row.pullRequestCreatedAt), 'day')
 
         addToBucket(point, ageDays)
       }

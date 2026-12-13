@@ -11,6 +11,10 @@ vi.mock('react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-router')>()
   return {
     ...actual,
+    useRouteLoaderData: () => ({
+      timezone: 'Asia/Tokyo',
+      durationBasis: 'calendar',
+    }),
     useFetcher: () => ({
       state: 'idle' as const,
       data: undefined,

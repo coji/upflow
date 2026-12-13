@@ -36,6 +36,10 @@ vi.mock('react-router', async (importOriginal) => {
   return {
     ...actual,
     useParams: () => useParamsMock(),
+    useRouteLoaderData: () => ({
+      timezone: 'Asia/Tokyo',
+      durationBasis: 'calendar',
+    }),
     useFetcher: () => ({
       get state() {
         return fetcherBag.state
@@ -296,10 +300,26 @@ describe('PRPopover', () => {
 describe('getAgeLabel', () => {
   test('names the age bucket the block color stands for', async () => {
     const { getAgeLabel } = await import('./pr-block')
-    const { default: dayjs } = await import('~/app/libs/dayjs')
-    const now = dayjs.utc('2026-12-13T00:00:00Z')
-    expect(getAgeLabel('2026-12-12T12:00:00Z', now)).toBe('< 1d')
-    expect(getAgeLabel('2026-12-09T00:00:00Z', now)).toBe('3-7d')
-    expect(getAgeLabel('2025-01-01T00:00:00Z', now)).toBe('31d+')
+    const calendar = {
+      basis: 'calendar' as const,
+      timezone: 'Asia/Tokyo',
+      now: '2026-12-13T00:00:00Z',
+    }
+    expect(getAgeLabel('2026-12-12T12:00:00Z', calendar)).toBe('< 1d')
+    expect(getAgeLabel('2026-12-09T00:00:00Z', calendar)).toBe('3-7d')
+    expect(getAgeLabel('2025-01-01T00:00:00Z', calendar)).toBe('31d+')
+  })
+
+  test('counts business days when the org says so', async () => {
+    const { getAgeLabel } = await import('./pr-block')
+    // Friday 12/4 09:00 JST to Sunday 12/13 09:00 JST: 9 calendar days,
+    // 6 business days (12/4, 12/7-12/11).
+    const options = { timezone: 'Asia/Tokyo', now: '2026-12-13T00:00:00Z' }
+    expect(
+      getAgeLabel('2026-12-04T00:00:00Z', { ...options, basis: 'calendar' }),
+    ).toBe('7-14d')
+    expect(
+      getAgeLabel('2026-12-04T00:00:00Z', { ...options, basis: 'business' }),
+    ).toBe('3-7d')
   })
 })

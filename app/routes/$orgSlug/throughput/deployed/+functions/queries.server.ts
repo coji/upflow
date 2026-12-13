@@ -1,3 +1,4 @@
+import { DEFAULT_TIMEZONE } from '~/app/libs/constants'
 import { pipe, sortBy } from 'remeda'
 import { diffInDays } from '~/app/libs/business-hours'
 import {
@@ -48,7 +49,8 @@ export const getDeployedPullRequestReport = async (
   {
     objective,
     businessDaysOnly,
-  }: { objective: number; businessDaysOnly: boolean },
+    timezone = DEFAULT_TIMEZONE,
+  }: { objective: number; businessDaysOnly: boolean; timezone?: string },
 ) => {
   const { releaseStreamId } = range
   const pullrequests = await releasedIn(visiblePullRequests(scope), range)
@@ -101,11 +103,12 @@ export const getDeployedPullRequestReport = async (
             pr.firstCommittedAt ?? pr.pullRequestCreatedAt,
             pr.releasedAt,
             businessDaysOnly,
+            timezone,
           )
         : null
       const deployTime =
         pr.mergedAt && pr.releasedAt
-          ? diffInDays(pr.mergedAt, pr.releasedAt, businessDaysOnly)
+          ? diffInDays(pr.mergedAt, pr.releasedAt, businessDaysOnly, timezone)
           : null
       const achievement =
         createAndDeployDiff !== null ? createAndDeployDiff < objective : false
