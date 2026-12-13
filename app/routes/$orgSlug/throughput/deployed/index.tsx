@@ -186,7 +186,7 @@ export default function DeployedPage({
           stats={stats}
           prev={prev}
           objective={objective}
-          countLabel="Deployed"
+          countLabel={m.throughput_stat_deployed()}
           medianLabel={m.throughput_stat_median_time_to_deploy()}
         />
         <DurationBasisNote

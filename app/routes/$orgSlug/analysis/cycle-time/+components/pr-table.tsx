@@ -26,6 +26,7 @@ import {
 } from '~/app/components/ui/table'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import { formatDate } from '~/app/libs/date-format'
+import { formatPrIdentifier } from '~/app/libs/format-pr'
 import dayjs from '~/app/libs/dayjs'
 import {
   BASIS_STAGES,
@@ -262,7 +263,10 @@ export function PrTable({
                         <TableCell className="max-w-[320px]">
                           <ExternalLink
                             href={row.url}
-                            aria-label={`Open ${row.repo}#${row.number}: ${row.title}`}
+                            aria-label={m.ct_open_pr({
+                              pr: formatPrIdentifier(row.repo, row.number),
+                              title: row.title,
+                            })}
                             className="hover:underline focus-visible:underline"
                           >
                             <div className="text-muted-foreground text-xs tabular-nums">

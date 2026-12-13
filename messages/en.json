@@ -12,6 +12,8 @@
   "no_org_awaiting_description": "{name} is not a member of any organization yet. Please wait for an invitation from an administrator.",
   "nav_main": "Main",
   "nav_group_management": "Management",
+  "nav_group_workload": "Workload",
+  "nav_group_analysis": "Analysis",
   "nav_settings": "Settings",
   "nav_user_admin_panel": "Admin Panel",
   "nav_user_log_out": "Log out",
@@ -48,6 +50,9 @@
   "throughput_stat_median_time_to_deploy": "Median Time to Deploy",
   "throughput_stat_median_time_to_merge": "Median Time to Merge",
   "throughput_stat_median_age": "Median Age",
+  "throughput_stat_ongoing": "Ongoing",
+  "throughput_stat_merged": "Merged",
+  "throughput_stat_deployed": "Deployed",
   "throughput_stat_achievement": "Achievement",
   "throughput_stat_goal": "Goal < {duration} (of {count})",
   "table_no_results": "No results.",
@@ -176,6 +181,20 @@
   "ct_pr_count_merge": "PRs merged",
   "ct_pr_count_release": "PRs released",
   "ct_trend_title": "Weekly Cycle Time Trend",
+  "ct_trend_tooltip_label": [
+    {
+      "declarations": [
+        "input week",
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{week} · {count} PR",
+        "countPlural=*": "{week} · {count} PRs"
+      }
+    }
+  ],
   "ct_trend_description_merge": "Stacked stage breakdown ({aggregate} days), by week merged. The line shows the PR count (right axis).",
   "ct_trend_description_release": "Stacked stage breakdown ({aggregate} days), by week released. The line shows the PR count (right axis).",
   "ct_all_repositories": "All repositories",
@@ -230,6 +249,7 @@
   "ct_pr_table_title": "Pull Requests",
   "ct_pr_table_description": "Every PR behind the numbers above, longest first. Click a column heading to sort.",
   "ct_pr": "PR",
+  "ct_open_pr": "Open {pr}: {title}",
   "ct_repository": "Repository",
   "ct_total": "Total",
   "ct_page_range": "{from}–{to} of {total}",
@@ -272,6 +292,7 @@
   "rv_size_count_by_size": "PR Count by Size",
   "rv_size_median_by_size": "Median Review Time by Size",
   "rv_prs": "PRs",
+  "pr_size_unclassified": "Unclassified",
   "rv_median_review_hours": "Median Review Time (h)",
   "rv_size_insight": "{pct}% of PRs are XS/S ({count} PRs), with a median review time of {median}. Worth discussing whether small PRs could get a lighter review (auto-merge, pairing).",
   "rv_drill_size_title": "{size} PRs",
@@ -663,7 +684,13 @@
   "pull_refresh": "Refresh (Re-fetch & Save)",
   "pull_refreshed": "Refreshed",
   "pull_raw_data": "Raw Data (githubRawData)",
+  "pull_section_commits": "Commits",
+  "pull_section_reviews": "Reviews",
+  "pull_section_discussions": "Discussions",
+  "pull_section_timeline_items": "Timeline Items",
   "pull_processed": "Processed Data",
+  "pull_section_pr_reviews": "Pull Request Reviews",
+  "pull_section_pr_reviewers": "Pull Request Reviewers",
   "repos_add_title": "Add Repositories",
   "repos_add_description": "Add repositories to the organization.",
   "repos_add_invalid": "Invalid form submission",

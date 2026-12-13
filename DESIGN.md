@@ -212,7 +212,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 
 ### Navigation
 
-- Inset sidebar grouped under small Graphite group labels (Workload, Throughput, Analysis, Management). Items are a Lucide icon and a 14px label; the active item gets a Wash fill. On narrow screens the sidebar collapses to icons or a drawer.
+- Inset sidebar grouped under small Graphite group labels (Workload, Throughput, Analysis, Management; in Japanese 作業負荷, Throughput, 分析, 管理). Items are a Lucide icon and a 14px label; the active item gets a Wash fill. On narrow screens the sidebar collapses to icons or a drawer.
 
 ## Do's and Don'ts
 

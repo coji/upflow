@@ -361,22 +361,22 @@ const RepositoryPullsIndexPage = ({
       <Stack gap="4">
         <Heading size="lg">{m.pull_raw_data()}</Heading>
         <ComparisonSection
-          title="Commits"
+          title={m.pull_section_commits()}
           storeItems={storeData.commits}
           githubItems={compareData?.commits}
         />
         <ComparisonSection
-          title="Reviews"
+          title={m.pull_section_reviews()}
           storeItems={storeData.reviews}
           githubItems={compareData?.reviews}
         />
         <ComparisonSection
-          title="Discussions"
+          title={m.pull_section_discussions()}
           storeItems={storeData.discussions}
           githubItems={compareData?.comments}
         />
         <ComparisonSection
-          title="Timeline Items"
+          title={m.pull_section_timeline_items()}
           storeItems={storeData.timelineItems}
           githubItems={compareData?.timelineItems}
         />
@@ -387,7 +387,7 @@ const RepositoryPullsIndexPage = ({
         <div className="space-y-2">
           <HStack>
             <Heading as="h3" size="sm">
-              Pull Request Reviews
+              {m.pull_section_pr_reviews()}
             </Heading>
             <Badge variant="secondary">{processedReviews.length}</Badge>
           </HStack>
@@ -404,7 +404,7 @@ const RepositoryPullsIndexPage = ({
         <div className="space-y-2">
           <HStack>
             <Heading as="h3" size="sm">
-              Pull Request Reviewers
+              {m.pull_section_pr_reviewers()}
             </Heading>
             <Badge variant="secondary">{processedReviewers.length}</Badge>
           </HStack>
