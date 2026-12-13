@@ -1,6 +1,6 @@
 import { parseWithZod } from '@conform-to/zod/v4'
 import { data, href, redirect } from 'react-router'
-import { dataWithError, dataWithSuccess } from 'remix-toast'
+import { dataWithError, dataWithInfo, dataWithSuccess } from 'remix-toast'
 import { match } from 'ts-pattern'
 import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
@@ -222,6 +222,15 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
                 lastResult: submission.reply({ formErrors: [message] }),
               },
               { message },
+            )
+          }
+          if (existingIntegration.method === 'token') {
+            return dataWithInfo(
+              {
+                intent: INTENTS.integrationSettings,
+                lastResult: submission.reply(),
+              },
+              { message: m.int_no_changes() },
             )
           }
           await upsertIntegration(organization.id, {

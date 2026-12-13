@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid'
 import { AppError } from '~/app/libs/app-error'
+import { isUniqueViolation } from '~/app/libs/db-utils'
 import { isReservedSlug } from '~/app/libs/reserved-slugs'
 import { db, sql, type DB } from '~/app/services/db.server'
 import {
@@ -11,6 +12,9 @@ import type { OrganizationId } from '~/app/types/organization'
 import { DEFAULT_LANGUAGE } from '~/app/libs/constants'
 import { m } from '~/app/paraglide/messages'
 
+/** スラッグが予約語か使用中。フォームではスラッグの欄に出す */
+export class OrganizationSlugError extends AppError {}
+
 export const createOrganization = async ({
   organizationSlug,
   organizationName,
@@ -21,7 +25,7 @@ export const createOrganization = async ({
   creatorUserId: string
 }) => {
   if (isReservedSlug(organizationSlug)) {
-    throw new AppError((o) =>
+    throw new OrganizationSlugError((o) =>
       m.admin_reserved_slug({ slug: organizationSlug }, o),
     )
   }
@@ -36,6 +40,14 @@ export const createOrganization = async ({
       })
       .returningAll()
       .executeTakeFirstOrThrow()
+      .catch((e: unknown) => {
+        if (isUniqueViolation(e)) {
+          throw new OrganizationSlugError((o) =>
+            m.admin_slug_taken({ slug: organizationSlug }, o),
+          )
+        }
+        throw e
+      })
 
     await tsx
       .insertInto('members')

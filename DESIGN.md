@@ -9,7 +9,7 @@ colors:
   wash: 'oklch(0.97 0 0)'
   graphite: 'oklch(0.556 0 0)'
   hairline: 'oklch(0.922 0 0)'
-  focus-haze: 'oklch(0.87 0 0)'
+  focus-haze: 'oklch(0.205 0 0)'
   alarm-red: 'oklch(0.577 0.245 27.325)'
   age-fresh: 'oklch(0.623 0.214 259.815)'
   age-settling: 'oklch(0.696 0.17 162.48)'
@@ -117,7 +117,7 @@ A neutral grayscale shell with a fixed set of data colors whose meaning never ch
 - **Wash** (`wash`): hover fill for outline and ghost buttons, muted and secondary surfaces.
 - **Graphite** (`graphite`): secondary text such as descriptions, counts and legends.
 - **Hairline** (`hairline`): every border and divider, and input strokes.
-- **Focus Haze** (`focus-haze`): focus ring, applied at 50% opacity.
+- **Focus Haze** (`focus-haze`): focus ring, applied at 50% opacity. It is Ink Strong (Paper Raised-like oklch 0.922 in dark) so the ring stays at least 3:1 against Paper and Wash (WCAG 1.4.11); a lighter gray made it nearly invisible.
 - **Alarm Red** (`alarm-red`): destructive actions and errors only.
 
 ### Data colors

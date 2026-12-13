@@ -20,7 +20,10 @@ import {
 } from '~/app/components/layout/page-header'
 import { requireSuperAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
-import { createOrganization } from './+create/mutations.server'
+import {
+  createOrganization,
+  OrganizationSlugError,
+} from './+create/mutations.server'
 import type { Route } from './+types/create'
 import { m } from '~/app/paraglide/messages'
 
@@ -50,8 +53,15 @@ export const action = async ({ request }: Route.ActionArgs) => {
     })
     return redirect(href('/:orgSlug', { orgSlug: organization.slug }))
   } catch (e) {
-    console.error('Failed to create organization:', e)
     const message = getErrorMessage(e)
+    if (e instanceof OrganizationSlugError) {
+      return {
+        lastResult: submission.reply({
+          fieldErrors: { organizationSlug: [message] },
+        }),
+      }
+    }
+    console.error('Failed to create organization:', e)
     return {
       lastResult: submission.reply({
         formErrors: [message],

@@ -857,5 +857,18 @@
   "pr_types_unclassified_hint": "Unclassified PRs have not been analyzed since they were fetched. Run \"Recalculate cycle time\" to classify them:",
   "ct_kpi_no_previous_data": "No PRs in the previous period to compare with",
   "throughput_vs_prev_week": "(vs previous week)",
-  "repos_open_on_github": "Open {name} on GitHub"
+  "repos_open_on_github": "Open {name} on GitHub",
+  "validation_required": "Required",
+  "validation_invalid": "Check this value",
+  "validation_number": "Enter a number",
+  "validation_too_short": "Enter at least {minimum} characters",
+  "validation_too_long": "Enter {maximum} characters or fewer",
+  "validation_number_min": "Enter a number of {minimum} or more",
+  "validation_number_max": "Enter a number of {maximum} or less",
+  "validation_email": "Enter an email address",
+  "teams_duplicate_name": "A team named \"{name}\" already exists",
+  "admin_slug_taken": "The slug \"{slug}\" is already in use",
+  "int_no_changes": "Nothing changed",
+  "nav_skip_to_main": "Skip to main content",
+  "rv_size_axis_unclassified": "None"
 }
