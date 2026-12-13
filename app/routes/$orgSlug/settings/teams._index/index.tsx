@@ -465,7 +465,11 @@ export default function TeamsPage({
   loaderData: { teams, memberships, candidates },
 }: Route.ComponentProps) {
   return (
-    <ContentSection title={m.settings_nav_teams()} desc={m.teams_description()}>
+    <ContentSection
+      title={m.settings_nav_teams()}
+      desc={m.teams_description()}
+      fullWidth
+    >
       <Stack gap="4">
         <p className="text-muted-foreground text-sm">
           {m.teams_membership_rule()}

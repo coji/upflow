@@ -517,6 +517,12 @@ export default function ReleaseStreamsPage({
         fullWidth
       >
         <Stack>
+          <div className="flex justify-end">
+            <Button onClick={() => setAdding(true)}>
+              <PlusIcon />
+              {m.streams_add()}
+            </Button>
+          </div>
           <div className="rounded-md border">
             <Table>
               <TableHeader>
@@ -549,7 +555,7 @@ export default function ReleaseStreamsPage({
               </TableBody>
             </Table>
           </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
             <p className="text-muted-foreground text-sm">
               {m.streams_apply_note()}{' '}
               <Link
@@ -561,10 +567,6 @@ export default function ReleaseStreamsPage({
                 {m.settings_nav_data_management()}
               </Link>
             </p>
-            <Button onClick={() => setAdding(true)}>
-              <PlusIcon className="mr-1 h-4 w-4" />
-              {m.streams_add()}
-            </Button>
           </div>
           <StreamFormDialog
             key={adding ? 'open' : 'closed'}

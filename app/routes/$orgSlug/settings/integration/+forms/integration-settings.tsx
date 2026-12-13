@@ -10,16 +10,14 @@ import type { z } from 'zod'
 import type { ConfirmDialogData } from '~/app/components/confirm-dialog'
 import { ConfirmDialog } from '~/app/components/confirm-dialog'
 import { ExternalLink } from '~/app/components/external-link'
-import Github from '~/app/components/icons/Github'
 import {
   Alert,
   AlertDescription,
   AlertTitle,
+  Badge,
   Button,
   HStack,
   Label,
-  RadioGroup,
-  RadioGroupItem,
   Stack,
   Input,
 } from '~/app/components/ui'
@@ -28,6 +26,8 @@ import {
   getAccountKind,
 } from '~/app/libs/github-account'
 import type { action } from '~/app/routes/$orgSlug/settings/integration/index'
+import { match } from 'ts-pattern'
+import { getConnectionStatus } from '../+functions/connection-status'
 import { INTENTS, integrationSettingsSchema as schema } from '../+schema'
 import { m } from '~/app/paraglide/messages'
 
@@ -188,9 +188,9 @@ function GitHubAppSection({
   ) : null
 
   return (
-    <Stack gap="2" className="border-muted rounded-lg border p-4">
+    <Stack gap="2" className="rounded-lg border p-4">
       <div className="space-y-1">
-        <Label>GitHub App</Label>
+        <h3 className="text-sm font-medium">GitHub App</h3>
         <p className="text-muted-foreground text-sm">
           {m.int_app_description()}
         </p>
@@ -323,6 +323,53 @@ function GitHubAppSection({
   )
 }
 
+/** One line that says how this org is connected to GitHub right now. */
+function ConnectionStatusLine({
+  integration,
+  githubAppLinks,
+}: IntegrationSettingsProps) {
+  const status = getConnectionStatus(integration, githubAppLinks)
+  const { label, attention, warn } = match(status)
+    .with({ kind: 'github_app' }, (s) => ({
+      label: m.int_status_app({ count: s.accounts }),
+      attention: false,
+      warn:
+        s.suspended > 0 ? m.int_status_suspended({ count: s.suspended }) : null,
+    }))
+    .with({ kind: 'reconnect_required' }, () => ({
+      label: m.int_reconnect_required(),
+      attention: true,
+      warn: null,
+    }))
+    .with({ kind: 'token' }, () => ({
+      label: m.int_pat(),
+      attention: false,
+      warn: null,
+    }))
+    .with({ kind: 'none' }, () => ({
+      label: m.int_status_none(),
+      attention: true,
+      warn: null,
+    }))
+    .exhaustive()
+
+  return (
+    <dl className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+      <dt className="text-muted-foreground">{m.int_status_label()}</dt>
+      <dd className="flex flex-wrap items-center gap-2 font-medium">
+        <span className={attention ? 'text-destructive' : undefined}>
+          {label}
+        </span>
+        {warn && (
+          <Badge variant="outline" className="text-destructive">
+            {warn}
+          </Badge>
+        )}
+      </dd>
+    </dl>
+  )
+}
+
 export const IntegrationSettings = ({
   integration,
   githubAppLinks,
@@ -359,45 +406,37 @@ export const IntegrationSettings = ({
   })
 
   return (
-    <Stack gap="6">
+    <Stack gap="4">
+      <ConnectionStatusLine
+        integration={integration}
+        githubAppLinks={githubAppLinks}
+      />
       {showPatSection && (
-        <Form method="POST" {...getFormProps(form)}>
+        <Form
+          method="POST"
+          className="rounded-lg border p-4"
+          {...getFormProps(form)}
+        >
           <input
             type="hidden"
             name="intent"
             value={INTENTS.integrationSettings}
           />
           <Stack>
-            <div className="space-y-1">
-              <Label htmlFor={provider.id}>{m.int_provider()}</Label>
-              <RadioGroup {...getInputProps(provider, { type: 'text' })}>
-                <HStack>
-                  <RadioGroupItem id="github" value="github" />
-                  <Label htmlFor="github">
-                    <HStack className="text-github gap-1">
-                      <Github />
-                      <span>GitHub</span>
-                    </HStack>
-                  </Label>
-                </HStack>
-              </RadioGroup>
-              <FieldError field={provider} />
+            {/* GitHub and the token method are the only choices here, so
+                they are sent as fixed values rather than one-option radios */}
+            <input type="hidden" name={provider.name} value="github" />
+            <input
+              type="hidden"
+              name={method.name}
+              value={needsReconnect ? 'github_app' : 'token'}
+            />
+            <div className="space-y-1 pb-2">
+              <h3 className="text-sm font-medium">{m.int_pat()}</h3>
+              <p className="text-muted-foreground text-sm">
+                {m.int_pat_description()}
+              </p>
             </div>
-
-            {needsReconnect ? (
-              <input type="hidden" name="method" value="github_app" />
-            ) : (
-              <div className="space-y-1">
-                <Label htmlFor={method.id}>{m.int_method()}</Label>
-                <RadioGroup {...getInputProps(method, { type: 'text' })}>
-                  <HStack>
-                    <RadioGroupItem id="token" value="token" />
-                    <Label htmlFor="token">{m.int_pat()}</Label>
-                  </HStack>
-                </RadioGroup>
-                <FieldError field={method} />
-              </div>
-            )}
 
             <div className="space-y-1">
               <Label htmlFor={privateToken.id}>{m.int_private_token()}</Label>

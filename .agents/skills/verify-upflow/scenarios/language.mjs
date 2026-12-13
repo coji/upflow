@@ -132,7 +132,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   // 組織の外の管理画面は Accept-Language (ja-JP) に従う。組織は英語に戻したあと
   await page.goto('/admin')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
-  await expect(page.getByRole('link', { name: '新しく作成' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '組織を作成' })).toBeVisible()
   await capture('admin-ja')
 
   // 組織の外: ログアウトした状態の /login は Accept-Language (ja-JP) に従う

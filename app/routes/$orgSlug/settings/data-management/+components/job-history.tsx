@@ -20,13 +20,6 @@ export function isRunActive(status: RunStatus): boolean {
   return status === 'pending' || status === 'leased' || status === 'waiting'
 }
 
-const jobNameColors: Record<string, string> = {
-  crawl: 'bg-blue-100 text-blue-800',
-  process: 'bg-purple-100 text-purple-800',
-  classify: 'bg-amber-100 text-amber-800',
-  backfill: 'bg-emerald-100 text-emerald-800',
-}
-
 const RUN_STATUS_LABEL: Partial<Record<RunStatus, () => string>> = {
   pending: m.job_status_pending,
   leased: m.job_status_leased,
@@ -70,9 +63,7 @@ function RunItem({
     <div className="space-y-2 rounded-md border p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span
-            className={`rounded px-1.5 py-0.5 text-xs font-medium ${jobNameColors[run.jobName] ?? 'bg-gray-100 text-gray-800'}`}
-          >
+          <span className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs font-medium">
             {run.jobName}
           </span>
           <StatusBadge status={run.status} />
@@ -134,7 +125,7 @@ function RunItem({
       )}
 
       {run.status === 'failed' && run.error && (
-        <p className="text-xs text-red-600">{run.error}</p>
+        <p className="text-destructive text-xs">{run.error}</p>
       )}
     </div>
   )
@@ -167,7 +158,7 @@ export function JobHistory({
     <Stack>
       <div className="space-y-1">
         <h3 className="text-sm font-medium">{m.job_history_title()}</h3>
-        <p className="text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-sm">
           {m.job_history_description()}
         </p>
       </div>

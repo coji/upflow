@@ -291,6 +291,7 @@ export default function PrFiltersPage({
     <ContentSection
       title={m.settings_nav_pr_filters()}
       desc={m.pr_filters_description()}
+      fullWidth
     >
       <Stack gap="4">
         <AddFilterForm />
