@@ -1,11 +1,5 @@
-import {
-  DURATION_DISPLAY_PRECISION_DAYS,
-  formatDuration,
-  formatSignedDuration,
-} from '~/app/libs/format-duration'
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router'
-import { AppDataTable } from '~/app/components'
+import { AppDataTable } from '~/app/components/AppDataTable'
 import {
   PageHeader,
   PageHeaderActions,
@@ -14,35 +8,35 @@ import {
   PageHeaderTitle,
 } from '~/app/components/layout/page-header'
 import { Stack } from '~/app/components/ui'
-import {
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-} from '~/app/components/ui/dropdown-menu'
-import WeeklyCalendar from '~/app/components/week-calendar'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import { parseDateRange } from '~/app/libs/date-utils'
-import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
-import { loadPrScope } from '~/app/services/pr-query/scope.server'
-import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
 import {
   orgContext,
   teamContext,
   timezoneContext,
 } from '~/app/middleware/context'
+import { m } from '~/app/paraglide/messages'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
-import { DiffBadge } from '../+components/diff-badge'
-import { StatCard, formatRate } from '../+components/stat-card'
+import { loadPrScope } from '~/app/services/pr-query/scope.server'
+import { loadHiddenPrSummary } from '~/app/services/pr-title-filter.server'
+import { DurationBasisNote } from '../+components/duration-basis-note'
+import { GoalStats } from '../+components/goal-stats'
+import { PrCard } from '../+components/pr-card'
+import {
+  BusinessDaysOption,
+  ThroughputWeekPicker,
+} from '../+components/throughput-controls'
 import { calcStats } from '../+functions/calc-stats'
+import {
+  isBusinessDaysOnly,
+  parseThroughputWeek,
+} from '../+functions/week-range'
 import { createColumns } from './+columns'
 import {
   countMergedPullRequests,
   getMergedPullRequestReport,
 } from './+functions/queries.server'
 import type { Route } from './+types/index'
-import { DurationBasisNote } from '../+components/duration-basis-note'
-import { PrCard } from '../+components/pr-card'
-import { m } from '~/app/paraglide/messages'
 
 export const handle = {
   breadcrumb: () => ({ label: 'Merged' }),
@@ -56,30 +50,14 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
   const objective = 2.0
   const timezone = context.get(timezoneContext)
-
-  const fromParam = url.searchParams.get('from')
-  const toParam = url.searchParams.get('to')
   const teamParam = context.get(teamContext)
-  const businessDaysOnly = url.searchParams.get('businessDays') !== '0'
-
-  const { from: fromDate, to: toDate } = parseDateRange(
-    fromParam,
-    toParam,
+  const businessDaysOnly = isBusinessDaysOnly(url.searchParams)
+  const { weekStart, range, prevRange } = parseThroughputWeek(
+    url.searchParams,
     timezone,
   )
 
-  const prevFrom = fromDate.subtract(7, 'day')
-  const prevTo = toDate.subtract(7, 'day')
-
   const scope = await loadPrScope(url, organization.id, teamParam || null)
-  const range = {
-    from: fromDate.utc().toISOString(),
-    to: toDate.utc().toISOString(),
-  }
-  const prevRange = {
-    from: prevFrom.utc().toISOString(),
-    to: prevTo.utc().toISOString(),
-  }
   const options = { objective, businessDaysOnly }
 
   const [pullRequests, prevPullRequests, hiddenPrs] = await Promise.all([
@@ -90,29 +68,24 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
     ),
   ])
 
-  const stats = calcStats(pullRequests, (pr) => pr.createAndMergeDiff)
-  const prevStats = calcStats(prevPullRequests, (pr) => pr.createAndMergeDiff)
-
   return {
     pullRequests,
-    from: fromDate.toISOString(),
+    weekStart,
     objective,
-    ...stats,
-    prev: prevStats,
+    stats: calcStats(pullRequests, (pr) => pr.createAndMergeDiff),
+    prev: calcStats(prevPullRequests, (pr) => pr.createAndMergeDiff),
     businessDaysOnly,
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
   }
 }
 
-export default function OrganizationIndex({
+export default function MergedPage({
   loaderData: {
     pullRequests,
-    from,
+    weekStart,
     objective,
-    count,
-    achievementRate,
-    median,
+    stats,
     prev,
     businessDaysOnly,
     hiddenPrs,
@@ -120,7 +93,6 @@ export default function OrganizationIndex({
   },
   params: { orgSlug },
 }: Route.ComponentProps) {
-  const [, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
   const columns = useMemo(
     () => createColumns(timezone, orgSlug, isAdmin),
@@ -142,24 +114,7 @@ export default function OrganizationIndex({
       </PageHeader>
 
       <AppDataTable
-        title={
-          <WeeklyCalendar
-            value={from}
-            onWeekChange={(start) => {
-              setSearchParams((prevParams) => {
-                prevParams.set(
-                  'from',
-                  dayjs(start).tz(timezone).format('YYYY-MM-DD'),
-                )
-                prevParams.set(
-                  'to',
-                  dayjs(start).tz(timezone).add(6, 'day').format('YYYY-MM-DD'),
-                )
-                return prevParams
-              })
-            }}
-          />
-        }
+        title={<ThroughputWeekPicker weekStart={weekStart} />}
         columns={columns}
         data={pullRequests}
         getRowId={(row) => `${row.repositoryId}:${row.number}`}
@@ -174,68 +129,16 @@ export default function OrganizationIndex({
           />
         )}
         optionsChildren={
-          <>
-            <DropdownMenuLabel>
-              {m.throughput_option_duration()}
-            </DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={businessDaysOnly}
-              onCheckedChange={(checked) => {
-                setSearchParams((prevParams) => {
-                  if (checked) {
-                    prevParams.delete('businessDays')
-                  } else {
-                    prevParams.set('businessDays', '0')
-                  }
-                  return prevParams
-                })
-              }}
-            >
-              {m.throughput_option_business_days_only()}
-            </DropdownMenuCheckboxItem>
-          </>
+          <BusinessDaysOption businessDaysOnly={businessDaysOnly} />
         }
       >
-        <div className="grid grid-cols-3 gap-2 sm:gap-4">
-          <StatCard value={count} label="Merged">
-            <DiffBadge
-              value={count}
-              prevValue={prev.count}
-              format={(d) => `${d >= 0 ? '+' : ''}${d}`}
-              neutral
-            />
-          </StatCard>
-          <StatCard
-            value={formatDuration(median)}
-            label={m.throughput_stat_median_time_to_merge()}
-          >
-            {median !== null && (
-              <DiffBadge
-                value={median}
-                prevValue={prev.median}
-                format={formatSignedDuration}
-                precision={DURATION_DISPLAY_PRECISION_DAYS}
-                invertColor
-              />
-            )}
-          </StatCard>
-          <StatCard
-            value={formatRate(achievementRate)}
-            label={m.throughput_stat_achievement()}
-          >
-            <DiffBadge
-              value={achievementRate}
-              prevValue={prev.achievementRate}
-              format={(d) => `${d >= 0 ? '+' : ''}${d.toFixed(1)}pt`}
-            />
-            <div className="text-muted-foreground text-xs text-balance">
-              {m.throughput_stat_goal({
-                duration: formatDuration(objective),
-                count,
-              })}
-            </div>
-          </StatCard>
-        </div>
+        <GoalStats
+          stats={stats}
+          prev={prev}
+          objective={objective}
+          countLabel="Merged"
+          medianLabel={m.throughput_stat_median_time_to_merge()}
+        />
         <DurationBasisNote businessDaysOnly={businessDaysOnly} />
       </AppDataTable>
     </Stack>

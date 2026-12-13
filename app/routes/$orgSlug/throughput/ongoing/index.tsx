@@ -1,7 +1,6 @@
 import { formatDuration } from '~/app/libs/format-duration'
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router'
-import { AppDataTable } from '~/app/components'
+import { AppDataTable } from '~/app/components/AppDataTable'
 import {
   PageHeader,
   PageHeaderActions,
@@ -10,10 +9,6 @@ import {
   PageHeaderTitle,
 } from '~/app/components/layout/page-header'
 import { Stack } from '~/app/components/ui'
-import {
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-} from '~/app/components/ui/dropdown-menu'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import dayjs from '~/app/libs/dayjs'
 import { isOrgAdmin } from '~/app/libs/member-role'
@@ -23,6 +18,8 @@ import { median as calcMedian } from '~/app/libs/stats'
 import { orgContext, teamContext } from '~/app/middleware/context'
 import { HiddenPrsMenu } from '~/app/routes/$orgSlug/+components/hidden-prs-menu'
 import { StatCard, formatRate } from '../+components/stat-card'
+import { BusinessDaysOption } from '../+components/throughput-controls'
+import { isBusinessDaysOnly } from '../+functions/week-range'
 import { createColumns } from './+columns'
 import {
   countOngoingPullRequests,
@@ -47,7 +44,7 @@ export const loader = async ({ context, url }: Route.LoaderArgs) => {
   const { organization, membership } = context.get(orgContext)
 
   const teamParam = context.get(teamContext)
-  const businessDaysOnly = url.searchParams.get('businessDays') !== '0'
+  const businessDaysOnly = isBusinessDaysOnly(url.searchParams)
 
   const now = dayjs().utc().toISOString()
   const scope = await loadPrScope(url, organization.id, teamParam || null)
@@ -77,7 +74,6 @@ export default function OngoingPage({
   loaderData: { pullRequests, median, businessDaysOnly, hiddenPrs, isAdmin },
   params: { orgSlug },
 }: Route.ComponentProps) {
-  const [, setSearchParams] = useSearchParams()
   const timezone = useTimezone()
   const columns = useMemo(
     () => createColumns(timezone, orgSlug, isAdmin),
@@ -112,26 +108,7 @@ export default function OngoingPage({
           />
         )}
         optionsChildren={
-          <>
-            <DropdownMenuLabel>
-              {m.throughput_option_duration()}
-            </DropdownMenuLabel>
-            <DropdownMenuCheckboxItem
-              checked={businessDaysOnly}
-              onCheckedChange={(checked) => {
-                setSearchParams((prev) => {
-                  if (checked) {
-                    prev.delete('businessDays')
-                  } else {
-                    prev.set('businessDays', '0')
-                  }
-                  return prev
-                })
-              }}
-            >
-              {m.throughput_option_business_days_only()}
-            </DropdownMenuCheckboxItem>
-          </>
+          <BusinessDaysOption businessDaysOnly={businessDaysOnly} />
         }
       >
         <div className="grid grid-cols-2 gap-2 sm:gap-4">
