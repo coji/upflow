@@ -22,9 +22,9 @@ Preconditions:
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/language.mjs`
 
 - **前提。** `/techtalk/workload` の `html[lang]` が `en`、sidebar (navigation `Main`) に link `Settings`。
-- **日本語にする。** sidebar の `Settings` → combobox `Language` → option `日本語` → button `Update`。`html[lang]` が `ja`、sidebar (navigation `メイン`) に link `設定`、label `言語` が出る。`sql('tenant', 'select language from organization_settings')` が `ja`。
+- **日本語にする。** sidebar の `Settings` → combobox `Language` → option `日本語` → button `Update`。`html[lang]` が `ja`、sidebar (navigation `メイン`) に link `設定`、グループの見出し `作業負荷` と `分析`、label `言語` が出る。画面の名前 (`Review Stacks`、`Throughput`、`Cycle Time` など) は英語のまま (理由は `docs/guides/i18n.md` の「英語のまま残す語と、その理由」)。`sql('tenant', 'select language from organization_settings')` が `ja`。
 - **別の画面。** sidebar の `Review Stacks` → 先頭の PR ブロック (`techtalk/...`) を押すと、popover の相対時刻が `3日前` のように日本語。reload (SSR) しても `ja`。
-- **ほかの画面。** メンバーの drill-down、Throughput の Merged と表示設定のメニュー、Analysis の 4 画面、Settings の Members / Repositories / Teams / PR Filters / Data Management の見出しや説明が日本語。
+- **ほかの画面。** メンバーの drill-down、Throughput の Merged (件数のラベル `マージした PR`) と表示設定のメニュー、Analysis の 4 画面、Settings の Members / Repositories / Teams / PR Filters / Data Management の見出しや説明が日本語。
 - **英語に戻す。** `設定` → `言語` の combobox → `English` → `Update`。`html[lang]` が `en`、DB が `en`。
 - **組織の外。** cookie を消して `/login`。drive の Chromium は `ja-JP` なので `html[lang]` が `ja`、button `GitHub でログイン`。`/admin` も同じく日本語で、link `組織を作成` が出る。`/no-org` は drive しない (seed の admin は組織に属している)。
 - **証拠。** `before-en-workload`、`settings-ja-selected`、`after-ja-settings`、`after-ja-workload`、`after-ja-member`、`after-ja-merged-options`、`after-ja-cycle-time`、`after-ja-reviews`、`after-ja-inventory`、`after-ja-feedbacks`、`after-ja-settings-members`、`after-ja-settings-repositories`、`after-ja-settings-data`、`back-to-en`、`admin-ja`、`login-ja`、`before.json`、`after-ja.json`、`after-en.json`。

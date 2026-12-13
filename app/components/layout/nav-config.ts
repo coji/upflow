@@ -16,7 +16,7 @@ import { m } from '~/app/paraglide/messages'
 export function getNavConfig(orgSlug: string): NavGroupProps[] {
   return [
     {
-      title: 'Workload',
+      title: m.nav_group_workload(),
       items: [
         {
           title: 'Review Stacks',
@@ -46,7 +46,7 @@ export function getNavConfig(orgSlug: string): NavGroupProps[] {
       ],
     },
     {
-      title: 'Analysis',
+      title: m.nav_group_analysis(),
       items: [
         {
           title: 'Cycle Time',

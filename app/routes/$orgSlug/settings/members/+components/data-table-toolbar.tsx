@@ -40,7 +40,10 @@ export function DataTableToolbar() {
             updateFilters({ role: value === '__all__' ? [] : [value] })
           }}
         >
-          <SelectTrigger className="h-8 w-32">
+          <SelectTrigger
+            className="h-8 w-32"
+            aria-label={m.members_role_filter_label()}
+          >
             <SelectValue placeholder={m.members_role()} />
           </SelectTrigger>
           <SelectContent>

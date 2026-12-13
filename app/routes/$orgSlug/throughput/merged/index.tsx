@@ -128,7 +128,7 @@ export default function MergedPage({
           stats={stats}
           prev={prev}
           objective={objective}
-          countLabel="Merged"
+          countLabel={m.throughput_stat_merged()}
           medianLabel={m.throughput_stat_median_time_to_merge()}
         />
         <DurationBasisNote

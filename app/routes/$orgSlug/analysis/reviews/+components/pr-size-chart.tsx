@@ -26,6 +26,7 @@ import {
 import {
   PR_SIZE_COLORS,
   getPRComplexity,
+  prSizeDisplayLabel,
   type PRSizeLabel,
 } from '~/app/libs/pr-classify'
 import type { PRSizeAggregation, PRSizeRawRow } from '../+functions/aggregate'
@@ -125,7 +126,15 @@ export function PRSizeChart({
                   tickFormatter={sizeAxisLabel}
                 />
                 <YAxis allowDecimals={false} />
-                <ChartTooltip content={<ChartTooltipContent />} />
+                <ChartTooltip
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={(v) =>
+                        prSizeDisplayLabel(v as PRSizeLabel)
+                      }
+                    />
+                  }
+                />
                 <Bar isAnimationActive={false} dataKey="count" radius={4}>
                   {countData.map((entry) => (
                     <Cell
@@ -135,7 +144,11 @@ export function PRSizeChart({
                       onClick={() => handleSizeClick(entry.size)}
                     />
                   ))}
-                  <LabelList dataKey="count" position="top" />
+                  <LabelList
+                    dataKey="count"
+                    position="top"
+                    fill="var(--foreground)"
+                  />
                 </Bar>
               </BarChart>
             </ChartContainer>
@@ -162,6 +175,9 @@ export function PRSizeChart({
                 <ChartTooltip
                   content={
                     <ChartTooltipContent
+                      labelFormatter={(v) =>
+                        prSizeDisplayLabel(v as PRSizeLabel)
+                      }
                       formatter={(value) =>
                         formatDurationFromHours(value as number)
                       }
@@ -180,6 +196,7 @@ export function PRSizeChart({
                   <LabelList
                     dataKey="medianHours"
                     position="top"
+                    fill="var(--foreground)"
                     formatter={(v) => formatDurationFromHours(Number(v))}
                   />
                 </Bar>
@@ -200,7 +217,9 @@ export function PRSizeChart({
         onOpenChange={(open) => {
           if (!open) setSelectedSize(null)
         }}
-        title={m.rv_drill_size_title({ size: selectedSize ?? '' })}
+        title={m.rv_drill_size_title({
+          size: selectedSize ? prSizeDisplayLabel(selectedSize) : '',
+        })}
         description={
           <>
             {m.rv_drill_size_description({

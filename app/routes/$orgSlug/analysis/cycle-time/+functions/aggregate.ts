@@ -1,6 +1,7 @@
 import { formatDuration } from '~/app/libs/format-duration'
 import { startOfWeekMonday } from '~/app/libs/date-utils'
-import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
+import { formatDate } from '~/app/libs/date-format'
+import dayjs from '~/app/libs/dayjs'
 import { average, median, percentile } from '~/app/libs/stats'
 import { getLocale } from '~/app/libs/locale'
 import { m } from '~/app/paraglide/messages'
@@ -278,7 +279,7 @@ export function computeWeeklyTrend(
     const stages = aggregateStages(partitionStageValues(bucket, basis), mode)
     return {
       weekStart: key,
-      weekLabel: formatMonthDay(dayjs(key), getLocale()),
+      weekLabel: formatDate(dayjs(key), 'monthDay', getLocale()),
       prCount: bucket.length,
       ...stages,
     }

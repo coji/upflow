@@ -24,10 +24,3 @@ import isBetween from 'dayjs/plugin/isBetween.js'
 dayjs.extend(isBetween)
 
 export default dayjs
-
-/** "Dec 9" / "12月9日": short month-day label in the given locale. */
-export function formatMonthDay(date: dayjs.Dayjs, locale: string): string {
-  return locale === 'ja'
-    ? date.format('M月D日')
-    : date.locale(locale).format('MMM D')
-}

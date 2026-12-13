@@ -27,6 +27,11 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
   await expect(mainNavLink(page, 'メイン', '設定')).toBeVisible()
   await expect(page.getByText('言語', { exact: true })).toBeVisible()
+  // sidebar のグループの見出しは日本語、画面の名前 (Review Stacks など) は英語のまま
+  const mainNav = page.getByRole('navigation', { name: 'メイン' })
+  await expect(mainNav.getByText('作業負荷', { exact: true })).toBeVisible()
+  await expect(mainNav.getByText('分析', { exact: true })).toBeVisible()
+  await expect(mainNavLink(page, 'メイン', 'Review Stacks')).toBeVisible()
   await capture('after-ja-settings')
   record('after-ja', await language())
 
@@ -57,6 +62,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
     page.getByText('選んだ週にマージされた PR と、マージまでの時間です。'),
   ).toBeVisible()
   await expect(page.getByText('目標達成率')).toBeVisible()
+  await expect(page.getByText('マージした PR', { exact: true })).toBeVisible()
   await expect(
     page.getByText('期間は営業日 (土日と祝日を除く) で数えています。'),
   ).toBeVisible()

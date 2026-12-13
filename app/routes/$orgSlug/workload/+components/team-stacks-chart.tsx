@@ -495,7 +495,7 @@ function Legend({
               className={`flex items-center justify-center ${entry.legendSwatch}`}
             >
               {entry.icon && (
-                <span className="text-[7px] leading-none font-bold text-gray-500 dark:text-gray-400">
+                <span className="text-[7px] leading-none font-bold text-gray-600 dark:text-gray-400">
                   {entry.icon}
                 </span>
               )}
@@ -505,7 +505,7 @@ function Legend({
         ))}
         <div className="flex items-center gap-1 whitespace-nowrap">
           <div className="relative size-3.5 rounded-full bg-gray-400 opacity-75 dark:bg-gray-500">
-            <span className="absolute -top-[2px] -right-[2px] flex size-2.5 items-center justify-center rounded-full bg-gray-500 text-[6px] font-bold text-white dark:bg-gray-400 dark:text-gray-900">
+            <span className="absolute -top-[2px] -right-[2px] flex size-2.5 items-center justify-center rounded-full bg-gray-600 text-[6px] font-bold text-white dark:bg-gray-400 dark:text-gray-900">
               D
             </span>
           </div>
@@ -651,6 +651,7 @@ export function TeamStacksChart({ data }: { data: TeamStacksData }) {
                           if (v) setColorMode(v as ColorMode)
                         }}
                         size="sm"
+                        aria-label={m.workload_color_by()}
                         className="bg-muted shrink-0 rounded-lg p-0.5"
                       >
                         <ToggleGroupItem

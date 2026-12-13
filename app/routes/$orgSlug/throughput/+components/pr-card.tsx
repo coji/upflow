@@ -44,7 +44,7 @@ export function PrCard({
       <div className="flex items-start gap-2">
         <ExternalLink
           href={pr.url}
-          className="min-w-0 flex-1 text-sm font-medium text-pretty text-blue-700 hover:underline dark:text-blue-400"
+          className="min-w-0 flex-1 text-sm font-medium text-pretty underline-offset-2 hover:underline"
         >
           {pr.title}
         </ExternalLink>

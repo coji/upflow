@@ -17,7 +17,9 @@ import {
   ChartTooltipContent,
 } from '~/app/components/ui/chart'
 import { useTimezone } from '~/app/hooks/use-timezone'
+import { formatDate } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
+import { getLocale } from '~/app/libs/locale'
 import { AGE_THRESHOLDS } from '~/app/routes/$orgSlug/+components/pr-block'
 
 import type { OpenPRInventoryAggregation } from '../+functions/aggregate'
@@ -88,10 +90,11 @@ export function OpenPRInventoryChart({
                       | undefined
                     return snapshotAt
                       ? m.inv_week_ending({
-                          date: dayjs
-                            .utc(snapshotAt)
-                            .tz(timezone)
-                            .format('YYYY-MM-DD'),
+                          date: formatDate(
+                            dayjs.utc(snapshotAt).tz(timezone),
+                            'monthDay',
+                            getLocale(),
+                          ),
                         })
                       : ''
                   }}

@@ -25,6 +25,7 @@ import { useDurationBasis } from '~/app/hooks/use-duration-basis'
 import { useTimezone } from '~/app/hooks/use-timezone'
 import { durationBasisLabel } from '~/app/libs/duration-basis'
 import { getEndOfWeek, getStartOfWeek, parseDate } from '~/app/libs/date-utils'
+import { formatDate, formatDateRange } from '~/app/libs/date-format'
 import dayjs from '~/app/libs/dayjs'
 import { cn } from '~/app/libs/utils'
 import { formatPrIdentifier } from '~/app/libs/format-pr'
@@ -167,7 +168,7 @@ export const loader = async ({ params, context, url }: Route.LoaderArgs) => {
     weekStart: weekStart.format('YYYY-MM-DD'),
     weekEnd: weekEnd.format('YYYY-MM-DD'),
     isCurrentWeek: weekStart.isSame(getStartOfWeek(undefined, timezone), 'day'),
-    weekRange: `${weekStart.format('M/D')} – ${weekEnd.format('M/D')}`,
+    weekRange: formatDateRange(weekStart, weekEnd, getLocale()),
     hiddenPrs,
     isAdmin: isOrgAdmin(membership.role),
   }
@@ -318,7 +319,7 @@ export default function MemberWeeklyPage({
       date,
       dateStr,
       label: date.locale(getLocale()).format('ddd'),
-      dayNum: date.format('M/D'),
+      dayNum: formatDate(date, 'monthDay', getLocale()),
       holiday: holidays[dateStr] ?? null,
       created: createdPRs.filter(
         (pr) =>
@@ -383,6 +384,7 @@ export default function MemberWeeklyPage({
               if (v) setColorMode(v)
             }}
             size="sm"
+            aria-label={m.workload_color_by()}
             className="bg-muted rounded-lg p-0.5"
           >
             <ToggleGroupItem
@@ -640,10 +642,11 @@ export default function MemberWeeklyPage({
               title={pr.title}
               url={pr.url}
               complexity={pr.complexity}
-              date={dayjs
-                .utc(pr.pullRequestCreatedAt)
-                .tz(timezone)
-                .format('M/D HH:mm')}
+              date={formatDate(
+                dayjs.utc(pr.pullRequestCreatedAt).tz(timezone),
+                'monthDayTime',
+                getLocale(),
+              )}
             />
           ))}
         </DetailSection>
@@ -663,7 +666,11 @@ export default function MemberWeeklyPage({
               title={pr.title}
               url={pr.url}
               complexity={pr.complexity}
-              date={dayjs.utc(pr.mergedAt).tz(timezone).format('M/D HH:mm')}
+              date={formatDate(
+                dayjs.utc(pr.mergedAt).tz(timezone),
+                'monthDayTime',
+                getLocale(),
+              )}
               extra={
                 pr.totalTime != null ? formatDuration(pr.totalTime) : undefined
               }
@@ -689,8 +696,12 @@ export default function MemberWeeklyPage({
               author={r.author}
               date={
                 r.reviewCount > 1
-                  ? `${dayjs.utc(r.firstSubmittedAt).tz(timezone).format('M/D HH:mm')}-${dayjs.utc(r.lastSubmittedAt).tz(timezone).format('HH:mm')}`
-                  : dayjs.utc(r.submittedAt).tz(timezone).format('M/D HH:mm')
+                  ? `${formatDate(dayjs.utc(r.firstSubmittedAt).tz(timezone), 'monthDayTime', getLocale())}–${dayjs.utc(r.lastSubmittedAt).tz(timezone).format('HH:mm')}`
+                  : formatDate(
+                      dayjs.utc(r.submittedAt).tz(timezone),
+                      'monthDayTime',
+                      getLocale(),
+                    )
               }
               extra={undefined}
               reviewCount={r.reviewCount}
@@ -714,7 +725,11 @@ export default function MemberWeeklyPage({
               title={pr.title}
               url={pr.url}
               complexity={pr.complexity}
-              date={dayjs.utc(pr.closedAt).tz(timezone).format('M/D HH:mm')}
+              date={formatDate(
+                dayjs.utc(pr.closedAt).tz(timezone),
+                'monthDayTime',
+                getLocale(),
+              )}
             />
           ))}
         </DetailSection>
@@ -815,7 +830,7 @@ function CalendarItem({
           </span>
         )}
         <br />
-        <span className="text-muted-foreground/70 line-clamp-1">{title}</span>
+        <span className="text-muted-foreground line-clamp-1">{title}</span>
       </span>
     </button>
   )
@@ -880,7 +895,7 @@ function PRRow({
       <div className="flex min-w-0 items-start justify-between gap-2 lg:contents">
         <ExternalLink
           href={url}
-          className="min-w-0 truncate text-blue-600 hover:underline lg:block dark:text-blue-400"
+          className="min-w-0 truncate font-medium underline-offset-2 hover:underline lg:block"
         >
           {formatPrIdentifier(repo, number)}
         </ExternalLink>

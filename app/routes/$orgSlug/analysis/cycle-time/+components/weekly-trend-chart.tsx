@@ -131,7 +131,10 @@ export function WeeklyTrendChart({
                       | WeeklyTrendPoint
                       | undefined
                     if (!p) return ''
-                    return `${p.weekLabel} · ${p.prCount} PR${p.prCount === 1 ? '' : 's'}`
+                    return m.ct_trend_tooltip_label({
+                      week: p.weekLabel,
+                      count: p.prCount,
+                    })
                   }}
                   formatter={(value, name) => {
                     const numeric =

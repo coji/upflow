@@ -1,4 +1,7 @@
+import { formatDate } from '~/app/libs/date-format'
+import dayjs from '~/app/libs/dayjs'
 import { formatDurationFromHours } from '~/app/libs/format-duration'
+import { getLocale } from '~/app/libs/locale'
 import { getPRComplexity, type PRSizeLabel } from '~/app/libs/pr-classify'
 import { median } from '~/app/libs/stats'
 import { m } from '~/app/paraglide/messages'
@@ -214,9 +217,11 @@ export function aggregateWeeklyQueueTrend(
     const maxQueue = Math.max(...dailyQueues)
     const medianQueue = median(dailyQueues) ?? 0
 
-    const label = `${String(weekStart.getMonth() + 1).padStart(2, '0')}/${String(weekStart.getDate()).padStart(2, '0')}`
-
-    return { weekLabel: label, maxQueue, medianQueue }
+    return {
+      weekLabel: formatDate(dayjs(weekStart), 'monthDay', getLocale()),
+      maxQueue,
+      medianQueue,
+    }
   })
 
   let insight: string | null = null

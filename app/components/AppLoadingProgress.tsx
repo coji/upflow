@@ -88,7 +88,7 @@ export const AppLoadingProgress = () => {
         )}
         style={{ width: `${progress}%` }}
       >
-        <div className="relative h-full w-full bg-blue-500">
+        <div className="bg-primary relative h-full w-full">
           <div className="absolute inset-0 animate-pulse bg-white/30" />
         </div>
       </div>

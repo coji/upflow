@@ -25,7 +25,9 @@ import {
   TableRow,
 } from '~/app/components/ui/table'
 import { useTimezone } from '~/app/hooks/use-timezone'
-import dayjs, { formatMonthDay } from '~/app/libs/dayjs'
+import { formatDate } from '~/app/libs/date-format'
+import { formatPrIdentifier } from '~/app/libs/format-pr'
+import dayjs from '~/app/libs/dayjs'
 import {
   BASIS_STAGES,
   sortPrRows,
@@ -66,7 +68,7 @@ interface SortState {
 const DEFAULT_SORT: SortState = { key: 'total', direction: 'desc' }
 
 const filterButtonClass =
-  'rounded-sm text-left hover:underline focus-visible:underline focus-visible:outline-none aria-pressed:font-medium'
+  '-my-1 rounded-sm py-1 text-left hover:underline focus-visible:underline aria-pressed:font-medium'
 
 export function PrTable({
   rows,
@@ -198,8 +200,9 @@ export function PrTable({
                         {row.repo}
                       </button>
                       <span className="tabular-nums">
-                        {formatMonthDay(
+                        {formatDate(
                           dayjs.utc(row.eventAt).tz(timezone),
+                          'monthDay',
                           getLocale(),
                         )}
                       </span>
@@ -260,8 +263,11 @@ export function PrTable({
                         <TableCell className="max-w-[320px]">
                           <ExternalLink
                             href={row.url}
-                            aria-label={`Open ${row.repo}#${row.number}: ${row.title}`}
-                            className="hover:underline focus-visible:underline focus-visible:outline-none"
+                            aria-label={m.ct_open_pr({
+                              pr: formatPrIdentifier(row.repo, row.number),
+                              title: row.title,
+                            })}
+                            className="hover:underline focus-visible:underline"
                           >
                             <div className="text-muted-foreground text-xs tabular-nums">
                               #{row.number}
@@ -320,8 +326,9 @@ export function PrTable({
                           {formatDurationScaled(row.totalTime, scale.total)}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm tabular-nums">
-                          {formatMonthDay(
+                          {formatDate(
                             dayjs.utc(row.eventAt).tz(timezone),
+                            'monthDay',
                             getLocale(),
                           )}
                         </TableCell>

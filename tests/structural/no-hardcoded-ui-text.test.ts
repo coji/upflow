@@ -29,25 +29,17 @@ const ALLOWED = new Set([
   'GitHub',
   'GitHub App',
   'English',
-  'Workload',
   'Review Stacks',
   'Throughput',
   'Ongoing',
   'Merged',
   'Deployed',
-  'Analysis',
   'Cycle Time',
   'Review Bottleneck',
   'Inventory',
   'Feedbacks',
   'DB:',
   'GitHub:',
-  'Commits',
-  'Reviews',
-  'Discussions',
-  'Timeline Items',
-  'Pull Request Reviews',
-  'Pull Request Reviewers',
   'pullRequestReviews (JSON)',
   'pullRequestReviewers (JSON)',
   'my-team',
@@ -87,11 +79,21 @@ export function findHardcodedText(sf: SourceFile, file: string): Violation[] {
       )
       return
     }
-    const expr = init
-      .asKind(SyntaxKind.JsxExpression)
-      ?.getExpression()
-      ?.asKind(SyntaxKind.NoSubstitutionTemplateLiteral)
-    if (expr) push(attr.getStartLineNumber(), expr.getLiteralText())
+    const expr = init.asKind(SyntaxKind.JsxExpression)?.getExpression()
+    const literal = expr?.asKind(SyntaxKind.NoSubstitutionTemplateLiteral)
+    if (literal) push(attr.getStartLineNumber(), literal.getLiteralText())
+    // `Open ${pr}` puts the English in the template's literal parts
+    const template = expr?.asKind(SyntaxKind.TemplateExpression)
+    if (template)
+      push(
+        attr.getStartLineNumber(),
+        [
+          template.getHead().getLiteralText(),
+          ...template
+            .getTemplateSpans()
+            .map((span) => span.getLiteral().getLiteralText()),
+        ].join(' '),
+      )
   })
   return violations
 }
@@ -129,6 +131,7 @@ describe('No hardcoded UI text in JSX — use m.<key>()', () => {
           <div className="flex" title="Delete team">
             Save changes
             <input name="intent" placeholder={\`Search repositories\`} />
+            <a aria-label={\`Open \${repo}#\${n}\`} title={\`\${a} → \${b}\`} />
             <span>{m.ok()}</span>
             <b>GitHub</b>
             <i>42 / 7</i>
@@ -140,6 +143,7 @@ describe('No hardcoded UI text in JSX — use m.<key>()', () => {
       'Delete team',
       'Save changes',
       'Search repositories',
+      'Open #',
     ])
   })
 })

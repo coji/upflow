@@ -7,9 +7,8 @@ colors:
   paper: 'oklch(1 0 0)'
   paper-raised: 'oklch(0.985 0 0)'
   wash: 'oklch(0.97 0 0)'
-  graphite: 'oklch(0.556 0 0)'
+  graphite: 'oklch(0.54 0 0)'
   hairline: 'oklch(0.922 0 0)'
-  focus-haze: 'oklch(0.205 0 0)'
   alarm-red: 'oklch(0.577 0.245 27.325)'
   age-fresh: 'oklch(0.623 0.214 259.815)'
   age-settling: 'oklch(0.696 0.17 162.48)'
@@ -115,9 +114,9 @@ A neutral grayscale shell with a fixed set of data colors whose meaning never ch
 - **Paper** (`paper`): page, card and popover background.
 - **Paper Raised** (`paper-raised`): the sidebar surface and text on dark fills.
 - **Wash** (`wash`): hover fill for outline and ghost buttons, muted and secondary surfaces.
-- **Graphite** (`graphite`): secondary text such as descriptions, counts and legends.
+- **Graphite** (`graphite`): secondary text such as descriptions, counts and legends. Dark enough for 4.5:1 on Paper, Paper Raised and Wash; use it at full strength, never at reduced opacity (`/70`).
 - **Hairline** (`hairline`): every border and divider, and input strokes.
-- **Focus Haze** (`focus-haze`): focus ring, applied at 50% opacity. It is Ink Strong (Paper Raised-like oklch 0.922 in dark) so the ring stays at least 3:1 against Paper and Wash (WCAG 1.4.11); a lighter gray made it nearly invisible.
+- **Focus** (`--ring`, Ink): the focus outline. See Components > Focus.
 - **Alarm Red** (`alarm-red`): destructive actions and errors only.
 
 ### Data colors
@@ -125,13 +124,14 @@ A neutral grayscale shell with a fixed set of data colors whose meaning never ch
 These are semantic, not decorative. Each one always means the same thing.
 
 - **PR age:** Fresh blue (`age-fresh`, under 1 day) → Settling green (`age-settling`, 1–3 days) → Waiting amber (`age-waiting`, 3–7 days) → Stalled red (`age-stalled`, 7–14 days) → Stuck purple (`age-stuck`, 14–30 days) → Abandoned near-black (`age-abandoned`, 31 days or more; light gray in dark mode so it stays visible). The scale is defined once, in `AGE_THRESHOLDS` (`app/routes/$orgSlug/+components/pr-block.tsx`), and charts take their colors from it.
-- **PR size:** XS slate (`size-xs`), S green, M blue, L amber, XL red. Size reuses the age hues on purpose, so a viewer switches between the Age and Size views with a toggle rather than reading both at once.
-- **Review status:** approved reads green (emerald 600), changes requested and unassigned read amber (amber 600), and in-review stays gray.
+- **PR size:** XS slate (`size-xs`), S green, M blue, L amber, XL red. Size reuses the age hues on purpose, so a viewer switches between the Age and Size views with a toggle rather than reading both at once. The size badge uses the block's own fill (slate 400, the 500 shades for the rest) with ink text (`text-neutral-950`), at least 5:1.
+- **Review status:** approved reads green (emerald 700), changes requested and unassigned read amber (amber 700), and in-review stays gray.
 - **Cycle Time stages:** Coding → Pickup → Review → Deploy is one cool-neutral ramp (`--stage-coding` … `--stage-deploy` in `globals.css`, dark to light in light mode, reversed in dark mode). Stages carry no hue of their own, so a stage never reads as an age (orange "Review" used to look like "Stalled"). Neutral analysis charts (review queue, WIP) draw from the same ramp; only an over-the-limit bar turns Alarm red.
 - **Cycle Time focus stage:** the page highlights the stage taking the largest share of the time shown (`dominantStage`, at least 30%): it turns ink (`--stage-focus`) and the other stages step back to a light ramp (`--stage-muted-*`), through CSS variables set on the page wrapper. The bottleneck is whatever the data says, never a fixed stage, and the Bottleneck Mix legend names it in words ("Largest") so color is not the only cue.
 - **Activity on the member page:** created / merged / reviewed / closed are told apart by Lucide icons in Graphite, not by blue/green/purple dots, because those hues already mean age on the same page.
 - **Unknown:** gray (gray 300) when a size or age cannot be computed.
-- **Data color as text:** when a data hue colors text or a mark (a link, a holiday, a ✓ inside a block), use the 600 shade (400 in dark mode), or 700/300 on a faint fill, so it meets contrast. The 500 shades are for fills only.
+- **Data color as text:** when a data hue colors text or a mark (a holiday, a ✓ inside a block), pick the shade that meets contrast on Paper: small text needs 4.5:1, so emerald and amber use 700 (their 600 reads 3.8 and 3.2:1) and red and blue use 600; an icon or large text needs 3:1, which every 600 meets. Use 400 in dark mode, and 700/300 on a faint fill. The 500 shades are for fills only. A value printed on or above a chart bar is Ink, not the bar's fill.
+- **Links are not a data color.** A link is Ink: a link that stands alone (a PR title in a list) underlines on hover and focus, a link inside a sentence is always underlined. Blue already means a fresh PR and size M, so a blue link reads as one of those.
 
 ### Named Rules
 
@@ -191,13 +191,14 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - **Default:** Ink Strong fill, Paper Raised text, 36px high.
 - **Outline small:** the workhorse for page-header actions. Paper fill, Hairline border, 32px high, 14px text with a 14px Lucide icon on the left. Hover fills with Wash.
 - **Ghost:** no border; Wash on hover. Used for icon-only actions such as delete.
-- **Focus:** a 3px Focus Haze ring.
+- **Focus:** every focusable element shares one indicator, set once in `globals.css`: a 2px Ink outline drawn 2px outside the element, so it reaches at least 3:1 on Paper, Wash and the sidebar and never sits on the element's own fill. Components do not draw their own ring (`tests/structural/one-focus-indicator.test.ts`). The first Tab stop on every page is a "Skip to main content" link. Menus, selects and command lists move a Wash highlight between items; when the keyboard moves it, the highlighted item also gets the Ink outline, drawn 2px inside so the popup does not clip it. A pointer highlight stays Wash only.
 
 ### PR block (signature component)
 
 - A circle, one per PR, filled with its age or size color. Draft PRs carry a small "D" badge; approved and changes-requested PRs carry a ✓ or ✗ mark inside.
 - Unassigned PRs and some review states render as a ring (1.5px inset) with a faint 20% fill instead of a solid fill.
 - Clicking a block opens a popover with the repo and number, size, title, `source → target` branch, author, age, review status and reviewers.
+- On a touch screen (`pointer: coarse`) each block takes a 24px target: a 4px margin and a hit area 4px past the circle, so neighbouring targets do not overlap. With a mouse the row stays at its 16px blocks and 2px gaps.
 
 ### Stat card
 
@@ -211,7 +212,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 
 ### Navigation
 
-- Inset sidebar grouped under small Graphite group labels (Workload, Throughput, Analysis, Management). Items are a Lucide icon and a 14px label; the active item gets a Wash fill. On narrow screens the sidebar collapses to icons or a drawer.
+- Inset sidebar grouped under small Graphite group labels (Workload, Throughput, Analysis, Management; in Japanese 作業負荷, Throughput, 分析, 管理). Items are a Lucide icon and a 14px label; the active item gets a Wash fill. On narrow screens the sidebar collapses to icons or a drawer.
 
 ## Do's and Don'ts
 
@@ -220,7 +221,7 @@ Gently rounded rectangles for containers and controls (8px base: 6px small, 8px 
 - **Do** keep chrome in the neutral ramp and let only data carry hue (The Color Means Data Rule).
 - **Do** reuse the age and size scales exactly as defined, with the same thresholds, wherever PR age or size appears.
 - **Do** use Lucide icons at 14–16px; the filter icon (`list-filter`) marks filtering controls.
-- **Do** write `dark:` variants for new color classes, as existing components do. Dark mode has no switch yet, but it is kept working.
+- **Dark mode is out of scope** until a toggle is planned: nothing in `app/` sets `.dark`, so no user sees it. Existing `dark:` variants stay, and new work does not have to add or check them.
 - **Do** add UI copy to both `messages/en.json` and `messages/ja.json` and use it through `m.<key>()`; never hard-code it in a component.
 - **Do** show counts with `tabular-nums` and say how many items are hidden and why.
 - **Do** give hover-only feedback a keyboard equivalent (focus), and add `motion-reduce:` to any transition that moves or scales.

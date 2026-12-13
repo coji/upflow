@@ -43,13 +43,12 @@ Preconditions:
 ## Gotchas
 
 - グラフ (role `application`) の中の数値は ARIA snapshot にテキストで出るが、描画の細部は screenshot で見る
-- グラフの軸の日付はブラウザの locale (`ja-JP`) で出る (`8月 31` など)
+- グラフの軸と絞り込みの chip の日付は組織の言語で `formatDate` の `monthDay` の形に出る (英語 `Aug 31`、日本語 `8月31日`)。ブラウザの locale には従わない
 - sidebar の link を押した直後は前の画面の heading が残っている。level 1 の heading だけで待つと前の画面で通ってしまうので、URL と heading の名前の両方で待つ
-- 期間・repository の combobox には accessible name が無い。`getByRole('combobox').filter({ hasText: '3 months' })` のように表示中の値で選ぶ。option は portal に出る role `option`
+- 期間の combobox は accessible name `Period` (日本語 `期間`)、repository の combobox は `Filter by repository` (日本語 `リポジトリで絞り込む`)。option は portal に出る role `option`
 - 作者の表の行の名前の頭は avatar (alt の login か、画像が読めないときの頭 2 文字)。`Pull Requests` の表の行にも名前が出るので、`/Alice Chen/` だけでは複数に当たる
 - recharts の棒は描画時に伸びるアニメーションがある。フルページの screenshot は viewport を変えてアニメーションを最初からやり直させるので、棒が 0 の高さで写ることがある。グラフを見たいときは待ってから viewport の screenshot を撮る
 - グラフの週は recharts の tooltip の位置で決まる。`mouse.click` だけでは週が決まらないので、先に `mouse.move` でホバーする。`.recharts-surface` は凡例のアイコンにも付くので、グラフの位置は `.recharts-wrapper` で取る
-- 絞り込みの chip の日付は `MMM D` をブラウザの locale で出す (`11月 24` など)
-- `By Release` の行は日付 (`2026-11-24`) で始まる。PR 一覧の行は `#番号` で始まる
+- `By Release` の行は日付 (英語 `Nov 24`、日本語 `11月24日`) と PR 数で始まる。URL の `release=` は `YYYY-MM-DD` のまま。PR 一覧の行は `#番号` で始まる
 - 所要時間は大きさに合わせて `45m` / `5.3h` / `2.1d` と単位が変わる。日数の文字列に一致させない
 - Feedbacks に行を出すには PR ごとの画面でサイズを直す必要があり、まだシナリオに無い。seed の状態では空の表までしか確かめていない

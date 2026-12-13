@@ -33,7 +33,10 @@ export function HidePRsByTitleMenu({
             type="button"
             size="icon"
             variant="ghost"
-            className={cn('size-5', className)}
+            className={cn(
+              'relative size-5 after:absolute after:-inset-0.5',
+              className,
+            )}
           />
         }
         aria-label={m.pr_more_actions()}

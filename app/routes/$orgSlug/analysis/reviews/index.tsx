@@ -190,7 +190,10 @@ export default function ReviewsPage({
               })
             }}
           >
-            <SelectTrigger className="w-[130px]">
+            <SelectTrigger
+              className="w-[130px]"
+              aria-label={m.period_select_label()}
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
