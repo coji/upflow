@@ -2,15 +2,13 @@ import type { Octokit } from 'octokit'
 import { describe, expect, test, vi } from 'vitest'
 import type { ShapedTimelineItem } from './model'
 
+const { createFetcher, isPermanentCompareError } = await import('./fetcher')
 const {
-  buildRequestedAtMap,
-  createFetcher,
-  isPermanentCompareError,
   GraphQLResourceMissingError,
   paginateGraphQL,
   paginateGraphQLWithStatus,
-  shapeTagNode,
-} = await import('./fetcher')
+} = await import('./graphql-pagination')
+const { buildRequestedAtMap, shapeTagNode } = await import('./shape-nodes')
 
 describe('buildRequestedAtMap', () => {
   test('returns empty map for empty items', () => {

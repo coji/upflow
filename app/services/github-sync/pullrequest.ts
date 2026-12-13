@@ -16,7 +16,7 @@ import {
 } from '~/app/services/pr-analysis/review-wait'
 import { classifyPrType } from '~/app/services/pr-analysis/pr-type'
 import { logger } from '~/app/libs/logger'
-import { buildRequestedAtMap } from './fetcher'
+import { buildRequestedAtMap } from './shape-nodes'
 import type {
   ShapedGitHubCommit,
   ShapedGitHubPullRequest,
