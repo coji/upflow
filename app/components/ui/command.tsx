@@ -47,7 +47,7 @@ function CommandList({
   return (
     <CommandPrimitive.CommandList
       className={cn(
-        'max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto p-1',
+        'max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto',
         className,
       )}
       {...props}
@@ -73,7 +73,10 @@ function CommandGroup({
 }: React.ComponentProps<typeof CommandPrimitive.CommandGroup>) {
   return (
     <CommandPrimitive.CommandGroup
-      className={cn('text-foreground overflow-hidden', className)}
+      className={cn(
+        'text-foreground overflow-hidden p-1 **:data-[slot=command-group-label]:text-muted-foreground **:data-[slot=command-group-label]:px-2 **:data-[slot=command-group-label]:py-1.5 **:data-[slot=command-group-label]:text-xs **:data-[slot=command-group-label]:font-medium',
+        className,
+      )}
       {...props}
     />
   )

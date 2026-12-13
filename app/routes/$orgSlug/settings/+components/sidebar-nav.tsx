@@ -7,6 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectValueIcon,
 } from '~/app/components/ui/select'
 import { cn } from '~/app/libs/utils'
 import { m } from '~/app/paraglide/messages'
@@ -49,15 +50,15 @@ export default function SidebarNav({
             aria-label={m.settings_title()}
             className="h-10 w-full sm:w-64"
           >
-            <SelectValue placeholder={m.settings_title()} />
+            <span className="flex min-w-0 items-center gap-2">
+              <SelectValueIcon />
+              <SelectValue placeholder={m.settings_title()} />
+            </span>
           </SelectTrigger>
           <SelectContent>
             {items.map((item) => (
-              <SelectItem key={item.href} value={item.href} label={item.title}>
-                <span className="flex items-center gap-2">
-                  {item.icon}
-                  {item.title}
-                </span>
+              <SelectItem key={item.href} value={item.href} icon={item.icon}>
+                {item.title}
               </SelectItem>
             ))}
           </SelectContent>

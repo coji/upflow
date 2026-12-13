@@ -190,6 +190,13 @@
   .upflow-toasts [data-slot='toast']:not([data-front], [data-expanded]) {
     height: var(--toast-front-height);
   }
+  /* Cards behind the front one show only their edge, not their text */
+  .upflow-toasts [data-slot='toast'] > * {
+    transition: opacity 200ms;
+  }
+  .upflow-toasts [data-slot='toast']:not([data-front], [data-expanded]) > * {
+    opacity: 0;
+  }
   .upflow-toasts [data-slot='toast'][data-expanded] {
     --y: calc(-1 * (var(--toast-offset) + var(--toast-index) * 12px));
     scale: 1;

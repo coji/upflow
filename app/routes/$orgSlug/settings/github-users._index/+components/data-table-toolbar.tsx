@@ -183,7 +183,7 @@ export function DataTableToolbar<TData extends RowData>({
               ) : (
                 <CommandEmpty>{m.gh_users_no_results()}</CommandEmpty>
               )}
-              <CommandList>
+              <CommandList className="p-1">
                 {listItems.map((user) => (
                   <CommandItem
                     key={user.login}
