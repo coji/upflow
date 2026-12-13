@@ -521,6 +521,13 @@ export default function CycleTimePage({
         }
       />
 
+      {/* The process first: where in the PR's path does the time go */}
+      <BottleneckMixCard
+        mix={view.mix}
+        mode={metricMode}
+        focusStage={focusStage}
+      />
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           <WeeklyTrendChart
@@ -532,11 +539,6 @@ export default function CycleTimePage({
           />
         </div>
         <div className="min-w-0 space-y-4">
-          <BottleneckMixCard
-            mix={view.mix}
-            mode={metricMode}
-            focusStage={focusStage}
-          />
           <InsightsCard insights={view.insights} />
         </div>
       </div>

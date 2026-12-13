@@ -28,7 +28,7 @@ Preconditions:
 
 シナリオ: `upflow-verify drive <RUN_ID> .claude/skills/verify-upflow/scenarios/analysis.mjs`
 
-- **Cycle Time。** sidebar の link `Cycle Time`。heading `Cycle Time` (level 1)、`Weekly Cycle Time Trend`、img `Cycle time stage composition`、作者の表に row `/^\S+ Alice Chen \d/` が出る。radio `Median` が checked。
+- **Cycle Time。** sidebar の link `Cycle Time`。heading `Cycle Time` (level 1)、`Weekly Cycle Time Trend`、list `Time per stage` (工程の流れ)、作者の表に row `/^\S+ Alice Chen \d/` が出る。radio `Median` が checked。
 - **集計を切り替える。** radio `Average` を押す。`Average` が checked になり、URL に `metric=average` が入る。
 - **期間と repository。** `3 months` と出ている combobox で option `1 month`。URL に `period=1`、説明文が `1 month of PR cycle time ...` になる。`All repositories` の combobox で option `techtalk/frontend`。URL に `repository=` が入り、chip `Remove repository filter: techtalk/frontend` が出る。
 - **クリックで絞る。** 作者の表で Alice Chen の名前を押す。URL に `author=`、chip `Remove author filter: Alice Chen` と `N of M PRs` が出て、その名前の button が `aria-pressed=true`。グラフの週をホバーしてから押すと URL に `week=`、chip `Remove week merged filter: ...` が出る。chip を押すと外れる。
