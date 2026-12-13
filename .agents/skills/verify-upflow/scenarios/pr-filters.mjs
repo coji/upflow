@@ -73,7 +73,7 @@ export default async ({ page, expect, capture, sql, record }) => {
   // 効果: Analysis でも隠した件数が出る
   await page.goto('/techtalk/analysis/inventory')
   await expect(
-    page.getByRole('heading', { name: 'Open PR Inventory', level: 1 }),
+    page.getByRole('heading', { name: 'Inventory', exact: true, level: 1 }),
   ).toBeVisible()
   await expect(
     page.getByRole('button', { name: '1 PR hidden. Choose which PRs to hide' }),

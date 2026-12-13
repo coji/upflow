@@ -1,4 +1,4 @@
-import { href } from 'react-router'
+import { href, Link } from 'react-router'
 import { Badge, Stack } from '~/app/components/ui'
 import {
   Table,
@@ -37,6 +37,7 @@ export const loader = async ({ context }: Route.LoaderArgs) => {
 
 export default function PrTypesSettingsPage({
   loaderData: { counts, conflicts },
+  params: { orgSlug },
 }: Route.ComponentProps) {
   const countOf = (type: PrType | null) =>
     counts.find((c) => c.prType === type)?.count ?? 0
@@ -64,6 +65,18 @@ export default function PrTypesSettingsPage({
             </Badge>
           )}
         </div>
+        {unclassified > 0 && (
+          // A count with no next step leaves the admin guessing; say how these get classified
+          <p className="text-muted-foreground text-sm">
+            {m.pr_types_unclassified_hint()}{' '}
+            <Link
+              to={href('/:orgSlug/settings/data-management', { orgSlug })}
+              className="text-foreground underline underline-offset-4"
+            >
+              {m.settings_nav_data_management()}
+            </Link>
+          </p>
+        )}
 
         <div className="space-y-1">
           <h3 className="font-medium">{m.pr_types_conflicts_title()}</h3>

@@ -53,5 +53,5 @@ Preconditions: 上と同じに加えて `teams` が空、組織の言語が `en`
 - メンバーの link と作者の名前の頭は avatar。GitHub の画像が読めれば alt の login (`alice Alice Chen`)、読めなければ頭 2 文字 (`al Alice Chen`) になるので、名前の部分 (`/Alice Chen$/`) で選ぶ
 - drill-down の `Current Load` の `Authored` と件数は別の要素で、`getByText('Authored 2')` では取れない。件数は見出しの下の 1 行で確かめる
 - チームは URL の `?team=<team id>` か、sidebar のチーム切り替えが書く cookie で選ばれる (両方あれば URL が勝ち、存在しない id は無視)。チームを選ぶと丸の列の点線 (1 人あたりの上限) はそのチームの Limit、選ばなければチームの Limit の最大値、チームが無ければ 2。Teams の journey の後は作ったチームを消してから流す
-- チームの人の行は他チームの PR も出すので、チームを選んだ画面で「この PR は無い」と確かめるときは `作成した PR (オープン)` の列だけで見るか、button 名の末尾の `、他チームの PR` で区別する
+- チームの人の行は他チームの PR も出すので、チームを選んだ画面で「この PR は無い」と確かめるときは `作成した PR (オープン)` の列だけで見るか、button 名の `、他チームの PR` で区別する
 - チームのメンバーを足す sheet の役割の Select は、前に選んだ値が残る。人ごとに役割を選び直す

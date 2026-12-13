@@ -1,6 +1,7 @@
 import { zx } from '@coji/zodix/v4'
 import { Link, href } from 'react-router'
 import { z } from 'zod'
+import { Badge } from '~/app/components/ui/badge'
 import {
   Table,
   TableBody,
@@ -25,6 +26,12 @@ export const loader = async ({ params, context }: Route.LoaderArgs) => {
 
   return { repositoryId, pulls }
 }
+
+const PR_STATE_LABEL = {
+  open: m.pr_state_open,
+  merged: m.pr_state_merged,
+  closed: m.pr_state_closed,
+} as const
 
 export default function RepositoryPullsIndexPage({
   loaderData: { repositoryId, pulls },
@@ -51,7 +58,11 @@ export default function RepositoryPullsIndexPage({
               return (
                 <TableRow key={pull.number}>
                   <TableCell>{pull.number}</TableCell>
-                  <TableCell>{pull.state}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">
+                      {PR_STATE_LABEL[pull.state]()}
+                    </Badge>
+                  </TableCell>
                   <TableCell>{pull.author}</TableCell>
                   <TableCell
                     className="min-w-48 whitespace-normal"

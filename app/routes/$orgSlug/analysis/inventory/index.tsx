@@ -156,7 +156,7 @@ export function HydrateFallback() {
     <Stack>
       <PageHeader>
         <PageHeaderHeading>
-          <PageHeaderTitle>Open PR Inventory</PageHeaderTitle>
+          <PageHeaderTitle>Inventory</PageHeaderTitle>
           <PageHeaderDescription>{m.loading()}</PageHeaderDescription>
         </PageHeaderHeading>
       </PageHeader>
@@ -180,7 +180,7 @@ export default function InventoryPage({
     <Stack>
       <PageHeader>
         <PageHeaderHeading>
-          <PageHeaderTitle>Open PR Inventory</PageHeaderTitle>
+          <PageHeaderTitle>Inventory</PageHeaderTitle>
           <PageHeaderDescription>{m.inv_description()}</PageHeaderDescription>
         </PageHeaderHeading>
         <PageHeaderActions className="flex flex-wrap">

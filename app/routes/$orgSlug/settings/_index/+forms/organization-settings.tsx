@@ -110,6 +110,9 @@ export const OrganizationSettings = ({
               type: 'text',
             })}
           />
+          <p className="text-muted-foreground text-sm">
+            {m.general_release_key_help()}
+          </p>
           <FieldError field={fields.releaseDetectionKey} />
         </div>
 

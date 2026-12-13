@@ -1,7 +1,7 @@
 import {
   ChartAreaIcon,
   CircleDotIcon,
-  FunnelIcon,
+  HourglassIcon,
   GitMergeIcon,
   LayersIcon,
   NotebookPenIcon,
@@ -56,7 +56,7 @@ export function getNavConfig(orgSlug: string): NavGroupProps[] {
         {
           title: 'Review Bottleneck',
           url: href('/:orgSlug/analysis/reviews', { orgSlug }),
-          icon: FunnelIcon,
+          icon: HourglassIcon,
         },
         {
           title: 'Inventory',
