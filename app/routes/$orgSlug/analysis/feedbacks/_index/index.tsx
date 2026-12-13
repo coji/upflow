@@ -1,7 +1,7 @@
 import { flexRender, useTable } from '@tanstack/react-table'
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from 'lucide-react'
 import { useMemo } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, href, useParams, useSearchParams } from 'react-router'
 import { appTableFeatures } from '~/app/components/table-features'
 import {
   PageHeader,
@@ -17,6 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '~/app/components/ui/select'
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '~/app/components/ui/card'
 import { Stack } from '~/app/components/ui/stack'
 import {
   Table,
@@ -188,100 +194,130 @@ export default function FeedbacksPage({
         </PageHeaderActions>
       </PageHeader>
 
-      <div className="space-y-6">
-        <FeedbackSummaryCards summary={summary} />
+      {summary.totalCount === 0 ? (
+        <FeedbacksEmptyState allTime={periodMonths === 'all'} />
+      ) : (
+        <div className="space-y-6">
+          <FeedbackSummaryCards summary={summary} />
 
-        <div className="space-y-4">
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                      const canSort = header.column.getCanSort()
-                      const isSorted = sort.sort_by === header.column.id
-                      return (
-                        <TableHead
-                          key={header.id}
-                          className={
-                            canSort ? 'cursor-pointer select-none' : ''
-                          }
-                          onClick={
-                            canSort
-                              ? () => {
-                                  if (isSorted) {
-                                    updateSort({
-                                      sort_by: header.column.id,
-                                      sort_order:
-                                        sort.sort_order === 'asc'
-                                          ? 'desc'
-                                          : 'asc',
-                                    })
-                                  } else {
-                                    updateSort({
-                                      sort_by: header.column.id,
-                                      sort_order: 'desc',
-                                    })
+          <div className="space-y-4">
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <TableRow key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => {
+                        const canSort = header.column.getCanSort()
+                        const isSorted = sort.sort_by === header.column.id
+                        return (
+                          <TableHead
+                            key={header.id}
+                            className={
+                              canSort ? 'cursor-pointer select-none' : ''
+                            }
+                            onClick={
+                              canSort
+                                ? () => {
+                                    if (isSorted) {
+                                      updateSort({
+                                        sort_by: header.column.id,
+                                        sort_order:
+                                          sort.sort_order === 'asc'
+                                            ? 'desc'
+                                            : 'asc',
+                                      })
+                                    } else {
+                                      updateSort({
+                                        sort_by: header.column.id,
+                                        sort_order: 'desc',
+                                      })
+                                    }
                                   }
-                                }
-                              : undefined
-                          }
-                        >
-                          <div className="flex items-center gap-1">
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(
-                                  header.column.columnDef.header,
-                                  header.getContext(),
-                                )}
-                            {canSort &&
-                              (isSorted ? (
-                                sort.sort_order === 'asc' ? (
-                                  <ArrowUpIcon className="h-4 w-4" />
+                                : undefined
+                            }
+                          >
+                            <div className="flex items-center gap-1">
+                              {header.isPlaceholder
+                                ? null
+                                : flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext(),
+                                  )}
+                              {canSort &&
+                                (isSorted ? (
+                                  sort.sort_order === 'asc' ? (
+                                    <ArrowUpIcon className="h-4 w-4" />
+                                  ) : (
+                                    <ArrowDownIcon className="h-4 w-4" />
+                                  )
                                 ) : (
-                                  <ArrowDownIcon className="h-4 w-4" />
-                                )
-                              ) : (
-                                <ArrowUpDownIcon className="text-muted-foreground h-4 w-4" />
-                              ))}
-                          </div>
-                        </TableHead>
-                      )
-                    })}
-                  </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {table.getRowModel().rows.length > 0 ? (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext(),
-                          )}
-                        </TableCell>
-                      ))}
+                                  <ArrowUpDownIcon className="text-muted-foreground h-4 w-4" />
+                                ))}
+                            </div>
+                          </TableHead>
+                        )
+                      })}
                     </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
-                      {m.fb_none()}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                  ))}
+                </TableHeader>
+                <TableBody>
+                  {table.getRowModel().rows.length > 0 ? (
+                    table.getRowModel().rows.map((row) => (
+                      <TableRow key={row.id}>
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id}>
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext(),
+                            )}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow>
+                      <TableCell
+                        colSpan={columns.length}
+                        className="h-24 text-center"
+                      >
+                        {m.fb_none()}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
 
-          <DataTablePagination pagination={pagination} />
+            <DataTablePagination pagination={pagination} />
+          </div>
         </div>
-      </div>
+      )}
     </Stack>
+  )
+}
+
+/**
+ * No corrections yet: say where a feedback comes from instead of drawing
+ * empty cards, an empty table and paging.
+ */
+function FeedbacksEmptyState({ allTime }: { allTime: boolean }) {
+  const { orgSlug = '' } = useParams()
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          {allTime ? m.fb_empty_title_all() : m.fb_empty_title_period()}
+        </CardTitle>
+        <CardDescription className="space-y-1">
+          <span className="block">{m.fb_empty_how()}</span>
+          <Link
+            to={href('/:orgSlug/throughput/merged', { orgSlug })}
+            className="text-foreground inline-flex min-h-6 items-center underline underline-offset-4"
+          >
+            {m.fb_empty_go_merged()}
+          </Link>
+        </CardDescription>
+      </CardHeader>
+    </Card>
   )
 }
