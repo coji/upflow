@@ -726,14 +726,14 @@
   "int_status_app": "GitHub App ({count} connected)",
   "int_status_suspended": "{count} suspended",
   "int_status_none": "Not connected",
-  "int_pat_description": "Connect with a GitHub personal access token, if you don't use the GitHub App.",
+  "int_pat_description": "The alternative for when you can't install the GitHub App. Pull requests are fetched with the token owner's access, only by the hourly scheduled sync.",
   "int_app_not_configured": "GitHub App is not configured (GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY missing)",
   "int_disconnected": "GitHub App installation disconnected",
   "int_switched_to_token": "Switched to personal access token",
   "int_auth_url_missing": "BETTER_AUTH_URL is not configured",
   "int_app_connected": "GitHub App is connected. Use the App section to manage the connection.",
   "int_token_required": "Private token is required for new integrations.",
-  "int_updated": "Update integration settings successfully",
+  "int_updated": "Token saved",
   "int_personal_account": "Personal account ",
   "int_organization": "Organization ",
   "int_selected_only": "(selected repositories only)",
@@ -749,7 +749,7 @@
   "int_copied": "Install URL copied to clipboard",
   "int_copy_failed": "Could not copy the install URL. Please try again.",
   "int_no_token_note": "※ No personal access token is stored. After disconnecting all GitHub Apps, you will need to enter a token in the Integration settings.",
-  "int_app_description": "Connect one or more GitHub accounts via the Upflow GitHub App.",
+  "int_app_description": "Connect GitHub organizations or accounts with the Upflow GitHub App. Pull request changes arrive right away, nothing depends on one person's token, and you choose on GitHub which repositories Upflow can see.",
   "int_add_account": "Add another GitHub account",
   "int_copy_url": "Copy install URL",
   "int_reconnect_required": "Reconnection required",
@@ -911,5 +911,6 @@
   "throughput_basis_change_in_settings": "Change in organization settings",
   "inv_age_basis": "Age is counted in {basis}.",
   "analysis_basis_calendar": "Durations count calendar days (weekends and holidays included).",
-  "settings_no_changes": "Nothing changed. The values are the same as before."
+  "settings_no_changes": "Nothing changed. The values are the same as before.",
+  "int_app_recommended": "Recommended"
 }

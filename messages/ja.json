@@ -587,14 +587,14 @@
   "int_status_app": "GitHub App ({count} アカウント)",
   "int_status_suspended": "{count} 件停止中",
   "int_status_none": "未接続",
-  "int_pat_description": "GitHub の個人アクセストークンで連携します。GitHub App を使わないときに使います。",
+  "int_pat_description": "GitHub App を入れられないときの代わりの方法です。トークンを持つ人の権限で、PR は 1 時間ごとの定期同期でだけ取り込みます。",
   "int_app_not_configured": "GitHub App が設定されていません (GITHUB_APP_ID / GITHUB_APP_PRIVATE_KEY がありません)",
   "int_disconnected": "GitHub App のインストールの接続を解除しました",
   "int_switched_to_token": "個人アクセストークンに切り替えました",
   "int_auth_url_missing": "BETTER_AUTH_URL が設定されていません",
   "int_app_connected": "GitHub App で連携しています。接続は GitHub App の欄で管理してください。",
   "int_token_required": "新しく連携するときはトークンが必要です。",
-  "int_updated": "連携の設定を更新しました",
+  "int_updated": "トークンを保存しました",
   "int_personal_account": "個人アカウント ",
   "int_organization": "組織 ",
   "int_selected_only": "(選んだリポジトリだけ)",
@@ -610,7 +610,7 @@
   "int_copied": "インストール URL をコピーしました",
   "int_copy_failed": "インストール URL をコピーできませんでした。もう一度試してください。",
   "int_no_token_note": "※ 個人アクセストークンは保存されていません。GitHub App の接続をすべて解除したあとは、連携の設定でトークンを入力する必要があります。",
-  "int_app_description": "Upflow の GitHub App で、1 つ以上の GitHub アカウントを接続します。",
+  "int_app_description": "Upflow の GitHub App で、GitHub の組織やアカウントを接続します。PR が動くとすぐに取り込み、だれか 1 人のトークンに頼らず、Upflow に見せるリポジトリを GitHub 側で選べます。",
   "int_add_account": "GitHub アカウントを追加",
   "int_copy_url": "インストール URL をコピー",
   "int_reconnect_required": "再接続が必要です",
@@ -772,5 +772,6 @@
   "throughput_basis_change_in_settings": "組織の設定で変更",
   "inv_age_basis": "経過日数は{basis}で数えています。",
   "analysis_basis_calendar": "期間は暦日 (土日と祝日も含む) で数えています。",
-  "settings_no_changes": "変更はありません。保存する値はいまと同じです。"
+  "settings_no_changes": "変更はありません。保存する値はいまと同じです。",
+  "int_app_recommended": "おすすめ"
 }
