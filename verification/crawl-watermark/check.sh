@@ -23,14 +23,16 @@ SYNC_COMMIT=cd31ed56
 SYNC_HASH=e8462012ef9320cd
 COVERED=(
   app/services/jobs/crawl.server.ts
+  app/services/jobs/crawl-repository.server.ts
   app/services/jobs/scan-watermark.ts
   app/services/jobs/concurrency-keys.server.ts
   app/services/durably.server.ts
-  app/services/github-webhook-pull.server.ts
+  app/services/github-webhook/pull.server.ts
   'app/routes/$orgSlug/settings/repositories.add/index.tsx'
   'app/routes/$orgSlug/settings/repositories/$repository/$pull/index.tsx'
   batch/job-scheduler.ts
   app/services/github-sync/fetcher.ts
+  app/services/github-sync/graphql-pagination.ts
   app/services/github-sync/store.server.ts
   app/services/github-sync/fetch-and-save-pr.ts
 )

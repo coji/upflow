@@ -128,7 +128,7 @@ GoQuiet == ~quiet /\ quiet' = TRUE
 ---------------------------------------------------------------------------
 (* Triggers *)
 
-\* github-webhook-pull.server.ts: crawl {repositoryId, prNumbers:[p]} on
+\* github-webhook/pull.server.ts: crawl {repositoryId, prNumbers:[p]} on
 \* crawlConcurrencyKey, coalesce 'skip'.  No tenant repository -> dropped.
 WebhookHandled(p) ==
     /\ p \in hooks
@@ -168,7 +168,8 @@ PageRefresh(p) ==
                    repoAdded, quiet, finalDone, updates, fails, hourly>>
 
 ---------------------------------------------------------------------------
-(* One crawl run, crawl.server.ts createCrawlJob.  The "page" lane reuses *)
+(* One crawl run, crawl.server.ts createCrawlJob, with the per-repository *)
+(* steps in crawl-repository.server.ts.  The "page" lane reuses         *)
 (* fetch steps PrFetchBegins .. PrSaved and ends with no watermark write. *)
 
 Others == <<now, ghVer, ghUpd, hooks, repoAdded, quiet, updates, hourly, pages>>
