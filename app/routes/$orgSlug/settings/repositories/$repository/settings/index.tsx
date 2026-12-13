@@ -21,7 +21,7 @@ import { requireOrgAdmin } from '~/app/services/auth.server'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import ContentSection from '~/app/routes/$orgSlug/settings/+components/content-section'
-import { getIntegration } from '~/app/services/github-integration-queries.server'
+import { getIntegration } from '~/app/services/github-app/integration-queries.server'
 import { getRepository } from '../queries.server'
 import {
   deleteRepository,

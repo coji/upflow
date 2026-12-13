@@ -14,7 +14,7 @@ import {
   getInstallStateTarget,
   InstallStateError,
   releaseConsumedInstallState,
-} from './github-app-state.server'
+} from './state.server'
 
 const testDir = path.join(tmpdir(), `github-app-state-${Date.now()}`)
 mkdirSync(testDir, { recursive: true })

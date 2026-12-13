@@ -31,7 +31,7 @@ import {
   createPrTitleFilter,
   deletePrTitleFilter,
   updatePrTitleFilter,
-} from '~/app/services/pr-title-filter-mutations.server'
+} from '~/app/services/pr-title-filter/mutations.server'
 import ContentSection from '../+components/content-section'
 import type { Route } from './+types/index'
 import { listPrTitleFiltersWithUsers } from './queries.server'

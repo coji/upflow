@@ -5,18 +5,18 @@ import {
   getAuthorizedInstallStateOrganization,
   InstallStateError,
   releaseConsumedInstallState,
-} from '~/app/services/github-app-state.server'
+} from '~/app/services/github-app/state.server'
 import {
   completeGithubAppSetup,
   GithubInstallationAlreadyLinkedError,
   GithubInstallationAuthorizationError,
   verifyGithubInstallation,
   verifyUserCanManageGithubInstallation,
-} from '~/app/services/github-app-setup.server'
+} from '~/app/services/github-app/setup.server'
 import { db } from '~/app/services/db.server'
 import { loader } from './api.github.setup'
 
-vi.mock('~/app/services/github-app-setup.server', () => ({
+vi.mock('~/app/services/github-app/setup.server', () => ({
   completeGithubAppSetup: vi.fn(),
   verifyGithubInstallation: vi.fn(),
   verifyUserCanManageGithubInstallation: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock('~/app/services/github-app-setup.server', () => ({
   GithubInstallationAuthorizationError: class extends Error {},
 }))
 
-vi.mock('~/app/services/github-app-state.server', () => {
+vi.mock('~/app/services/github-app/state.server', () => {
   class MockInstallStateError extends Error {
     override name = 'InstallStateError'
   }

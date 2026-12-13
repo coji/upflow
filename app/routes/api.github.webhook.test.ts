@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { verifyWebhookSignature } from '~/app/libs/webhook-verify.server'
-import { processGithubWebhookPayload } from '~/app/services/github-webhook.server'
+import { processGithubWebhookPayload } from '~/app/services/github-webhook/process.server'
 import { action } from './api.github.webhook'
 
 vi.mock('~/app/libs/webhook-verify.server', () => ({
   verifyWebhookSignature: vi.fn(() => false),
 }))
 
-vi.mock('~/app/services/github-webhook.server', () => ({
+vi.mock('~/app/services/github-webhook/process.server', () => ({
   processGithubWebhookPayload: vi.fn(),
 }))
 

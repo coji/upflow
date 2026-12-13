@@ -4,9 +4,9 @@ import { db } from '~/app/services/db.server'
 import {
   initializeMembershipsForInstallation,
   upsertRepositoryMembership,
-} from '~/app/services/github-app-membership.server'
-import { fetchInstallationRepositories } from '~/app/services/github-installation-repos.server'
-import { getActiveInstallationOptions } from '~/app/services/github-integration-queries.server'
+} from '~/app/services/github-app/membership.server'
+import { fetchInstallationRepositories } from '~/app/services/github-app/installation-repos.server'
+import { getActiveInstallationOptions } from '~/app/services/github-app/integration-queries.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 import { shutdown } from './shutdown'

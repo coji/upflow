@@ -1,4 +1,4 @@
-import { getIntegration } from '~/app/services/github-integration-queries.server'
+import { getIntegration } from '~/app/services/github-app/integration-queries.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 

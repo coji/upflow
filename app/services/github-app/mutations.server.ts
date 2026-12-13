@@ -1,6 +1,6 @@
 import { clearOrgCache } from '~/app/services/cache.server'
 import { db } from '~/app/services/db.server'
-import { logGithubAppLinkEvent } from '~/app/services/github-app-link-events.server'
+import { logGithubAppLinkEvent } from '~/app/services/github-app/link-events.server'
 import { createAppOctokit } from '~/app/services/github-octokit.server'
 import type { OrganizationId } from '~/app/types/organization'
 
