@@ -4,6 +4,9 @@
 const languageSelect = (page, label) =>
   page.getByRole('combobox', { name: label, exact: true })
 
+const mainNavLink = (page, navName, name) =>
+  page.getByRole('navigation', { name: navName }).getByRole('link', { name })
+
 export default async ({ page, context, expect, capture, sql, record }) => {
   const language = () =>
     sql('tenant', 'select language from organization_settings')
@@ -22,7 +25,7 @@ export default async ({ page, context, expect, capture, sql, record }) => {
   await page.getByRole('button', { name: /save|update/i }).click()
 
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
-  await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
+  await expect(mainNavLink(page, 'メイン', '設定')).toBeVisible()
   await expect(page.getByText('言語', { exact: true })).toBeVisible()
   await capture('after-ja-settings')
   record('after-ja', await language())
@@ -103,16 +106,14 @@ export default async ({ page, context, expect, capture, sql, record }) => {
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
-  await expect(page.getByRole('link', { name: '設定' }).first()).toBeVisible()
+  await expect(mainNavLink(page, 'メイン', '設定')).toBeVisible()
 
-  await page.getByRole('link', { name: '設定' }).first().click()
+  await mainNavLink(page, 'メイン', '設定').click()
   await languageSelect(page, '言語').click()
   await page.getByRole('option', { name: 'English' }).click()
   await page.getByRole('button', { name: '更新' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(
-    page.getByRole('link', { name: 'Settings' }).first(),
-  ).toBeVisible()
+  await expect(mainNavLink(page, 'Main', 'Settings')).toBeVisible()
   await capture('back-to-en')
   record('after-en', await language())
 
