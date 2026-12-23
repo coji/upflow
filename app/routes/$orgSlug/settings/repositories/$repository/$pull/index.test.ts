@@ -35,6 +35,7 @@ const contextFor = ({ superAdmin }: { superAdmin: boolean }) => {
   context.set(orgContext, {
     user: { role: superAdmin ? 'admin' : 'user' } as never,
     organization: { id: toOrgId('org-1'), name: 'Org', slug: 'org' },
+    sessionId: 's-1',
     membership: { id: 'm-1', role: 'admin' },
   })
   return context

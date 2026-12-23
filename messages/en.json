@@ -1,6 +1,9 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "error_title": "Error!",
+  "error_too_many_requests": "This session made a lot of requests in a short time, so access is paused. Wait a while, then try again.",
+  "error_too_many_requests_title": "Too many requests",
+  "error_reload": "Reload page",
   "sign_out": "Sign Out",
   "login_sign_in_with_github": "Sign in with GitHub",
   "login_failed": "Sign in failed.",

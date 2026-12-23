@@ -14,7 +14,10 @@ atlas migrate apply --env local --url "sqlite://${UPFLOW_DATA_DIR}/data.db"
 # 2. Migrate integrations data from tenant DBs to shared DB (idempotent, safe to re-run)
 node build/db/migrate-integrations-to-shared.js
 
-# 3. Apply tenant migrations to all existing tenant DBs
+# 3. Encrypt OAuth tokens stored before encryptOAuthTokens was on (idempotent, safe to re-run)
+node build/db/encrypt-oauth-tokens.js
+
+# 4. Apply tenant migrations to all existing tenant DBs
 node build/db/apply-tenant-migrations.js
 set +x
 

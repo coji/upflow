@@ -5,6 +5,7 @@ import {
   findActiveCompanyGithubUser,
 } from '~/app/services/company-github-user-match.server'
 import { db } from '~/app/services/db.server'
+import { decryptOauthToken } from '~/app/services/oauth-token.server'
 import { getTenantDb } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
 
@@ -22,9 +23,10 @@ export async function linkGithubUserToCompanyUsers(
     return
   }
 
+  const accessToken = await decryptOauthToken(githubAccount.accessToken)
   const res = await fetch(githubApiUrl('/user'), {
     headers: {
-      Authorization: `Bearer ${githubAccount.accessToken}`,
+      Authorization: `Bearer ${accessToken}`,
       'User-Agent': 'upflow',
       Accept: 'application/vnd.github+json',
     },

@@ -1,6 +1,9 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "error_title": "エラーが発生しました",
+  "error_too_many_requests": "短い時間にアクセスが集中したため、一時的に止めています。しばらく待ってから、もう一度開いてください。",
+  "error_too_many_requests_title": "アクセスが多すぎます",
+  "error_reload": "ページを開き直す",
   "sign_out": "ログアウト",
   "login_sign_in_with_github": "GitHub でログイン",
   "login_failed": "ログインに失敗しました。",

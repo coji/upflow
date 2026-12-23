@@ -7,13 +7,16 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { orgContext } from '~/app/middleware/context'
+import { enforceSessionExportLimit } from '~/app/services/session-rate-limit.server'
 import dataDictionary from './+data/DATA_DICTIONARY.md?raw'
 import { iterateExportRows } from './+functions/build-export-data.server'
 import { writeParquetFile } from './+functions/write-parquet.server'
 import type { Route } from './+types/export-parquet'
 
 export const loader = async ({ request, context, url }: Route.LoaderArgs) => {
-  const { organization } = context.get(orgContext)
+  const org = context.get(orgContext)
+  enforceSessionExportLimit(org)
+  const { organization } = org
 
   const includeRaw = url.searchParams.get('includeRaw') === 'true'
 
