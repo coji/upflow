@@ -5,6 +5,7 @@ import { createRequestHandler } from 'react-router'
 import { createJobScheduler } from './build/job-scheduler.js'
 import { createApp } from './server/app.mjs'
 import { resolveForwardedUrl } from './server/forwarded-url.mjs'
+import { createOriginGuard } from './server/origin-guard.mjs'
 
 const build = await import('./build/server/index.js')
 const app = createApp({
@@ -12,7 +13,16 @@ const app = createApp({
 })
 const listener = getRequestListener(app.fetch)
 
+const isAllowedOrigin = createOriginGuard({
+  secret: process.env.ORIGIN_SECRET,
+  enforce: process.env.ORIGIN_SECRET_ENFORCE === '1',
+})
+
 const server = createServer((req, res) => {
+  if (!isAllowedOrigin(req)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' }).end('Forbidden')
+    return
+  }
   const forwardedUrl = resolveForwardedUrl(req.url, req.headers)
   if (forwardedUrl) req.url = forwardedUrl
   listener(req, res)

@@ -18,7 +18,7 @@
     "build": "run-s build:react-router build:job build:workers build:db-scripts",
     "build:job": "esbuild --platform=node --format=esm ./batch/job-scheduler.ts --outdir=build --bundle --packages=external",
     "build:workers": "esbuild --platform=node --format=esm ./app/services/jobs/analyze-worker.ts --outdir=build/workers --bundle --packages=external",
-    "build:db-scripts": "esbuild --platform=node --format=esm ./db/apply-tenant-migrations.ts ./db/migrate-integrations-to-shared.ts --outdir=build/db --bundle --packages=external",
+    "build:db-scripts": "esbuild --platform=node --format=esm ./db/apply-tenant-migrations.ts ./db/migrate-integrations-to-shared.ts ./db/encrypt-oauth-tokens.ts --outdir=build/db --bundle --packages=external",
     "build:react-router": "react-router build",
     "dev": "NODE_OPTIONS='--import ./instrument.server.mjs' react-router dev",
     "start": "NODE_ENV=production NODE_OPTIONS='--import ./instrument.server.mjs' node server.mjs",

@@ -17,6 +17,10 @@ import { isOrgAdmin, type MemberRole } from '~/app/libs/member-role'
 import { requestUrl } from '~/app/libs/request-url.server'
 
 export const auth = betterAuth({
+  // Better Auth exposes these to any signed-in session. The app never calls
+  // them, and they would turn a stolen session cookie into the user's GitHub
+  // token, which can read private repositories.
+  disabledPaths: ['/get-access-token', '/refresh-token', '/account-info'],
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: { dialect: dialect, type: 'sqlite' },
@@ -191,9 +195,14 @@ export const auth = betterAuth({
     },
     // Fly always appends the app's own IP to X-Forwarded-For, and Better Auth
     // >= 1.6.21 refuses multi-hop chains, so rate limiting would collapse into
-    // one shared bucket. Fly-Client-IP carries the single client address.
+    // one shared bucket. server/origin-guard.mjs sets x-upflow-client-ip to the
+    // real client address behind Cloudflare (Fly-Client-IP is Cloudflare's own).
     ipAddress: {
-      ipAddressHeaders: ['fly-client-ip', 'x-forwarded-for'],
+      ipAddressHeaders: [
+        'x-upflow-client-ip',
+        'fly-client-ip',
+        'x-forwarded-for',
+      ],
     },
   },
   user: {
@@ -220,6 +229,8 @@ export const auth = betterAuth({
   },
   account: {
     modelName: 'accounts',
+    // Read them back with decryptOauthToken (oauth-token.server.ts).
+    encryptOAuthTokens: true,
     fields: {
       createdAt: 'created_at',
       updatedAt: 'updated_at',
@@ -399,6 +410,7 @@ export const requireSuperAdmin = async (request: Request) => {
 }
 
 export interface OrgContext {
+  sessionId: string
   user: NonNullable<Awaited<ReturnType<typeof getSession>>>['user']
   organization: { id: OrganizationId; name: string; slug: string }
   membership: { id: string; role: MemberRole }
@@ -433,6 +445,7 @@ export const requireOrgMember = async (
   }
 
   return {
+    sessionId: session.session.id,
     user: session.user,
     organization: {
       id: result.orgId as OrganizationId,

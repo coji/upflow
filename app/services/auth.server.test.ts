@@ -134,3 +134,26 @@ describe('client IP resolution behind Fly', () => {
     expect(getIP(headers, auth.options)).toBe('203.0.113.5')
   })
 })
+
+describe('endpoints that hand out provider tokens', () => {
+  test.each([
+    '/get-access-token',
+    '/refresh-token',
+    '/account-info',
+    '//get-access-token',
+    '/get-access-token/',
+  ])('%s is not served', async (endpoint) => {
+    for (const method of ['GET', 'POST']) {
+      const res = await auth.handler(
+        new Request(`http://localhost:5173/api/auth${endpoint}`, {
+          method,
+          ...(method === 'POST' && {
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ providerId: 'github' }),
+          }),
+        }),
+      )
+      expect(res.status).toBe(404)
+    }
+  })
+})

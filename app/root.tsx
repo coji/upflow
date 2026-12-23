@@ -14,7 +14,7 @@ import {
 import { getToast } from 'remix-toast'
 import { toast } from '~/app/components/ui/toaster'
 import { match } from 'ts-pattern'
-import { Toaster } from '~/app/components/ui'
+import { Button, Toaster } from '~/app/components/ui'
 import { getErrorMessage } from '~/app/libs/error-message'
 import { getLocale, setClientLocale } from '~/app/libs/locale'
 import { localeMiddleware } from '~/app/middleware/locale'
@@ -93,6 +93,22 @@ export function ErrorBoundary() {
       Sentry.captureException(error)
     }
   }, [error])
+
+  if (isRouteErrorResponse(error) && error.status === 429) {
+    return (
+      <main className="space-y-4 p-8">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold">
+            {m.error_too_many_requests_title()}
+          </h1>
+          <p>{error.data}</p>
+        </div>
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          {m.error_reload()}
+        </Button>
+      </main>
+    )
+  }
 
   if (isRouteErrorResponse(error)) {
     return (
