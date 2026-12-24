@@ -36,15 +36,6 @@ export interface CompanyGithubUsers {
   userId: string | null;
 }
 
-export interface ExportSettings {
-  clientEmail: string;
-  createdAt: Generated<string>;
-  id: string;
-  privateKey: string;
-  sheetId: string;
-  updatedAt: string;
-}
-
 export interface GithubRawData {
   commits: ColumnType<unknown, string, string>;
   discussions: ColumnType<unknown, string, string>;
@@ -222,7 +213,6 @@ export interface Teams {
 export interface DB {
   atlasSchemaRevisions: AtlasSchemaRevisions;
   companyGithubUsers: CompanyGithubUsers;
-  exportSettings: ExportSettings;
   githubRawData: GithubRawData;
   githubRawTagRanges: GithubRawTagRanges;
   githubRawTags: GithubRawTags;

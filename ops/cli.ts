@@ -16,15 +16,9 @@ const pullDb = command(
         description: 'Skip backing up existing data/',
         default: false,
       },
-      noSanitize: {
-        type: Boolean,
-        description: 'Skip export settings sanitization',
-        default: false,
-      },
     },
     help: {
-      description:
-        'Pull production DB files from Fly.io and sanitize them for local use.',
+      description: 'Pull production DB files from Fly.io for local use.',
     },
   },
   (argv) => {

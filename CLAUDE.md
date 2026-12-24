@@ -298,7 +298,7 @@ All org-scoped routes live under `app/routes/$orgSlug/`. Key rules:
 
 Shared DB org-scoped tables (have `organizationId` column): `members`, `invitations`, `integrations`, `githubAppLinks`
 
-Tenant DB tables (per-org SQLite, scoped by DB file): `companyGithubUsers`, `exportSettings`, `organizationSettings`, `repositories`, `teams`
+Tenant DB tables (per-org SQLite, scoped by DB file): `companyGithubUsers`, `organizationSettings`, `repositories`, `teams`
 
 **Org scoping in queries**: Shared DB の org-scoped tables は `WHERE organizationId = ?` を手動で含めること。Tenant DB のテーブルは `getTenantDb(organizationId)` で取得した DB 自体が org スコープなので、クエリに `organizationId` 条件は不要。
 
