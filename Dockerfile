@@ -1,4 +1,4 @@
-ARG NODE_VERSION=24.22.3
+ARG NODE_VERSION=26.15.1
 ARG PNPM_VERSION=12.30.1
 
 # --- Build base: includes native build tools for better-sqlite3 ---
