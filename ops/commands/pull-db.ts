@@ -1,4 +1,3 @@
-import Database from 'better-sqlite3'
 import consola from 'consola'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
