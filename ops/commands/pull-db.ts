@@ -15,7 +15,6 @@ const VALID_APP_NAME = /^[a-z0-9-]+$/
 interface PullDbOptions {
   app: string
   noBackup: boolean
-  noSanitize: boolean
 }
 
 function validateAppName(app: string) {
@@ -100,33 +99,8 @@ function pullAllDbs(app: string) {
   return dbFiles
 }
 
-function sanitizeExportSettings(dbPath: string) {
-  const db = new Database(dbPath)
-  try {
-    const tableExists = db
-      .prepare(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='export_settings'",
-      )
-      .get()
-    if (!tableExists) return
-
-    const result = db
-      .prepare(
-        "UPDATE export_settings SET sheet_id = '', client_email = '', private_key = ''",
-      )
-      .run()
-    if (result.changes > 0) {
-      consola.success(
-        `Sanitized ${result.changes} export_settings row(s) in ${path.basename(dbPath)}`,
-      )
-    }
-  } finally {
-    db.close()
-  }
-}
-
 export function pullDbCommand(options: PullDbOptions) {
-  const { app, noBackup, noSanitize } = options
+  const { app, noBackup } = options
 
   validateAppName(app)
 
@@ -147,18 +121,9 @@ export function pullDbCommand(options: PullDbOptions) {
 
   const dbFiles = pullAllDbs(app)
 
-  if (!noSanitize) {
-    consola.start('Sanitizing export settings...')
-    for (const file of dbFiles) {
-      sanitizeExportSettings(path.join(DATA_DIR, file))
-    }
-    consola.success('Sanitization complete')
-  }
-
   consola.box(
     [
       `Pull complete: ${dbFiles.length} database(s)`,
-      noSanitize ? 'Sanitization: skipped' : 'Sanitization: done',
       noBackup ? 'Backup: skipped' : 'Backup: done',
     ].join('\n'),
   )

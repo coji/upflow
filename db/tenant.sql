@@ -10,15 +10,6 @@ CREATE TABLE `organization_settings` (
   `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
   PRIMARY KEY (`id`)
 );
-CREATE TABLE `export_settings` (
-  `id` text NOT NULL,
-  `sheet_id` text NOT NULL,
-  `client_email` text NOT NULL,
-  `private_key` text NOT NULL,
-  `updated_at` datetime NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT (CURRENT_TIMESTAMP),
-  PRIMARY KEY (`id`)
-);
 CREATE TABLE `repositories` (
   `id` text NOT NULL,
   `integration_id` text NOT NULL,
