@@ -1,5 +1,5 @@
 import { useState, useTransition } from 'react'
-import { data, href, Link, useFetcher, useLoaderData } from 'react-router'
+import { data, href, useFetcher, useLoaderData } from 'react-router'
 import { match } from 'ts-pattern'
 import {
   ConfirmDialog,
@@ -16,12 +16,10 @@ import { getErrorMessage } from '~/app/libs/error-message'
 import { orgContext } from '~/app/middleware/context'
 import { durably } from '~/app/services/durably'
 import { durably as serverDurably } from '~/app/services/durably.server'
-import { getTenantDb } from '~/app/services/tenant-db.server'
 import {
   crawlConcurrencyKey,
   processConcurrencyKey,
 } from '~/app/services/jobs/concurrency-keys.server'
-import type { JobSteps } from '~/app/services/jobs/shared-steps.server'
 import ContentSection from '../+components/content-section'
 import { JobHistory, isRunActive } from './+components/job-history'
 import type { Route } from './+types/index'
@@ -34,16 +32,9 @@ export const handle = {
   }),
 }
 
-export const loader = async ({ context }: Route.LoaderArgs) => {
+export const loader = ({ context }: Route.LoaderArgs) => {
   const { organization } = context.get(orgContext)
-  const exportSetting = await getTenantDb(organization.id)
-    .selectFrom('exportSettings')
-    .select('id')
-    .executeTakeFirst()
-  return data({
-    organizationId: organization.id,
-    isExportConfigured: exportSetting !== undefined,
-  })
+  return data({ organizationId: organization.id })
 }
 
 type ActionData = ConfirmDialogData & {
@@ -76,25 +67,9 @@ export const action = async ({ request, context }: Route.ActionArgs) => {
       }
     })
     .with('process', async () => {
-      const selectedSteps = formData.getAll('steps').map(String)
-      const steps = {
-        upsert: selectedSteps.includes('upsert'),
-        export: selectedSteps.includes('export'),
-      } satisfies JobSteps
-
-      if (!steps.upsert && !steps.export) {
-        return data(
-          {
-            intent: 'process' as const,
-            error: m.dm_step_required(),
-          },
-          { status: 400 },
-        )
-      }
-
       try {
         await serverDurably.jobs.process.trigger(
-          { organizationId: org.id, steps },
+          { organizationId: org.id },
           {
             concurrencyKey: processConcurrencyKey(org.id),
             labels: { organizationId: org.id },
@@ -209,23 +184,10 @@ function RefreshSection({ isRunning }: { isRunning: boolean }) {
   )
 }
 
-function ProcessSection({
-  isRunning,
-  isExportConfigured,
-  orgSlug,
-}: {
-  isRunning: boolean
-  isExportConfigured: boolean
-  orgSlug: string
-}) {
+function ProcessSection({ isRunning }: { isRunning: boolean }) {
   const fetcher = useFetcher<ActionData>()
-  const [upsert, setUpsert] = useState(true)
-  const [exportData, setExportData] = useState(false)
-  const noneSelected = !upsert && !(exportData && isExportConfigured)
-  const isSubmitting = fetcher.state !== 'idle'
   const triggerError =
     fetcher.data?.intent === 'process' ? fetcher.data.error : null
-  const formId = 'process-form'
 
   return (
     <OperationRow
@@ -234,51 +196,18 @@ function ProcessSection({
       error={triggerError}
       control={
         <Button
-          type="submit"
-          form={formId}
+          type="button"
           variant="outline"
-          loading={isSubmitting}
-          disabled={noneSelected || isRunning}
+          loading={fetcher.state !== 'idle'}
+          disabled={isRunning}
+          onClick={() =>
+            fetcher.submit({ intent: 'process' }, { method: 'post' })
+          }
         >
           {isRunning ? m.dm_running() : m.dm_process()}
         </Button>
       }
-    >
-      <fetcher.Form method="post" id={formId} className="space-y-2">
-        <input type="hidden" name="intent" value="process" />
-        <CheckboxOption
-          id="step-upsert"
-          name="steps"
-          value="upsert"
-          label={m.dm_step_upsert()}
-          checked={upsert}
-          onCheckedChange={(c) => setUpsert(c === true)}
-          disabled={isRunning}
-        />
-        <CheckboxOption
-          id="step-export"
-          name="steps"
-          value="export"
-          label={m.dm_step_export()}
-          hint={
-            isExportConfigured ? undefined : (
-              <>
-                {m.dm_step_export_not_configured()}{' '}
-                <Link
-                  to={href('/:orgSlug/settings/export', { orgSlug })}
-                  className="text-foreground underline underline-offset-4"
-                >
-                  {m.dm_step_export_configure()}
-                </Link>
-              </>
-            )
-          }
-          checked={exportData && isExportConfigured}
-          onCheckedChange={(c) => setExportData(c === true)}
-          disabled={isRunning || !isExportConfigured}
-        />
-      </fetcher.Form>
-    </OperationRow>
+    />
   )
 }
 
@@ -317,7 +246,7 @@ function ExportDataSection({ orgSlug }: { orgSlug: string }) {
 export default function DataManagementPage({
   params: { orgSlug },
 }: Route.ComponentProps) {
-  const { organizationId, isExportConfigured } = useLoaderData<typeof loader>()
+  const { organizationId } = useLoaderData<typeof loader>()
 
   const { runs, page, hasMore, isLoading, nextPage, prevPage } =
     durably.useRuns({
@@ -355,11 +284,7 @@ export default function DataManagementPage({
     >
       <div className="divide-y [&>*]:py-5 [&>*:first-child]:pt-0">
         <RefreshSection isRunning={isCrawlRunning} />
-        <ProcessSection
-          isRunning={isProcessRunning}
-          isExportConfigured={isExportConfigured}
-          orgSlug={orgSlug}
-        />
+        <ProcessSection isRunning={isProcessRunning} />
         <ExportDataSection orgSlug={orgSlug} />
         <JobHistory
           runs={runs}

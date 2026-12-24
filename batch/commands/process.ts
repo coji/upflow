@@ -6,28 +6,19 @@ import { shutdown } from './shutdown'
 
 interface ProcessCommandProps {
   organizationId?: string
-  export: boolean
 }
 
-export async function processCommand({
-  organizationId,
-  export: exportFlag,
-}: ProcessCommandProps) {
+export async function processCommand({ organizationId }: ProcessCommandProps) {
   const result = await requireOrganization(organizationId)
   if (!result) return
 
   const { orgId } = result
 
   try {
-    const steps = { upsert: true, export: exportFlag }
-    const flags = [exportFlag ? 'export' : null].filter(Boolean)
-
-    consola.info(
-      `Starting process for ${orgId}${flags.length ? ` (+${flags.join(', ')})` : ''}...`,
-    )
+    consola.info(`Starting process for ${orgId}...`)
 
     const { output } = await durably.jobs.process.triggerAndWait(
-      { organizationId: orgId, steps },
+      { organizationId: orgId },
       {
         concurrencyKey: processConcurrencyKey(orgId),
         labels: { organizationId: orgId },

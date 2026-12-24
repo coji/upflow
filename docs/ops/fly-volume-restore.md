@@ -191,8 +191,7 @@ Important constraints:
   production only for the duration of the drill. Remove temporary app secrets or
   the temporary callback URL after the drill if they are no longer needed.
 - Writes and external side effects must be disabled before booting the restored
-  app: scheduler, crawl/classify/process jobs, webhooks, exports, and Google
-  Sheets writes.
+  app: scheduler, crawl/classify/process jobs, and webhooks.
 - Set `DISABLE_JOB_SCHEDULER=1` on the restore-test app before booting it. This
   prevents the production hourly crawl scheduler from starting.
 - Run the normal startup migration path against the restored copy. The restored

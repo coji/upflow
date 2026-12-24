@@ -1,14 +1,6 @@
 // features/settings.md の journey。設定の各画面で、入力の誤り・重複・変更なしが
 // 欄のそばの言葉で返り、保存できたものは DB に入ることを確かめる。
-// 最後に自分で足したもの (チーム、スプレッドシートの設定) を消して seed の状態に戻す。
-const SERVICE_ACCOUNT = 'upflow-verify@verify-project.iam.gserviceaccount.com'
-const KEY_JSON = JSON.stringify({
-  type: 'service_account',
-  client_email: SERVICE_ACCOUNT,
-  private_key:
-    '-----BEGIN PRIVATE KEY-----\nverify-upflow-not-a-real-key\n-----END PRIVATE KEY-----\n',
-})
-
+// 最後に自分で足したもの (チーム) を消して seed の状態に戻す。
 const settingsNav = (page, name) =>
   page
     .getByRole('navigation', { name: /settings/i })
@@ -123,60 +115,6 @@ export default async ({ page, expect, capture, sql, record }) => {
   await capture('integration-empty-token')
   expect(await token()).toEqual(tokenBefore)
 
-  // ---- Spreadsheet: 鍵の JSON から共有先のアドレスを出し、鍵は伏せる ----
-  const exportSetting = () =>
-    sql(
-      'tenant',
-      'select sheet_id, client_email, length(private_key) > 0 as has_key from export_settings',
-    )
-  await settingsNav(page, 'Spreadsheet').click()
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Spreadsheet' }),
-  ).toBeVisible()
-  await expect(
-    page.getByText(
-      'Once you enter a key, the address to share with appears here.',
-    ),
-  ).toBeVisible()
-  await capture('export-empty')
-
-  const key = page.getByLabel('Service account key (JSON)')
-  await expect(key).toHaveAttribute('type', 'password')
-  await key.fill('{"not": "a key"}')
-  await key.blur()
-  await expect(
-    page.getByText('This is not a service account key (JSON).', {
-      exact: false,
-    }),
-  ).toBeVisible()
-  await capture('export-invalid-key')
-
-  // シートの URL をそのまま貼ってよい。保存されるのは ID だけ
-  await page
-    .getByRole('textbox', { name: 'Sheet ID' })
-    .fill('https://docs.google.com/spreadsheets/d/verify-sheet-id/edit#gid=0')
-  await key.fill(KEY_JSON)
-  await expect(page.getByText(SERVICE_ACCOUNT)).toBeVisible()
-  await capture('export-key-entered')
-  await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByText('Spreadsheet settings saved')).toBeVisible()
-  await expect(page.getByText(SERVICE_ACCOUNT)).toBeVisible()
-  await expect(page.getByRole('textbox', { name: 'Sheet ID' })).toHaveValue(
-    'verify-sheet-id',
-  )
-  await capture('export-saved')
-  const saved = await exportSetting()
-  record('export-after-save', saved)
-  expect(saved).toEqual([
-    { sheet_id: 'verify-sheet-id', client_email: SERVICE_ACCOUNT, has_key: 1 },
-  ])
-
-  await page.getByRole('button', { name: 'Save' }).click()
-  await expect(
-    page.getByText('Nothing changed. The values are the same as before.'),
-  ).toBeVisible()
-  await capture('export-no-changes')
-
   // ---- Members: 外す確認に、外したらどうなるかを書く ----
   await settingsNav(page, 'Members').click()
   await page.getByRole('button', { name: 'Actions for Member User' }).click()
@@ -286,7 +224,4 @@ export default async ({ page, expect, capture, sql, record }) => {
     'organizations-after-duplicate',
     await sql('shared', 'select slug from organizations'),
   )
-
-  // ---- 後片付け: スプレッドシートの設定を seed と同じ空に戻すことはできない
-  // (画面に「消す」が無い) ので、run を捨てる前提で残す ----
 }

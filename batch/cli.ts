@@ -29,7 +29,7 @@ const crawl = command(
     },
     help: {
       description:
-        'Fetch raw PR data from GitHub, then enqueue process (analyze → upsert → export → classify). Runs as a durable job.',
+        'Fetch raw PR data from GitHub, then enqueue process (analyze → upsert → classify). Runs as a durable job.',
     },
   },
   async (argv) => {
@@ -52,24 +52,14 @@ const processCmd = command(
   {
     name: 'process',
     parameters: ['[organization id]'],
-    flags: {
-      export: {
-        type: Boolean,
-        description: 'Also export to spreadsheet',
-        default: false,
-      },
-    },
     help: {
       description:
-        'Analyze stored raw data → upsert → export → classify trigger. No GitHub API calls. Runs as a durable job.',
+        'Analyze stored raw data → upsert → classify trigger. No GitHub API calls. Runs as a durable job.',
     },
   },
   async (argv) => {
     const { processCommand } = await import('./commands/process')
-    await processCommand({
-      organizationId: argv._.organizationId,
-      export: argv.flags.export,
-    })
+    await processCommand({ organizationId: argv._.organizationId })
   },
 )
 

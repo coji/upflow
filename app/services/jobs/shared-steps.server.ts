@@ -3,9 +3,7 @@ import type { Selectable } from 'kysely'
 import { clearOrgCache } from '~/app/services/cache.server'
 import type { TenantDB } from '~/app/services/tenant-db.server'
 import type { OrganizationId } from '~/app/types/organization'
-import { exportPulls } from '~/app/services/pr-analysis/export-spreadsheet.server'
 import { upsertAnalyzedData } from '~/app/services/pr-data/mutations.server'
-import { getPullRequestReport } from '~/app/services/pr-data/queries.server'
 import type { ReleaseStreamConfig } from '~/app/services/github-sync/release-streams'
 import type { ReleaseStream } from '~/app/services/release-streams.server'
 import type {
@@ -37,15 +35,9 @@ interface OrganizationData {
   })[]
 }
 
-export interface JobSteps {
-  upsert?: boolean
-  export?: boolean
-}
-
 interface AnalyzeAndFinalizeOptions {
   filterPrNumbers?: Map<string, Set<number>>
   skipRepo?: (repoId: string) => boolean
-  steps?: JobSteps
 }
 
 /** ストリームが無い repo は、組織設定から作った catch-all のストリーム 1 本で判定する */
@@ -112,14 +104,9 @@ export async function analyzeAndFinalizeSteps(
   step: StepContext,
   orgId: OrganizationId,
   organization: OrganizationData,
-  // Holds the spreadsheet private key: pass it in from outside step.run so it
-  // is never persisted as step output (step outputs are readable via the API).
-  exportSetting: Selectable<TenantDB.ExportSettings> | null,
   options: AnalyzeAndFinalizeOptions = {},
 ) {
-  const { filterPrNumbers, skipRepo, steps: stepFlags } = options
-  const runUpsert = stepFlags?.upsert ?? true
-  const runExport = stepFlags?.export ?? true
+  const { filterPrNumbers, skipRepo } = options
 
   const repoCount = organization.repositories.length
   const allPulls: Selectable<TenantDB.PullRequests>[] = []
@@ -168,34 +155,18 @@ export async function analyzeAndFinalizeSteps(
     for (const login of result.botUsers) allBotUsers.add(login)
   }
 
-  if (runUpsert) {
-    await step.run('upsert', async () => {
-      await runTimedStep(step, 'upsert', async () => {
-        step.progress(0, 0, 'Upserting to database...')
-        await upsertAnalyzedData(orgId, {
-          pulls: allPulls,
-          reviews: allReviews,
-          reviewers: allReviewers,
-          releaseStreams: allReleaseStreams,
-          botUsers: allBotUsers,
-        })
+  await step.run('upsert', async () => {
+    await runTimedStep(step, 'upsert', async () => {
+      step.progress(0, 0, 'Upserting to database...')
+      await upsertAnalyzedData(orgId, {
+        pulls: allPulls,
+        reviews: allReviews,
+        reviewers: allReviewers,
+        releaseStreams: allReleaseStreams,
+        botUsers: allBotUsers,
       })
     })
-  }
-
-  if (runExport && exportSetting) {
-    await step.run('export', async () => {
-      await runTimedStep(step, 'export', async () => {
-        step.progress(0, 0, 'Exporting to spreadsheet...')
-        try {
-          const allPullsFromDb = await getPullRequestReport(orgId)
-          await exportPulls(exportSetting, allPullsFromDb)
-        } catch (e) {
-          step.log.warn(`Export failed: ${e instanceof Error ? e.message : e}`)
-        }
-      })
-    })
-  }
+  })
 
   await step.run('finalize', async () => {
     await runTimedStep(step, 'finalize', async () => {

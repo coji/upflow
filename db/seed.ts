@@ -102,17 +102,6 @@ async function seed() {
     })
     .execute()
 
-  await tenantDb
-    .insertInto('exportSettings')
-    .values({
-      id: nanoid(),
-      sheetId: '',
-      clientEmail: '',
-      privateKey: '',
-      updatedAt: sql`CURRENT_TIMESTAMP`,
-    })
-    .execute()
-
   const integration = await db
     .insertInto('integrations')
     .values({

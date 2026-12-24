@@ -92,7 +92,7 @@ async function getAllIntegrations() {
 
 async function getTenantData(organizationId: OrganizationId) {
   const tenantDb = getTenantDb(organizationId)
-  const [organizationSetting, repositoryRows, streamsByRepo, exportSetting] =
+  const [organizationSetting, repositoryRows, streamsByRepo] =
     await Promise.all([
       tenantDb
         .selectFrom('organizationSettings')
@@ -114,17 +114,6 @@ async function getTenantData(organizationId: OrganizationId) {
         ])
         .execute(),
       listReleaseStreamsByRepository(tenantDb),
-      tenantDb
-        .selectFrom('exportSettings')
-        .select([
-          'id',
-          'sheetId',
-          'clientEmail',
-          'privateKey',
-          'updatedAt',
-          'createdAt',
-        ])
-        .executeTakeFirst(),
     ])
   const repositories = repositoryRows.map((repo) => ({
     ...repo,
@@ -133,7 +122,6 @@ async function getTenantData(organizationId: OrganizationId) {
   return {
     organizationSetting: organizationSetting ?? null,
     repositories,
-    exportSetting: exportSetting ?? null,
   }
 }
 
