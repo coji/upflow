@@ -1,5 +1,5 @@
 name: spec-implement-accept
-description: 'Spec generation -> Spec refinement -> Implementation -> Acceptance -> Simplify -> Supervision (env preflight runs upstream in symphony)'
+description: 'Spec generation -> Spec refinement -> Implementation -> Acceptance -> Simplify -> Supervision (run pnpm install / db:setup / typecheck before starting)'
 max_steps: 30
 initial_step: spec-draft
 
@@ -85,8 +85,8 @@ loop_monitors:
           next: supervise
 
 steps:
-  # Bootstrap (pnpm install / db:setup / typecheck) runs upstream of takt
-  # in `bin/symphony-serve.ts` (`runTakt` preflight). Wrapping it in a
+  # Bootstrap (pnpm install / db:setup / typecheck) is done by hand before
+  # starting takt. Wrapping it in a
   # claude-opus persona reliably tripped Claude CLI's stream-idle timeout
   # for purely deterministic shell work — see issue #394.
 
