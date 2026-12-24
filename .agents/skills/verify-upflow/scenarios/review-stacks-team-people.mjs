@@ -16,7 +16,7 @@ async function setLanguage(page, expect, { label, option, lang }) {
   await page.goto('/techtalk/settings')
   await languageSelect(page, label).click()
   await page.getByRole('option', { name: option }).click()
-  await page.getByRole('button', { name: /save|update|更新/i }).click()
+  await page.getByRole('button', { name: /save|保存/i }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', lang)
 }
 
