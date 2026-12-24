@@ -73,7 +73,6 @@ data.db-wal
 !.claude/settings.json
 
 /order.md
-/.sprite
 
 # Paraglide JS (i18n) generated output and inlang cache
 /app/paraglide
