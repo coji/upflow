@@ -2,7 +2,6 @@ import {
   AlertTriangleIcon,
   AtSignIcon,
   DatabaseIcon,
-  FileSpreadsheetIcon,
   FilterIcon,
   GitPullRequestIcon,
   GroupIcon,
@@ -74,11 +73,6 @@ export default function SettingsLayout({
       title: m.settings_nav_pr_types(),
       icon: <TagsIcon size={16} />,
       href: href('/:orgSlug/settings/pr-types', { orgSlug }),
-    },
-    {
-      title: m.settings_nav_export(),
-      icon: <FileSpreadsheetIcon size={16} />,
-      href: href('/:orgSlug/settings/export', { orgSlug }),
     },
     {
       title: m.settings_nav_data_management(),

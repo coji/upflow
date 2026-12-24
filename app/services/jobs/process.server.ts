@@ -23,12 +23,6 @@ export const createProcessJob = ({ triggerClassify }: ProcessJobDeps) =>
     name: 'process',
     input: z.object({
       organizationId: z.string(),
-      steps: z
-        .object({
-          upsert: z.boolean(),
-          export: z.boolean(),
-        })
-        .optional(),
       scopes: z.array(processScopeSchema).optional(),
     }),
     output: z.object({
@@ -82,17 +76,13 @@ export const createProcessJob = ({ triggerClassify }: ProcessJobDeps) =>
         step,
         orgId,
         organization,
-        org.exportSetting,
         {
           filterPrNumbers,
           skipRepo,
-          steps: input.steps,
         },
       )
 
-      if (input.steps?.upsert ?? true) {
-        await step.run('mark-processed', () => markProcessed(orgId, workSet))
-      }
+      await step.run('mark-processed', () => markProcessed(orgId, workSet))
 
       await triggerClassifyStep(step, orgId, triggerClassify)
 

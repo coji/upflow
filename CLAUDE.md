@@ -97,7 +97,7 @@ app/
 │   ├── github-sync/                   # GitHub fetch / store / PR analysis
 │   ├── pr-query/                      # PrScope and shared PR query conditions for dashboards
 │   ├── pr-title-filter/               # PR title filter state, queries, mutations
-│   ├── pr-analysis/                   # Cycle time, review wait, PR type, spreadsheet export
+│   ├── pr-analysis/                   # Cycle time, review wait, PR type
 │   ├── pr-data/                       # PR data queries / mutations for jobs and CLI
 │   ├── llm/                           # Gemini client and PR classification
 │   ├── jobs/                          # durably job definitions
@@ -161,7 +161,7 @@ Types are generated to `app/services/type.ts` from the database.
 - **表示層でのタイムゾーン変換**: `dayjs.utc(value).tz(timezone)` のパターンを使う
 - **SSR コンポーネントでの日付操作**: `dayjs(date)` や `dayjs(date).startOf('day')` を `.tz(timezone)` なしで使うと、SSR(UTC) とブラウザ(JST 等) で日付境界がずれてハイドレーションエラーになる。コンポーネント内では必ず `dayjs(date).tz(timezone)` を使い、`useTimezone()` フックで組織タイムゾーンを取得する。URL パラメータへの日付書き込み（`searchParams.set('from', dayjs(start).format(...))`）も同様
 - **batch での書き込み**: GitHub API から取得した ISO 8601 文字列をそのまま DB に保存する。独自のフォーマット変換をかけない
-- **`timeFormatTz`**（`app/libs/timeformat.ts`）: レポートやスプレッドシート出力用。内部で `dayjs.utc()` を使用済み
+- **`timeFormatTz`**（`app/libs/timeformat.ts`）: レポート出力用。内部で `dayjs.utc()` を使用済み
 
 ### Sentry ビルド設定
 
@@ -257,7 +257,7 @@ Consistent spacing patterns used throughout the app:
 
 CLI for data synchronization (`batch/cli.ts`). `crawl` と `recalculate` は @coji/durably ジョブとして実行され、中断・再開が可能:
 
-- `crawl` - GitHub fetch → analyze → upsert → export → trigger classify（durably ジョブ）
+- `crawl` - GitHub fetch → analyze → upsert → trigger classify（durably ジョブ）
 - `recalculate` - raw データから再解析 → upsert（durably ジョブ、API call なし）
 - `classify` - LLM で PR 分類（standalone durably ジョブ、GEMINI_API_KEY 必要。crawl 完了時に自動 trigger）
 - `backfill` - PR メタデータだけ再取得して raw データを更新（軽量）

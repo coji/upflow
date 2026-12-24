@@ -13,12 +13,6 @@ vi.mock('./run-in-worker', () => ({
 vi.mock('~/app/services/pr-data/mutations.server', () => ({
   upsertAnalyzedData: mocks.upsertAnalyzedData,
 }))
-vi.mock('~/app/services/pr-data/queries.server', () => ({
-  getPullRequestReport: vi.fn(),
-}))
-vi.mock('~/app/services/pr-analysis/export-spreadsheet.server', () => ({
-  exportPulls: vi.fn(),
-}))
 vi.mock('~/app/services/cache.server', () => ({
   clearOrgCache: vi.fn(),
 }))
@@ -88,7 +82,6 @@ describe('analyzeAndFinalizeSteps', () => {
           repo('repo-b', 'owner-b', 'same-name'),
         ],
       },
-      null,
     )
 
     expect(names.filter((n) => n.startsWith('analyze:'))).toEqual([
@@ -150,8 +143,6 @@ describe('analyzeAndFinalizeSteps release detection', () => {
           },
         ]),
       ]),
-      null,
-      { steps: { upsert: false, export: false } },
     )
 
     expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(
@@ -183,8 +174,6 @@ describe('analyzeAndFinalizeSteps release detection', () => {
       step,
       'org-1' as OrganizationId,
       organization([repo('repo-a', 'owner', 'plain')]),
-      null,
-      { steps: { upsert: false, export: false } },
     )
 
     expect(mocks.runAnalyzeInWorker).toHaveBeenCalledWith(

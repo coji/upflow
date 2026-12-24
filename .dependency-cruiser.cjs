@@ -138,7 +138,7 @@ module.exports = {
       name: 'no-cross-page-settings-import',
       severity: 'error',
       comment:
-        '設定画面の各ページ (settings/danger, settings/export など) は、他の ' +
+        '設定画面の各ページ (settings/danger, settings/teams など) は、他の ' +
         'ページのディレクトリを import しない。設定画面内で共有するものは ' +
         'settings/+components か settings/+functions に置く。',
       from: { path: '^app/routes/[$]orgSlug/settings/([^/+]+)/' },
