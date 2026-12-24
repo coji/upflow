@@ -11,7 +11,7 @@ description: upflow の Web UI (Review Stacks、Throughput、Analysis、Settings
 
 ## 前提
 
-- `pnpm install` 済み。Node は `package.json` の `devEngines` (24.x) を pnpm が用意する。システムの `node` の版は問わない
+- `pnpm install` 済み。Node は `package.json` の `devEngines` (26.x) を pnpm が用意する。システムの `node` の版は問わない
 - `atlas` が PATH にある (`curl -sSf https://atlasgo.sh | sh`)
 - Playwright の Chromium (`pnpm exec playwright install chromium`)。repo の Playwright と版が合わないブラウザしか無い環境では `PW_CHROMIUM_PATH=<chrome の実行ファイル>` を渡す
 - `curl`、`lsof` (無ければ doctor の port 確認だけ飛ばす)
